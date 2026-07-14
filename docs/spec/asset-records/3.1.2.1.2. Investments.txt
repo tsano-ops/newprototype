@@ -1,0 +1,303 @@
+Детайлна Спецификация – Уникално Досие „Investment“ (с accordion поведение и подзаглавия)
+0) Ниво Инвентар 
+Екран "Инвентар на Financial Accounts & Instruments"
+	•	Заглавие (EN): Financial Accounts & Instruments
+	•	Подзаглавие (EN): Here you can add and manage all your bank accounts, investments, and other financial assets. Why it's important: A clear financial inventory helps you organize and optimize what you have, while protecting your loved ones from confusion and legal delays. We help you store everything securely in one place, ensuring nothing is lost or overlooked.
+	•	Интеракция: Потребителят натиска бутона + Add Investment.
+Модален прозорец "Quick Add: Investment" (Бързо Добавяне)
+	•	Заглавие (EN): Enter Investment Account Details
+	•	Подзаглавие (EN): Add only the basics now—you can return anytime. Even a few details today protect your loved ones from confusion later.
+Етикет (Label) (EN)
+Тип на полето
+Обяснителен текст (Hover Tooltip) ⓘ (EN)
+Примерен текст (Placeholder) (EN)
+Item Name*
+Text Field
+Give a short, clear name to easily recognize this asset in your inventory.
+Savings Account at Allianz Bank
+Bank*
+Text Field
+Enter the full legal name of the financial institution.
+Allianz Bank
+Investment Type*
+Dropdown Menu
+Important for legal and tax considerations.
+Stocks, Bonds, Mutual Fund, ETF, Other
+Current Balance 
+Number Field
+Adding a balance gives you a realistic estate snapshot and smarter planning nudges.
+10,000
+Currency*
+Dropdown Menu
+Select the primary currency of the account to avoid confusion during estate settlement.
+Използваме ISO 4217, но за UX: EUR винаги най-отгоре. След това → BGN (ако сме в България), после азбучно другите.
+1) Хедър и Табове
+• Заглавие (динамично): показва името на инвестицията (връзка с полето „Investment Name“).
+• Подзаглавие/категория: „ Financial Accounts & Instruments“. 
+• Статус Badge: Active / Archived (цветен маркер вдясно)
+• Табове: Overview (активен), Files, Passwords, Related Contacts.
+2) Карти – Поведение (Accordion/Collapsible)
+• Всички карти (Basic Info, Ownership, Services, Additional Documents, etc.) са accordion-style и могат да се разгъват/сгъват чрез клик върху техния хедър.
+• В сгънато състояние всяка карта показва: (a) Заглавие; (b) кратък подзаглавен/обяснителен текст под заглавието (subtitle/description).
+• В хедъра на всяка карта има бутон Edit/Save – достъпен и когато картата е сгъната; превключва секцията между read-only и editable.
+• В хедъра има и chevron/стрелка, която индикира състоянието (надолу – сгънато, нагоре – разгънато).
+• Превключването Edit → Save е на ниво карта и не засяга останалите карти.
+3) Подзаглавия при сгънато състояние (видими под заглавието на картата)
+Карта
+Подзаглавие (когато е сгъната)
+Бутони / Действия
+Basic Info
+Collapsed: This section contains essential information about your investment.
+
+Expanded: The details you enter here feed directly into your Net Worth overview, connect to inheritance templates, and ensure executors later see the correct account information in one place.
+
+Edit/Save
+Ownership
+Collapsed: This section details the ownership structure of the investment.
+
+Expanded: Clear ownership records keep your account organized now and ensure estate shares are calculated correctly later. This clarity avoids disputes and provides reliable guidance here when decisions must be made.
+
+Edit/Save
+Services
+Collapsed: This section lists professional services associated with the investment.
+
+Expanded: Link professional services or advisors. This helps you manage responsibilities during life and gives your family trusted contacts to turn to if support is required.
+
+Edit/Save
+Additional Documents
+Collapsed: This section includes supporting documents related to your investment.
+
+Expanded: PlanAfter stores digital copies securely in your vault and guides you to keep originals well-ordered outside the platform. Centralising documents this way keeps you organised in daily life, makes retrieval simple when official papers are required, and reduces stress, delays, or uncertainty.
+
+Edit/Save
+Tasks & Reminders
+Collapsed: This section manages tasks and reminders related to your investment.
+
+Expanded: Create tasks for yourself or delegate them to others. Status updates and reminders make progress easy to follow, so nothing important is left unfinished.
+
+Edit/Save
+Shared With
+Collapsed: This section shows who has access to this investment's information and their access levels.
+
+Expanded: Decide who can view this record, under what rules, and when. Temporary access supports collaboration today, while permanent access ensures clarity and transparency when it’s needed most.
+
+Edit/Save
+
+4) Карта: Basic Info
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Investment Name
+Text input
+The official name of the investment.
+Apple Shares
+Investment Type
+Select
+The category of your investment.
+Stocks, Bonds, Mutual Fund, ETF, Other
+Brokerage or Financial Institution Name
+Text input
+The name of the company holding your investment.
+Allianz Global Investors
+Login Access Details (if applicable)
+Text input
+Username or email for online access.
+tony@blair-financial.com
+Password
+Text input
+Password for the online account. This is just for demonstration. Do not use real passwords.
+**************
+Login Details Location (if applicable)
+Text input
+Where the login details are stored.
+In my OnePass
+Account Number
+Number input
+The unique identifier for your investment account.
+45467768686
+Ticker Symbol
+Text input
+The short code used to identify a security (e.g., AAPL for Apple Inc.).
+AAPL
+Quantity / Number of Shares
+Number input
+How many units or shares you own.
+100
+Current Value
+Number input
+The market value of your investment today.
+23900
+Currency
+Select
+The currency in which the investment is denominated.
+Използваме ISO 4217, но за UX: EUR винаги най-отгоре. След това → BGN (ако сме в България), после азбучно другите.
+Related Contact (optional)
+Contact Selector from "Me, My Family, My Network" or Create New Contact
+
+Information about a person related to this investment (e.g., an advisor).
+Name of Contact (Full Name) / ‘Create New Contact’
+Contact Category
+Select (My Family or My Network)
+
+
+Full Name 
+Text Input
+
+
+Email
+Text input
+
+
+Phone Number
+Text input
+
+
+Notes & Instructions
+Text input
+Any additional information or instructions.
+Don’t sell until 2029
+
+5) Карта: Ownership
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Ownership Type
+Select
+Specifies if the investment is solely owned or jointly held.
+Sole, Joint
+
+If ‘Joint’ selected
+
+
+
+Co-Owner
+Contact Selector from "Me, My Family, My Network" or Create New Contact
+
+Specify who legally co-owns with you this investment.
+Name of Contact (Full Name) / ‘Create New Contact’
+Percentage of Ownership held by Me (%)
+Number
+Your share of the investment.
+45
+Owned By
+Select
+The legal entity or structure that owns your share of the investment.
+Me as an Individual, My Company, My Trust, Other.
+Ownership Documents
+Documents Upload Field
+
+Upload any legal documents proving ownership.
+
+Ownership Documents Location
+Select
+If you prefer, write down the location of documents instead of uploading them.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Please specify exact location to help your executor/heirs located it faster when needed.
+In cupboard in office
+Notes & Instructions
+Text input
+Any special notes about the ownership.
+Careful when handling the documents, they are very old.
+
+6) Карта: Services – Хедър
+Поле (Label)
+Тип контрол (Control)
+Service 1 – Dropdown Header
+Collapsible header
+Service 2 – Dropdown Header (initially hidden)
+Collapsible header (Appears after clicking "+ Add Another Service”)
+More Services
+New collapsible header once clicking on "+ Add Another Service”
+
+6.1) Карта: Services
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Service Type
+Select
+Categorizing services helps organize your financial life, making it easier for you and your loved ones to navigate.
+Financial Advisory, Tax Preparation, Estate Planning, Accountant, Other
+Service Provider Name
+Text input
+This information will help your heirs know who to contact for professional advice and a smoother transition.
+KPMG
+Account Number
+Text input
+This provides a quick reference for the account number associated with this service.
+29039894092
+Service Provider Contact (select contact)
+Contact Selector from "Me, My Family, My Network" or Create New Contact
+
+Add the name of a service provider related to this account, if applicable.
+Name of Contact (Full Name) / ‘Create New Contact’
+Contact Category
+Select (My Family or My Network)
+
+
+Full Name 
+Text Input
+
+
+Email
+Text input
+
+
+Phone Number
+Text input
+
+
+Service Documents
+Documents Upload Field
+List any documents proving service arrangement, such as Service Agreements or Invoices.
+
+Service Document Location
+Select
+Write down the location of documents instead of uploading them.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Write more specific instructions on where to find the documents.
+Behind the top shelf, next to the Physics textbook.
+Notes & Instructions
+Text input
+Add any specific instructions for your loved ones regarding this service.
+
+
+7) Карта: Additional Documents
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Uploaded Documents
+List (display)
+These are documents you have previously uploaded. They are encrypted for your security.
+
+Original Location of Documents
+Select
+Why it matters: In some cases, authorities or banks may require the original paper document. This note ensures your executor knows exactly where to find it.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Provide any specific details about the document's location. 
+Box number 23, Folder 12.
+Notes & Instructions
+Text input 
+Add any notes or specific instructions related to these documents for future reference.
+
+
+8) Карта: Tasks & Reminders
+Картата все още не е генерирана. Пълната логика за създаване, възлагане и следене на задачи е описано в следния документ:  https://docs.google.com/document/d/1spUYP35LU_hGR1k_XK48lZG52nX-Y_pJxTnfvpaLulU/edit?tab=t.0#heading=h.iec4ttqs04z1 
+
+9) Карта: Shared With
+Картата все още не е генерирана. Пълната логика за създаване, възлагане и следене на задачи е описано в следния документ:  https://docs.google.com/document/d/1spUYP35LU_hGR1k_XK48lZG52nX-Y_pJxTnfvpaLulU/edit?tab=t.0#heading=h.iec4ttqs04z1 
+10) Бутони и Действия
+• Глобален бутон: Save All Changes – запазва всички промени; показва глобален toast „Changes saved!“.
+• Локални бутони Edit/Save – в хедърите на картите; превключват секцията между read-only и editable.
+• Chevron индикация – визуално показва състояние (разгъната/сгъната секция).
+• Цялостен Статус на картата (Draft, Active, Archived, etc.) – задължително за всяка карта (описано подробно в https://docs.google.com/document/d/1spUYP35LU_hGR1k_XK48lZG52nX-Y_pJxTnfvpaLulU/edit?tab=t.0#heading=h.iec4ttqs04z1)
+

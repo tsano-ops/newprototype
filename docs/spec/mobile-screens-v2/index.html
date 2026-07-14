@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mobile Screens v2 — Gallery</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #f8f8f8; margin: 0; padding: 24px; }
+        h1 { font: 600 20px/1 'Source Serif 4', serif; margin: 0 0 8px; }
+        p.sub { color: rgba(0,0,0,0.5); margin: 0 0 24px; font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .item { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); overflow: hidden; }
+        .item img { display: block; width: 100%; height: auto; }
+        .item .lbl { padding: 10px 14px; font: 600 13px/1 'Inter', sans-serif; color: #000; }
+        .item .lbl .num { color: rgba(0,0,0,0.4); font-weight: 400; margin-right: 6px; }
+    </style>
+</head>
+<body>
+    <h1>Mobile Screens v2 — Gallery (24 frames)</h1>
+    <p class="sub">Source: XD prototype (15f58e3b-0a01-45fb-ae8c-375282df6b0b-40a6). Mobile Dashboard flow.</p>
+    <div class="grid" id="grid"></div>
+    <script>
+        const grid = document.getElementById('grid');
+        for (let i = 1; i <= 24; i++) {
+            const n = String(i).padStart(2, '0');
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.innerHTML = `<img src="${n}.png" alt="Screen ${i}"><div class="lbl"><span class="num">#${n}</span>Screen ${i}</div>`;
+            grid.appendChild(item);
+        }
+    </script>
+</body>
+</html>

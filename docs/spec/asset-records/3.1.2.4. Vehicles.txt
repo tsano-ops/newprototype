@@ -1,0 +1,443 @@
+Детайлна Спецификация – Уникално Досие „Vehicles“(с accordion поведение и подзаглавия)
+0) Ниво Инвентар 
+Екран "Инвентар на Vehicles"
+	•	Заглавие (EN): Vehicles
+	•	Подзаглавие (EN): Here you can add and manage your vehicles—cars, motorcycles/scooters, trucks/SUVs, RVs, boats, bicycles/e-bikes, and aircraft—along with ownership/lease status, registration (VINs/plate numbers), loan/lease terms, insurance, warranties, maintenance schedules, service contacts, and key documents (title, registration, bill of sale, loan/lease, warranty, appraisals). Why it’s important: A clear vehicle inventory keeps upkeep and payments on track, speeds claims and renewals, supports accurate valuations and taxes, and gives your loved ones everything they need to operate, transfer, or sell the vehicles without confusion or delays.
+	•	Интеракция: Потребителят натиска бутона + Add Vehicle
+Модален прозорец "Quick Add: Vehicle" (Бързо Добавяне)
+	•	Заглавие (EN): Enter Vehicle Details
+	•	Подзаглавие (EN): Add only the basics now—you can return anytime. Even a few details today protect your loved ones from confusion later.
+Етикет (Label) (EN)
+Тип на полето
+Обяснителен текст (Hover Tooltip) ⓘ (EN)
+Примерен текст (Placeholder) (EN)
+Vehicle Name
+Text Field
+Give a short, clear name to easily recognize this asset in your inventory.
+My Tesla
+Vehicle Type
+Select
+The vehicle type is important for estate purposes.
+
+Car, Motorcycle/Scooter, Truck/SUV, RV/Camper, Boat/Yacht, Bicycle/E-bike, Aircraft, Other
+Vehicle Make and Model
+Text Field
+Enter the vehicle make and model for precision.
+
+Model X
+Estimate Value 
+Number input
+Adding an estimated value gives you a realistic estate snapshot and smarter planning nudges.
+30,000
+Currency*
+Dropdown Menu
+Select the primary currency of the account to avoid confusion during estate settlement.
+Използваме ISO 4217, но за UX: EUR винаги най-отгоре. След това → BGN (ако сме в България), после азбучно другите.
+1) Хедър и Табове
+• Заглавие (динамично): показва името на превозното средство (връзка с полето „Vehicle Name“).
+• Категория/подзаглавие: „Vehicles“.
+• Статус Badge: Active / Archived (цветен маркер вдясно)
+• Табове: Overview (активен), Files, Passwords, Related Contacts.
+2) Карти – Поведение (Accordion/Collapsible)
+• Основните карти са организирани като accordion-style секции – разгъват/сгъват се с клик върху хедъра.
+• Когато картата е СГЪНАТА, под заглавието се визуализира кратко обяснително подзаглавие (subtitle/description), което резюмира съдържанието.
+• В хедъра на всяка карта има бутон **Edit/Save** на ниво карта; достъпен и при сгъната карта; превключва секцията между read-only и editable.
+• Chevron/стрелка в хедъра индикира състоянието (надолу – сгъната, нагоре – разгъната).
+• В секция „Services“ са налични вътрешни **dropdown-и** (Service 1/Service 2) с независимo отваряне/затваряне и въртящ се chevron.
+• Допълнително: „+ Add …“ бутони показват скрити полета (class `hidden`) и ги превключват в editable режим.
+3) Подзаглавия при сгънато състояние (видими под заглавието на картата)
+Карта
+Подзаглавие (когато е сгъната)
+
+Basic Info
+Collapsed: This section contains essential information about your vehicle.
+
+Expanded: The details you enter here feed directly into your Net Worth overview, connect to inheritance templates, and ensure executors later see the correct vehicle information in one place.
+
+Edit/Save
+Ownership
+Collapsed: This section details the ownership structure of the vehicle.
+
+Expanded: Clear ownership records keep your account organized now and ensure estate shares are calculated correctly later. This clarity avoids disputes and provides reliable guidance here when decisions must be made.
+
+Edit/Save
+Insurance
+Collapsed: This section provides information about any insurance connected with the vehicle.
+
+Expanded: Up-to-date policy details speed claims and prove coverage when it matters. This clarity prevents lapses and ensures the property stays protected.
+
+Edit/Save
+Warranty
+Collapsed: This section provides information about any warranty connected with the vehicle.
+
+Expanded: Capture the warranty provider and type (manufacturer/extended), coverage and exclusions, VIN/serial, start–expiry (and mileage) limits, claim steps and contact, a portal link with login ID only (no passwords), and receipts/contracts with where originals are stored—so claims are fast and you don’t miss coverage or renewals.
+
+
+Edit/Save
+Services
+Collapsed: This section provides information about the financial services associated with this vehicle.
+
+Expanded: Link professional services or advisors. This helps you manage responsibilities during life and gives your family trusted contacts to turn to if support is required.
+
+Edit/Save
+Additional Documents
+Collapsed: This section lists any supplementary documents related to your vehicle.
+
+Expanded: PlanAfter stores digital copies securely in your vault and guides you to keep originals well-ordered outside the platform. Centralising documents this way keeps you organised in daily life, makes retrieval simple when official papers are required, and reduces stress, delays, or uncertainty.
+
+Edit/Save
+Tasks & Reminders
+Collapsed: This section manages tasks and reminders related to your domain.
+
+Expanded: Create tasks for yourself or delegate them to others. Status updates and reminders make progress easy to follow, so nothing important is left unfinished.
+
+Edit/Save
+Shared With
+Collapsed: This section shows who has access to this domain's information and their access levels.
+
+Expanded: Decide who can view this record, under what rules, and when. Temporary access supports collaboration today, while permanent access ensures clarity and transparency when it’s needed most.
+
+Edit/Save
+
+4) Карта: Basic Info
+Поле (Label)
+Тип контрол (Control)
+Tooltip (English)
+Примерен Текст (Placeholder)
+Vehicle Name
+Text input
+Give a short, clear name so it’s easy to recognize in your inventory.
+My Tesla
+Vehicle Type
+Select
+Choose the vehicle category.
+Car, Motorcycle/Scooter, Truck/SUV, RV/Camper, Boat/Yacht, Bicycle/E-bike, Aircraft, Other
+Make
+Text input
+Manufacturer/brand of the vehicle.
+Tesla
+Model
+Text input
+Specific model name.
+Model X
+Year
+Number input
+Manufacturing year.
+2020
+Registration Number
+Number input
+License plate/registration identifier.
+VA23FD
+Location of Vehicle
+Text input
+Where the vehicle is usually stored/parked.
+25th street Apartment.
+Estimated Value
+Number input
+Estimated market value (if known).
+30,000
+Currency
+Select
+Select the currency used for the estimated value.
+Използваме ISO 4217, но за UX: EUR винаги най-отгоре. След това → BGN (ако сме в България), после азбучно другите.
+Notes & Instructions
+Text input
+Any notes that help your loved ones understand usage, storage, or special instructions.
+
+
+5) Карта: Ownership
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Ownership Type
+Select
+Ownership rules directly affect inheritance, access rights, and how smoothly your executor or loved ones can handle this vehicle in the future.
+Sole, Joint
+
+If ‘Joint’ selected
+
+
+
+Co-Owner
+Contact Selector from "Me, My Family, My Network" or Create New Contact
+
+Specify who legally co-owns with you this vehicle.
+Name of Contact (Full Name) / ‘Create New Contact’
+Percentage of Ownership held by Me (%)
+Number
+Your share of the vehicle.
+45
+Owned By
+Select
+The legal entity or structure that owns your share of the vehicle.
+Me as an Individual, My Company, My Trust, Other.
+Ownership Documents
+Documents Upload Field
+
+Upload any documents proving ownership, purchase agreement or deed.
+
+Ownership Documents Location
+Select
+If you prefer, write down the location of documents instead of uploading them.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Please specify exact location to help your executor/heirs located it faster when needed.
+In cupboard in office
+Notes & Instructions
+Text input
+Add any additional notes or specific instructions regarding the ownership of this vehicle.
+Careful when handling the documents, they are very old.
+
+6) Карта: Insurance
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Insurance Provider Name
+Text input
+Enter the insurer’s full legal name as shown on your policy
+
+Allianz
+Insurance Type
+Select
+Select the policy category.
+Liability, Collision, Comprehensive, Other
+Policy Number
+Number input
+Enter the exact policy/reference number from the declarations page.
+
+2323224242
+Policy End Date (if applicable)
+Date
+Select the coverage end/renewal date from the date picker.
+
+10/10/2031
+Online Portal Login Details (if applicable)
+Text input
+Enter the login ID or email used for the insurer’s online portal.
+
+jim@gmail.com
+Password
+Text input
+Don’t enter real passwords; add only where the password is stored
+
+1Password
+Premium Payment Amount
+Number input
+Enter the regular premium
+
+1,000
+Currency
+Select
+Select the primary currency of the account to avoid confusion during estate settlement.
+Използваме ISO 4217, но за UX:
+EUR винаги най-отгоре. След това → BGN (ако сме в България), после азбучно другите.
+Payment Frequency
+Select
+Choose how often you pay.
+
+Every Month, Every Three Months, Every Year, Other.
+Insurance Provider Contact Info
+Contact Selector from "Me, My Family, My Network" or Create New Contact
+
+Add the name of the insurance provider related to this vehicle.
+Name of Contact (Full Name) / ‘Create New Contact’
+Contact Category
+Select 
+
+My Family or My Network
+Full Name 
+Text Input
+
+
+Email
+Text input
+
+
+Phone Number
+Text input
+
+
+Insurance Documents
+Documents Upload Field
+List any documents proving insurance arrangement.
+
+Service Document Location
+Select
+Write down the location of documents instead of uploading them.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Write more specific instructions on where to find the documents.
+Behind the top shelf, next to the Physics textbook.
+Notes & Instructions
+Text input
+Notes & Instructions Regarding the policy.
+
+
+7) Карта: Warranty
+Поле (Label)
+Тип контрол (Control)
+Tooltip (English)
+Примерен Текст (Placeholder)
+Warranty Provider Name
+Text input
+Enter the warranty provider name.
+Allianz
+Warranty Type
+Select
+Type of warranty.
+Standard/Extended/Other
+Vehicle Identification Number (VIN)
+Text input
+Vehicle Identification Number.
+VA23FD
+Warranty Expiration Date
+Date
+Date when the warranty expires.
+10/10/2030
+Warranty Provider Contact Info 
+Contact Selector from "Me, My Family, My Network" or Create New Contact
+
+Primary contact at the warranty provider.
+Name of Contact (Full Name) / ‘Create New Contact’
+Contact Category
+Select 
+
+My Family or My Network
+Full Name 
+Text Input
+
+
+Email
+Text input
+
+
+Phone Number
+Text input
+
+
+Warranty Documents
+Documents Upload Field
+List any documents proving warranty arrangement.
+
+Warranty Document Location
+Select
+Write down the location of documents instead of uploading them.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Write more specific instructions on where to find the documents.
+Behind the top shelf, next to the Physics textbook.
+Notes & Instructions
+Display (read-only)
+Any warranty-specific notes.
+
+
+8) Карта: Services - Хедър
+Поле (Label)
+Тип контрол (Control)
+Service 1 – Dropdown Header
+Collapsible header
+Service 2 – Dropdown Header (initially hidden)
+Collapsible header (Appears after clicking "+ Add Another Service”)
+More Services
+New collapsible header once clicking on "+ Add Another Service”
+
+8.1) Карта: Services
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Service Type
+Select
+Categorizing services helps organize your financial life, making it easier for you and your loved ones to navigate.
+Cleaning, HVAC, Plumbing, Electrical, Landscaping, Repairs, Other.
+
+Service Provider Name
+Text input
+This information will help your heirs know who to contact for professional advice and a smoother transition.
+Joseph Cleaning Ltd
+Account Number
+Text input
+This provides a quick reference for the account number associated with this service.
+29039894092
+Service Provider Contact (select contact)
+Contact Selector from "Me, My Family, My Network" or Create New Contact
+
+Add the name of a service provider related to this vehicle, if applicable.
+Name of Contact (Full Name) / ‘Create New Contact’
+Contact Category
+Select 
+
+My Family or My Network
+Full Name 
+Text Input
+
+
+Email
+Text input
+
+
+Phone Number
+Text input
+
+
+Service Documents
+Documents Upload Field
+List any documents proving service arrangement, such as Service Agreements or Invoices.
+
+Service Document Location
+Select
+Write down the location of documents instead of uploading them.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Write more specific instructions on where to find the documents.
+Behind the top shelf, next to the Physics textbook.
+Notes & Instructions
+Text input
+Add any specific instructions for your loved ones regarding this service.
+
+
+9) Карта: Additional Documents
+Поле (Label)
+Тип контрол (Control)
+Tooltip (Инфо икона)
+Примерен Текст (Placeholder)
+Uploaded Documents
+List (display)
+These are documents you have previously uploaded. They are encrypted for your security.
+
+Location of Original Documents
+Select
+Why it matters: In some cases, authorities or banks may require the original paper document. This note ensures your executor knows exactly where to find it.
+Physical Archive, Personal Safe, Brokerage Firm, Cloud/Online Storage, Other (please specify)
+Specific Details (optional)
+Text input
+Provide any specific details about the document's location. 
+Box number 23, Folder 12.
+Notes & Instructions
+Text input 
+Add any notes or specific instructions related to these documents for future reference.
+
+
+10) Карта: Tasks & Reminders
+Картата все още не е генерирана. Пълната логика за създаване, възлагане и следене на задачи е описано в следния документ:  
+https://docs.google.com/document/d/1spUYP35LU_hGR1k_XK48lZG52nX-Y_pJxTnfvpaLulU/edit?tab=t.0#heading=h.iec4ttqs04z1 
+11) Карта: Shared With
+Картата все още не е генерирана. Пълната логика за създаване, възлагане и следене на задачи е описано в следния документ:  https://docs.google.com/document/d/1spUYP35LU_hGR1k_XK48lZG52nX-Y_pJxTnfvpaLulU/edit?tab=t.0#heading=h.iec4ttqs04z1
+12) Бутони и Действия
+• Глобален бутон: Save All Changes – запазва всички промени; показва глобален toast „Changes saved!“.
+• Локални бутони Edit/Save – в текущия HTML са на ниво поле (Property Name, Utility Provider Name, Account Number, Service Provider Name). Препоръка: преминаване към Edit/Save в хедъра на картата.
+• Custom Alert Modal – показва нотификация при „Edit“ върху елемент от списък с документи.
+• Blur‑save – при напускане на фокус от активно поле (в режим „Save“) се извършва автоматично запис и полето се връща в read‑only.
+• Dropdown-и в Utilities – отварят/затварят съдържание; стрелката (chevron) се завърта при разгъване.
+• Динамично заглавие – промяната на „Property Name“ обновява заглавието в хедъра.
+• Цялостен Статус на картата (Draft, Active, Archived, etc.) – задължително за всяка карта (описано подробно в https://docs.google.com/document/d/1spUYP35LU_hGR1k_XK48lZG52nX-Y_pJxTnfvpaLulU/edit?tab=t.0#heading=h.iec4ttqs04z1)
+
+
+
+
