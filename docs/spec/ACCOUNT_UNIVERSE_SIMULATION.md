@@ -37,7 +37,7 @@ Covers all 4 roles, 4 plan types (Paid / Free / Gifted / Sponsored), 4 triggers
 | Persona | Rel. to Sarah | Role(s) | Plan / payment | Enters via | Access level · Trigger | Banner |
 |---|---|---|---|---|---|---|
 | **Sarah Johnson** | self | **PlanOwner** | Paid Family (Essential/Premium) | website self-serve | owner · — | Covered by Me |
-| **John Johnson** | husband | **Executor** + Family member (2 roles, accumulate) | invited + Family seat | Executor email (Accept/Decline) | Release Task 🟢 (metadata-only) · Post-Mortem | Paid by Sarah |
+| **John Johnson** | husband | **PlanOwner (2nd on Family Plan)** + **Executor** of Sarah (2 roles, accumulate) | Family Plan 2nd seat (50%) + invited Executor | Executor email (Accept/Decline) + Family Plan link | own plan: full edit · as Sarah's Executor: Release Task 🟢 metadata-only · Post-Mortem | Paid by Sarah |
 | **Emma Johnson** | daughter | **Contributor** + own PlanOwner | invited + **Sponsored** (employer) | Contributor email + employer sponsor | Contributor Suggestive 🔵 · Immediate | Sponsored by [Employer] |
 | **Noah Johnson** | son | **Beneficiary** | free invited → Legacy €12 | Beneficiary email + mandatory login | Read-Only 🟠 · Post-Mortem / Date | — |
 | **Robert Smith** | father | **PlanOwner (Gifted)** | **Gifted** by Sarah | gift activation email | owner (his own plan) · — | Gifted by Sarah |
@@ -74,6 +74,24 @@ The SAME Sarah plan, filtered through each role's permissions:
 | **Contributor** (Emma) | only scoped records/fields | **suggestions only** (PO approves) + suggestion tasks |
 | **Executor** (John / Mark) | **metadata only** | delivery-without-disclosure, post-mortem/event tasks |
 | **Beneficiary** (Noah / Friend) | read-only assigned content | view only, Legacy Mode |
+
+### Layer 3b — Family Plan shared co-editing (two PlanOwners) — CANONICAL
+**Scenario: Sarah + John (spouses on one Family Plan).** Spec-supported, does NOT break the
+Single-Author Rule — because BOTH are PlanOwners, each editing. Model (EPICS lines 1051, 1068,
+4966, 5385):
+- Family Plan = **two separate PlanOwner accounts** (primary full price, 2nd at 50%), NOT one
+  combined profile. John's own plan is his; Sarah's is hers.
+- **Shared + synchronized between both account holders:** My Profile, My Family, Family Tree
+  (spec explicit) — a change by either syncs live to the other. Each holder's My Profile record
+  becomes the other's Family member record.
+- Either can **separate** the Family Plan later; the link ends, both continue independently.
+- Roles accumulate: John is also Sarah's **Executor** (metadata-only on her plan), distinct
+  from his co-PlanOwner editing of the shared family context.
+
+**Simulation must show:** both logged-in side by side (or toggle), each editing My Family /
+Family Tree, the change appearing in the other's view (sync). **Open item:** spec explicitly
+shares Profile/Family/Family Tree; **My Network** is implied via "contacts" (line 4966) but not
+named — confirm whether Network is in the shared+synced set.
 
 ---
 
