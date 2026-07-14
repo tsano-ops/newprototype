@@ -88,10 +88,14 @@ Single-Author Rule — because BOTH are PlanOwners, each editing. Model (EPICS l
 - Roles accumulate: John is also Sarah's **Executor** (metadata-only on her plan), distinct
   from his co-PlanOwner editing of the shared family context.
 
-**Simulation must show:** both logged-in side by side (or toggle), each editing My Family /
-Family Tree, the change appearing in the other's view (sync). **Open item:** spec explicitly
-shares Profile/Family/Family Tree; **My Network** is implied via "contacts" (line 4966) but not
-named — confirm whether Network is in the shared+synced set.
+**Shared set (RESOLVED — Violetka 2026-07-14):** the entire **"Me, Family & Network" section —
+My Profile + My Family + My Network + Family Tree** — is shared, synchronized, and editable by
+BOTH Family-Plan PlanOwners. (Spec explicitly names Profile/Family/Family Tree; My Network added
+per Violetka's explicit request, backed by the "contacts always shared" clause, line 4966.)
+
+**Simulation must show:** both PlanOwners (Sarah + John) logged in side by side (or a toggle),
+each editing My Family / My Network / Family Tree, the change appearing live in the other's
+view (sync).
 
 ---
 
