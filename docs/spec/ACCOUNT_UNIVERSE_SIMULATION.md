@@ -97,6 +97,30 @@ per Violetka's explicit request, backed by the "contacts always shared" clause, 
 each editing My Family / My Network / Family Tree, the change appearing live in the other's
 view (sync).
 
+### Layer 3c — Family Plan LIFECYCLE simulation (join → shared → separate)
+Must be simulatable end to end:
+
+1. **Join** — Sarah invites a 2nd account holder to her Family Plan (email / code; EPICS
+   "Sponsored by Family Member — invitation by email/code"). Invitee becomes a 2nd full
+   PlanOwner (50% seat, "Paid by Sarah"). From that moment the **Me/Family/Network + Family
+   Tree** shared layer begins **syncing live** between the two (Layer 3b).
+2. **Shared/live** — both edit; each change appears in the other's view (sync). Everything
+   ELSE (each Vault, roles, privacy, other plan sections) stays private per account (spec 4968:
+   "independently full-featured").
+3. **Separate / cancel** (from Billing → "split from adjacent account", spec 4772/4966) — on
+   split:
+   - **RULE (Violetka 2026-07-14, fills a spec gap):** everything shared up to that moment is
+     **DUPLICATED into both profiles — each keeps a full snapshot copy** of the shared
+     Me/Family/Network/Family-Tree data.
+   - The link ends; both continue independently. **From then on each edits their own copy and
+     no longer sees the other's changes.**
+   - Spec only says "both continue independently" (4966) — the duplicate-snapshot semantics are
+     this product decision, consistent with "each keeps their family knowledge."
+
+**Simulation must let you trigger:** invite-join, live co-edit + sync, then Separate → show the
+snapshot duplication and the subsequent divergence (a change on one side NOT appearing on the
+other).
+
 ---
 
 ## Layer 4 — Three variants for every screen
