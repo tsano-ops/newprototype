@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanAfter — Welcome — Noah Johnson</title>
+<base href="../../">
+<link rel="stylesheet" href="onboarding/_onboarding.css">
+<style>
+.onb-page-wl { min-height: max(100vh, 900px); position: relative; }
+.wl-wrap { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); width: 600px; min-height: 660px; z-index: 5;
+  background: rgba(255,255,255,0.33); border-radius: 30px;
+  box-shadow: 0px 10px 30px #00000029, inset 0 0 0 1px #FFFFFF; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  padding: 50px 100px 110px; overflow: hidden; }
+.wl-wrap::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 350px;
+  background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+  border-radius: 30px 30px 0 0; pointer-events: none; }
+.wl-avatar { position: relative; width: 80px; height: 80px; margin: 0 auto 18px; }
+.wl-avatar img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #FFF; box-shadow: 0 6px 16px #00000022; }
+.wl-title { position: relative; text-align: center; font: normal normal 600 24px/29px 'Inter', sans-serif; color: #000; margin: 0 0 6px; }
+.wl-sub { position: relative; text-align: center; font: normal normal normal 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.55); margin: 0 0 30px; }
+.wl-h { position: relative; font: normal normal 600 13px/17px 'Inter', sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
+  color: rgba(0,0,0,0.45); margin: 0 0 14px; }
+.wl-row { position: relative; display: flex; gap: 16px; align-items: flex-start; padding: 12px 0; }
+.wl-num { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: #000; color: #FFF;
+  font: normal normal 600 14px/1 'Inter', sans-serif; display: flex; align-items: center; justify-content: center; }
+.wl-row-t { font: normal normal 600 14px/19px 'Inter', sans-serif; color: #000; }
+.wl-row-d { font: normal normal normal 12.5px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.6); margin-top: 3px; }
+.wl-continue { position: absolute; bottom: 30px; right: 30px; margin: 0 !important; }
+.wl-alt { position: absolute; bottom: 48px; left: 30px; font: normal normal normal 12px/15px 'Inter', sans-serif; }
+.wl-alt a { color: rgba(0,0,0,0.5); text-decoration: none; }
+.wl-alt a:hover { color: #000; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="onb-page onb-page-wl">
+    <div class="onb-bg-clouds"></div>
+    <div class="wl-wrap">
+        <div class="wl-avatar"><img src="img/Profile_no.png" alt="Noah Johnson"></div>
+        <h1 class="wl-title">Welcome, Noah.</h1>
+        <p class="wl-sub">You are now Beneficiary in Sarah Johnson&rsquo;s plan.</p>
+        <div class="wl-h">What happens next</div>
+        <div class="wl-row">
+            <div class="wl-num">1</div>
+            <div><div class="wl-row-t">Your folders, with their status</div><div class="wl-row-d">Unlocked, Scheduled or Pending &mdash; your dashboard always shows what waits and when it opens.</div></div>
+        </div><div class="wl-row">
+            <div class="wl-num">2</div>
+            <div><div class="wl-row-t">Sealed until the right moment</div><div class="wl-row-d">Folders open automatically on their trigger. We notify you by e-mail &mdash; you never have to check.</div></div>
+        </div><div class="wl-row">
+            <div class="wl-num">3</div>
+            <div><div class="wl-row-t">Keeping access later</div><div class="wl-row-d">After the default access window you can keep everything Sarah left you for &euro;12/year &mdash; entirely optional.</div></div>
+        </div>
+        <div class="wl-alt"><a href="accounts/upgrade.html?role=beneficiary">Explore your own plan options →</a></div>
+        <div class="onb-arrow-btn wl-continue" onclick="window.location.href='accounts/noah/dashboard.html'">
+            <span class="label">Go to your dashboard</span>
+            <div class="dash"></div>
+            <div class="circle">
+                <svg viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function layoutBtn() {
+    const btn = document.querySelector('.wl-continue');
+    if (!btn) return;
+    const label = btn.querySelector('.label'), dash = btn.querySelector('.dash'), circle = btn.querySelector('.circle');
+    label.style.width = 'auto';
+    const w = Math.round(label.getBoundingClientRect().width);
+    dash.style.left = (w + 10) + 'px'; circle.style.left = (w + 30) + 'px'; btn.style.width = (w + 90) + 'px';
+    const uniq = 'wlb-' + Math.random().toString(36).slice(2, 8);
+    btn.classList.add(uniq);
+    const st = document.createElement('style');
+    st.textContent = '.' + uniq + '::before { width: ' + (w + 90) + 'px; } .' + uniq + ':hover::before { width: ' + (w + 120) + 'px; }';
+    document.head.appendChild(st);
+})();
+</script>
+<div class="sim-nav"><a class="sim-chip sim-home" href="../index.html">⌂ Акаунти</a><a class="sim-chip " href="inbox.html">1 · Имейл</a><a class="sim-chip " href="register.html">2 · Регистрация</a><a class="sim-chip " href="verify.html">3 · Код</a><a class="sim-chip on" href="welcome.html">4 · Добре дошъл</a><a class="sim-chip " href="dashboard.html">5 · Dashboard</a></div><style>.sim-nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:6px;background:rgba(255,255,255,0.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:30px;box-shadow:0 6px 20px rgba(0,0,0,0.12),inset 0 0 0 1px #FFF;padding:6px;}.sim-chip{font:600 11px/1 Inter,sans-serif;color:rgba(0,0,0,0.55);text-decoration:none;padding:8px 13px;border-radius:20px;white-space:nowrap;}.sim-chip:hover{background:rgba(0,0,0,0.06);}.sim-chip.on{background:#000;color:#FFF;}.sim-chip.sim-home{color:#020B66;}@media(max-width:800px){.sim-nav{display:none;}}</style>
+</body>
+</html>

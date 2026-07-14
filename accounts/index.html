@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanAfter — Account Simulation — Who is signing in?</title>
+<base href="../">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="onboarding/_onboarding.css">
+<style>
+.acc-hub { min-height: 100vh; position: relative; padding: 120px 30px 80px; }
+.acc-hub-inner { max-width: 1060px; margin: 0 auto; position: relative; z-index: 5; }
+.acc-hub h1 { font: normal normal 600 34px/1.2 'Source Serif 4', serif; color: #000; text-align: center; margin: 0 0 10px; }
+.acc-hub .sub { font: normal normal normal 15px/1.6 'Inter', sans-serif; color: rgba(0,0,0,0.55); text-align: center; max-width: 640px; margin: 0 auto 50px; }
+.acc-users { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.acc-user {
+    display: block; text-decoration: none; color: #000; position: relative;
+    background: rgba(255,255,255,0.33); border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029, inset 0 0 0 1px #FFFFFF;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 30px; overflow: hidden;
+    transition: transform 0.2s ease-out, background 0.2s ease-out;
+}
+.acc-user::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+    background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+    border-radius: 30px 30px 0 0; pointer-events: none; }
+.acc-user:hover { transform: translateY(-3px); background: rgba(255,255,255,0.55); }
+.acc-user-top { display: flex; align-items: center; gap: 16px; position: relative; margin-bottom: 14px; }
+.acc-user-top img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #FFF; box-shadow: 0 4px 10px #0000001f; }
+.acc-user-top h3 { font: normal normal 600 19px/1.2 'Source Serif 4', serif; margin: 0 0 3px; }
+.acc-user-top .au-role { font: normal normal normal 12px/1.4 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+.acc-user p { position: relative; font: normal normal normal 12.5px/1.6 'Inter', sans-serif; color: rgba(0,0,0,0.65); margin: 0 0 16px; min-height: 40px; }
+.au-pill { display: inline-flex; align-items: center; gap: 7px; font: normal normal 600 11px/1 'Inter', sans-serif;
+    border-radius: 16px; padding: 7px 13px; margin-right: 6px; position: relative; }
+.au-green  { background: rgba(97,197,83,0.14);  color: #3E9A32; }
+.au-orange { background: rgba(255,149,0,0.14);  color: #C77500; }
+.au-blue   { background: rgba(102,126,234,0.14); color: #4A5FD0; }
+.au-navy   { background: rgba(2,11,102,0.10);   color: #020B66; }
+.au-cta { display: block; margin-top: 16px; font: normal normal 600 12px/1 'Inter', sans-serif; color: #000; position: relative; }
+</style>
+</head>
+<body>
+<div class="onb-page acc-hub">
+    <div class="onb-bg-clouds"></div>
+    <div class="acc-hub-inner">
+        <h1>Who is signing in?</h1>
+        <p class="sub">Симулация на акаунт-типовете през семейство Johnson. Избери потребител → неговият sign-in → неговият desktop: какво вижда, какво е заключено, как купува или променя плана си, какво показва Plans Shared With Me.</p>
+        <div style="text-align:center;margin:-30px auto 50px;"><a href="accounts/register-simulator.html" style="font:600 13px/1 'Inter',sans-serif;color:#020B66;text-decoration:none;border-bottom:1px solid rgba(2,11,102,0.3);padding-bottom:2px;">Или: Registration &amp; Activation (как всеки се регистрира) →</a></div>
+        <div class="acc-users">
+
+            <a class="acc-user" href="index.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_img.png" alt="Sarah">
+                    <div><h3>Sarah Johnson</h3><div class="au-role">Plan Owner — Individual Premium</div></div>
+                </div>
+                <p>Плащащият PlanOwner. Пълен dashboard — реалният прототип. Кани всички останали.</p>
+                <span class="au-pill au-navy">Paid · Covered by Me</span>
+                <span class="au-cta">Влез директно (без sign-in) →</span>
+            </a>
+
+            <a class="acc-user" href="accounts/john/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_jj.png" alt="John">
+                    <div><h3>John Johnson</h3><div class="au-role">Съпруг — Executor в плана на Сара</div></div>
+                </div>
+                <p>Безплатен invited акаунт. Заключени My Plan / Me, Family &amp; Network / Vault. Вижда само metadata до активация.</p>
+                <span class="au-pill au-green">Executor</span><span class="au-pill au-orange">Free · locked sections</span>
+                <span class="au-cta">Целият процес: покана → регистрация → dashboard →</span>
+            </a>
+
+            <a class="acc-user" href="accounts/emma/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_em.png" alt="Emma">
+                    <div><h3>Emma Johnson</h3><div class="au-role">Дъщеря — Contributor в плана на Сара</div></div>
+                </div>
+                <p>Scoped достъп само до Medical Info. Suggestion-only + реалният contribute flow. Достъп с краен срок.</p>
+                <span class="au-pill au-blue">Contributor</span><span class="au-pill au-orange">Free · temporary</span>
+                <span class="au-cta">Целият процес: покана → регистрация → dashboard →</span>
+            </a>
+
+            <a class="acc-user" href="accounts/noah/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_no.png" alt="Noah">
+                    <div><h3>Noah Johnson</h3><div class="au-role">Син — Beneficiary в плана на Сара</div></div>
+                </div>
+                <p>Holding екран: папките му с 3 статуса (Unlocked / Scheduled / Pending Executor Trigger). View-only.</p>
+                <span class="au-pill au-orange">Beneficiary</span><span class="au-pill au-orange">Free</span>
+                <span class="au-cta">Целият процес: покана → регистрация → dashboard →</span>
+            </a>
+
+            <a class="acc-user" href="accounts/robert/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_rs.png" alt="Robert">
+                    <div><h3>Robert Smith</h3><div class="au-role">Баща на Сара — Gifted PlanOwner</div></div>
+                </div>
+                <p>Пълен собствен план, подарен от Сара. Banner „Gifted by Sarah" + Take Over Payment. Сара е негов Executor.</p>
+                <span class="au-pill au-navy">Gifted · Individual Essential</span>
+                <span class="au-cta">Целият процес: подарък → активация → dashboard →</span>
+            </a>
+
+            <a class="acc-user" href="accounts/upgrade.html">
+                <div class="acc-user-top">
+                    <div style="width:64px;height:64px;border-radius:50%;background:#020B66;display:flex;align-items:center;justify-content:center;color:#FFF;font:600 24px/1 'Source Serif 4',serif;border:2px solid #FFF;box-shadow:0 4px 10px #0000001f;">€</div>
+                    <div><h3>Plans &amp; Upgrade</h3><div class="au-role">Общият екран за покупка / смяна на план</div></div>
+                </div>
+                <p>Къде стига всеки при „See plans": Individual Essential €100 / Premium €200 / Family €150–300 (v2 tiers).</p>
+                <span class="au-pill au-navy">Upgrade flow</span>
+                <span class="au-cta">Виж плановете →</span>
+            </a>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

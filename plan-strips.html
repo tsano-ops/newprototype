@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Strips & Bands — всички типове акаунти — PlanAfter Reference</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="_shared.css?v=20260702notes">
+    <style>
+        body { background: #E9EBEE; font-family: 'Inter', sans-serif; padding: 50px 40px 100px; }
+        .ref-title { font: 600 32px/40px 'Source Serif 4', serif; margin-bottom: 6px; }
+        .ref-sub { font: 400 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-bottom: 40px; }
+        .ref-group { font: 600 20px/26px 'Inter', sans-serif; margin: 44px 0 6px; }
+        .ref-group-note { font: 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-bottom: 18px; }
+        .ref-row { display: flex; align-items: center; gap: 30px; padding: 14px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06); flex-wrap: wrap; }
+        /* pad replica — каноничният pad() от Current Plan (value + label) */
+        .ref-pad { border: 1px solid rgba(0,0,0,0.14); border-radius: 25px; padding: 16px 20px; }
+        .ref-pad b { font: 600 14px/19px 'Inter', sans-serif; }
+        .ref-pad span { display: block; font: 400 11px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 4px; }
+        .ref-label { width: 340px; flex-shrink: 0; }
+        .ref-label b { display: block; font: 600 14px/19px 'Inter', sans-serif; }
+        .ref-label span { display: block; font: 400 11px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.45); margin-top: 2px; }
+        .ref-strip-col { width: 300px; flex-shrink: 0; }
+        .ref-band-col { width: 300px; flex-shrink: 0; }
+        .ref-none { font: 400 11px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.35); }
+        .ref-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+        .ref-nav a { font: 600 12px/16px 'Inter', sans-serif; color: #000; text-decoration: none;
+            background: rgba(255,255,255,0.75); border-radius: 14px; padding: 6px 12px;
+            box-shadow: 0px 4px 10px #0000000D; }
+        .ref-nav a:hover { background: #FFF; }
+        .ref-heads { display: flex; gap: 30px; padding: 8px 0 4px; }
+        .ref-heads span { font: 600 11px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.4);
+            text-transform: uppercase; letter-spacing: 0.06em; }
+        .ref-hex { font: 400 10px/14px 'SF Mono', Menlo, monospace; color: rgba(0,0,0,0.4); margin-top: 5px; }
+        .ref-open { font: 400 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; cursor: pointer;
+            white-space: nowrap; transition: opacity 0.2s ease-out; margin-top: 6px; display: inline-block; }
+        .ref-open:hover { opacity: 1; font-weight: 600; }
+        /* strip replica sizing (sidebar = 300) */
+        .ref-strip-col .plan-strip { position: relative; width: 300px; padding: 10px 15px; overflow: hidden;
+            display: flex; align-items: center; justify-content: space-between; }
+        .ref-strip-col .plan-strip-bg { position: absolute; inset: 0; }
+        /* ── .setpp-band канонът (копие от settings page CSS — XD 85% + сенките) ── */
+        .setpp-band { height: 100px; padding: 0 20px; text-align: center; color: #FFF;
+            display: flex; flex-direction: column; justify-content: center; border-radius: 4px;
+            box-shadow: inset 0px 2px 0px #FFFFFF47, 0px 3px 6px #00000029; }
+        .setpp-band-name { font: 600 22px/26px 'Inter', sans-serif; }
+        .setpp-band-tag { font: 400 13px/17px 'Inter', sans-serif; opacity: 0.85; margin-top: 4px; }
+        .setpp-band.ie { background-color: rgba(97,197,83,0.85); }
+        .setpp-band.ip { background-color: rgba(78,158,66,0.85); }
+        .setpp-band.fe { background-color: rgba(255,149,0,0.85); }
+        .setpp-band.fp { background-color: rgba(204,119,0,0.85); }
+        .setpp-band.covered { background-color: rgba(0,122,255,0.85); }
+        .setpp-band.coveredp { background-color: rgba(0,98,204,0.85); }
+        .setpp-band.gifted { background-color: rgba(130,107,150,0.85); }
+        .setpp-band.alert { background-color: rgba(255,44,85,0.85); }
+        .setpp-band.start { background-color: rgba(2,11,102,0.92); }
+        /* hover = насищане до плътния цвят (XD стрип канонът) */
+        .setpp-band { transition: background-color 0.2s ease-out; cursor: default; }
+        .setpp-band.ie:hover { background-color: #61C553; }
+        .setpp-band.ip:hover { background-color: #4E9E42; }
+        .setpp-band.fe:hover { background-color: #FF9500; }
+        .setpp-band.fp:hover { background-color: #CC7700; }
+        .setpp-band.covered:hover { background-color: #007AFF; }
+        .setpp-band.coveredp:hover { background-color: #0062CC; }
+        .setpp-band.gifted:hover { background-color: #826B96; }
+        .setpp-band.alert:hover { background-color: #FF2C55; }
+        .setpp-band.start:hover { background-color: #020B66; }
+    </style>
+</head>
+<body data-pa-strip-demo="1">
+    <div class="ref-title">Plan Strips &amp; Bands</div>
+    <div class="ref-sub">Всички ленти за плановете по тип акаунт (имената от Матрицата, лист "1. Account types"). Стриповете се четат ЖИВО от PA.STRIP — винаги са в синхрон с платформата. Лентите = .setpp-band канонът (цвят @85% + XD сенките).</div>
+    <div class="ref-nav" id="refNav"></div>
+    <div id="refRoot"></div>
+
+    <script src="_shared.js?v=20260702notes"></script>
+    <script>
+    (function() {
+        // band definitions mirror PLAN_BODY in _gen/settings_main_gen.py
+        var GROUPS = [
+            { title: 'Paid — Self / Payer', note: 'Hue = обхват (Individual зелено / Family оранжево); Premium = −20% по-тъмен нюанс. Стрип: "My Plan", без платежен език (v21.26/29).', rows: [
+                { key: 'self',    label: 'Individual · Essential — Self-Paid',  band: ['ie', 'Individual Essential', 'Active — paid by you'] },
+                { key: 'selfp',   label: 'Individual · Premium — Self-Paid',   band: ['ip', 'Individual Premium', 'Active — paid by you'] },
+                { key: 'family',  label: 'Family · Essential — Payer',         band: ['fe', 'Family Essential', 'One shared space — 2 seats'] },
+                { key: 'familyp', label: 'Family · Premium — Payer',           band: ['fp', 'Family Premium', 'One shared space — 2 seats'] }
+            ]},
+            { title: 'Paid — Sponsored by Company / Organisation', note: 'Covered = синьо ЗАМЕСТВА hue-то; Premium = по-тъмно синьо. Стрип: Covered By / ИМЕТО голямо / планът (v21.23/24).', rows: [
+                { key: 'spie', label: 'Sponsored by Company — Individual · Essential', band: ['covered', 'Individual Essential', 'Covered by Allianz Insurance'] },
+                { key: 'spip', label: 'Sponsored by Company — Individual · Premium',   band: ['coveredp', 'Individual Premium', 'Covered by Allianz Insurance'] },
+                { key: 'spfe', label: 'Sponsored by Company — Family · Essential',     band: ['covered', 'Family Essential', 'Covered by Allianz Insurance'] },
+                { key: 'spfp', label: 'Sponsored by Company — Family · Premium',       band: ['coveredp', 'Family Premium', 'Covered by Allianz Insurance'] },
+                { key: 'sponsored', label: 'Sponsored by Company — My Seat · I Pay Family Seats', band: ['covered', 'Family Essential', 'Your seat — covered by Allianz Insurance'] }
+            ]},
+            { title: 'Paid — Sponsored by Family Member', note: 'Покрит от ЧОВЕК: името на първия ред, ПЛАНЪТ с големите букви, принадлежност отдолу. Средната колона = pad, не лента (v21.24/30).', rows: [
+                { key: 'seat',  label: 'Sponsored by Family Member — Family · Essential', pad: ['Family seat — covered by Sarah Johnson', 'Your Access'] },
+                { key: 'seatp', label: 'Sponsored by Family Member — Family · Premium',   pad: ['Family Premium seat — covered by Sarah Johnson', 'Your Access'] }
+            ]},
+            { title: 'Paid — Sponsored as Gift / by PlanOwner', note: 'Gifted = лилавото (с период). Sponsored by PlanOwner = безсрочно покритие от човек — състоянието предстои (Gap одит П4).', rows: [
+                { key: 'gifted', label: 'Sponsored as Gift — Individual · Essential', pad: ['Individual Essential — a gift from Sarah Johnson', 'Your Plan'] },
+                { key: null, label: 'Sponsored by PlanOwner (Matrix)', pad: ['Състояние предстои — безсрочно покритие от човек, ≠ Gift', 'Gap одит П4'] }
+            ]},
+            { title: 'Alert', note: 'Alert = ЧЕРВЕНОТО (тъмнееща драматична гама) — само при спряло плащане. "Update" реагира веднага.', rows: [
+                { key: 'grace', label: 'Payment Failed — Grace Period', band: ['alert', 'Individual Essential', 'Payment failed — grace until July 10'] }
+            ]},
+            { title: 'Free', note: 'Free = БРАНД НАВИТО (#020B66 — поканата носи бранда) + ЯРКО ОРАНЖЕВ Start pill. Голямата линия = лексиконът "Become a Plan Owner" (v21.44).', rows: [
+                { key: 'free',    label: 'Free — Registered, No Plan Active', band: ['start', 'Become a Plan Owner', 'Free account — plans from €100/yr'] },
+                { key: 'invited', label: 'Free — Invited Roles',              band: ['start', 'Become a Plan Owner', 'Free account — your invited roles stay active'] },
+                { key: null, label: 'Free — Promo Coded (Matrix)',            pad: ['Състояние предстои — Individual/Family E/P на промо код, €0', 'следваща стъпка'] },
+                { key: null, label: 'Free — Corporate / Vendor dashboard (Matrix)', pad: ['Състояние предстои — read-only dashboard достъп', 'следваща стъпка'] }
+            ]},
+            { title: 'Legacy', note: 'Legacy Mode = лилавата гама — достъп до оставен план, €12/yr. Средната колона = pad.', rows: [
+                { key: 'legacy', label: 'Legacy Mode — €12/yr', pad: ['Legacy Mode — €12 / yr', 'Your Access — plan of Margaret Johnson'] }
+            ]}
+        ];
+        function stripHtml(key) {
+            if (!key) return '<span class="ref-none">стрип — при добавяне на състоянието</span>';
+            var cfg = window.PA && PA.STRIP && PA.STRIP[key];
+            if (!cfg) return '<span class="ref-none">няма стрип конфигурация</span>';
+            var person = (key === 'seat' || key === 'seatp') ? ' pa-person-covered' : '';
+            return '<div class="plan-strip plan-individual pa-strip' + person + '" style="--ps-base:' + cfg.grad[0] + ';--ps-dark:' + cfg.grad[1] + ';">'
+                + '<div class="plan-strip-bg"></div>'
+                + '<div class="plan-strip-sponsored-left">'
+                + '<span class="plan-strip-covered">' + cfg.top + '</span>'
+                + '<span class="plan-strip-sponsor">' + cfg.mid + '</span>'
+                + (cfg.sub ? '<span class="plan-strip-plan-type">' + cfg.sub + '</span>' : '')
+                + '</div>'
+                + '<button class="plan-strip-btn' + (cfg.cta ? ' is-cta' : '') + '">' + cfg.btn + '</button>'
+                + '</div>';
+        }
+        function bandHtml(row) {
+            if (row.pad) return '<div class="ref-pad"><b>' + row.pad[0] + '</b><span>' + row.pad[1] + '</span></div>';
+            if (!row.band) return '<span class="ref-none">—</span>';
+            return '<div class="setpp-band ' + row.band[0] + '"><div class="setpp-band-name" style="font-size:18px;line-height:22px;">' + row.band[1] + '</div><div class="setpp-band-tag">' + row.band[2] + '</div></div>';
+        }
+        window.refOpen = function(key) {
+            try { localStorage.setItem('planafter:accountState:v1', key); } catch (e) {}
+            window.location.href = 'settings.html';
+        };
+        function stripHex(key) {
+            var cfg = key && window.PA && PA.STRIP && PA.STRIP[key];
+            return cfg ? '<div class="ref-hex">' + cfg.grad[0] + ' \u2192 ' + cfg.grad[1] + '</div>' : '';
+        }
+        var BAND_HEX = { ie: 'rgba(97,197,83,.85)', ip: 'rgba(78,158,66,.85)', fe: 'rgba(255,149,0,.85)', fp: 'rgba(204,119,0,.85)',
+            covered: 'rgba(0,122,255,.85)', coveredp: 'rgba(0,98,204,.85)', gifted: 'rgba(130,107,150,.85)',
+            alert: 'rgba(255,44,85,.85)', start: 'rgba(2,11,102,.92)' };
+        var root = document.getElementById('refRoot');
+        root.innerHTML = GROUPS.map(function(g, gi) {
+            return '<div class="ref-group" id="g' + gi + '">' + g.title + '</div><div class="ref-group-note">' + g.note + '</div>'
+                + '<div class="ref-heads"><span style="width:340px;">Тип акаунт (Матрица)</span><span style="width:300px;">Sidebar стрип</span><span style="width:300px;">Средна колона — Current Plan</span></div>'
+                + g.rows.map(function(row) {
+                    var open = row.key ? '<span class="ref-open" onclick="refOpen(\'' + row.key + '\')">Отвори в Settings \u2192</span>' : '';
+                    return '<div class="ref-row">'
+                        + '<div class="ref-label"><b>' + row.label + '</b><span>state: ' + (row.key || '\u2014') + '</span>' + open + '</div>'
+                        + '<div class="ref-strip-col">' + stripHtml(row.key) + stripHex(row.key) + '</div>'
+                        + '<div class="ref-band-col">' + bandHtml(row) + (row.band ? '<div class="ref-hex">' + (BAND_HEX[row.band[0]] || '') + '</div>' : '') + '</div>'
+                        + '</div>';
+                }).join('');
+        }).join('');
+        document.getElementById('refNav').innerHTML = GROUPS.map(function(g, gi) {
+            return '<a href="#g' + gi + '">' + g.title.replace('Paid \u2014 ', '') + '</a>';
+        }).join('');
+    })();
+    </script>
+</body>
+</html>

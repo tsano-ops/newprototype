@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Overview — предложение — PlanAfter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #E9EBEE; font-family: 'Inter', sans-serif; padding: 50px 40px 100px; color: #000; }
+        .ref-title { font: 600 32px/40px 'Source Serif 4', serif; margin-bottom: 6px; }
+        .ref-sub { font: 400 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-bottom: 36px; max-width: 720px; }
+        .col { width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+        .pad { background: rgba(255,255,255,0.75); border-radius: 30px; padding: 30px;
+            box-shadow: 0px 10px 30px #00000029; border: 1px solid #FFF; }
+        .h-title { font: 600 20px/24px 'Inter', sans-serif; }
+        .h-score { font: 600 26px/30px 'Source Serif 4', serif; }
+        .h-status { font: 600 13px/17px 'Inter', sans-serif; color: #FF9500; margin-right: 10px; }
+        .quiet { font: 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+        /* Glow Bar canon */
+        .gbar { position: relative; height: 4px; border-radius: 4px; background: rgba(0,0,0,0.08); }
+        .gfill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 4px;
+            box-shadow: inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px currentColor; }
+        /* Continue hero */
+        .cont { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 20px;
+            background: rgba(255,255,255,0.9); box-shadow: 0px 4px 12px #00000014; cursor: pointer;
+            transition: background 0.2s ease-out; }
+        .cont:hover { background: #FFF; }
+        .cont-ico { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.9);
+            box-shadow: 0px 4px 10px #00000014; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .cont-txt { flex: 1; font: 400 13px/18px 'Inter', sans-serif; }
+        .cont-txt b { font-weight: 600; display: block; font-size: 14px; }
+        /* pillar rows */
+        .pillar { padding: 16px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+        .pillar:last-child { border-bottom: none; }
+        .p-top { display: flex; justify-content: space-between; align-items: baseline; }
+        .p-name { font: 600 14px/19px 'Inter', sans-serif; }
+        .p-pct { font: 600 13px/17px 'Inter', sans-serif; }
+        .p-miss { font: 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 7px;
+            display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+        .p-act { font: 400 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; white-space: nowrap;
+            cursor: pointer; transition: opacity 0.2s ease-out; }
+        .pillar:hover .p-act { opacity: 1; font-weight: 600; }
+        .p-bar-wrap { margin-top: 9px; }
+    </style>
+</head>
+<body>
+    <div class="ref-title">Plan Overview — предложение v2 (честният модел)</div>
+    <div class="ref-sub">Без проценти от неизвестни съвкупности (не знаем колко актива/деца ИМА човекът). Мерим две честни неща: (1) <b>препоръчаните стъпки</b> — checklist, който НИЕ дефинираме (знаменателят е наш); (2) <b>голите факти</b> — какво е въведено. Плюс "Continue where you left off".</div>
+
+    <div class="col">
+        <div class="pad">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span class="h-title">Plan Overview</span>
+                <span><span class="h-status">Taking Shape</span><span class="h-score">12<span style="font:400 16px/20px Inter;color:rgba(0,0,0,0.5);"> of 35 steps</span></span></span>
+            </div>
+            <div class="p-bar-wrap" style="margin-top:16px;">
+                <div class="gbar"><div class="gfill" style="width:34%;background:#FF9500;color:#FF950080;"></div></div>
+            </div>
+            <div class="quiet" style="margin-top:12px;">12 of the 35 recommended steps are done — the bar measures OUR checklist, not your life. Every step makes it easier for the people you love.</div>
+            <div class="cont" style="margin-top:18px;" onclick="alert('demo: continue')">
+                <span class="cont-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+                <span class="cont-txt"><b>Continue where you left off</b>Letter to Emma — draft in Emotional Legacy, last edited yesterday</span>
+                <span style="font:400 13px/18px Inter;opacity:0.5;">Open &nbsp;→</span>
+            </div>
+        </div>
+
+        <div class="pad">
+            <div class="quiet" style="margin-bottom:4px;">The five pillars — what you’ve added, and the recommended next step</div>
+            <div class="pillar">
+                <div class="p-top"><span class="p-name">Assets &amp; Liabilities</span><span class="p-pct">4 of 8 steps</span></div>
+                <div class="p-bar-wrap"><div class="gbar"><div class="gfill" style="width:50%;background:#61C553;color:#61C55380;"></div></div></div>
+                <div class="p-miss"><span>5 assets · 2 liabilities · 12 documents · updated 2 days ago</span><span class="p-act">Next: add ownership documents →</span></div>
+            </div>
+            <div class="pillar">
+                <div class="p-top"><span class="p-name">Body &amp; Health</span><span class="p-pct">4 of 7 steps</span></div>
+                <div class="p-bar-wrap"><div class="gbar"><div class="gfill" style="width:57%;background:#61C553;color:#61C55380;"></div></div></div>
+                <div class="p-miss"><span>Allergies &amp; medications entered · emergency card ready</span><span class="p-act">Next: healthcare directive →</span></div>
+            </div>
+            <div class="pillar">
+                <div class="p-top"><span class="p-name">Emotional Legacy</span><span class="p-pct">3 of 8 steps</span></div>
+                <div class="p-bar-wrap"><div class="gbar"><div class="gfill" style="width:38%;background:#FF9500;color:#FF950080;"></div></div></div>
+                <div class="p-miss"><span>2 letters written · 1 in draft · ethical will not started</span><span class="p-act">Next: finish Emma’s letter →</span></div>
+            </div>
+            <div class="pillar">
+                <div class="p-top"><span class="p-name">Goals &amp; Aspirations</span><span class="p-pct">1 of 5 steps</span></div>
+                <div class="p-bar-wrap"><div class="gbar"><div class="gfill" style="width:20%;background:#FF9500;color:#FF950080;"></div></div></div>
+                <div class="p-miss"><span>3 goals listed · none have plans attached yet</span><span class="p-act">Next: attach a plan →</span></div>
+            </div>
+            <div class="pillar">
+                <div class="p-top"><span class="p-name">Will &amp; Legal Actions</span><span class="p-pct">0 of 7 steps</span></div>
+                <div class="p-bar-wrap"><div class="gbar"><div class="gfill" style="width:3%;background:#FF2C55;color:#FF2C5580;"></div></div></div>
+                <div class="p-miss"><span><b style="font-weight:600;color:#000;">Not started</b> — it anchors everything else</span><span class="p-act">Next: start your Will →</span></div>
+            </div>
+            <div class="quiet" style="margin-top:14px;">Steps are PlanAfter’s recommended baseline — not a measure of your life. Add what matters to you; skip what doesn’t.</div>
+        </div>
+    </div>
+</body>
+</html>

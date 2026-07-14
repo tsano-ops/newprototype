@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="bg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlanAfter — Цветова логика</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #ECEDF1; color: #000; padding: 60px 40px 120px; }
+  h1 { font: 600 28px/34px 'Inter', sans-serif; margin-bottom: 8px; }
+  .intro { font: 400 14px/22px 'Inter', sans-serif; opacity: 0.6; max-width: 640px; margin-bottom: 40px; }
+  h2 { font: 600 18px/24px 'Inter', sans-serif; margin: 44px 0 6px; }
+  .rule { font: 400 13px/20px 'Inter', sans-serif; opacity: 0.55; margin-bottom: 18px; max-width: 640px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .sw { width: 168px; background: rgba(255,255,255,0.6); border: 1px solid #FFF; border-radius: 20px; padding: 14px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+  .sw.big { width: 230px; }
+  .swatch { height: 64px; border-radius: 12px; margin-bottom: 10px; }
+  .sw-name { font: 600 13px/17px 'Inter', sans-serif; }
+  .sw-hex { font: 600 12px/16px 'SF Mono', Menlo, monospace; opacity: 0.55; margin: 2px 0 6px; }
+  .sw-use { font: 400 11px/15px 'Inter', sans-serif; opacity: 0.55; }
+  .pair { display: flex; gap: 14px; align-items: stretch; }
+  .ramp { display: flex; gap: 8px; background: rgba(255,255,255,0.6); border: 1px solid #FFF; border-radius: 20px; padding: 14px; margin-top: 10px; width: fit-content; }
+  .step { text-align: center; }
+  .chip { width: 74px; height: 46px; border-radius: 10px; }
+  .hex { font: 600 10px/14px 'SF Mono', Menlo, monospace; margin-top: 6px; opacity: 0.6; }
+  .lbl { font: 400 10px/13px 'Inter', sans-serif; opacity: 0.45; }
+  .ramp-title { font: 600 13px/17px 'Inter', sans-serif; margin-top: 22px; }
+  .flag { display: inline-block; font: 600 10px/14px 'Inter', sans-serif; color: #FF2C55; margin-left: 6px; }
+  .rec { outline: 3px solid #000; outline-offset: 2px; border-radius: 10px; }
+</style></head><body>
+
+<h1>Цветовата логика на PlanAfter</h1>
+<p class="intro">Всички цветове по-долу са ВЕЧЕ дефинираните в дизайн системата — нищо не е променяно.
+Правилото на четене: <b>статусът е свещен</b> (зелено/оранжево/червено значат само състояние);
+<b>планът носи своя дефиниран цвят</b>, а Premium = същият цвят в по-тъмен нюанс;
+<b>отношенията</b> (кой покрива кого) имат свои цветове. Рампите показват всички нюанс варианти — избери стъпката за Premium.</p>
+
+<h2>1 · Статуси — свещени, само за състояние</h2>
+<p class="rule">Никога за идентичност на план или категория. Ако нещо е зелено — то е наред; оранжево — иска внимание; червено — провалено или деструктивно.</p>
+<div class="grid"><div class="sw"><div class="swatch" style="background:#61C553;"></div><div class="sw-name">OK / Active / Paid</div><div class="sw-hex">#61C553</div><div class="sw-use">Glow bars, life dots, Paid, Verified текст, силна парола</div></div><div class="sw"><div class="swatch" style="background:#FF9500;"></div><div class="sw-name">Внимание / Pending</div><div class="sw-hex">#FF9500</div><div class="sw-use">Pending, Archived, Ends soon, средна парола, grace приближава</div></div><div class="sw"><div class="swatch" style="background:#FF2C55;"></div><div class="sw-name">Провал / Деструктивно</div><div class="sw-hex">#FF2C55</div><div class="sw-use">Payment failed, грешки в полета, слаба парола, alert ленти</div></div><div class="sw"><div class="swatch" style="background:#FF0000;"></div><div class="sw-name">Верификация — червено</div><div class="sw-hex">#FF0000</div><div class="sw-use">Unverified badge + required звездичка (различно от #FF2C55!)</div></div><div class="sw"><div class="swatch" style="background:#34C759;"></div><div class="sw-name">Верификация — зелено</div><div class="sw-hex">#34C759</div><div class="sw-use">Verified check иконата в хедъра (различно от #61C553!)</div></div></div>
+
+<h2>2 · Отношения — кой покрива кого</h2>
+<p class="rule">Цветът казва че планът/мястото ти идва от друг: спонсор, подарък.</p>
+<div class="grid"><div class="sw big"><div class="swatch" style="background:#007AFF;"></div><div class="sw-name">Covered / Sponsored — Essential</div><div class="sw-hex">#007AFF</div><div class="sw-use">Синята лента: sponsored Individual/Family Essential; „covered by Allianz“; Sponsored статус текст</div></div><div class="sw big"><div class="swatch" style="background:#0062CC;"></div><div class="sw-name">Covered / Sponsored — Premium (−20%)</div><div class="sw-hex">#0062CC</div><div class="sw-use">Sponsored Individual/Family Premium — СЪЩАТА логика като плановете: Premium = по-тъмен нюанс на синьото. Обхватът (Individual/Family, seats) се казва в текста</div></div><div class="sw big"><div class="swatch" style="background:#826B96;"></div><div class="sw-name">Gifted — Essential</div><div class="sw-hex">#826B96</div><div class="sw-use">Подарен план: лентата/pad-ът на Robert. ⚠ същият hex е и Goals категорията</div></div><div class="sw big"><div class="swatch" style="background:#685678;"></div><div class="sw-name">Gifted — Premium (−20%)</div><div class="sw-hex">#685678</div><div class="sw-use">Подарен Premium план — по-тъмният лилав нюанс (резервиран, още не се ползва в прототипа)</div></div></div>
+<p class="rule">ПРАВИЛО: covered/gifted ЗАМЕСТВАТ hue-то на плана (синьо/лилаво казва „идва от друг"), а Premium нюансът важи и тук — −20% от базовия цвят.</p>
+
+<h2>3 · Планове — дефинираните цветове + нюанс за Premium</h2>
+<p class="rule"><b>ФИНАЛНО (потвърдено):</b> Essential = дефинираните XD цветове; Premium = същият цвят на −20%:
+Individual <b>#61C553 → #4E9E42</b> · Family <b>#FF9500 → #CC7700</b>. Плановите СТРИПОВЕ (300×79) носят XD третирането: цвят на 85% + inset 0 2px 0 #FFFFFF47 + 0 3px 6px #00000029.</p>
+<div class="ramp-title">Individual — базата е Individual Essential #61C553</div>
+<div class="ramp"><div class="step"><div class="chip" style="background:#81D175;"></div><div class="hex">#81D175</div><div class="lbl">+20%</div></div><div class="step"><div class="chip" style="background:#71CB64;"></div><div class="hex">#71CB64</div><div class="lbl">+10%</div></div><div class="step"><div class="chip" style="background:#61C553;"></div><div class="hex">#61C553</div><div class="lbl">база</div></div><div class="step"><div class="chip" style="background:#57B14B;"></div><div class="hex">#57B14B</div><div class="lbl">−10%</div></div><div class="step"><div class="chip rec" style="background:#4E9E42;"></div><div class="hex">#4E9E42</div><div class="lbl">−20%</div></div><div class="step"><div class="chip" style="background:#448A3A;"></div><div class="hex">#448A3A</div><div class="lbl">−30%</div></div></div>
+<div class="ramp-title">Family — базата е Family Essential #FF9500</div>
+<div class="ramp"><div class="step"><div class="chip" style="background:#FFAA33;"></div><div class="hex">#FFAA33</div><div class="lbl">+20%</div></div><div class="step"><div class="chip" style="background:#FFA01A;"></div><div class="hex">#FFA01A</div><div class="lbl">+10%</div></div><div class="step"><div class="chip" style="background:#FF9500;"></div><div class="hex">#FF9500</div><div class="lbl">база</div></div><div class="step"><div class="chip" style="background:#E68600;"></div><div class="hex">#E68600</div><div class="lbl">−10%</div></div><div class="step"><div class="chip rec" style="background:#CC7700;"></div><div class="hex">#CC7700</div><div class="lbl">−20%</div></div><div class="step"><div class="chip" style="background:#B26800;"></div><div class="hex">#B26800</div><div class="lbl">−30%</div></div></div>
+<div class="ramp-title">Отношенията — за пълнота (нюансите ако някога трябват)</div>
+<div class="ramp"><div class="step"><div class="chip" style="background:#3395FF;"></div><div class="hex">#3395FF</div><div class="lbl">+20%</div></div><div class="step"><div class="chip" style="background:#1A87FF;"></div><div class="hex">#1A87FF</div><div class="lbl">+10%</div></div><div class="step"><div class="chip" style="background:#007AFF;"></div><div class="hex">#007AFF</div><div class="lbl">база</div></div><div class="step"><div class="chip" style="background:#006EE6;"></div><div class="hex">#006EE6</div><div class="lbl">−10%</div></div><div class="step"><div class="chip" style="background:#0062CC;"></div><div class="hex">#0062CC</div><div class="lbl">−20%</div></div><div class="step"><div class="chip" style="background:#0055B2;"></div><div class="hex">#0055B2</div><div class="lbl">−30%</div></div></div>
+<div class="ramp"><div class="step"><div class="chip" style="background:#9B89AB;"></div><div class="hex">#9B89AB</div><div class="lbl">+20%</div></div><div class="step"><div class="chip" style="background:#8E7AA0;"></div><div class="hex">#8E7AA0</div><div class="lbl">+10%</div></div><div class="step"><div class="chip" style="background:#826B96;"></div><div class="hex">#826B96</div><div class="lbl">база</div></div><div class="step"><div class="chip" style="background:#756087;"></div><div class="hex">#756087</div><div class="lbl">−10%</div></div><div class="step"><div class="chip" style="background:#685678;"></div><div class="hex">#685678</div><div class="lbl">−20%</div></div><div class="step"><div class="chip" style="background:#5B4B69;"></div><div class="hex">#5B4B69</div><div class="lbl">−30%</div></div></div>
+
+<h2>4 · Категориите на плана (дашборд) — недокоснати</h2>
+<p class="rule">Живеят само в progress контекста; не участват в плановата логика.</p>
+<div class="grid"><div class="sw"><div class="swatch" style="background:#BC8D53;"></div><div class="sw-name">Assets &amp; Liabilities</div><div class="sw-hex">#BC8D53</div><div class="sw-use">Категорийният bar + процент</div></div><div class="sw"><div class="swatch" style="background:#D75C5C;"></div><div class="sw-name">Emotional Legacy</div><div class="sw-hex">#D75C5C</div><div class="sw-use">Категорийният bar + процент</div></div><div class="sw"><div class="swatch" style="background:#3E8B70;"></div><div class="sw-name">Body &amp; Health</div><div class="sw-hex">#3E8B70</div><div class="sw-use">Категорийният bar + процент</div></div><div class="sw"><div class="swatch" style="background:#826B96;"></div><div class="sw-name">Goals &amp; Aspirations</div><div class="sw-hex">#826B96</div><div class="sw-use">Категорийният bar + процент ⚠ = Gifted</div></div><div class="sw"><div class="swatch" style="background:#B62818;"></div><div class="sw-name">Will &amp; Legal</div><div class="sw-hex">#B62818</div><div class="sw-use">Категорийният bar + процент; и деструктивните action думи</div></div></div>
+
+<h2>5 · Неутралните</h2>
+<div class="grid"><div class="sw"><div class="swatch" style="background:#000000;"></div><div class="sw-name">Текст / икони</div><div class="sw-hex">#000000</div><div class="sw-use">Всичко четимо; opacity 0.5 за labels, 0.4 за placeholders, 0.33 за икони</div></div><div class="sw"><div class="swatch" style="background:#4A4A4A;"></div><div class="sw-name">Toggle копчето</div><div class="sw-hex">#4A4A4A</div><div class="sw-use">Включено копче — тъмно сиво, никога черно</div></div><div class="sw"><div class="swatch" style="background:#020B66;"></div><div class="sw-name">AI / бранд тъмното</div><div class="sw-hex">#020B66</div><div class="sw-use">AI панелът; premium усещане на бранда</div></div><div class="sw"><div class="swatch" style="background:#FFFFFF;"></div><div class="sw-name">Стъклото</div><div class="sw-hex">#FFFFFF</div><div class="sw-use">0.33 glass / 0.45 карти / 0.5 band-ове; бели контури</div></div></div>
+
+<p class="rule" style="margin-top:40px;">Отворени решения: (1) стъпката за Premium нюанса — препоръка −20%;
+(2) двойките #FF0000/#FF2C55 и #34C759/#61C553 съществуват паралелно от XD — да ги обединим ли някой ден;
+(3) Gifted лилавото дели hex с Goals категорията — различен контекст, но е отбелязано.</p>
+</body></html>

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanAfter — Sign Up</title>
+<link rel="stylesheet" href="_onboarding.css">
+<style>
+/* ════════ Sign Up screen 2 — XD canonical layout ════════ */
+.onb-page-signup { min-height: max(100vh, 1110px); position: relative; }  /* tall enough to scroll to Continue/footer (card ends ~1093) */
+
+/* ════════ FORM WRAP — anchors the 600×836 frame at XD top:100 left:660 ════════ */
+.signup-wrap {
+    position: absolute;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 956px;                 /* +120 for the social-first row + divider */
+    z-index: 5;
+}
+
+/* ════════ CARD PAD — canonical (rgba 0.33 + blur 10 + inset 1px white + shadow 0/10/30 #00000029 + radius 30) ════════ */
+.signup-card {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.33);
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029, inset 0 0 0 1px #FFFFFF;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 1;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* ════════ GRADIENT PAD — EXACT XD spec (Violetka 2026-05-29) ════════
+   top:100 left:660 width:600 height:418 (= 50% of 836 card),
+   transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%),
+   border-radius 30 30 0 0, opacity 1.
+   Sibling of card pad (not child) — sits on top, separate XD layer. */
+.signup-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 600px;
+    height: 418px;
+    background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+    border-radius: 30px 30px 0px 0px;
+    opacity: 1;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ════════ SOCIAL SIGN-UP (Variant A — glass circles, mono→color on hover/tap) ════════
+   Reuses the Contact-Info social-icon crossfade + the glass-circle-solidifies pattern.
+   Row of 3 circles under the title, then an "or sign up with email" divider. */
+.signup-social {
+    position: absolute;
+    top: 724px;                        /* below the form, above terms (after checkbox + divider) */
+    left: 100px;
+    width: 400px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    z-index: 2;
+}
+.ss-btn {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(255,255,255,0.33);
+    border: 1px solid rgba(255,255,255,0.33);
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; cursor: pointer;
+    transition: background 0.3s ease-out, border-color 0.3s ease-out;
+}
+.ss-btn:hover, .ss-btn.touching { background: #FFFFFF; border-color: #FFFFFF; }
+.ss-logo { position: relative; display: inline-flex; width: 26px; height: 26px; }
+.ss-logo svg { width: 26px; height: 26px; display: block; transition: opacity 0.2s ease-out; }
+.ss-logo .ss-mono  { opacity: 1; }
+.ss-logo .ss-color { position: absolute; inset: 0; opacity: 0; }
+.ss-btn:hover .ss-mono,  .ss-btn.touching .ss-mono  { opacity: 0; }
+.ss-btn:hover .ss-color, .ss-btn.touching .ss-color { opacity: 1; }
+
+/* "or sign up with" divider (above the social circles, below the form) */
+.signup-divider {
+    position: absolute;
+    top: 700px;                        /* after checkbox (636), before social circles (724) */
+    left: 100px;
+    width: 400px;
+    display: flex; align-items: center; gap: 14px;
+    z-index: 2;
+}
+.signup-divider::before, .signup-divider::after {
+    content: ''; flex: 1; height: 1px; background: rgba(0,0,0,0.14);
+}
+.signup-divider span {
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: 0.5; white-space: nowrap;
+}
+
+/* ════════ TITLE — EXACT XD spec (Violetka 2026-05-29) ════════
+   "Let's get started by creating your secure PlanAfter account"
+   page-abs: top:150 left:690 width:540 height:58 → card-rel top:50 left:30.
+   text-align: center, Inter 600 24/29, color #000, opacity 1.
+   Note: XD line-height 29 with height 58 → 2 lines exactly. */
+.signup-title {
+    position: absolute;
+    top: 50px;
+    left: 30px;
+    width: 540px;
+    height: 58px;
+    text-align: center;
+    font: normal normal 600 24px/29px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 1;
+    margin: 0;
+    z-index: 2;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   ALL EXACT XD COORDS from Violetka 2026-05-29 — pixel-perfect screen 2
+   page-abs → card-rel (card at top:100 left:660 → subtract 100/660)
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ════════ 3 INPUT FIELDS ════════ */
+.form-input[data-field="email"],
+.form-input[data-field="password"],
+.form-input[data-field="retype"] {
+    position: absolute;
+    left: 100px;                       /* page-abs 760 */
+    width: 400px;
+    margin-bottom: 0;
+    z-index: 2;                        /* above the white gradient overlay (z1) — else top labels wash out */
+}
+.form-input[data-field="email"]    { top: 138px; }   /* XD original */
+.form-input[data-field="password"] { top: 238px; }
+.form-input[data-field="retype"]   { top: 527px; }
+
+/* ════════ PASSWORD STRENGTH CARD — Canonical SMALL pad ════════
+   top:446 left:760 400×96. XD's "#FFFFFF opacity 1" is wrong — actual visual
+   matches canonical small pad: rgba(0.33) + 1px solid #FFFFFF + radius 20
+   + box-shadow 0px 10px 20px #00000014 + backdrop-filter blur(10px). */
+.password-strength-card {
+    position: absolute;
+    top: 346px;                        /* XD original */
+    left: 100px;                       /* page-abs 760 */
+    width: 400px;
+    height: 96px;
+    background: rgba(255,255,255,0.33);
+    border: none;                      /* rendered as inset shadow → no layout shift */
+    border-radius: 20px;
+    box-shadow: 0px 10px 20px #00000014, inset 0 0 0 1px #FFFFFF;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 1;
+    z-index: 2;
+}
+
+/* "Password Strenght" title — top:466 left:780 → card-rel/inner top:20 left:20 */
+.password-strength-card .ps-title {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: auto;
+    height: 17px;
+    white-space: nowrap;
+    text-align: left;
+    font: normal normal normal 14px/17px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 1;
+}
+
+/* Strength bar background — EXACT XD spec:
+   top:493 left:780 360×4, bg #FFFFFF, radius 2 */
+.password-strength-card .ps-bar {
+    position: absolute;
+    top: 47px;                         /* page 493 - strength-card top 446 = 47 */
+    left: 20px;                        /* inner left 20 */
+    width: 360px;
+    height: 4px;
+    background: #FFFFFF;
+    border-radius: 2px;
+    opacity: 1;
+}
+/* Fill — EXACT XD spec:
+   Same top:493 left:780 4 tall. Width per state.
+   Very Weak: 120 wide #FF2C55, radius 4 (NOT 2 — XD spec)
+   box-shadow: inset 0px 1px 0px #FFFFFF47 (= rgba(255,255,255,0.28))
+             + 0px 0px 6px #FF2C5580 (= rgba(255,44,85,0.5)) */
+.password-strength-card .ps-bar-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    border-radius: 4px;
+    transition: width 0.3s ease-out, background 0.3s ease-out, box-shadow 0.3s ease-out;
+}
+/* Glow Bar — XD-LOCKED across 3 states (Violetka 2026-05-29 confirmed):
+   inset 0px 1px 0px #FFFFFF47 (= rgba(255,255,255,0.28)) — subtle top highlight
+   0px 0px 6px [color]80 (= color at 50% opacity) — outer glow
+   border-radius 4px (different from background bar 2px) */
+.password-strength-card.weak .ps-bar-fill {
+    width: 120px;                      /* Very Weak — 1/3 of 360 */
+    background: #FF2C55;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28),
+                0px 0px 6px rgba(255,44,85,0.5);
+}
+.password-strength-card.medium .ps-bar-fill {
+    width: 240px;                      /* Medium — 2/3 of 360 */
+    background: #FF9500;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28),
+                0px 0px 6px rgba(255,149,0,0.5);
+}
+.password-strength-card.strong .ps-bar-fill {
+    width: 360px;                      /* Strong — full 360 */
+    background: #61C553;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28),
+                0px 0px 6px rgba(97,197,83,0.5);
+}
+
+/* "Empty" status — top:507 left:780 36×15 Inter 12/15 op 0.5 */
+.password-strength-card .ps-status {
+    position: absolute;
+    top: 61px;                         /* page 507 - 446 = 61 */
+    left: 20px;
+    width: auto;
+    height: 15px;
+    text-align: left;
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 0.5;
+}
+
+/* ════════ PASSWORD HELPER TEXT — multi-line below strength card.
+   top:552 left:780 360×45 Inter 12/15 #000 op 0.5 */
+.password-helper-text {
+    position: absolute;
+    top: 452px;                        /* XD original */
+    left: 120px;                       /* page-abs 780 */
+    width: 360px;
+    text-align: left;
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 0.5;
+    margin: 0;
+    z-index: 2;
+    transition: color 0.2s ease-out, opacity 0.2s ease-out;
+}
+/* Password not accepted → requirements text turns red */
+.password-helper-text.invalid {
+    color: #FF2C55;
+    opacity: 1;
+}
+
+/* ════════ MARKETING CHECKBOX ════════
+   Checkbox: top:736 left:780 20×20 border 1px solid #000 radius 4
+   Label: top:737 left:820 320×17 Inter 14/17 #000 op 1 */
+.signup-checkbox {
+    position: absolute;
+    top: 636px;                        /* XD original */
+    left: 120px;                       /* page-abs 780 */
+    width: 400px;
+    z-index: 2;
+}
+.signup-checkbox .onb-checkbox-row {
+    margin: 0;
+    align-items: center;
+    gap: 20px;                         /* checkbox 20 + 20 gap = label at left:820 */
+}
+.signup-checkbox .onb-checkbox {
+    box-sizing: border-box;            /* exact 20×20 incl. 1px border (XD) */
+    width: 20px;
+    height: 20px;
+    border: 1px solid #000000;         /* XD: 1px solid, not 1.5 */
+    border-radius: 4px;
+    background: #FFFFFF;               /* XD off-state: white box */
+    margin-top: 0;
+    flex-shrink: 0;
+}
+/* Checked — XD: box stays white/black-border, 12×12 BLACK inner square
+   (radius 3, 4px inset → 3px from padding-box edge). NOT the green checkmark. */
+.signup-checkbox .onb-checkbox.checked {
+    background: #FFFFFF;
+    border-color: #000000;
+}
+.signup-checkbox .onb-checkbox.checked::after {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 12px; height: 12px;
+    background: #000000;
+    border: none;
+    border-radius: 3px;
+    transform: none;
+}
+.signup-checkbox .onb-checkbox-label {
+    font: normal normal normal 14px/17px 'Inter', sans-serif;
+    color: #000000;
+    opacity: 1;
+    letter-spacing: 0;
+}
+
+/* ════════ TERMS PARAGRAPH ════════
+   top:786 left:780 360×30 center #000 op 0.5 */
+.signup-terms {
+    position: absolute;
+    top: 806px;                        /* +120 (social-first) */
+    left: 120px;                       /* page-abs 780 */
+    width: 360px;
+    text-align: center;
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 0.5;
+    margin: 0;
+    z-index: 2;
+}
+.signup-terms a {
+    color: #000;
+    font-weight: 600;
+    text-decoration: none;
+}
+.signup-terms a:hover { text-decoration: underline; }
+
+/* ════════ Btn Back — canonical 30+30 (bottom + left) per memory ════════ */
+.signup-wrap .btn-back {
+    bottom: 30px;
+    left: 30px;
+}
+
+/* ════════ Continue button — canonical .onb-arrow-btn at XD position.
+   page-abs top:846 left:1073 → card-rel top:746 left:413.
+   Width 157 auto-calculated by JS (label "Continue" + 90 = ~157).
+   Override .onb-arrow-btn default margin-top:30 + margin-left:auto. */
+.signup-continue-btn {
+    position: absolute;
+    top: 866px;                        /* +120 (social-first) */
+    left: 413px;
+    margin: 0 !important;              /* kill .onb-arrow-btn flow margins */
+    z-index: 2;
+}
+
+/* ════════ FOOTER LINK — page-abs top:956 left:852 width:216 height:17 ════════
+   "Already have an account? Log in!" — center, Inter 14/17 #000 op 1 */
+.signup-footer-link {
+    position: absolute;
+    top: 1076px;                       /* 20px below new card bottom (1056) */
+    left: 50%;                         /* robustly centered on the page (= card center) */
+    transform: translateX(-50%);
+    width: auto;                       /* size to content so it never wraps */
+    white-space: nowrap;               /* ALWAYS one line */
+    height: 17px;
+    text-align: center;
+    font: normal normal normal 14px/17px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 1;
+    z-index: 5;
+}
+.signup-footer-link a {
+    color: #000;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 6px;
+}
+.signup-footer-link a:hover { text-decoration: underline; }
+
+/* ════════ MOBILE ≤767 — reflow to a full-width stacked card (same logic as approved screens:
+   card fills the screen with 20px side margins, content stacks vertically, fonts stay 1:1,
+   full-screen cloud bg already handles the backdrop). Desktop (absolute XD layout) untouched. ════════ */
+@media (max-width: 767px) {
+    .signup-wrap {
+        position: relative;
+        top: 0; left: 0; transform: none;          /* reset desktop top:100 (else relative offset adds 100) */
+        width: calc(100% - 40px);
+        max-width: 600px;
+        height: auto;
+        margin: 100px auto 40px;         /* 20px below logo pill (bottom 80) */
+        padding: 50px 0 110px;           /* padding-top 50 = card→title (desktop); stops margin-collapse */
+    }
+    .signup-card { inset: 0; }
+    .signup-gradient { width: 100%; height: 45%; }
+
+    /* content → vertical flow; title 50 via wrap padding-top. Social sits after checkbox (DOM order). */
+    .signup-title   { position: relative; z-index: 2; left: auto; top: auto; width: auto; height: auto; margin: 0 20px 0; }
+    .signup-divider { position: relative; z-index: 2; left: auto; top: auto; width: auto; margin: 24px 20px 0; }
+    .signup-social  { position: relative; z-index: 2; left: auto; top: auto; width: auto; margin: 16px 20px 0; }
+
+    .form-input[data-field="email"],
+    .form-input[data-field="password"],
+    .form-input[data-field="retype"] {
+        position: relative; z-index: 2; left: auto; top: auto; width: auto; margin: 28px 20px 0;
+    }
+    .password-strength-card {
+        position: relative; z-index: 2; left: auto; top: auto; width: auto; margin: 16px 20px 0;
+    }
+    .password-strength-card .ps-bar { left: 20px; right: 20px; width: auto; }
+    .password-strength-card.weak   .ps-bar-fill { width: 33%; }
+    .password-strength-card.medium .ps-bar-fill { width: 66%; }
+    .password-strength-card.strong .ps-bar-fill { width: 100%; }
+    .password-helper-text { position: relative; z-index: 2; left: auto; top: auto; width: auto; margin: 12px 20px 0; }
+    .signup-checkbox { position: relative; z-index: 2; left: auto; top: auto; width: auto; margin: 24px 20px 0; }
+    .signup-terms    { position: relative; z-index: 2; left: auto; top: auto; width: auto; margin: 20px 20px 0; }
+
+    /* buttons → anchored to the card bottom */
+    .signup-wrap .btn-back { position: absolute; bottom: 30px; left: 20px; }
+    .signup-continue-btn   { position: absolute; top: auto; bottom: 30px; left: auto; right: 20px; }
+
+    /* footer below the card */
+    .signup-footer-link { position: static; left: auto; top: auto; transform: none; margin: 20px auto 30px; }
+}
+</style>
+</head>
+<body>
+
+<div class="onb-page onb-page-signup">
+    <!-- Cloud background (canonical onboarding asset) -->
+    <div class="onb-bg-clouds"></div>
+
+    <!-- Logo pill — canonical (same component as onboarding.html, with 2 states) -->
+    <div class="logo-pill" onclick="window.location.href='onboarding.html'">
+        <svg class="logo-outline" xmlns="http://www.w3.org/2000/svg" width="215" height="60" viewBox="0 0 215 60"><defs><linearGradient id="logo-grad-su" x1="0.463" x2="0.537" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff"/><stop offset="0.184" stop-color="#fff" stop-opacity="0"/><stop offset="0.825" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,28.817,28.817,0,0,0,30,59H185A29.008,29.008,0,0,0,196.288,3.279,28.817,28.817,0,0,0,185,1H30m0-1H185a30,30,0,0,1,0,60H30A30,30,0,0,1,30,0Z" fill="url(#logo-grad-su)"/></svg>
+        <svg class="logo-text-svg" xmlns="http://www.w3.org/2000/svg" width="155" height="20" viewBox="0 0 155 20"><path d="M-556.741-472.732a8.936,8.936,0,0,1-1.918-2.587l1.134-1.564a7.587,7.587,0,0,0,1.905,1.648,5.108,5.108,0,0,0,2.581.65,3.914,3.914,0,0,0,2.255-.674,4.737,4.737,0,0,0,1.616-1.925,6.788,6.788,0,0,0,.6-2.936,6.44,6.44,0,0,0-.543-2.744,4.5,4.5,0,0,0-1.5-1.817,3.829,3.829,0,0,0-2.2-.65,3.7,3.7,0,0,0-2.316.866,10.8,10.8,0,0,0-2.171,2.443c-.482.71-.989,1.5-1.5,2.347l-1.061,1.769a36.988,36.988,0,0,1-2.2,3.321,10.694,10.694,0,0,1-2.762,2.635,6.147,6.147,0,0,1-3.389.951,5.7,5.7,0,0,1-3.57-1.191,7.644,7.644,0,0,1-2.4-3.309,13.046,13.046,0,0,1-.844-4.886,12.674,12.674,0,0,1,.82-4.8,7.33,7.33,0,0,1,2.316-3.177,5.46,5.46,0,0,1,3.389-1.143,5.918,5.918,0,0,1,4.052,1.769,8.942,8.942,0,0,1,1.918,2.7l-1.085,1.5a8.009,8.009,0,0,0-1.978-1.733,5.107,5.107,0,0,0-2.581-.65,3.947,3.947,0,0,0-2.231.674,4.6,4.6,0,0,0-1.628,1.925,6.793,6.793,0,0,0-.6,2.936,6.476,6.476,0,0,0,.543,2.744,4.4,4.4,0,0,0,1.5,1.817,3.775,3.775,0,0,0,2.195.65,3.585,3.585,0,0,0,2.34-.891,12.358,12.358,0,0,0,2.171-2.443c.495-.71,1-1.516,1.508-2.359l1-1.661.109-.181c.711-1.155,1.435-2.226,2.147-3.189a10.615,10.615,0,0,1,2.762-2.66,6.081,6.081,0,0,1,3.377-.951,5.629,5.629,0,0,1,3.546,1.191,7.8,7.8,0,0,1,2.376,3.309v.012a13.04,13.04,0,0,1,.844,4.885,12.846,12.846,0,0,1-.82,4.826,7.241,7.241,0,0,1-2.292,3.177A5.457,5.457,0,0,1-552.677-471,5.94,5.94,0,0,1-556.741-472.732Zm45.4.289a3.1,3.1,0,0,1-1.013-2.491,3.389,3.389,0,0,1,.422-1.709,3.806,3.806,0,0,1,1.435-1.348,10.567,10.567,0,0,1,2.714-1.035c.482-.132.965-.265,1.423-.385s.941-.241,1.4-.373a1.253,1.253,0,0,0,.2-.048v-.83a4.709,4.709,0,0,0-.277-1.781,1.624,1.624,0,0,0-.82-.915,3.245,3.245,0,0,0-1.411-.265,6.476,6.476,0,0,0-1.194.108.354.354,0,0,0-.1.024l-.181,1.36a2.243,2.243,0,0,1-.543,1.492,1.538,1.538,0,0,1-1.134.457,1.534,1.534,0,0,1-1.073-.349,1.688,1.688,0,0,1-.507-.89,3.818,3.818,0,0,1,1.773-2.635,7.053,7.053,0,0,1,3.883-.963,6.428,6.428,0,0,1,2.605.457,3.307,3.307,0,0,1,1.616,1.468,5.4,5.4,0,0,1,.555,2.647v5.716a1.42,1.42,0,0,0,.229.9.826.826,0,0,0,.675.289,1.308,1.308,0,0,0,.531-.108h-.012a1.641,1.641,0,0,0,.446-.253l.458.927a3.172,3.172,0,0,1-1.085.987,3.117,3.117,0,0,1-1.568.373,2.736,2.736,0,0,1-1.99-.71,2.858,2.858,0,0,1-.76-1.588h-.3a14.025,14.025,0,0,1-1,1.167,3.867,3.867,0,0,1-1.194.855,3.911,3.911,0,0,1-1.688.325A3.7,3.7,0,0,1-511.345-472.444Zm6.054-6.077c-.579.18-1.146.361-1.713.53a4.106,4.106,0,0,0-1.363.626,2.07,2.07,0,0,0-.687.818,2.4,2.4,0,0,0-.193.987,1.794,1.794,0,0,0,.555,1.408,2.131,2.131,0,0,0,1.483.505,2.481,2.481,0,0,0,.977-.192,5.965,5.965,0,0,0,.977-.554c.157-.108.326-.229.494-.361v-3.935C-504.941-478.629-505.11-478.581-505.291-478.521Zm63.51,6.113a5.444,5.444,0,0,1-2.255-2.262,7.428,7.428,0,0,1-.784-3.526,7.612,7.612,0,0,1,.808-3.6,5.853,5.853,0,0,1,2.255-2.395,6.38,6.38,0,0,1,3.28-.854,6.063,6.063,0,0,1,2.882.65,4.589,4.589,0,0,1,1.893,1.817,5.5,5.5,0,0,1,.676,2.768,7.619,7.619,0,0,1-.048.939c-.036.277-.085.529-.133.758h-8.261a5.76,5.76,0,0,0,.507,2.214,3.776,3.776,0,0,0,1.447,1.637,3.9,3.9,0,0,0,2.1.554,4.521,4.521,0,0,0,2.1-.433v-.024a5.129,5.129,0,0,0,1.483-1.179l.929.746a7.577,7.577,0,0,1-1.278,1.552,5.064,5.064,0,0,1-1.737,1.059,6.84,6.84,0,0,1-2.4.373A7.172,7.172,0,0,1-441.781-472.408Zm1.761-10.71a3.521,3.521,0,0,0-1.073,1.625,7.419,7.419,0,0,0-.374,2.106h4.571a1.178,1.178,0,0,0,.687-.553,2.173,2.173,0,0,0,.169-.915,3.535,3.535,0,0,0-.3-1.516,2.209,2.209,0,0,0-.844-.939,2.5,2.5,0,0,0-1.315-.325A2.468,2.468,0,0,0-440.02-483.118ZM-451.948-472.5a3.444,3.444,0,0,1-.965-2.708c0-.361,0-.722.012-1.059s.012-.722.012-1.131v-5.56h-5.005v5.463c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853v.289l2.267.2v1.36h-7.429v-1.36l1.869-.181v-.3c.012-.614.012-1.24.012-1.853v-7.28h-1.966v-1.42l2.062-.265a11.2,11.2,0,0,1,.386-2.106,6.316,6.316,0,0,1,.736-1.625,6.421,6.421,0,0,1,1.049-1.227,4.628,4.628,0,0,1,1.737-1.071,6.311,6.311,0,0,1,2.074-.349,4.276,4.276,0,0,1,1.954.4,1.978,1.978,0,0,1,1.049,1.251,1.513,1.513,0,0,1-.446,1.047,1.711,1.711,0,0,1-1.23.421,1.959,1.959,0,0,1-1.158-.337,4.832,4.832,0,0,1-1-.951l-.675-.782a1.678,1.678,0,0,0-.386.457,4.4,4.4,0,0,0-.482.915,5.435,5.435,0,0,0-.314,1.167,9.512,9.512,0,0,0-.145,1.564v1.24h5.5l1.013-3.634h1.906l-.217,3.634h3.28v1.673h-3.22v7.521a1.984,1.984,0,0,0,.4,1.372,1.483,1.483,0,0,0,1.122.421,2.527,2.527,0,0,0,.808-.132l.012-.012a3.86,3.86,0,0,0,.712-.337l.591,1.059a2.683,2.683,0,0,1-.736.674,4.491,4.491,0,0,1-1.134.517,5.08,5.08,0,0,1-1.483.2A3.8,3.8,0,0,1-451.948-472.5Zm20.961.578v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.966-.132v-1.24l4-1.42.772.132.289,3.43.181.024v.072h.133a7.863,7.863,0,0,1,.941-2.046,4.465,4.465,0,0,1,1.23-1.276,2.685,2.685,0,0,1,1.5-.433,2.192,2.192,0,0,1,1.387.433l-.024.024a2.035,2.035,0,0,1,.736,1.107,2.545,2.545,0,0,1-.531,1.468,1.594,1.594,0,0,1-1.327.59,2.117,2.117,0,0,1-1.049-.253,3.155,3.155,0,0,1-.808-.7l-.072-.072a5.541,5.541,0,0,0-1.158,1.035,7.7,7.7,0,0,0-.965,1.564v4.164c0,.674.012,1.324.012,1.961v.168l2.364.193v1.36Zm-58.746,0v-1.36l1.7-.168v-.193c0-.638.012-1.288.012-1.949s.012-1.276.012-1.865v-2.575a3.207,3.207,0,0,0-.482-2,1.838,1.838,0,0,0-1.508-.578,3.868,3.868,0,0,0-1.194.192,5.618,5.618,0,0,0-1.23.566,7.873,7.873,0,0,0-.7.469v3.923c0,.566,0,1.179.012,1.853s.012,1.324.012,1.961v.2l1.628.156v1.36h-6.73v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.93-.132v-1.24l3.944-1.42.772.132.314,2.419h.229a7.924,7.924,0,0,1,1.254-1.408,5.622,5.622,0,0,1,1.5-.951,4.419,4.419,0,0,1,1.761-.349,3.492,3.492,0,0,1,2.8,1.119,5.05,5.05,0,0,1,.965,3.357v3.069c0,.578.012,1.2.012,1.865s.012,1.312.012,1.949l.012.024v.193l1.749.168v1.36Zm17.4-.024v-1.492l2.376-.132-1.182-3.526h-6.006l-1.158,3.49,2.279.169v1.492h-6.018v-1.492l2.05-.156,5.439-15.523h2.738l5.524,15.572,1.93.108v1.492Zm.675-6.667-2.653-7.954-.531,2.551-1.8,5.4Zm-65.6,6.667v-1.492l2.316-.132V-487.4l-2.316-.144v-1.492h7.357a12.046,12.046,0,0,1,4.161.614h.024a5.14,5.14,0,0,1,2.436,1.769,4.716,4.716,0,0,1,.8,2.744,5.065,5.065,0,0,1-.784,2.756,5.243,5.243,0,0,1-2.5,1.925,11.911,11.911,0,0,1-4.318.686v-1.468a5.538,5.538,0,0,0,2.3-.457,2.8,2.8,0,0,0,1.351-1.336,4.711,4.711,0,0,0,.422-2.058,3.6,3.6,0,0,0-.977-2.744,4.49,4.49,0,0,0-3.148-.914h-1.266c-.012.361-.012.722-.012,1.083-.012.878-.012,1.745-.012,2.623v6.751c0,.818.012,1.661.012,2.515.012.325.012.638.012.963l2.6.144v1.492Zm16.209-.012v-1.36l1.869-.168v-.313c.012-.614.012-1.24.012-1.853V-488.22l-2.014-.385v-1.155l4.487-.951.8.132-.048,3.393v9.7c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853l.012-.012v.325l1.882.168v1.36Z" transform="translate(575 491)" fill="#000"/></svg>
+    </div>
+
+    <!-- FORM WRAP — anchors the 600×836 frame at XD top:100.
+         Inside: card pad (canonical) → gradient pad (XD layer) → text/form content (XD coords). -->
+    <div class="signup-wrap">
+        <!-- Layer 1: Card pad -->
+        <div class="signup-card"></div>
+
+        <!-- Layer 2: Gradient pad (top half, 418 tall per XD) -->
+        <div class="signup-gradient"></div>
+
+        <!-- Layer 3: Title (page-abs top:150 left:690 540×58 center, Inter 600 24/29) -->
+        <h1 class="signup-title">Let's get started by creating your secure PlanAfter account</h1>
+
+        <!-- ════════ 3 INPUT FIELDS — canonical .form-input (alias for .ee-input-row) ════════
+             Structure (per platform canon):
+                 .form-input            ← row (column flex, gap 4)
+                     .form-input-wrap   ← 60-tall hit zone with 20 padding, border-bottom
+                         input.form-input-value   ← bold Inter 600 16/20, placeholder reads same
+                     .form-input-label  ← helper text BELOW wrap (4 gap), Inter 12/15 op 0.5
+                         span.req       ← red 600 asterisk
+                     .form-input-error  ← red error msg (hidden by default) -->
+
+        <!-- E-MAIL -->
+        <div class="form-input" data-field="email">
+            <div class="form-input-wrap">
+                <span class="form-input-static">E-mail<span class="req">*</span></span>
+                <input class="form-input-value" type="email">
+            </div>
+            <div class="form-input-label">Enter Valid E-mail Address</div>
+            <div class="form-input-error">Please enter a valid email address</div>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="form-input" data-field="password">
+            <div class="form-input-wrap">
+                <span class="form-input-static">Password<span class="req">*</span></span>
+                <input class="form-input-value" type="password">
+                <button type="button" class="pw-toggle" aria-label="Show password" onclick="togglePw(this)">
+                    <svg class="pw-icon-slash" xmlns="http://www.w3.org/2000/svg" width="21.5" height="20.121" viewBox="0 0 21.5 20.121"><path d="M3.967,8.223A10.5,10.5,0,0,0,1.934,12a10.421,10.421,0,0,0,12.845,7.1M6.2,6.228A10.335,10.335,0,0,1,11.934,4.5a10.447,10.447,0,0,1,10,7.5,10.516,10.516,0,0,1-4.265,5.774M6.2,6.228,2.993,3M6.2,6.228l3.626,3.65m7.843,7.894L20.876,21m-3.207-3.228-3.626-3.65m0,0a3.014,3.014,0,0,0,0-4.243,2.967,2.967,0,0,0-4.215,0m4.214,4.242L9.828,9.88" transform="translate(-1.184 -1.939)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                    <svg class="pw-icon-eye" xmlns="http://www.w3.org/2000/svg" width="21.505" height="16.499" viewBox="0 0 21.505 16.499"><path d="M4780.484-520.5a10.391,10.391,0,0,1-6.19-2.025,10.45,10.45,0,0,1-3.757-5.153.99.99,0,0,1,0-.64,10.447,10.447,0,0,1,3.756-5.156,10.391,10.391,0,0,1,6.192-2.027,10.388,10.388,0,0,1,6.189,2.025,10.449,10.449,0,0,1,3.757,5.153.983.983,0,0,1,0,.64,10.44,10.44,0,0,1-3.755,5.156A10.388,10.388,0,0,1,4780.484-520.5Zm0-10.5a3,3,0,0,0-3,3,3,3,0,0,0,3,3,3,3,0,0,0,2.995-3A3,3,0,0,0,4780.484-531Z" transform="translate(-4769.731 536.25)" fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"/></svg>
+                </button>
+            </div>
+            <div class="form-input-label">Create Password</div>
+            <div class="form-input-error">Please create a valid password</div>
+        </div>
+
+        <!-- ════════ PASSWORD STRENGTH CARD (new canonical small pad) ════════ -->
+        <div class="password-strength-card" id="psCard">
+            <div class="ps-title">Password Strenght</div>
+            <div class="ps-bar"><div class="ps-bar-fill"></div></div>
+            <div class="ps-status" id="psStatus">Empty</div>
+        </div>
+
+        <!-- ════════ PASSWORD HELPER TEXT (under the strength card) ════════ -->
+        <p class="password-helper-text">
+            Your password should be at least 8 characters long, contain uppercase and lowercase letters, a number, and a special character.
+        </p>
+
+        <!-- RETYPE PASSWORD -->
+        <div class="form-input" data-field="retype">
+            <div class="form-input-wrap">
+                <span class="form-input-static">Retype Password<span class="req">*</span></span>
+                <input class="form-input-value" type="password">
+                <button type="button" class="pw-toggle" aria-label="Show password" onclick="togglePw(this)">
+                    <svg class="pw-icon-slash" xmlns="http://www.w3.org/2000/svg" width="21.5" height="20.121" viewBox="0 0 21.5 20.121"><path d="M3.967,8.223A10.5,10.5,0,0,0,1.934,12a10.421,10.421,0,0,0,12.845,7.1M6.2,6.228A10.335,10.335,0,0,1,11.934,4.5a10.447,10.447,0,0,1,10,7.5,10.516,10.516,0,0,1-4.265,5.774M6.2,6.228,2.993,3M6.2,6.228l3.626,3.65m7.843,7.894L20.876,21m-3.207-3.228-3.626-3.65m0,0a3.014,3.014,0,0,0,0-4.243,2.967,2.967,0,0,0-4.215,0m4.214,4.242L9.828,9.88" transform="translate(-1.184 -1.939)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                    <svg class="pw-icon-eye" xmlns="http://www.w3.org/2000/svg" width="21.505" height="16.499" viewBox="0 0 21.505 16.499"><path d="M4780.484-520.5a10.391,10.391,0,0,1-6.19-2.025,10.45,10.45,0,0,1-3.757-5.153.99.99,0,0,1,0-.64,10.447,10.447,0,0,1,3.756-5.156,10.391,10.391,0,0,1,6.192-2.027,10.388,10.388,0,0,1,6.189,2.025,10.449,10.449,0,0,1,3.757,5.153.983.983,0,0,1,0,.64,10.44,10.44,0,0,1-3.755,5.156A10.388,10.388,0,0,1,4780.484-520.5Zm0-10.5a3,3,0,0,0-3,3,3,3,0,0,0,3,3,3,3,0,0,0,2.995-3A3,3,0,0,0,4780.484-531Z" transform="translate(-4769.731 536.25)" fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"/></svg>
+                </button>
+            </div>
+            <div class="form-input-label">Confirm Password</div>
+            <div class="form-input-error">Passwords do not match</div>
+        </div>
+
+        <!-- ════════ MARKETING CHECKBOX (reuse canonical .onb-checkbox-row) ════════ -->
+        <div class="signup-checkbox">
+            <div class="onb-checkbox-row" onclick="toggleCheckbox(this)">
+                <div class="onb-checkbox" id="cbTips"></div>
+                <span class="onb-checkbox-label">Send me helpful tips and updates (optional)</span>
+            </div>
+        </div>
+
+        <!-- ════════ SOCIAL SIGN-UP (Variant A) — below the form, above terms ════════ -->
+        <div class="signup-divider"><span>or sign up with</span></div>
+        <div class="signup-social">
+            <button type="button" class="ss-btn" data-provider="Google" aria-label="Sign up with Google"
+                    onclick="socialSignup('Google')"
+                    ontouchstart="this.classList.add('touching')" ontouchend="setTimeout(()=>this.classList.remove('touching'),400)"></button>
+            <button type="button" class="ss-btn" data-provider="Apple" aria-label="Sign up with Apple"
+                    onclick="socialSignup('Apple')"
+                    ontouchstart="this.classList.add('touching')" ontouchend="setTimeout(()=>this.classList.remove('touching'),400)"></button>
+            <button type="button" class="ss-btn" data-provider="Microsoft" aria-label="Sign up with Microsoft"
+                    onclick="socialSignup('Microsoft')"
+                    ontouchstart="this.classList.add('touching')" ontouchend="setTimeout(()=>this.classList.remove('touching'),400)"></button>
+        </div>
+
+        <!-- ════════ TERMS PARAGRAPH ════════ -->
+        <p class="signup-terms">
+            By submitting your information to PlanAfter you accept the following terms: PlanAfter's <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.
+        </p>
+
+        <!-- ════════ Btn Back — canonical .btn-back component ════════
+             Component CSS in _onboarding.css. Position: 30 from bottom + 30 from left. -->
+        <div class="btn-back" onclick="navBack(this)">
+            <div class="back-circle"></div>
+            <div class="back-arrow"></div>
+            <span class="back-label">Back</span>
+        </div>
+
+        <!-- ════════ CONTINUE BUTTON — reuses canonical .onb-arrow-btn ════════ -->
+        <div class="onb-arrow-btn signup-continue-btn" id="continueBtn" onclick="submitSignUp()">
+            <span class="label" id="continueLabel">Continue</span>
+            <div class="dash" id="continueDash"></div>
+            <div class="circle" id="continueCircle">
+                <svg viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 1l7 7-7 7"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ FOOTER LINK (outside card, below) ════════ -->
+    <div class="signup-footer-link">
+        Already have an account? <a href="sign-in.html">Log in!</a>
+    </div>
+</div>
+    </div>
+</div>
+
+<!-- zxcvbn — industry-standard password strength estimator (Dropbox). Local copy → works offline. -->
+<script src="../js/zxcvbn.js"></script>
+<script>
+/* ════════ .form-input — has-value tracking (canonical, reusable) ════════ */
+document.querySelectorAll('.form-input').forEach(field => {
+    const input = field.querySelector('.form-input-value');
+    if (!input) return;
+    const sync = () => field.classList.toggle('has-value', input.value.length > 0);
+    input.addEventListener('input', sync);
+    input.addEventListener('change', sync);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitSignUp(); } });  /* Enter submits */
+    sync();
+});
+
+/* ════════ Marketing checkbox toggle (reuses .onb-checkbox) ════════ */
+function toggleCheckbox(row) {
+    row.querySelector('.onb-checkbox').classList.toggle('checked');
+}
+
+/* ════════ Social sign-up — inject mono→color logos + handle click ════════
+   Prototype mocks the OAuth handoff. Real impl: OAuth 2.0 / OIDC redirect →
+   provider consent → callback → create/login account. */
+const SOCIAL_LOGOS = {
+  Google: {
+    mono:'<svg viewBox="0 0 48 48"><path fill="#9b9b9b" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#8c8c8c" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#a5a5a5" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#7e7e7e" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>',
+    color:'<svg viewBox="0 0 48 48"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>'
+  },
+  Apple: {
+    mono:'<svg viewBox="0 0 24 24"><path fill="#9b9b9b" d="M17.05 12.04c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.02-3.76-2.05-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.88 2.65 3.22 2.6 1.29-.05 1.78-.83 3.34-.83 1.56 0 2 .83 3.37.81 1.39-.03 2.27-1.27 3.12-2.53.98-1.45 1.39-2.85 1.41-2.92-.03-.01-2.7-1.04-2.72-4.13zM14.6 4.6c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-2.99 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.01-1.44z"/></svg>',
+    color:'<svg viewBox="0 0 24 24"><path fill="#000000" d="M17.05 12.04c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.02-3.76-2.05-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.88 2.65 3.22 2.6 1.29-.05 1.78-.83 3.34-.83 1.56 0 2 .83 3.37.81 1.39-.03 2.27-1.27 3.12-2.53.98-1.45 1.39-2.85 1.41-2.92-.03-.01-2.7-1.04-2.72-4.13zM14.6 4.6c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-2.99 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.01-1.44z"/></svg>'
+  },
+  Microsoft: {
+    mono:'<svg viewBox="0 0 24 24"><rect x="1" y="1" width="10" height="10" fill="#a5a5a5"/><rect x="13" y="1" width="10" height="10" fill="#9b9b9b"/><rect x="1" y="13" width="10" height="10" fill="#909090"/><rect x="13" y="13" width="10" height="10" fill="#858585"/></svg>',
+    color:'<svg viewBox="0 0 24 24"><rect x="1" y="1" width="10" height="10" fill="#F25022"/><rect x="13" y="1" width="10" height="10" fill="#7FBA00"/><rect x="1" y="13" width="10" height="10" fill="#00A4EF"/><rect x="13" y="13" width="10" height="10" fill="#FFB900"/></svg>'
+  }
+};
+document.querySelectorAll('.ss-btn[data-provider]').forEach(btn => {
+    const p = btn.getAttribute('data-provider');
+    const w = document.createElement('span');
+    w.className = 'ss-logo';
+    w.innerHTML = '<span class="ss-mono">'+SOCIAL_LOGOS[p].mono+'</span><span class="ss-color">'+SOCIAL_LOGOS[p].color+'</span>';
+    btn.appendChild(w);
+});
+function socialSignup(provider) {
+    /* Prototype mock — proceed to the next onboarding step (provider supplies identity). */
+    window.location.href = 'success.html';
+}
+
+/* ════════ Password reveal toggle — swap eye-slash (hidden) ↔ eye (shown) ════════ */
+function togglePw(btn) {
+    const field = btn.closest('.form-input');
+    const input = field.querySelector('.form-input-value');
+    const revealed = field.classList.toggle('pw-revealed');
+    input.type = revealed ? 'text' : 'password';
+    btn.setAttribute('aria-label', revealed ? 'Hide password' : 'Show password');
+}
+
+/* ════════ Password strength + acceptance — WORLD STANDARD (zxcvbn + NIST) ════════
+
+   STRENGTH: powered by zxcvbn (Dropbox) — the industry-standard estimator used by
+   GitHub, Stripe, etc. It scores real guessability (dictionary words, common
+   passwords, keyboard walks, dates, repeats, sequences, l33t), returning 0–4:
+       0 too guessable · 1 very guessable · 2 somewhat · 3 safely · 4 very unguessable
+   Mapped to the three visual levels:  0–1 → Very Weak · 2 → Medium · 3–4 → Strong.
+
+   ACCEPTANCE (NIST SP 800-63B aligned): length ≥ 8 AND zxcvbn score ≥ 2
+   (no forced composition — length + non-guessability is what actually matters).
+
+   Returns { level, label, accepted, score, feedback }.
+   (Falls back to a length/variety heuristic if zxcvbn hasn't loaded.) */
+function scorePassword(pw) {
+    if (!pw) return { level: '', label: 'Empty', accepted: false, score: -1, feedback: null };
+
+    const len = pw.length;
+
+    /* ACCEPTANCE = the on-screen policy (composition): ≥8 chars · lower · upper · digit · special.
+       (Strength METER below is zxcvbn; acceptance matches the helper copy exactly.) */
+    const meetsComposition =
+        len >= 8 &&
+        /[a-z]/.test(pw) && /[A-Z]/.test(pw) && /\d/.test(pw) && /[^a-zA-Z0-9]/.test(pw);
+
+    /* zxcvbn unavailable → minimal safe fallback (level only; acceptance = composition) */
+    if (typeof zxcvbn !== 'function') {
+        const variety = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z0-9]/].filter(re => re.test(pw)).length;
+        if (len < 8) return { level: 'weak', label: 'Very Weak', accepted: false, score: 0, feedback: null };
+        if (variety >= 3 && len >= 10) return { level: 'strong', label: 'Strong', accepted: meetsComposition, score: 3, feedback: null };
+        if (variety >= 2)             return { level: 'medium', label: 'Medium', accepted: meetsComposition, score: 2, feedback: null };
+        return { level: 'weak', label: 'Very Weak', accepted: false, score: 1, feedback: null };
+    }
+
+    const result = zxcvbn(pw);
+    const score  = result.score;                    /* 0..4 */
+    const accepted = meetsComposition;              /* must meet the listed requirements */
+
+    let level, label;
+    if (len < 8 || score <= 1) { level = 'weak';   label = 'Very Weak'; }
+    else if (score === 2)      { level = 'medium'; label = 'Medium'; }
+    else                       { level = 'strong'; label = 'Strong'; }
+
+    return { level, label, accepted, score, feedback: result.feedback };
+}
+(function wirePasswordStrength() {
+    const pwInput = document.querySelector('.form-input[data-field="password"] .form-input-value');
+    const card    = document.getElementById('psCard');
+    const status  = document.getElementById('psStatus');
+    if (!pwInput || !card) return;
+    pwInput.addEventListener('input', () => {
+        const { level, label } = scorePassword(pwInput.value);
+        card.classList.remove('weak', 'medium', 'strong');
+        if (level) card.classList.add(level);
+        status.textContent = label;
+        /* Clear the not-accepted red state while the user is editing */
+        document.querySelector('.form-input[data-field="password"]').classList.remove('error');
+        document.querySelector('.password-helper-text').classList.remove('invalid');
+    });
+})();
+
+/* ════════ Continue arrow button auto-layout (canonical pattern from screen 1)
+   dash_left = label_w + 10, circle_left = label_w + 30, wrap = label_w + 90,
+   hover pill grows -30 LEFT only. */
+(function layoutContinueBtn() {
+    const btn    = document.getElementById('continueBtn');
+    const label  = document.getElementById('continueLabel');
+    const dash   = document.getElementById('continueDash');
+    const circle = document.getElementById('continueCircle');
+    if (!btn || !label) return;
+    label.style.width = 'auto';
+    const labelW = Math.round(label.getBoundingClientRect().width);
+    dash.style.left   = (labelW + 10) + 'px';
+    circle.style.left = (labelW + 30) + 'px';
+    btn.style.width   = (labelW + 90) + 'px';
+    const uniq = 'sucb-' + Math.random().toString(36).slice(2, 8);
+    btn.classList.add(uniq);
+    const style = document.createElement('style');
+    style.textContent =
+        '.' + uniq + '::before { width: ' + (labelW + 90) + 'px; } ' +
+        '.' + uniq + ':hover::before { width: ' + (labelW + 120) + 'px; }';
+    document.head.appendChild(style);
+})();
+
+/* ════════ Back button — XD Tap state: 0.6s ease-out before navigation ════════ */
+function navBack(el) {
+    el.classList.add('tapping');                     /* hold hover visual state */
+    setTimeout(() => window.location.href = 'onboarding.html', 600);
+}
+
+/* ════════ Submit handler — validation + navigation ════════ */
+function submitSignUp() {
+    const fields = {
+        email:    document.querySelector('.form-input[data-field="email"]'),
+        password: document.querySelector('.form-input[data-field="password"]'),
+        retype:   document.querySelector('.form-input[data-field="retype"]')
+    };
+    let valid = true;
+    Object.values(fields).forEach(f => f.classList.remove('error'));
+    const helper = document.querySelector('.password-helper-text');
+    helper.classList.remove('invalid');
+
+    const emailVal  = fields.email.querySelector('input').value;
+    const pwVal     = fields.password.querySelector('input').value;
+    const retypeVal = fields.retype.querySelector('input').value;
+
+    /* Password accepted when it meets the policy (all stated requirements) — not only when "Strong". */
+    const pwAccepted = scorePassword(pwVal).accepted;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { fields.email.classList.add('error'); valid = false; }
+    if (!pwAccepted)              { fields.password.classList.add('error'); helper.classList.add('invalid'); valid = false; }
+    if (pwVal !== retypeVal)      { fields.retype.classList.add('error'); valid = false; }
+
+    if (valid) {
+        try { localStorage.setItem('pa_signup_email', emailVal); } catch (e) {}   /* carry email to verification */
+        window.location.href = 'verification.html';   /* email signup → verify first */
+    }
+}
+
+/* ════════ Capture the sign-up SOURCE (?source=website|insurance|employer|code) ════════
+   Persisted once here; the rest of the flow (plan-selection, payment) reads it to decide
+   what is adequate to the case — which steps are shown, which are covered/skipped. */
+(function captureSource(){
+    try {
+        var s = new URLSearchParams(location.search).get('source');
+        var valid = ['website','insurance','employer','code'];
+        if (s && valid.indexOf(s) !== -1) localStorage.setItem('pa_onboarding_source', s);
+        else if (!localStorage.getItem('pa_onboarding_source')) localStorage.setItem('pa_onboarding_source', 'website');
+    } catch(e){}
+})();
+</script>
+</body>
+</html>

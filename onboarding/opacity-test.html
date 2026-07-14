@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Opacity test — scroll to compare 4 versions on different backgrounds</title>
+<link rel="stylesheet" href="_onboarding.css">
+<style>
+html, body { margin: 0; padding: 0; }
+body {
+    /* Tile the cloud background vertically so scrolling reveals new cloud regions */
+    background: transparent url('../img/onboarding/OnBoarding%20Background%20image.png') 0 0 repeat-y;
+    background-size: 1920px auto;
+    min-height: 5400px;        /* ~5x the 1080 cloud image = 5 different backdrops */
+    color: #000;
+}
+/* Hint banner — scrolls with the page (so you know what to do) */
+.hint {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #FFD60A;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font: 600 14px/18px 'Inter', sans-serif;
+    z-index: 20;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    pointer-events: none;
+}
+/* Cards stay in the viewport while user scrolls past them */
+.cards-fixed {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(2, 600px);
+    gap: 40px 60px;
+    z-index: 10;
+    pointer-events: none;             /* don't block scroll */
+}
+
+.test-card-wrap {
+    position: relative;
+    width: 600px;
+    height: 400px;
+}
+.test-card {
+    position: absolute;
+    inset: 0;
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029, inset 0 0 0 1px #FFFFFF;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 0;
+}
+.test-grad {
+    position: absolute;
+    top: 0; left: 0;
+    width: 600px; height: 200px;
+    background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+    border-radius: 30px 30px 0 0;
+    pointer-events: none;
+    z-index: 1;
+}
+.test-label {
+    position: absolute;
+    top: 20px; left: 20px;
+    font: 700 28px/32px 'Inter', sans-serif;
+    color: #000;
+    z-index: 2;
+    background: #FFD60A;
+    padding: 6px 14px;
+    border-radius: 8px;
+}
+.test-content {
+    position: absolute;
+    top: 215px; left: 30px;
+    z-index: 2;
+    font: 600 24px/29px 'Inter', sans-serif;
+    color: #000;
+}
+
+/* The 4 variants — only background opacity differs */
+.v-33 .test-card { background: rgba(255,255,255,0.33); }
+.v-20 .test-card { background: rgba(255,255,255,0.20); }
+.v-12 .test-card { background: rgba(255,255,255,0.12); }
+.v-08 .test-card { background: rgba(255,255,255,0.08); }
+
+/* Vertical scroll markers (just so you see how much you've scrolled) */
+.scroll-marker {
+    position: absolute;
+    left: 20px;
+    width: 80px;
+    text-align: center;
+    font: 600 32px/40px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    z-index: 5;
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+    padding: 6px 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- Hint banner — sticks to top -->
+<div class="hint">↕ Скролвай надолу да видиш картите върху различни облачни региони</div>
+
+<!-- Fixed comparison cards — stay in viewport while you scroll -->
+<div class="cards-fixed">
+    <div class="test-card-wrap v-33">
+        <div class="test-card"></div>
+        <div class="test-grad"></div>
+        <div class="test-label">0.33 (XD CSS spec)</div>
+        <div class="test-content">Sample text<br>How are you signing<br>up for PlanAfter?</div>
+    </div>
+    <div class="test-card-wrap v-20">
+        <div class="test-card"></div>
+        <div class="test-grad"></div>
+        <div class="test-label">0.20</div>
+        <div class="test-content">Sample text<br>How are you signing<br>up for PlanAfter?</div>
+    </div>
+    <div class="test-card-wrap v-12">
+        <div class="test-card"></div>
+        <div class="test-grad"></div>
+        <div class="test-label">0.12 (старият token)</div>
+        <div class="test-content">Sample text<br>How are you signing<br>up for PlanAfter?</div>
+    </div>
+    <div class="test-card-wrap v-08">
+        <div class="test-card"></div>
+        <div class="test-grad"></div>
+        <div class="test-label">0.08</div>
+        <div class="test-content">Sample text<br>How are you signing<br>up for PlanAfter?</div>
+    </div>
+</div>
+
+<!-- Scroll markers so you can see how far down you've scrolled -->
+<div class="scroll-marker" style="top:  500px">↓</div>
+<div class="scroll-marker" style="top: 1500px">↓</div>
+<div class="scroll-marker" style="top: 2500px">↓</div>
+<div class="scroll-marker" style="top: 3500px">↓</div>
+<div class="scroll-marker" style="top: 4500px">↓</div>
+
+</body>
+</html>

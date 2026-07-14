@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanAfter — Register — Robert Smith</title>
+<base href="../../">
+<link rel="stylesheet" href="onboarding/_onboarding.css">
+<style>
+.onb-page-reg { min-height: max(100vh, 1060px); position: relative; }
+.reg-wrap { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); width: 600px; height: 870px; z-index: 5; }
+.reg-card { position: absolute; inset: 0; background: rgba(255,255,255,0.33); border-radius: 30px;
+  box-shadow: 0px 10px 30px #00000029, inset 0 0 0 1px #FFFFFF; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow: hidden; }
+.reg-gradient { position: absolute; top: 0; left: 0; width: 600px; height: 400px;
+  background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+  border-radius: 30px 30px 0 0; pointer-events: none; z-index: 1; }
+.reg-title { position: absolute; top: 50px; left: 30px; width: 540px; text-align: center;
+  font: normal normal 600 24px/29px 'Inter', sans-serif; color: #000; margin: 0; z-index: 2; }
+.reg-persona { position: absolute; top: 104px; left: 100px; width: 400px; display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 2; }
+.reg-persona img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #FFF; box-shadow: 0 4px 10px #0000001f; }
+.reg-persona .sp-name { font: normal normal 600 15px/19px 'Inter', sans-serif; color: #000; }
+.reg-persona .sp-role { font: normal normal normal 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 2px; }
+.reg-explain { position: absolute; top: 178px; left: 100px; width: 400px; z-index: 2;
+  background: rgba(255,255,255,0.5); border-radius: 20px; box-shadow: inset 0 0 0 1px #FFF; padding: 18px 22px; }
+.reg-explain h3 { font: normal normal 600 13px/17px 'Inter', sans-serif; color: #000; margin: 0 0 8px; }
+.reg-explain ul { list-style: none; margin: 0; padding: 0; }
+.reg-explain li { font: normal normal normal 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.65);
+  padding: 4px 0 4px 20px; position: relative; }
+.reg-explain li::before { content: '✓'; position: absolute; left: 0; top: 4px; color: #61C553; font-weight: 700; }
+.reg-gift { position: absolute; top: 356px; left: 100px; width: 400px; z-index: 2; text-align: center;
+  border: 1px solid rgba(0,0,0,0.16); border-radius: 18px; padding: 14px; }
+.reg-gift-code { display: block; font: normal normal 600 18px/24px 'Inter', sans-serif; letter-spacing: 0.12em; color: #020B66; }
+.reg-gift-lbl { display: block; font: normal normal normal 11px/14px 'Inter', sans-serif; color: rgba(0,0,0,0.45); margin-top: 4px; }
+.form-input[data-field="name"] { position: absolute; top: 438px; left: 100px; width: 400px; z-index: 2; }
+.form-input[data-field="email"] { position: absolute; top: 528px; left: 100px; width: 400px; z-index: 2; }
+.form-input[data-field="password"] { position: absolute; top: 618px; left: 100px; width: 400px; z-index: 2; }
+.reg-note { position: absolute; top: 706px; left: 100px; width: 400px; z-index: 2;
+  font: normal normal normal 12px/17px 'Inter', sans-serif; color: #3E9A32;
+  background: rgba(97,197,83,0.08); border-left: 3px solid #61C553; border-radius: 4px; padding: 10px 14px; }
+.reg-wrap .btn-back { bottom: 30px; left: 30px; }
+.reg-continue-btn { position: absolute; bottom: 30px; right: 30px; margin: 0 !important; z-index: 2; }
+.reg-footer-link { position: absolute; top: 990px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; z-index: 5; }
+.reg-footer-link a { color: #000; font-weight: 600; text-decoration: none; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="onb-page onb-page-reg">
+    <div class="onb-bg-clouds"></div>
+    <div class="reg-wrap">
+        <div class="reg-card"></div>
+        <div class="reg-gradient"></div>
+        <h1 class="reg-title">Activate your gifted plan</h1>
+        <div class="reg-persona">
+            <img src="img/Profile_rs.png" alt="Robert Smith">
+            <div><div class="sp-name">Invited by Sarah Johnson</div><div class="sp-role">Individual Essential · Gifted by Sarah</div></div>
+        </div>
+        <div class="reg-explain">
+            <h3>What does a gifted plan mean?</h3>
+            <ul><li>Sarah covered a full year of Individual Essential &mdash; you pay nothing while the gift is active.</li><li>The plan is fully yours. Sarah cannot see anything inside it.</li><li>The record Sarah kept about you becomes your starting profile &mdash; you do not begin from zero.</li></ul>
+        </div>
+        <div class="reg-gift"><span class="reg-gift-code">GIFT-7K2M-PLAN</span><span class="reg-gift-lbl">Your gift code — already applied</span></div>
+        <div class="form-input has-value" data-field="name">
+            <div class="form-input-wrap">
+                <span class="form-input-static">Full name</span>
+                <input class="form-input-value" type="text" value="Robert Smith">
+            </div>
+            <div class="form-input-label">Your full name</div>
+        </div>
+        <div class="form-input has-value" data-field="email">
+            <div class="form-input-wrap">
+                <span class="form-input-static">E-mail</span>
+                <input class="form-input-value" type="email" value="robert.smith@email.com">
+            </div>
+            <div class="form-input-label">The address your invitation was sent to</div>
+        </div>
+        <div class="form-input" data-field="password">
+            <div class="form-input-wrap">
+                <span class="form-input-static">Password</span>
+                <input class="form-input-value" type="password">
+            </div>
+            <div class="form-input-label">Create a password</div>
+        </div>
+        <div class="reg-note">No payment needed — Sarah covered a full year of Individual Essential.</div>
+        <div class="btn-back" onclick="window.location.href='inbox.html'">
+            <div class="back-circle"></div>
+            <div class="back-arrow"></div>
+            <span class="back-label">Back</span>
+        </div>
+        <div class="onb-arrow-btn reg-continue-btn" onclick="window.location.href='verify.html'">
+            <span class="label">Continue</span>
+            <div class="dash"></div>
+            <div class="circle">
+                <svg viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg>
+            </div>
+        </div>
+    </div>
+    <div class="reg-footer-link">
+        Already registered? <a href="accounts/robert/sign-in.html">Log in</a>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.form-input').forEach(function(field) {
+    var input = field.querySelector('.form-input-value');
+    if (!input) return;
+    var sync = function() { field.classList.toggle('has-value', input.value.length > 0); };
+    input.addEventListener('input', sync);
+    input.addEventListener('keydown', function(e) { if (e.key === 'Enter') window.location.href = 'verify.html'; });
+    sync();
+});
+(function layoutBtn() {
+    const btn = document.querySelector('.reg-continue-btn');
+    if (!btn) return;
+    const label = btn.querySelector('.label'), dash = btn.querySelector('.dash'), circle = btn.querySelector('.circle');
+    label.style.width = 'auto';
+    const w = Math.round(label.getBoundingClientRect().width);
+    dash.style.left = (w + 10) + 'px'; circle.style.left = (w + 30) + 'px'; btn.style.width = (w + 90) + 'px';
+    const uniq = 'rgb-' + Math.random().toString(36).slice(2, 8);
+    btn.classList.add(uniq);
+    const st = document.createElement('style');
+    st.textContent = '.' + uniq + '::before { width: ' + (w + 90) + 'px; } .' + uniq + ':hover::before { width: ' + (w + 120) + 'px; }';
+    document.head.appendChild(st);
+})();
+</script>
+<div class="sim-nav"><a class="sim-chip sim-home" href="../index.html">⌂ Акаунти</a><a class="sim-chip " href="inbox.html">1 · Имейл</a><a class="sim-chip on" href="register.html">2 · Регистрация</a><a class="sim-chip " href="verify.html">3 · Код</a><a class="sim-chip " href="welcome.html">4 · Добре дошъл</a><a class="sim-chip " href="dashboard.html">5 · Dashboard</a></div><style>.sim-nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:6px;background:rgba(255,255,255,0.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:30px;box-shadow:0 6px 20px rgba(0,0,0,0.12),inset 0 0 0 1px #FFF;padding:6px;}.sim-chip{font:600 11px/1 Inter,sans-serif;color:rgba(0,0,0,0.55);text-decoration:none;padding:8px 13px;border-radius:20px;white-space:nowrap;}.sim-chip:hover{background:rgba(0,0,0,0.06);}.sim-chip.on{background:#000;color:#FFF;}.sim-chip.sim-home{color:#020B66;}@media(max-width:800px){.sim-nav{display:none;}}</style>
+</body>
+</html>

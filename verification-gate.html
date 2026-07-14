@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Gate — проучване + дизайни + текстове — PlanAfter Reference</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #E9EBEE; font-family: 'Inter', sans-serif; padding: 50px 40px 100px; color: #000; }
+        .ref-title { font: 600 32px/40px 'Source Serif 4', serif; margin-bottom: 6px; }
+        .ref-sub { font: 400 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-bottom: 36px; max-width: 760px; }
+        h2.section { font: 600 24px/32px 'Source Serif 4', serif; margin: 50px 0 12px; }
+        .note { font: 400 13px/19px 'Inter', sans-serif; color: rgba(0,0,0,0.55); margin-bottom: 18px; max-width: 760px; }
+        .card { background: rgba(255,255,255,0.75); border-radius: 20px; padding: 22px;
+            box-shadow: 0px 10px 20px #00000014, inset 0 0 0 1px #FFFFFF; }
+        /* research table */
+        table { border-collapse: collapse; width: 100%; max-width: 900px; background: rgba(255,255,255,0.75);
+            border-radius: 16px; overflow: hidden; box-shadow: 0px 10px 20px #00000014; }
+        th, td { text-align: left; padding: 12px 16px; font: 400 13px/19px 'Inter', sans-serif; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+        th { font-weight: 600; background: rgba(255,255,255,0.9); }
+        td b { font-weight: 600; }
+        .ok { color: #61C553; font-weight: 600; } .lock { color: #FF2C55; font-weight: 600; }
+        /* gate designs */
+        .v-wrap { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+        .v-col { width: 460px; }
+        .v-name { font: 600 18px/24px 'Inter', sans-serif; margin-bottom: 4px; }
+        .v-note { font: 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.55); margin-bottom: 12px; min-height: 54px; }
+        .pill { display: inline-block; font: 600 11px/15px 'Inter', sans-serif; color: #FFF; padding: 5px 12px;
+            border-radius: 13px; background: #FF2C55; box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28); cursor: pointer; }
+        .lockchip { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/16px 'Inter', sans-serif;
+            color: rgba(0,0,0,0.45); }
+        .lockchip svg { opacity: 0.45; }
+        .btn-ghost { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/20px 'Inter', sans-serif;
+            color: rgba(0,0,0,0.35); border: 1px solid rgba(0,0,0,0.15); border-radius: 22px; padding: 10px 18px; cursor: not-allowed; }
+        .ii { display: inline-flex; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor;
+            align-items: center; justify-content: center; font: 600 10px/1 'Inter'; opacity: 0.5; }
+        .copy-row { padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.06); max-width: 860px; }
+        .copy-row:last-child { border-bottom: none; }
+        .copy-where { font: 600 12px/16px 'Inter', sans-serif; color: rgba(0,0,0,0.45); text-transform: uppercase; letter-spacing: 0.05em; }
+        .copy-en { font: 400 15px/22px 'Inter', sans-serif; margin-top: 4px; }
+        .copy-en b { font-weight: 600; }
+        .copy-why { font: 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.45); margin-top: 3px; }
+    </style>
+</head>
+<body>
+    <div class="ref-title">Verification Gate</div>
+    <div class="ref-sub">Предложение: неверифициран акаунт СТРОИ свободно, но не СПОДЕЛЯ. Проучването долу показва, че индустрията прави точно това — трият само високорисковите действия, не продукта.</div>
+
+    <h2 class="section">1 · Какво казва пазарът</h2>
+    <table>
+        <tr><th>Кой</th><th>Какво прави</th><th>Урок за нас</th></tr>
+        <tr><td><b>Apple Digital Legacy</b></td><td>Legacy contact получава достъп само с <b>access key + смъртен акт</b> — двойна проверка и от двете страни.</td><td>Достъпът до наследство изисква проверка и на ПОЛУЧАТЕЛЯ, не само на собственика.</td></tr>
+        <tr><td><b>Право (RUFADAA, САЩ)</b></td><td>Executor <b>НЕ получава автоматично достъп</b> — само с изрично записано съгласие на собственика.</td><td>Записаното съгласие + проверена самоличност = законовият стандарт, който изпреварваме.</td></tr>
+        <tr><td><b>Inheritance scams</b> (класиката)</td><td>Измамата започва с <b>фалшив "executor"/"адвокат"</b> + фалшиви документи към възрастен човек.</td><td>Точно нашият вектор на злоупотреба — гейтваме назначаването на роли и споделянето.</td></tr>
+        <tr><td><b>Revolut / fintech KYC</b></td><td>Верификацията се иска в момента на риска; влизането е свободно. Съкратиха KYC от ~70 на ~2 минути — фрикцията убива конверсия.</td><td>Гейтвай КЪСНО (при Share/роля), не при регистрация. Обещай "2 минути".</td></tr>
+        <tr><td><b>Stripe Identity</b></td><td>"Add a layer of security <b>before high-risk features</b>" — не пред целия продукт.</td><td>Терминологията: защита, доверие, "so only you can act on your plan".</td></tr>
+        <tr><td><b>Everplans</b></td><td>"Deputies" се добавят с воден flow и явни стъпки на доверие.</td><td>Споделянето е церемония с обяснение, не един клик.</td></tr>
+    </table>
+
+    <h2 class="section">2 · Gating матрица (предложение)</h2>
+    <div class="note">Принципът: <b>строенето е свободно, разпространението иска доказана самоличност — и от двете страни.</b></div>
+    <table>
+        <tr><th>Действие</th><th>Без верификация</th><th>Защо</th></tr>
+        <tr><td>Строене на плана (Vault, записи, документи, задачи)</td><td class="ok">Свободно</td><td>Нулев риск — данните са си негови; фрикция тук убива активацията.</td></tr>
+        <tr><td>Гледане на собствените данни, export</td><td class="ok">Свободно</td><td>GDPR право — не може да се гейтва.</td></tr>
+        <tr><td><b>Share With (споделяне на съдържание)</b></td><td class="lock">Заключено</td><td>Разпространение на чувствителни данни — само доказан собственик решава кой вижда какво.</td></tr>
+        <tr><td><b>Добавяне на Executor / Beneficiary / Contributor</b></td><td class="lock">Заключено</td><td>Anti-impersonation: фалшив акаунт не може да "назначи" себе си или съучастник.</td></tr>
+        <tr><td><b>Plan Activation настройки (Legacy Mode)</b></td><td class="lock">Заключено</td><td>Активацията освобождава наследство — най-високият риск.</td></tr>
+        <tr><td>Приемане на роля (поканеният)</td><td class="lock">Верификация при приемане</td><td>Apple моделът: и получателят се доказва, преди да получи достъп.</td></tr>
+        <tr><td>Плащане / подаръци / seats</td><td class="ok">Свободно (картата е проверка)</td><td>Платежният метод сам по себе си е идентификация; Stripe пази.</td></tr>
+    </table>
+
+    <h2 class="section">3 · Дизайн на заключването — 3 варианта</h2>
+    <div class="v-wrap">
+        <div class="v-col">
+            <div class="v-name">Г1 — Lock chip на самото действие</div>
+            <div class="v-note">Share With бутонът стои видим, но носи катинарче + (i). Клик → verify flow. Най-тихият — функцията се вижда (желание), пътят е ясен.</div>
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font:600 15px/20px Inter;">Shared With</span>
+                    <span class="btn-ghost"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="6.5" width="11" height="7.5" rx="2"/><path d="M3.5 6.5V4.5a3 3 0 0 1 6 0v2"/></svg>Share With <span class="ii">i</span></span>
+                </div>
+                <div class="lockchip" style="margin-top:10px;">
+                    <svg width="11" height="13" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="6.5" width="11" height="7.5" rx="2"/><path d="M3.5 6.5V4.5a3 3 0 0 1 6 0v2"/></svg>
+                    Unlocks after identity verification — about 2 minutes.
+                </div>
+            </div>
+        </div>
+        <div class="v-col">
+            <div class="v-name">Г2 — Gate карта (каноничният locked pad)</div>
+            <div class="v-note">Като "Legacy Mode — Needs an active plan": pad със заключено заглавие, обяснение с ползата и Verify действие. За цели секции (Shared With таб, Roles).</div>
+            <div class="card">
+                <div style="border:1px solid rgba(0,0,0,0.12);border-radius:16px;padding:16px 18px;text-align:center;">
+                    <div style="font:600 15px/20px Inter;">Sharing unlocks after verification</div>
+                    <div style="font:400 12px/17px Inter;color:rgba(0,0,0,0.5);margin-top:6px;">Your plan holds what matters most. Verifying that it's really you keeps impostors out — <b style="font-weight:600;">no one can share, assign roles or release anything in your name.</b></div>
+                    <div style="margin-top:12px;"><span class="pill">Verify — 2 minutes</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="v-col">
+            <div class="v-name">Г3 — Интерстициал при опит</div>
+            <div class="v-note">Всичко изглежда отключено; при опит за споделяне излиза каноничният попъп "Before you share — verify it's you". Най-малко визуален шум, но изненадва по-късно.</div>
+            <div class="card">
+                <div style="font:600 17px/24px 'Source Serif 4',serif;">Before you share — verify it's you</div>
+                <div style="font:400 13px/19px Inter;color:rgba(0,0,0,0.65);margin:10px 0 4px;">Sharing opens your plan to another person. A <b style="font-weight:600;">one-time identity check</b> makes sure only you can decide that.</div>
+                <div style="font:400 12px/17px Inter;color:rgba(0,0,0,0.45);">Takes about 2 minutes · government ID or eID</div>
+                <div style="display:flex;justify-content:flex-end;gap:14px;margin-top:14px;align-items:center;">
+                    <span style="font:400 13px Inter;color:rgba(0,0,0,0.5);">Not now</span>
+                    <span class="pill">Verify Now</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section">4 · Текстове — (i), банери, попъпи (brand voice: кратко, "you", без драма)</h2>
+    <div class="card" style="max-width:900px;">
+        <div class="copy-row"><div class="copy-where">(i) до Share With</div>
+            <div class="copy-en">Verification keeps impostors out. <b>Only a verified you</b> can open your plan to others.</div>
+            <div class="copy-why">Казва вектора (impostors) без страшни думи; "a verified you" е човешко.</div></div>
+        <div class="copy-row"><div class="copy-where">(i) до Add Executor / Beneficiary</div>
+            <div class="copy-en">Roles carry real power after activation. We verify identities — <b>yours and theirs</b> — before any role takes effect.</div>
+            <div class="copy-why">Apple моделът с две страни, казан просто.</div></div>
+        <div class="copy-row"><div class="copy-where">Advisor / Health промпт</div>
+            <div class="copy-en"><b>Verify your identity</b> — it unlocks sharing, roles and automated protection. About 2 minutes.</div>
+            <div class="copy-why">Ползата (какво отключва) + времето (Revolut урока).</div></div>
+        <div class="copy-row"><div class="copy-where">Поканеният (при приемане на роля)</div>
+            <div class="copy-en">Sarah trusted you with a role. <b>Verify your identity</b> so we know it reaches the right hands.</div>
+            <div class="copy-why">Доверието на канещия като мотивация на получателя.</div></div>
+        <div class="copy-row"><div class="copy-where">Защо изобщо (Help / FAQ)</div>
+            <div class="copy-en">Most inheritance fraud starts with someone pretending to be an executor or heir. Verification stops that <b>at the door</b> — before anything in your plan can move.</div>
+            <div class="copy-why">Единственото място, където назоваваме измамата директно — образователно.</div></div>
+    </div>
+
+    <div class="note" style="margin-top:30px;"><b>Препоръката ми:</b> Г1 (lock chip) за бутоните + Г2 (gate карта) за целите секции, с Ф-текстовете горе. Гейтваме само 4-те реда от матрицата — строенето остава напълно свободно.</div>
+</body>
+</html>

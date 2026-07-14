@@ -1,0 +1,13 @@
+{
+  "name": "planafter-prototype",
+  "version": "1.0.0",
+  "description": "PlanAfter HTML prototype — standalone, runs via npm start.",
+  "private": true,
+  "scripts": {
+    "start": "npx live-server --port=8080 --no-browser --quiet --wait=200 --open=/index.html",
+    "dev": "npx live-server --port=8080 --open=/index.html"
+  },
+  "engines": {
+    "node": ">=14"
+  }
+}

@@ -1,0 +1,1528 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   _mobile.css — CANONICAL MOBILE LAYER
+   Loaded AFTER _shared.css on every page, inside @media (max-width: 767px).
+
+   PRINCIPLE (Violetka 2026-06-02): desktop stays 1:1 on mobile — we do NOT shrink
+   anything. The old _shared.css mobile block systematically shrinks fonts/cards
+   (~1-2px, radius 30→20, etc.); this file OVERRIDES that back to desktop, then
+   applies ONLY the canonical reflow (menu, header chrome, column fit/scroll,
+   300px-card centering, 600px-card behaviour). Mobile = "like Assets & Liabilities".
+
+   Desktop (>767px) is never touched — every rule here is inside the media query.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+
+  /* ── 1. NO SHRINKING — restore the DESKTOP font sizes/radii for the middle-column
+     content. The old mobile block trims these ~1-2px; we put them back so the
+     content reads exactly like desktop (slight 2-line wrapping is fine). Scoped to
+     .middle-col so the mobile chrome (header/menu) keeps its own sizes. ── */
+
+  body .middle-col .accordion-title        { font-size: 20px !important; line-height: 24px !important; }
+  body .middle-col .accordion-subtitle     { font-size: 14px !important; line-height: 17px !important; white-space: normal !important; }
+  body .middle-col .section-desc           { font-size: 14px !important; line-height: 17px !important; }
+  body .middle-col .data-value             { font-size: 16px !important; line-height: 24px !important; }
+  body .middle-col .data-label             { font-size: 12px !important; line-height: 15px !important; }
+  body .middle-col .ei-field-label         { font-size: 12px !important; line-height: 15px !important; }
+  /* Vertical spacing 1:1 with desktop — the mobile shrink map drops the row gap to 14/10; restore to 20 (Violetka 2026-06-15) */
+  body .middle-col .ei-field-row           { margin-bottom: 20px !important; }
+  body .middle-col .ei-avatar-label        { font-size: 12px !important; line-height: 15px !important; }
+  body .middle-col .ei-picker-label        { font-size: 12px !important; line-height: 15px !important; }
+  body .middle-col .ee-person-name         { font-size: 14px !important; line-height: 17px !important; }
+  body .middle-col .ee-person-meta,
+  body .middle-col .ee-person-org          { font-size: 12px !important; line-height: 15px !important; }
+  body .middle-col .people-contacts-divider{ font-size: 14px !important; line-height: 17px !important; }
+  body .middle-col .profile-meta-label,
+  body .middle-col .profile-shared-label   { font-size: 12px !important; }
+  body .middle-col .profile-meta-value     { font-size: 14px !important; }
+  body .middle-col .doc-type,
+  body .middle-col .doc-meta               { font-size: 12px !important; }
+  body .middle-col .data-badge             { font-size: 10px !important; }
+  body .middle-col .suggestion-btn,
+  body .middle-col .suggestion-meta,
+  body .middle-col .entry-sub              { font-size: 12px !important; }
+
+  /* ════ FULL 1:1 AUDIT restore — content fonts the shrink map dropped but weren't restored.
+     Source: docs/audit/MOBILE_1TO1_AUDIT.md (Violetka 2026-06-15). Scoped to .middle-col so
+     the mobile header/menu keep their own canonical sizes. ════ */
+  /* Assets & Liabilities analytics */
+  body .middle-col .al-value        { font-size: 32px !important; }
+  body .middle-col .al-tab          { font-size: 14px !important; }
+  body .middle-col .al-tab.active   { font-size: 20px !important; }
+  body .middle-col .al-change       { font-size: 14px !important; }
+  body .middle-col .al-item-text    { font-size: 14px !important; }
+  body .middle-col .al-legend-name  { font-size: 12px !important; }
+  body .middle-col .al-legend-pct   { font-size: 12px !important; }
+  /* Medical / emergency */
+  body .middle-col .emc-title       { font-size: 14px !important; }
+  body .middle-col .emc-name        { font-size: 16px !important; }   /* measured desktop = 16 (audit base was wrong) */
+  body .middle-col .emc-meta        { font-size: 12px !important; }
+  body .middle-col .allergy-tag     { font-size: 12px !important; }
+  body .middle-col .med-progress-label { font-size: 11px !important; }
+  body .middle-col .prep-score      { font-size: 20px !important; }
+  body .middle-col .prep-label      { font-size: 11px !important; }
+  /* Post-Loss articles / directory */
+  body .middle-col .featured-article-title { font-size: 18px !important; }
+  body .middle-col .featured-article-desc  { font-size: 11px !important; }
+  body .middle-col .featured-article-cat   { font-size: 9px !important; }
+  body .middle-col .article-title   { font-size: 14px !important; }
+  body .middle-col .article-desc    { font-size: 12px !important; }
+  body .middle-col .article-cat     { font-size: 10px !important; }
+  body .middle-col .articles-sub    { font-size: 12px !important; }
+  body .middle-col .dir-number      { font-size: 18px !important; }
+  /* Records / entries / family / suggestions / docs */
+  body .middle-col .entry-role      { font-size: 11px !important; }
+  body .middle-col .task-entry-sub  { font-size: 12px !important; }
+  body .middle-col .relationship-role { font-size: 11px !important; }
+  body .middle-col .fr-role-badge   { font-size: 10px !important; }
+  body .middle-col .suggestion-btn  { font-size: 12px !important; }
+  body .middle-col .suggestion-meta { font-size: 12px !important; }
+  body .middle-col .social-name     { font-size: 16px !important; }
+  body .middle-col .doc-type        { font-size: 12px !important; }
+  body .middle-col .ei-field-hint   { font-size: 9px !important; }
+
+  /* card shell back to desktop (radius 30, not the mobile 20) */
+  body .middle-col .accordion-section      { border-radius: 30px !important; }
+
+  /* ── 2. CANONICAL REFLOW — to be filled in (column fit/scroll, 300px centring,
+     600px tabs-scroll + inputs 100px, etc.), generalised from the A&L / record work.
+     Added incrementally and tested. ── */
+
+  /* ── 2.-1 Tool takes the top on a sub-category tab — Violetka 2026-06-03.
+     "когато натисна таб Assets/Liabilities, плоката на инструмента да покрива
+     прогрес and Learn & Understand плоката." On the OVERVIEW tab (first: Net Worth/
+     Overview) the directory card (progress + Learn & Understand) shows above the
+     tool. The moment a SUB-category tab is active, that card steps aside so the
+     analytics tool sits at the top (focused). Pure CSS via :has() — no JS, works
+     for every tool (assets/health/vault/…). The translucent glass tool can't
+     opaquely overlap the card, so we hide it rather than bleed it through. ── */
+  /* Smooth collapse (Violetka 2026-06-03 "нека е по-плавно"): animate the card's
+     max-height + opacity + bottom-gap so the tool slides up gently instead of
+     snapping. overflow:hidden clips only the collapsing content (not the box-shadow,
+     which paints outside the box, so the card's shadow stays intact at rest). */
+  .middle-col .directory-reflowed {
+    overflow: hidden;
+    max-height: 320px;
+    transition: max-height 0.35s ease-out, opacity 0.3s ease-out, margin-bottom 0.35s ease-out;
+  }
+  .middle-col:has(.vault-header .vault-htab.active:not(:first-child)) .directory-reflowed {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    margin-bottom: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* ── List View / All Active toggle + "+" Add button — Violetka 2026-06-03.
+     On desktop the "+" is absolutely positioned at 50%+170 (10px right of the
+     centred 320 toggle). On a 393 mobile that pushes it off-screen and clips the
+     pill. Put the "+" back IN FLOW so the whole group [toggle 320 · gap 10 · + 60]
+     = 390px centres as one unit and fits the screen — 1:1 with desktop, just
+     centred together (her proposal). ── */
+  body.page-assets-analytics .aa-tabs-row .pd-tabs-menu-wrap {
+    display: none !important;   /* Violetka 2026-06-03: remove the "+" Add button on mobile */
+  }
+  /* Canonical rhythm (Violetka 2026-06-03): tool →40→ heading →20→ tab pills →20→
+     first card. The mobile rule bumps the heading's bottom margin to 25 — pull it
+     back to 20. */
+  .aa-pane-title { margin-bottom: 20px !important; }
+
+  /* Asset category cards (.aa-sec) were fixed at 600px → off the right of a 393
+     mobile screen, so the chevron + €value were pushed off-screen (looked
+     "missing"). Make the card list FULL-BLEED 393 (XD: card width 393, left 0),
+     like the analytics tool. The collapsed card then reads 393×113 with the
+     chevron + Value/Balance + €value all on screen. Violetka 2026-06-03. */
+  body.page-assets-analytics .aa-section-list {
+    width: 100vw !important; max-width: 100vw !important;
+    margin-left: calc(-50vw + 50%) !important;
+    box-sizing: border-box !important;
+  }
+  body.page-assets-analytics .aa-sec { width: 100% !important; }
+  /* Asset tiles (List-View expanded sub-categories + the "All Active" grid) use a
+     2-column 276px grid → 552px overflows mobile. Stack them ONE under another
+     (single column) on the phone; desktop keeps 2 columns untouched. Violetka
+     2026-06-03 "в другия таб са едно под друго на мобилен — не пипаш десктоп". */
+  body.page-assets-analytics .aa-sec-subcat-grid,
+  body.page-assets-analytics .aa-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body.page-assets-analytics .aa-grid .aa-tile,
+  body.page-assets-analytics .aa-sec-subcat-grid .aa-tile {
+    width: 100% !important; max-width: 353px !important;   /* XD: tile 353×192 (20px side margins in 393) */
+    margin-left: auto !important; margin-right: auto !important;
+  }
+  /* Now the title CAN fit on the 393 card; if a name is still too long it
+     truncates to one line with "…" (collapsed) and shows in full when the card
+     is expanded — the proven no-hover reveal. */
+  body.page-assets-analytics .aa-sec-head .aa-sec-title {
+    flex: 1 1 auto; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-right: 20px;   /* clear gap before the chevron so long titles truncate
+                             to "…" instead of bumping into it (XD: title 295, chevron 355) */
+  }
+  body.page-assets-analytics .aa-sec.is-open .aa-sec-head .aa-sec-title {
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
+
+  /* The canonical mobile profile-tab pill shrinks to 38px — but the List View /
+     All Active toggle is a 60-tall pad, so its selection pill must stay 160×60
+     solid white (desktop size), not a small 38px chip (Violetka 2026-06-03
+     "защо е така малък белият пил — поправи"). Keep desktop sizes on mobile. */
+  body.page-assets-analytics .aa-tabs-row .profile-tabs-pill {
+    height: 60px !important;
+    border-radius: 30px !important;
+    background: #FFFFFF !important;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.08) !important;
+    border: none !important;
+  }
+
+  /* ── 2.0 Analytics legend (cats breakdown) — Violetka 2026-06-03 (IMG_2144 video):
+     "в десктоп вю са в две редици, но на мобилен изглед са в една редица."
+     Desktop keeps the 2-column grid; on mobile the legend MUST stack into a SINGLE
+     full-width column (dot + name left, % right). The default grid stays 2-column
+     on mobile → the right column gets clipped (seen on Vault). Force 1 column for
+     EVERY analytics tool. ── */
+  .vault-cats {
+    grid-template-columns: 1fr !important;
+    grid-auto-flow: row !important;
+    grid-template-rows: none !important;
+  }
+
+  /* ── 2a. MOBILE MENU = ALWAYS THE DASHBOARD MENU (with the PLAN STRIP).
+     Violetka 2026-06-02: "менюто трябва да е едно и също независимо от категорията,
+     и тук винаги трябва да е план стрипа (пример: Allianz / Corporate plan) — за
+     мобилен вю само."
+
+     On a My-Plan category page switchSidebarCategory() hides the .plan-strip +
+     .identity-strip and shows #sidebar-category (the per-category "Learn &
+     Understand" directory card) inside the sidebar — CORRECT for desktop, where
+     the sidebar legitimately becomes the category directory. But on mobile the
+     hamburger drawer IS that same sidebar, so the swap wrongly turns the menu
+     into a per-category view ("Learn & Understand"). The menu must stay identical
+     across every category and always show the PLAN STRIP. The category's
+     directory-card still appears in the BODY via paDirectoryReflow — only the
+     MENU copy is suppressed here. ── */
+  #sidebar-category          { display: none !important; }   /* no "Learn & Understand" in the menu */
+  #sidebar-default           { display: block !important; }  /* dashboard menu always */
+  /* plan strip is a DIRECT child of .sidebar-fixed (not inside #sidebar-default);
+     switchSidebarCategory() inline-hides it on category pages — restore it. The
+     more-specific .sidebar-fixed.profile-expanded .plan-strip{display:none} rule
+     still wins when the profile card is expanded, so that state is preserved. */
+  /* Exclude the Settings state-toggled strips (Violetka 2026-07-09 "защо има
+     два план стрипа"): the blanket !important forced BOTH the sponsored and
+     the individual strip visible on mobile, overriding the JS inline display:none
+     on the inactive one. These two are Settings-managed — let their inline
+     display win (active = CSS default flex, inactive = inline none). */
+  .sidebar-fixed > .plan-strip:not(#setStripSponsored):not(#setStripIndividual) { display: flex !important; }
+
+  /* ── 2b. MY PLAN CATEGORY PAGES — analytics tool full-bleed on mobile.
+     The canonical analytics tool (vault-header) is 600px wide; on a 393 mobile
+     column it overflows. Assets & Liabilities already gets the full-bleed (100vw)
+     treatment scoped to body.page-assets-analytics. Generalise the SAME treatment
+     to every My Plan category page via the shared body.page-plan-category class
+     (health/legacy/goals/will). The mini-tiles + twin-cards already reflow via the
+     existing generic mobile rules (.aa-mini-tiles column, .aa-mini-tile 300px,
+     .twin-cards) — only the vault-header needs the full-bleed here.
+     ⭐ Canonical tool spacings (design-system): tabs↕20 · tabs→value 30 ·
+     bar→bullets 30 · padding 30 · tool→next 40. ── */
+  /* Same 600px analytics-tool overflow also hits family.html (page-family-tree),
+     network.html (page-network-analytics) and family-timeline.html
+     (page-family-timeline) — they use the canonical .vault-header but were never
+     added to this full-bleed group. (Audit 2026-06-10.) */
+  body.page-plan-category .vault-header,
+  body.page-vault-storage .vault-header,
+  body.page-family-tree .vault-header,
+  body.page-network-analytics .vault-header,
+  body.page-family-timeline .vault-header {   /* Vault tool overflowed 600px on mobile — same full-bleed fix */
+    width: 100vw !important; max-width: 100vw !important;
+    margin-left: calc(-50vw + 50%) !important;
+    height: auto !important; box-sizing: border-box !important;
+    padding: 30px !important;
+  }
+  /* family-timeline event stream is also hardcoded 600px (_shared.css ~30701) — full-bleed it too */
+  body.page-family-timeline .ftl-stream-wrap {
+    width: 100vw !important; max-width: 100vw !important;
+    margin-left: calc(-50vw + 50%) !important;
+    box-sizing: border-box !important;
+  }
+  body.page-plan-category .vault-header-tabs,
+  body.page-family-tree .vault-header-tabs,
+  body.page-network-analytics .vault-header-tabs,
+  body.page-family-timeline .vault-header-tabs { margin-bottom: 30px !important; gap: 20px !important; }
+  body.page-plan-category .vault-prompts,
+  body.page-family-tree .vault-prompts,
+  body.page-network-analytics .vault-prompts,
+  body.page-family-timeline .vault-prompts { margin-top: 0 !important; }   /* 20px gap = prompts padding-top only (NOT +30 margin) — Violetka 2026-06-03 */
+  body.page-plan-category .vault-prompts li,
+  body.page-plan-category .vault-prompts p,
+  body.page-family-tree .vault-prompts li,
+  body.page-family-tree .vault-prompts p,
+  body.page-network-analytics .vault-prompts li,
+  body.page-network-analytics .vault-prompts p,
+  body.page-family-timeline .vault-prompts li,
+  body.page-family-timeline .vault-prompts p { white-space: normal !important; }
+
+  /* contribute.html (body.contrib-locked) — the locked-state cards are hardcoded
+     width:600px in the page's inline <style> and sit in a 385px mobile middle-col, so
+     they centre at left:-103 and clip on both edges. This is a #page-dashboard page, so
+     the generic body:has(#page-profile) reflow never catches them. Constrain to 100% of
+     the middle-col. Desktop 600px untouched. (Audit 2026-06-10.) */
+  body.contrib-locked .pa-contrib-banner,
+  body.contrib-locked .pa-contrib-expiry-banner,
+  body.contrib-locked .pa-contrib-hero {
+    width: 100vw !important; max-width: 100vw !important;
+    margin-left: calc(-50vw + 50%) !important;
+    box-sizing: border-box !important;
+    padding-left: 30px !important; padding-right: 30px !important;  /* desktop inline padding is 100 → mobile 30 */
+  }
+
+  /* Quick Actions / "What you can do" tiles → canonical 2×2 grid on mobile (matches
+     mobile-dashboard.html's `body.page-mobile-dashboard .actions-grid` reference). The base
+     .actions-grid is a flex ROW and the ≤959 flex-fill rule (_shared.css:15389) crammed all
+     4 tiles into ONE cramped row on phones (each ~68px). Make it a real 2-column grid so the
+     4 tiles read as 2 under 2, with full-size square tiles. Used by contribute.html +
+     index.html (both link _mobile.css). Violetka 2026-06-10 "нека да са с 2 под 2". */
+  .actions-grid {
+    display: grid !important;
+    grid-template-columns: 100px 100px !important;   /* XD redline: FIXED 100×100 tiles (desktop size), NOT stretched */
+    gap: 20px !important;                              /* XD: 20px between columns AND rows */
+    padding: 0 !important;
+    justify-content: center !important;                /* centre the 2×2 in the 393 card → first tile @left:87, second @207 */
+  }
+  .actions-grid .action-btn {
+    width: 100px !important;
+    height: 100px !important;
+    max-width: 100px !important;
+    min-width: 0 !important;
+    aspect-ratio: auto !important;   /* keep the fixed 100×100, override the ≤959 aspect-ratio square */
+    flex: none !important;
+  }
+  /* XD redline: label 600 14px/17px Inter. _shared.css:15662 shrank it to 12/15 "because the
+     buttons were shrunk" — but the tiles are now the full 100×100, so restore the canonical 14/17. */
+  .actions-grid .action-btn .action-label,
+  .actions-grid .action-btn span { font-size: 14px !important; line-height: 17px !important; }
+
+  /* ── RECORD PAGE (record-asset.html) — cards reflow FULL-BLEED on mobile,
+     using the SAME logic + example as the Assets & Liabilities List View cards
+     (.aa-section-list / .aa-sec: width 100vw, margin-left calc(-50vw+50%)).
+     The desktop 600px middle column centres at ~385 on a 393 phone, so the
+     record's header card, tabs and accordion cards render at desktop width
+     inside a squeezed column → clipped (black bar at the edge, tabs cut, cards
+     too narrow with wrong gaps). Pull each card to the full 100vw so it reads at
+     the correct width + spacing — NOT shrunk, NOT clipped. Desktop untouched.
+     Violetka 2026-06-03. ── */
+  /* Spacing must be IDENTICAL to desktop (1:1). Desktop recipe = .page-transition
+     flex gap:0 + each card margin-bottom:10 → exactly 10px between header, tabs and
+     every accordion card. The generic mobile rule forces .page-transition gap:30
+     (@media ≤959), and on a RECORD page the cards ARE the direct flex children, so
+     that 30px stacks on the 10px margins → wrong 40/30px gaps. Restore gap:0 + the
+     canonical 10px margin-bottom so record mobile rhythm == desktop. Violetka
+     2026-06-03: "отстоянието между картите е 10px — така е на десктоп". */
+  /* Each collapsed card row = 393 × 111, UNIFORM (Violetka 2026-06-03:
+     "card row трябва да са всеки с 393×111"). Currently rows vary (89 / 106 /…)
+     because 1- vs 2-line subtitles change the height. Fix: full-viewport width
+     (393) for the column + a uniform collapsed height (min-height 111). Desktop
+     spacing kept 1:1 (.page-transition gap:0 + 10px margins). overflow-x:hidden
+     on the page guards against the full-bleed exposing sibling pages. */
+  body:has(#page-profile) { overflow-x: hidden !important; }
+  body:has(#page-profile) #page-profile .page-transition { gap: 0 !important; row-gap: 0 !important; }
+  body:has(#page-profile) .middle-col {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin-left: calc(-50vw + 50%) !important;
+    box-sizing: border-box !important;
+  }
+  body:has(#page-profile) .profile-header-card,
+  body:has(#page-profile) .accordion-section,
+  body:has(#page-profile) #profileTabs.profile-tabs {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 0 10px 0 !important;               /* canonical 10px gap */
+    box-sizing: border-box !important;
+  }
+  /* RULE 1 (Violetka 2026-06-03, LOCKED): the header card (подложка) in mobile view
+     is THE SAME for EVERY record type — 393 × 380, exactly like the confirmed asset
+     record. Fixed canonical size; the content fills the top, the rest is the action-
+     bar zone. The space below the content is NOT a bug — it's the canonical card. */
+  body:has(#page-profile) .profile-header-card {
+    min-height: 380px !important;
+    border-radius: 30px !important;   /* self-audit: generic mobile shrank it to 20 on
+                                         person/profile → "grey frames at the corners".
+                                         Asset is 30. Match for all. */
+  }
+  /* self-audit FIX (2026-06-03 font audit): EVERY record type desktop .profile-path = 12px.
+     The generic mobile map shrank it to 10; the asset rule (_shared.css 33872, mobile-only)
+     bumped asset to 14 — but asset DESKTOP is also 12, so 14 broke 1:1 on the asset too.
+     Restore to 12 for ALL record types (beats 33872 by specificity: :has(#id) wins). */
+  body:has(#page-profile) .profile-path { font-size: 12px !important; line-height: 15px !important; }
+  /* ── FONT AUDIT 2026-06-03: restore DESKTOP sizes on record/profile pages.
+     The generic "one tier down" mobile map (_shared.css 16000-16581) shrank these
+     content/header fonts; NONE were intentional (no Violetka note) and NONE appear
+     on the bespoke dashboard. 1:1 desktop↔mobile per NO-SHRINKING rule. ── */
+  /* CONTENT classes — GLOBAL across every reflow page (.middle-col). These appear
+     on many pages (profile/record, vault, family, health, tasks…) and must be 1:1
+     everywhere; none are used on the bespoke mobile dashboard. */
+  .middle-col .doc-title,
+  .middle-col .entry-title,
+  .middle-col .task-entry-title,
+  .middle-col .suggestion-title { font-size: 16px !important; line-height: 20px !important; }
+  .middle-col .task-section-header { font-size: 16px !important; line-height: 24px !important; }
+  .middle-col .fr-status-count-num { font-size: 20px !important; line-height: 24px !important; }
+  .middle-col .med-label { font-size: 12px !important; line-height: 15px !important; }
+  .middle-col .social-platform { font-size: 12px !important; line-height: 15px !important; }
+  /* Save (arrow) button label — canonical arrow-button auto-measures the label; the
+     generic map shrank it 16→13 (visible only in edit mode, so other audits missed it).
+     Restore to 16 so the pill measures the same as desktop. Keeps its positioning. */
+  body .ei-save-btn-label { font-size: 16px !important; line-height: 24px !important; }
+  /* HEADER-card classes — record/profile pages only. */
+  /* Take Over label = 16 (desktop) on the content strip EVERYWHERE, not just
+     profile — so it matches the inline-16 bold "Allianz Insurance" beside it on
+     all record pages. (Violetka 2026-06-08: "Allianz да е същата големина като
+     бутона, но bold" — both 16, the name stays the bold <strong>.) */
+  .plan-strip-profile .plan-strip-label { font-size: 16px !important; line-height: 24px !important; }
+  body:has(#page-profile) .plan-strip-label { font-size: 16px !important; line-height: 24px !important; }
+  body:has(#page-profile) .profile-status-text { font-size: 12px !important; line-height: 15px !important; }
+  /* Verify-status HOVER text ("Verify Now") — XD 12/15 Inter, same as the default text.
+     The generic map shrank it to 10 (_shared.css 16148) → looked too small on mobile. */
+  body:has(#page-profile) .profile-status-hover-text { font-size: 12px !important; line-height: 15px !important; }
+  /* Record path → left bullets (XD canon 2026-06-03): the meta list is 1:1 with desktop
+     (12/15 Inter, 4×4 dot, 14px text gap, 17px row gap = 32px dot-to-dot per XD), NOT the
+     mobile-shrunk 11px/3×3. Category bullets (.profile-meta-cat) = text rgba(0,0,0,0.5),
+     dot stays solid #000. */
+  body:has(#page-profile) .profile-meta-list li { font-size: 12px !important; line-height: 15px !important; margin-bottom: 17px !important; padding-left: 14px !important; }
+  body:has(#page-profile) .profile-meta-list li::before { width: 4px !important; height: 4px !important; }
+  body:has(#page-profile) .profile-meta-cat { display: flex; align-items: center; color: rgba(0,0,0,0.5) !important; font: normal normal normal 12px/15px 'Inter', sans-serif !important; }
+  /* XD precise bullet-column position (Violetka 2026-06-03): dot at left:58 (avatar-center
+     line), first bullet 16px below the avatar. */
+  /* CANONICAL mobile record header — ALL record types (Violetka 2026-06-03 "сложи така
+     за рецордите от всякакъв вид"). Card fixed 380; bullets left:58, 16px below avatar.
+     Per-type avatar base differs → avatar nudged to land at left:30 below. */
+  body:has(#page-profile) .profile-header-card { height: 380px !important; min-height: 380px !important; }
+  body:has(#page-profile) .profile-avatar-wrap { margin-left: 5px !important; }
+  body:has(#page-profile) .profile-meta-list { margin-left: -62px !important; margin-top: 32px !important; }
+  /* Name min-height = 2 lines (48), so 1-line names occupy the same space as 2-line →
+     the first bullet lands 16px below the avatar regardless of name length. */
+  /* Name min-height = 2 lines ONLY for the asset (its path becomes bullets that need
+     16px-below-avatar positioning). People keep the path UNDER the name tight (desktop
+     spacing) — no forced name height. (Violetka 2026-06-04 "плътно под името като десктоп"). */
+  body.page-record-asset .profile-name { min-height: 48px !important; }
+  /* Reclaim ~10px from the generous back-row→avatar gap so content-heavy records (person
+     with 6 bullets incl. separate timeline) fit in the fixed 380 card. (Violetka 2026-06-04) */
+  body:has(#page-profile) .profile-identity { margin-top: 3px !important; }
+  /* Action buttons — bottom group (share/archive/delete) grouped at the bottom: 60px hit
+     zones, delete 30px from the card's bottom edge (card 380 → delete 290-350). Favorite
+     stays on the Back line. (Violetka 2026-06-03 XD hit zones.) */
+  body.page-record-asset .profile-bar-icons .bar-icon-wrap.bar-share,
+  body.page-record-asset .profile-bar-icons .bar-icon-wrap.bar-archive,
+  body.page-record-asset .profile-bar-icons .bar-icon-wrap.bar-delete { height: 60px !important; }
+  /* XD-exact icon positions (icon tops 222/271/320 from card top, 50px between centers):
+     60px hit zones, bottom-anchored. share icon→top222, archive→271, delete→320. */
+  body.page-record-asset .profile-bar-icons .bar-icon-wrap.bar-share   { top: auto !important; bottom: 120px !important; }
+  body.page-record-asset .profile-bar-icons .bar-icon-wrap.bar-archive { top: auto !important; bottom: 70px !important; }
+  body.page-record-asset .profile-bar-icons .bar-icon-wrap.bar-delete  { top: auto !important; bottom: 20px !important; }
+  /* Asset-record person-summary card org line: canonical desktop = 11/14 (_shared.css 10748);
+     the global NO-SHRINK restore (line 31) + asset rule (33902) over-restored it to 12.
+     Match its own desktop (11) — scoped to the asset so other contexts keep their size. */
+  body.page-record-asset .ee-person-org { font-size: 11px !important; line-height: 14px !important; }
+  /* Hover LABEL (Favorite / Share / Add Family…) — the generic mobile block
+     (_shared.css 16103) hides the [data-label]::after; only the asset restored it
+     (33994). Restore for ALL records so the hover text shows like desktop. */
+  body:has(#page-profile) .profile-bar-icons .bar-icon-wrap[data-label]::after { display: block !important; }
+  /* Black action-bar strip = IDENTICAL on every record type: 50px wide, #000,
+     radius 0 30 30 0, full card height. The generic mobile block (_shared.css
+     16567) shrinks it to 40px / radius 24 on person/profile (only the asset
+     overrode it) → the card "looked framed / not the same". Restore for all. */
+  body:has(#page-profile) .profile-header-card::after {
+    display: block !important; content: "" !important;
+    position: absolute !important; top: 0 !important; right: 0 !important; left: auto !important;
+    width: 50px !important; height: 100% !important;
+    background: #000000 !important;
+    border-radius: 0 30px 30px 0 !important;
+    z-index: 2 !important;
+  }
+  /* RULE 2 (Violetka 2026-06-03): Back button + Avatar + Name are IDENTICAL on
+     EVERY record type. Their canonical sizes were asset-scoped → person/profile
+     fell back to the generic mobile shrink (back pad 32, avatar 48). Apply the
+     asset canonical to ALL records. */
+  /* Back button: 60×60 pad at card(30,30), arrow 9×16, label 16/24, +20px on hover */
+  body:has(#page-profile) .profile-back { margin-left: 25px !important; gap: 0 !important; height: 30px !important; }
+  body:has(#page-profile) .profile-back-pad { width: 60px !important; height: 60px !important; border-radius: 30px !important; left: -25px !important; }
+  body:has(#page-profile) .profile-back-arrow,
+  body:has(#page-profile) .profile-back-arrow img,
+  body:has(#page-profile) .profile-back-arrow svg { width: 9px !important; height: 16px !important; }
+  body:has(#page-profile) .profile-back span { font-size: 16px !important; line-height: 24px !important; margin-left: 26px !important; }
+  body:has(#page-profile) .profile-back:hover span { margin-left: 46px !important; }
+  /* Avatar: 80×80 two-circle outer, 60×60 inner photo at 10/10 */
+  body:has(#page-profile) .profile-avatar-wrap,
+  body:has(#page-profile) .profile-avatar-shadow { width: 80px !important; height: 80px !important; }
+  body:has(#page-profile) .profile-avatar,
+  body:has(#page-profile) .profile-avatar-initials { width: 60px !important; height: 60px !important; top: 10px !important; left: 10px !important; }
+  /* Self-audit: person/profile photos sit inside .pa-avatar-clip. On mobile the clip
+     collapsed to 0×0 and the photo got DOUBLE-offset (+20 instead of +10 → @120,41 vs
+     desktop @111,31). Size the clip 60×60 at +10 and let the photo FILL it (0,0).
+     The asset (no clip) keeps the +10 rule above. */
+  body:has(#page-profile) .profile-avatar-wrap .pa-avatar-clip { width: 60px !important; height: 60px !important; top: 10px !important; left: 10px !important; }
+  body:has(#page-profile) .profile-avatar-wrap .pa-avatar-clip .profile-avatar { top: 0 !important; left: 0 !important; }
+  /* Name: 20/24 */
+  body:has(#page-profile) .profile-name { font-size: 20px !important; line-height: 24px !important; }
+  /* Header-inner padding — the generic mobile block shrinks it (16/48/12/16) on
+     person/profile → back + avatar land ~14px too high/left. Restore the asset
+     canonical (30 top/bottom, 70 right to clear the 50px black bar, 20 left) so
+     the back/avatar positions match across ALL records. */
+  body:has(#page-profile) .profile-header-inner { padding: 30px 70px 30px 20px !important; }
+  /* Meta rows (Date of Birth · Age, etc.) — APPLY THE RULE: keep fonts 1:1, REFLOW
+     the layout. The flex <li> squeezed the value to 46px → "July 22, 1980" broke
+     word-by-word. Fix = values never break mid-value (nowrap) + the row wraps to a
+     new line when both pairs don't fit (flex-wrap) — a reflow, NOT a font shrink. */
+  body:has(#page-profile) .profile-meta-list li { flex-wrap: wrap !important; }
+  body:has(#page-profile) .profile-meta-value { white-space: nowrap !important; }
+  /* Back row + avatar left alignment — match the asset canonical so the back arrow
+     and the avatar's inner circle line up at left ~31 across all records. */
+  body:has(#page-profile) .profile-back-row { margin-left: 10px !important; }
+  body:has(#page-profile) .profile-identity { margin-left: 4px !important; }
+  /* Person/profile action bar — RESTORE the EXACT desktop layout (1:1). A generic
+     mobile block (~_shared.css 16096) flips the icons to position:relative + top:auto
+     !important and shrinks the wraps → crammed, no hover. Re-apply the canonical
+     desktop: absolute wraps 50×50 at their desktop tops (life-status 30, add-family
+     82, download 134, share 186, delete 238 — 52px apart), glyph centred. Mirrors
+     how the asset record overrides the same block. Violetka 2026-06-03: "шрифтове,
+     отстояния, бутоните са СЪЩИТЕ на двете". */
+  body:has(#page-profile):not(.page-record-asset) .profile-bar-icons {
+    display: block !important;
+    padding: 0 !important;
+    height: 100% !important;
+    width: 50px !important;       /* black bar is ALWAYS 50px → icons centred 15px L/R */
+    right: 0 !important;
+  }
+  body:has(#page-profile):not(.page-record-asset) .profile-bar-icons .bar-icon-wrap {
+    position: absolute !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 50px !important;
+    height: 50px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+  body:has(#page-profile):not(.page-record-asset) .profile-bar-icons .bar-icon-wrap .profile-bar-icon {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+  }
+  /* Glyph SIZES = desktop 1:1 (the mobile block shrank them to 16–18px). Default
+     20×20, with the per-icon XD variants (share 20×16, life-status 24×20, delete
+     18×20). The inner img/svg fills the glyph box. */
+  body:has(#page-profile):not(.page-record-asset) .profile-bar-icons .profile-bar-icon { width: 20px !important; height: 20px !important; }
+  body:has(#page-profile):not(.page-record-asset) .bar-share .profile-bar-icon { width: 20px !important; height: 16px !important; }
+  body:has(#page-profile):not(.page-record-asset) .bar-life-status .profile-bar-icon { width: 24px !important; height: 20px !important; }
+  body:has(#page-profile):not(.page-record-asset) .bar-delete .profile-bar-icon { width: 18px !important; height: 20px !important; }
+  body:has(#page-profile):not(.page-record-asset) .profile-bar-icon img,
+  body:has(#page-profile):not(.page-record-asset) .profile-bar-icon svg { width: 100% !important; height: 100% !important; }
+  body:has(#page-profile):not(.pa-record-view):not(.page-record-asset) .bar-icon-verify-wrap svg { width: 20px !important; height: 20px !important; }
+  /* Action-bar icon positions = % of the card height (scales to fill the 380 card,
+     exactly the confirmed asset approach). PER record TYPE — each has its own icon
+     set + desktop spacing, so the percentages differ. */
+  /* RULE: the FIRST icon is ALWAYS on the "Back" text line (cy 60 → top 35), every
+     type. The rest spread below as % of the card height (scales to fill 380). */
+  /* Person record (record.html / pa-record-view) — first = life-status on Back line */
+  body.pa-record-view .bar-icon-wrap.bar-life-status { top: 35px !important; }
+  body.pa-record-view .bar-icon-wrap.bar-add-family  { top: calc(35.1% - 25px) !important; }
+  body.pa-record-view .bar-icon-wrap.bar-download    { top: calc(51.9% - 25px) !important; }
+  body.pa-record-view .bar-icon-wrap.bar-share       { top: calc(68.8% - 25px) !important; }
+  body.pa-record-view .bar-icon-wrap.bar-delete      { top: calc(85.7% - 25px) !important; }
+  /* Self-audit catch: the verify indicator only belongs on My Profile. On family/
+     network records it's hidden on desktop — but a mobile rule left it in the bar
+     at 0×0 / left −342. Hide it on pa-record-view to match desktop. */
+  body.pa-record-view:has(#page-profile) .profile-bar-icons .bar-icon-verify-wrap { display: none !important; }
+  /* My Profile (profile.html) — first = verify on Back line, then 3 icons */
+  body:has(#page-profile):not(.pa-record-view):not(.page-record-asset) .bar-icon-verify-wrap { top: 35px !important; }
+  body:has(#page-profile):not(.pa-record-view):not(.page-record-asset) .bar-icon-wrap.bar-add-family { top: calc(51.6% - 25px) !important; }
+  body:has(#page-profile):not(.pa-record-view):not(.page-record-asset) .bar-icon-wrap.bar-download { top: calc(67.9% - 25px) !important; }
+  body:has(#page-profile):not(.pa-record-view):not(.page-record-asset) .bar-icon-wrap.bar-share { top: calc(84.7% - 25px) !important; }
+  /* Hover crossfade — a generic mobile rule (_shared.css ~16393) forces
+     icon-default opacity:1 on hover ("no hover on touch"), killing the white→
+     brighter swap. Restore it for record pages so the hover works (preview/mouse;
+     harmless on touch): default fades out, white hover fades in. */
+  body:has(#page-profile):not(.page-record-asset) .bar-icon-wrap:hover .profile-bar-icon .icon-default { opacity: 0 !important; }
+  body:has(#page-profile):not(.page-record-asset) .bar-icon-wrap:hover .profile-bar-icon .icon-hover   { opacity: 1 !important; }
+  /* Asset bar — same hover restore, but ACTIVE-AWARE: a favorited/archived icon stays
+     colored (red star / orange archive) on hover; only non-active icons swap to white. */
+  body.page-record-asset .bar-icon-wrap:not(.is-active):hover .profile-bar-icon .icon-default { opacity: 0 !important; }
+  body.page-record-asset .bar-icon-wrap:not(.is-active):hover .profile-bar-icon .icon-hover   { opacity: 1 !important; }
+  body.page-record-asset .bar-icon-wrap.is-active:hover .profile-bar-icon .icon-default { opacity: 0 !important; }
+  body.page-record-asset .bar-icon-wrap.is-active:hover .profile-bar-icon .icon-hover   { opacity: 0 !important; }
+  body.page-record-asset .bar-icon-wrap.is-active:hover .profile-bar-icon .icon-active  { opacity: 1 !important; }
+  /* Btn Back — XD: 60×60 invisible pad at left:30, top:30 from the card
+     (Y237 = card top 207 + 30). The pad is vertically centred on the 30px back
+     row sitting at the card's 30px padding → lands at top:16. Nudge the row down
+     14px so the pad sits at top:30. Left (31≈30) is already correct. */
+  body:has(#page-profile) .profile-back { margin-top: 14px !important; }
+  /* Avatar — XD: canonical two-circle (80×80 outer + 60×60 inner + life dot) at
+     left:20, 10px BELOW the Back button (pad bottom = 90 → avatar top = 100).
+     Push the identity row (avatar + name) down 13px so the avatar clears the
+     button by 10px. Violetka 2026-06-03. */
+  body:has(#page-profile) .profile-identity { margin-top: 3px !important; }  /* reclaimed 10px from back→avatar gap so content-heavy records (6 bullets) fit 380 */
+  /* People-record path stays UNDER THE NAME (desktop format); the timeline ("Since…") drops
+     to its OWN row below "Section · Role" (Violetka 2026-06-04 "timeline отдолу"). Hide the
+     dot that sits before the timeline. Only people records (not asset). */
+  body:has(#page-profile):not(.page-record-asset) .profile-path { display: block !important; white-space: normal !important; }
+  body:has(#page-profile):not(.page-record-asset) .profile-path-section,
+  body:has(#page-profile):not(.page-record-asset) .profile-path-role { display: inline !important; white-space: nowrap !important; }
+  body:has(#page-profile):not(.page-record-asset) .profile-path-timeline { display: block !important; }
+  body:has(#page-profile):not(.page-record-asset) .profile-path-dot:has(+ .profile-path-timeline) { display: none !important; }
+  /* Action bar — the first icon (Favorite/star) sits ON THE SAME LINE as the Back
+     text (cy 60 → top 35). Overrides the %-based position in _shared.css (34012). */
+  body:has(#page-profile) .profile-bar-icons .bar-icon-wrap.bar-favorite { top: 35px !important; }
+  /* Uniform collapsed row height (393×111). Natural collapsed content is ≤106px,
+     so min-height:111 makes every row exactly 111; expanded cards grow normally. */
+  body:has(#page-profile) .accordion-section { min-height: 111px !important; }
+  /* Longer title / description → TRUNCATE with "…" so the row stays exactly
+     393×111 regardless of text length. This is the Assets List View solution
+     (.aa-tile-name: -webkit-line-clamp + text-overflow:ellipsis). The full text
+     is revealed when the card is expanded (.accordion-section.open), same as the
+     assets card reveals its full title on open. Violetka 2026-06-03. */
+  /* Restore the accordion-header padding to the desktop 30px. The _shared.css mobile
+     "one tier down" map (line ~16574) shrank it to 18px 20px → the title landed at
+     18/20 (not 30/30) and the collapsed card was 104 (not 111). Mobile = desktop 1:1:
+     title 30px from top + 30px left, description 30px left, card 111 collapsed.
+     (Violetka 2026-06-04 "заглавията на 30px … шрифтовете и отстоянията еднакви като
+     десктоп версията".) */
+  body:has(#page-profile) .accordion-header { padding: 30px !important; }
+  /* Collapsed accordion card = FIXED 111 height → uniform card rhythm in the list. The
+     title is anchored at 30px from the top (so every card's title aligns on one line),
+     the description is clamped to 2 lines, and the BOTTOM gap FLEXES: 30px when the desc
+     is 1 line → 13px when it wraps to 2 lines. The card never grows. The chevron stays
+     centred on the title's first line. (Violetka 2026-06-04 designer spec: "падовете на
+     картите остават същия размер; при 2 реда отстоянието отдолу е 13px, не 30" — the
+     most professional choice: uniform height + titles aligned beats cards that grow.) */
+  /* FIXED 111 header in BOTH collapsed AND open — so the body's section-desc always starts
+     at card-rel 111 regardless of how many lines the subtitle wraps to. The bottom gap
+     flexes: 30px (1-line subtitle, e.g. Basic Info) → 13px (2-line subtitle, e.g.
+     Ownership). (Violetka 2026-06-04 mobile XD: subtitle 64, section-desc 111.) */
+  body:has(#page-profile) .accordion-header {
+    height: 111px !important;
+    align-items: flex-start !important;
+    padding: 30px 30px 0 30px !important;
+    overflow: hidden !important;
+  }
+  body:has(#page-profile) .accordion-header-right {
+    align-self: flex-start !important;
+    height: 24px !important;            /* = title cap line → chevron centres on the title */
+    display: flex !important;
+    align-items: center !important;
+  }
+  /* OPEN card body = 30px all round (= desktop). The _shared.css mobile "one tier down"
+     map shrank .accordion-inner to 0 20px 16px and the field fonts to 15/11 → restore to
+     the desktop 0 30px 30px + data-value 16/24 + data-label 12/15. (Violetka 2026-06-04
+     "отстоянията при отваряне трябва да са 30 в мобилна и десктоп".) Top stays 0 — the
+     header's 30px bottom padding already gives the 30px gap above the body content. */
+  /* will-manage.html (body.page-will-manage) also uses canonical .accordion-section/
+     .accordion-inner but is NOT a #page-profile page, so the restore never fired and the
+     shrink-map left its cards at 20/18 padding + 15/11 fonts. Add it here. (Audit 2026-06-10.) */
+  body:has(#page-profile) .accordion-inner,
+  body.page-will-manage .accordion-inner { padding: 0 30px 30px !important; }
+  body:has(#page-profile) .accordion-inner .data-value,
+  body.page-will-manage .accordion-inner .data-value { font-size: 16px !important; line-height: 24px !important; }
+  body:has(#page-profile) .accordion-inner .data-label,
+  body.page-will-manage .accordion-inner .data-label { font-size: 12px !important; line-height: 15px !important; margin-top: 4px !important; }
+  /* VIEW read-mode field values/labels must land @40 (= EDIT text@40, no jump on toggle).
+     accordion-inner card padding = 30 (Violetka-confirmed) → fields-block must be 10 so the
+     value sits at 30+10=40. The _shared.css mobile map left it at 20 (→50, an 11px jump). */
+  body:has(#page-profile) .ei-fields-block { padding-left: 10px !important; }
+  /* ── CONTACT INFO (ci-*) mobile reflow ─────────────────────────
+     Desktop is a two-column layout: ci-body has a 70px left indent
+     (reserved label column) and the cards are a fixed 400px wide →
+     on mobile every value sits at ~@121 and the 400px card overflows
+     the 393 viewport. Reflow: ci-body breaks full-bleed out of the
+     accordion-inner 30px padding; the glass .is-primary card insets
+     @20 (so its value text lands @40); every plain value row
+     (non-primary card, extra-group, add-link) sits at @40. Values
+     keep the desktop 16/24 + 12/15 fonts (already 1:1). Person/family
+     Contact Info only — the asset record has no Contact Info card. */
+  body:has(#page-profile) .ci-body { margin-left: -30px !important; margin-right: -30px !important; padding-left: 0 !important; padding-right: 0 !important; }
+  body:has(#page-profile) .ci-primary-card { width: auto !important; }
+  body:has(#page-profile) .ci-primary-card.is-primary { margin-left: 20px !important; margin-right: 20px !important; padding: 20px !important; }
+  body:has(#page-profile) .ci-primary-card:not(.is-primary) { padding-left: 40px !important; padding-right: 40px !important; }
+  body:has(#page-profile) .ci-extra-group { padding-left: 40px !important; padding-right: 40px !important; }
+  body:has(#page-profile) .ci-add-link { padding-left: 40px !important; }
+  /* Section group-titles + social rows — keep the DESKTOP layout, only shift it
+     by the −80 the rest of Contact already uses. The page is mobile = desktop
+     with the side margin collapsed from ~100 to ~20, internal relations 1:1:
+       · desktop icon-box / avatar sit on the value rail (@120) → mobile @40
+       · desktop title / social text sit at rail + the 50px icon column (@170)
+         → mobile @90 (titles stay MORE indented than the values, like desktop)
+     The ONLY desktop-specific thing to undo is the fixed 490px group-title
+     width (it overflowed the 393 card and pushed the ⋯ trigger off-screen):
+     width auto. The 50px icon-box is KEPT (was wrongly shrunk to 20, which
+     collapsed the icon→text gap and the whole title onto the @40 rail).
+     padding-left 40 = the 20 block-inset (desktop 70 → mobile 20) + the 20
+     internal pad, so icon-box lands @40 and title text @90. Social rows get the
+     same 40 (their 40px avatar → @40, handle text → @90). (Violetka 2026-06-08:
+     "мобайл = десктоп, само маржът диша; заглавията с икони са по-навътре".) */
+  body:has(#page-profile) .ci-group-title { width: auto !important; padding-left: 40px !important; }
+  /* Social rows — the _shared.css mobile "one tier down" shrink map (lines
+     ~16094/16118/16733) had cut the avatar 40→32, the gap 10→8, the handle
+     font 16→14 and the platform label 12→11. Restore them to the DESKTOP
+     values 1:1 (look + size + opacity identical, per Violetka): only then does
+     the −80 shift land the bullet "• Facebook:" @90 (aligned with the section
+     title) and the handle value @170 — the same internal spacing as desktop,
+     just shifted. padding-left 40 = 20 block-inset + the desktop 20.
+     (Violetka 2026-06-08: "отстоянията от точката не са ок — shrink картата".) */
+  body:has(#page-profile) .social-row { padding-left: 40px !important; gap: 10px !important; }
+  body:has(#page-profile) .social-icon { width: 40px !important; height: 40px !important; }
+  body:has(#page-profile) .social-icon svg { width: 40px !important; height: 40px !important; }
+  body:has(#page-profile) .social-name { font-size: 16px !important; }
+  body:has(#page-profile) .social-platform { font-size: 12px !important; line-height: 15px !important; }
+  /* "+ Add Social Media Profile" button — the 60px circle sat flush at the card
+     edge (@1); needs the 20px left inset so the circle starts @20 and the +
+     icon centres at ~50 (Violetka 2026-06-08: "липсва ти 20px отляво преди
+     кръга — реално са 50 от иконата"). Same rule for the other "+ Add" buttons. */
+  body:has(#page-profile) .ci-add-btn { padding-left: 20px !important; }
+  /* Sponsored "Covered By … Take Over" strip — restore the WHOLE arrow-button
+     to desktop 1:1 (the _shared.css mobile map shrank the wrap 162→108 / 35 tall
+     and the circle 60→35; widening only the circle made it overlap "Take Over").
+     Desktop: wrap .psr-takeover 162×60, hover pill 162→192 (left −30), dash
+     10×1.5 @left82, circle 60×60 @right0 (= left102 inside the 162 wrap, so the
+     label sits 0-72, dash 82-92, circle 102-162 — no overlap), arrow 9×16.
+     (Violetka 2026-06-08: circle overlapped the label — "веднага поправи".) */
+  .plan-strip-profile .plan-strip-right.psr-takeover { width: 162px !important; height: 60px !important; }
+  .plan-strip-profile .psr-takeover::before { width: 162px !important; height: 60px !important; border-radius: 30px !important; left: 0 !important; top: 0 !important; }
+  .plan-strip-profile .psr-takeover:hover::before,
+  .plan-strip-profile .psr-takeover:active::before,
+  .plan-strip-profile .psr-takeover.touching::before { left: -30px !important; width: 192px !important; }
+  .plan-strip-profile .plan-strip-dash { left: 82px !important; width: 10px !important; height: 1.5px !important; }
+  /* …and let the dash LENGTHEN 10→30 on hover/tap like desktop — my base
+     width:10 !important was overriding the desktop hover rule (which has no
+     !important). (Violetka 2026-06-08: "чертата при ховър не се удължава".) */
+  .plan-strip-profile .plan-strip-right:hover .plan-strip-dash,
+  .plan-strip-profile .plan-strip-right:active .plan-strip-dash,
+  .plan-strip-profile .plan-strip-right.touching .plan-strip-dash { width: 30px !important; }
+  .plan-strip-profile .plan-strip-circle {
+    width: 60px !important; height: 60px !important; border-radius: 30px !important;
+    left: auto !important; right: 0px !important;   /* right:0 in the 162 wrap → left 102 = desktop position, 30 from the strip edge */
+  }
+  .plan-strip-profile .plan-strip-circle svg { width: 9px !important; height: 16px !important; }
+  /* Left text block ("Covered By / Allianz Insurance / Individual Essentials") —
+     fonts are already 1:1 desktop (10/16/12), but the desktop padding-left 120
+     (fine on the 598 strip) leaves only ~79px on the 391 mobile strip → "Allianz
+     Insurance" wrapped. Move it to the card-canonical 30 (aligns with "PlanAfter
+     Subscription" below; text gets ~169px → one line). (Violetka 2026-06-08:
+     "премести текста Covered By на 30 пиксела".) */
+  .plan-strip-profile .plan-strip-left { padding-left: 30px !important; }
+  /* Form explanatory text ("Your digital footprint is part of your legacy…")
+     sat at @20; per Violetka it belongs on the @40 text rail like every value. */
+  body:has(#page-profile) .ci-primary-info-text { padding-left: 40px !important; }
+  /* Save button bottom gap = 60 (its own margin-bottom 30 + the card's
+     accordion-inner padding-bottom 30). The card's 30 is the canonical bottom;
+     drop the save's extra 30 so it sits 30 from the card edge, like every card.
+     (Violetka 2026-06-08: "30 отдолу и 30 отдясно — така е за картите".) */
+  body:has(#page-profile) .ci-section.ci-editing .ei-save-btn-wrap { margin-bottom: 0 !important; }
+  /* ── 1:1 DESKTOP RESTORES — content shrunk by the _shared.css mobile "one
+     tier down" map (lines ~16100-16730). Per Violetka the rule is: fonts /
+     icons / avatars / buttons are byte-for-byte desktop on mobile (only the
+     horizontal margin flexes). Scoped to .middle-col so it covers EVERY record
+     page (profile, asset, family, pet, network…) that shares these classes,
+     not the bespoke mobile dashboard. Values verified by a desktop↔mobile
+     computed-style audit. (Violetka 2026-06-08: "навсякъде шрифтове/икони/
+     бутони абсолютно еднакви като десктоп — веднага поправи".) */
+  .middle-col .fr-card-name      { font-size: 14px !important; }   /* was 13 */
+  .middle-col .fr-section-title  { font-size: 16px !important; }   /* was 13 */
+  .middle-col .task-sub-label    { font-size: 12px !important; }   /* was 10 */
+  .middle-col .task-sub-value    { font-size: 12px !important; }   /* was 10 */
+  .middle-col .suggestion-priority { font-size: 12px !important; } /* was 9  */
+  .middle-col .add-sub-entry span  { font-size: 16px !important; } /* was 10 (Add Role) */
+  .middle-col .task-check svg    { width: 12px !important; height: 12px !important; } /* was 9×9 */
+  /* Contact Info EDIT: each section's primary-edit box is desktop-sized
+     (margin-left:-100 + width:600 + ci-edit-field padding 120). The net
+     left inset happens to land the input text @40, but the box overflows
+     right to ~501px so the input's right gap is 12, not 20. Reflow the
+     box to full width and re-inset its field + important-note to 20 →
+     input text @40, right gap @20. The extra/additional rows are already
+     reflowed (input @20/text @40, trash icon on the right). */
+  body:has(#page-profile) .ci-edit-primary-box { margin-left: 0 !important; width: auto !important; }
+  body:has(#page-profile) .ci-edit-primary-box .ci-edit-field,
+  body:has(#page-profile) .ci-edit-primary-box .ci-important { padding-left: 20px !important; padding-right: 20px !important; }
+  /* Edit button (mobile) = 30px below the explanatory text + 30px from the card's right
+     edge. (Violetka 2026-06-04 — mobile-specific; desktop keeps its -20 margin = 10px in.)
+     section-desc had margin-bottom 12 (mobile shrink) → zero it so the row's 30 top margin
+     gives a clean 30; row margin-right 0 → the button sits flush to the 30px inner gutter. */
+  body:has(#page-profile) .section-desc { margin-bottom: 0 !important; }
+  /* Edit button is a CANONICAL COMPONENT — identical size, look, behaviour AND function
+     desktop + mobile. Its mobile shrink is DELETED in _shared.css, so the desktop
+     .edit-btn (50px button, 50×50 invisible→white circle, 20×18 pencil, Inter 12/15
+     text, 10px hover-tap-hold shift) applies 1:1 with NO overrides here. Only the row's
+     VERTICAL placement in the reflowed read-mode is mobile layout (15px below the
+     section-desc; the 10px-from-edge comes from the desktop row's -20 margin).
+     (Violetka 2026-06-04: "всички бутони са компоненти, еднакви и функционират еднакво
+     в десктоп и мобайл".) */
+  body:has(#page-profile) .ei-edit-btn-row { margin-top: 15px !important; }
+  /* Asset record — OPEN read-mode mobile reflow to the XD vertical stack. The desktop
+     inline indents (col padding-left:100, fields padding-left:20 — the avatar-beside-
+     fields x=780 desktop layout) become a clean vertical stack on mobile: avatar
+     top-left (outer 80 @0.33 at left 20 / inner 60 @1 at left 30) → 20px → fields
+     stacked at left 40 (value 600 16/24, label 400 12/15 @0.5). Avatar size was shrunk
+     to 56 → restore 80. (Violetka 2026-06-04 XD: avatar 901/911, fields left 40.) */
+  body.page-record-asset .ei-read-col { padding-left: 0 !important; }
+  body.page-record-asset .ei-avatar-container { width: 80px !important; height: 80px !important; margin-left: -10px !important; }
+  body.page-record-asset .ei-avatar-shadow { width: 80px !important; height: 80px !important; }
+  body.page-record-asset .ei-read-fields { padding-left: 10px !important; }
+  /* Lower read-mode elements — strip the desktop x=780 (120px) indents → mobile left 40.
+     Accent pad stays full-bleed; Currency at 40, Balance in the 2nd column. "Last updated"
+     at 40 (gutter 30 + 10). Divider centred & fit to 393. (Violetka 2026-06-04 XD desktop
+     coords adapted to mobile.) */
+  body.page-record-asset .ei-read-highlight { padding-left: 40px !important; padding-right: 40px !important; }
+  body.page-record-asset .ei-read-updated { padding-left: 10px !important; }
+  body.page-record-asset .people-contacts-divider { width: auto !important; }
+  /* Summary card (.ee-person-card) = canonical entry component (353×100, radius 50,
+     white 0.33, shadow 0 10 30, dropdown Edit/Share/Remove + add-entry — works like the
+     My Profile Essential Info entries, view & edit). Its inline desktop width:400px /
+     margin:auto overflows mobile → make it responsive: full-width + 10px each side beyond
+     the 30 gutter → left 20, width 353 at 393. (Violetka 2026-06-04 XD: top 1408 left 20
+     353×100.) */
+  body.page-record-asset .ee-person-card { width: auto !important; margin: 0 -10px !important; }
+  /* Notes & Instructions — XD: box 353×84 left 20 (1px #00000029 border, radius 20), note
+     text 600 16/24 at left 40, "Notes & Instructions" label 12/15 @0.5 at left 40. The
+     inline desktop 400px / fixed 60px height overflows + clips the 2-line note → make the
+     wrapper responsive (left 20), box full-width + height auto (fits 2 lines + the 18px
+     pad ≈ 84), label indented to 40. (Violetka 2026-06-04 XD top 1528.) */
+  body.page-record-asset .ee-notes-wrap { width: auto !important; margin: 20px -10px 0 !important; }
+  body.page-record-asset .ee-notes-box { width: auto !important; height: auto !important; min-height: 84px !important; padding: 20px !important; }
+  body.page-record-asset .ee-notes-label { padding-left: 20px !important; margin-top: 10px !important; }   /* XD: label 10px below the notes box (canonical note-box→label gap), text at left 40 */
+  /* EDIT-mode notes wrapper — desktop hardcodes width:400px (margin:auto) which
+     overflows the 393 viewport. Make it responsive: stretch to 20px insets so the
+     box is ~353 wide @ x20, matching the approved READ notes box. Label inset 20 +
+     10px gap (same as read). (Violetka 2026-06-07 "колко трябва да е голям и къде да са лейбълите".) */
+  /* EXACT XD: box 353×156 @ left 20 (20/20 insets). width:353 + margin:auto centres
+     it in the 391-wide edit column → x=20, right gap 20 (pixel-exact to XD). min()
+     caps it on narrower phones. Text @40 (box pad 20). Label @40 (pad-left 20), 4px
+     below box (XD label top 1397 vs box bottom 1393 → box margin-bottom 0 + mt 4). */
+  body.page-record-asset .ee-notes-edit-wrap { width: min(353px, calc(100% - 38px)) !important; margin: 20px auto 0 !important; }
+  body.page-record-asset .ee-notes-edit-wrap .ee-pad-textarea { margin-bottom: 0 !important; }
+  body.page-record-asset .ee-notes-edit-wrap .ee-pad-below-lbl { padding-left: 20px !important; margin-top: 4px !important; }
+
+  /* Info icons sit 30px from the RIGHT frame in mobile (Violetka 2026-06-08 XD guide).
+     The notes (i) already lands at 30 (box 20-inset + glyph 10px from box edge). The
+     FIELD (i) sits at its input-wrap right edge, but the field is only 17px-inset
+     (.ei-field padding-right 16 + 1px card border) → glyph at 27. Bring the field's
+     right inset to 20 (padding-right 19 = 20 − 1px border) so the underline + (i)
+     align with the notes box and the glyph is exactly 30px from the frame. */
+  /* BOTH sides 19px (= 20 − 1px card border) → input frame/underline at 20-inset,
+     text + label at 40, (i) glyph at 30 from frame. Matches the EDIT-mode standard:
+     frame@20, text/label@40 (Violetka 2026-06-08 "в едит инпут полетата са на 20,
+     лейбълите и текстовете са 40"). */
+  body:has(#page-profile) .ei-edit-mode .ei-field:not(.ei-field-tight) { padding-left: 19px !important; padding-right: 19px !important; }
+
+  /* Two-column EUR/Balance highlighted strip — mobile. Desktop's 100px side padding
+     squeezed the .ei-field-tight columns to 76px → values clipped ("EUR" gone,
+     "10,000"→"1"). Per XD (Violetka 2026-06-08): white-0.5 strip; padding 20; gap 20;
+     Currency column fixed 100px (field 20–120, value/label @40); Balance column fills
+     the rest (field 140–373 = w233, value/label @160); (i) @343 (30 from frame). */
+  body:has(#page-profile) .ei-edit-mode .ei-edit-highlighted-strip { padding: 20px !important; gap: 20px !important; }
+  body:has(#page-profile) .ei-edit-mode .ei-edit-highlighted-strip .ei-field-tight:first-child { flex: 0 0 100px !important; }
+  body:has(#page-profile) .ei-edit-mode .ei-edit-highlighted-strip .ei-field-tight:last-child { flex: 1 1 auto !important; }
+  body:has(#page-profile) .ei-edit-mode .ei-edit-highlighted-strip .ei-field-tight .ei-field-input-wrap { padding-left: 20px !important; }
+  /* Currency chevron: the default right:50 leaves room for an (i) icon, but the
+     Currency column has NO (i) → chevron overlapped "EUR" (showed "EU˅"). Pull it to
+     right:20 so it sits after the value (XD chevron @92, field 20–120). */
+  body:has(#page-profile) .ei-edit-mode .ei-edit-highlighted-strip .ei-field-tight .ei-field-input-wrap > .ei-dob-chev { right: 20px !important; }
+  /* Currency input padding-right is 40px (sized for an (i) that isn't there) → in the
+     100px field that left only 20px content, clipping "EUR" → "EU". Drop to 16px so
+     the value shows fully (chevron sits after it). Currency column only (first-child). */
+  body:has(#page-profile) .ei-edit-mode .ei-edit-highlighted-strip .ei-field-tight:first-child .ei-field-input-wrap input { padding-right: 16px !important; }
+
+  /* EDIT-mode People & Contacts summary card (.ee-person-card) — it had margin:0 -10
+     (full-bleed, width 411, overhanging to x -9) so the avatar/name sat 30px too far
+     left (name @96 vs VIEW @126). Pin it to the SAME 20-inset as the VIEW card →
+     x 21, width 351, name @126. Universal for every record's edit person card.
+     (Violetka 2026-06-08 "summary картата е толкова голяма и текста не е където трябва"). */
+  body:has(#page-profile) .ei-edit-mode .ee-person-card { margin-left: 20px !important; margin-right: 20px !important; }
+
+  /* ── Save (arrow) button — restore canonical 126×60 wrap + 60×60 circle ──
+     The _shared.css "one tier down" mobile map (≈16325) shrinks it to 94×35 +
+     35px circle. The arrow button is ONE standard component — always the same size
+     everywhere; mobile = desktop 1:1 (Violetka 2026-06-08 "бутона - винаги са
+     еднакви и стандартни", XD: 126×60 wrap, OUTLINE circle 60×60 radius 30, right 30).
+     Restore the full canonical geometry for every record/profile edit-mode Save. */
+  body .ei-save-btn-wrap {
+    width: 126px !important; height: 60px !important;
+    margin-top: 28px !important; margin-right: 30px !important; margin-bottom: 30px !important;
+  }
+  /* EMC edit-pad save: absolute inside pad, margins must be 0 so bottom:30/right:30
+     aren't doubled by the body .ei-save-btn-wrap margins above. */
+  body .emc-edit-pad-save {
+    position: absolute !important;
+    top: auto !important;
+    bottom: 30px !important;
+    right: 30px !important;
+    margin: 0 !important;
+  }
+  body .ei-save-btn-wrap::before {
+    width: 126px !important; height: 60px !important; border-radius: 30px !important;
+  }
+  body .ei-save-btn-wrap:hover::before,
+  body .ei-save-btn-wrap:active::before,
+  body .ei-save-btn-wrap.touching::before { left: -30px !important; width: 156px !important; }
+  body .ei-save-btn-label { font-size: 16px !important; line-height: 24px !important; left: 0 !important; }
+  body .ei-save-btn-dash { left: 46px !important; width: 10px !important; height: 1.5px !important; }
+  body .ei-save-btn-wrap:hover .ei-save-btn-dash,
+  body .ei-save-btn-wrap:active .ei-save-btn-dash,
+  body .ei-save-btn-wrap.touching .ei-save-btn-dash { width: 30px !important; }
+  body .ei-save-btn-circle {
+    width: 60px !important; height: 60px !important; border-radius: 30px !important;
+    left: 66px !important; border: 1px solid #000 !important;
+  }
+  body .ei-save-btn-circle svg { width: 9px !important; height: 16px !important; }
+  /* On hover/press the white pill expands to cover the circle → the circle's own
+     1px ring must vanish (only the arrow shows). My border:1px !important above was
+     blocking the base ':hover → border-color:transparent', so the ring stayed black.
+     Restore the canonical disappear-on-hover. (Violetka 2026-06-08 "този бутон не е ок".) */
+  body .ei-save-btn-wrap:hover .ei-save-btn-circle,
+  body .ei-save-btn-wrap:active .ei-save-btn-circle,
+  body .ei-save-btn-wrap.touching .ei-save-btn-circle { border-color: transparent !important; }
+  /* ── EMERGENCY MEDICAL CARD (.emc-full-wrap) — mobile reflow ───────────────
+     Medical Info on people records. The card is a FIXED 600px whose blocks are
+     positioned by margin-left (identity@100, blood-pill@200, allergy-bar@110)
+     with centered section labels → it overflowed the 393 viewport by ~208 and
+     the Blood Type / AB+ / Allergies content got cut off on the right. Reflow:
+     card + gradient + banner fill the column; every block left-aligns to the
+     card inset (identity/blood @30, allergy bars @20 full-width, labels left @30).
+     Fonts / sizes / vertical rhythm stay desktop 1:1. (Violetka 2026-06-08:
+     "направи Medical Info картите за мобиле вю".) */
+  .middle-col .emc-full-wrap     { width: auto !important; }
+  .middle-col .emc-gradient-bleed{ width: 100% !important; }
+  .middle-col .emc-banner        { width: auto !important; }
+  .middle-col .emc-identity      { margin-left: 30px !important; width: auto !important; }
+  .middle-col .emc-section-label { width: auto !important; }                        /* labels stay CENTERED like desktop (don't left-align) */
+  .middle-col .emc-blood-pill    { margin-left: auto !important; margin-right: auto !important; }  /* blood pill CENTERED like desktop */
+  .middle-col .emc-allergy-bar   { margin-left: 20px !important; margin-right: 20px !important; width: auto !important; }
+  .middle-col .emc-allergy-fill  { max-width: 100% !important; right: auto !important; }  /* KEEP the inline severity width (Peanuts 380 / Milk 253) — just cap to the track so it fits. Do NOT force width:auto (that erases the severity encoding). */
+  .middle-col .emc-add-btn       { margin-left: 30px !important; }                 /* "+ Add Allergy/Condition/…" → left-align (was @100) */
+  .middle-col .emc-contact-card  { width: auto !important; margin-left: 20px !important; margin-right: 20px !important; }  /* emergency-contact cards were fixed 400px → fit */
+  .middle-col .emc-contact-select { width: auto !important; margin-left: 20px !important; margin-right: 20px !important; }  /* "Select Contact" dropdown → align @20 with the contact card above it (desktop has both on the @100 rail) */
+  .middle-col .emc-contact-select-label { width: auto !important; }                 /* its label → fit (last few px) */
+  /* "Emergency Preparedness Score" card (top of Medical Info, people records) —
+     the .med-score-pad was a fixed 400px (+ margin-right:-69) with a 360px bar,
+     so "Your Progress / 100% / Complete" overflowed and the 100% got clipped.
+     Fit it to the column. (Violetka 2026-06-08 "оправи Medical Info картата".) */
+  .middle-col .med-score-pad { width: auto !important; margin-right: 0 !important; }
+  .middle-col .med-score-bar { width: auto !important; }
+  .middle-col .med-score-row { width: auto !important; }
+  /* Condition / device pill rows (Asthma/Epilepsy, Pacemaker) — desktop padding-
+     left:100 wasn't reflowed → pills sat @100. Bring to the @30 left rail (= the
+     identity + add-btn rail). (Violetka 2026-06-08 "провери отстоянията на всеки".) */
+  .middle-col .emc-pill-row { padding-left: 30px !important; }
+  .middle-col .emc-med-list { padding-left: 40px !important; }                       /* medication bullets (Salbutamol/Levetiracetam) — desktop pl:123 → @40 rail */
+  /* Ownership (and any avatar-less) read-mode = .ei-read-flat: the desktop padding-left:120
+     indent → fields at left 40 (read-mode at the 30 gutter + 10), notes box at 20 via the
+     shared ee-notes rules. (Violetka 2026-06-04 Ownership read-mode.) */
+  body.page-record-asset .ei-read-flat { padding-left: 0 !important; }
+  body.page-record-asset .ei-read-flat .ei-field-row { padding-left: 10px !important; }
+  /* ── Ownership Documents subsection (mobile) ──────────────────────────────
+     The white bar header + centered title + canonical Add-Document component
+     are already full-bleed/centered. The DOCUMENT ENTRY is the CANONICAL
+     .entry-row component — it MUST stay 1:1 with desktop (60×60 icon, 100px
+     row, title 600 16/20, type/sub 12/15). The _shared.css "one tier down"
+     map shrank it (icon 44–55, height 80, fonts 14/10) AND its desktop
+     margin:0 -30px double-bleeds inside the already-full-width .ownership-docs
+     → overflow. Restore the component + reflow to the XD mobile layout:
+     row full-width (margin 0), icon 60×60 at left 40, text at left 110,
+     status badge & dots stay top-right. (Violetka 2026-06-04 Ownership
+     Documents mobile: row 393×100, icon 60 @ left 40, title @ left 110.) */
+  body:has(#page-profile) .entry-row {
+    height: 100px !important;
+    margin: 0 !important;                       /* no double-bleed inside ownership-docs */
+    padding: 0 30px 0 110px !important;          /* text column starts at left 110 */
+    gap: 10px !important;
+  }
+  /* Settings mobile = the LOCKED asset-record card standard 1:1 (Violetka
+     2026-06-03/04): collapsed card 111, header padding 30 30 0, open inner
+     0 30px 30px, entry rows bleed through it to the card edge (-30). */
+  body:has(#page-settings) .accordion-section {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 0 10px 0 !important;
+    min-height: 111px !important;
+    box-sizing: border-box !important;
+  }
+  body:has(#page-settings) .accordion-header {
+    height: 111px !important;
+    align-items: flex-start !important;
+    padding: 30px 30px 0 30px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  body:has(#page-settings) .accordion-chevron { margin-top: 10px; }
+  body:has(#page-settings) .accordion-inner { padding: 0 30px 30px !important; }
+  body:has(#page-settings) .entry-row {
+    height: 100px !important;
+    margin: 0 -30px !important;
+    padding: 0 30px 0 110px !important;
+    gap: 10px !important;
+  }
+  body:has(#page-profile) .entry-row .entry-icon,
+  body:has(#page-settings) .entry-row .entry-icon,
+  .middle-col .entry-row .doc-icon {            /* doc-row entries use .doc-icon, not .entry-icon — same canonical 60@40.
+                                                   .middle-col (not #page-profile) so it ALSO covers vault/asset/family/etc.
+                                                   where the shrink map left it 44@60 (Violetka 2026-06-08: 1:1 desktop). */
+    width: 60px !important; height: 60px !important;
+    left: 40px !important;                       /* icon circle at card-rel left 40 */
+  }
+  body:has(#page-profile) .entry-row .entry-icon svg { width: 18px !important; height: 20px !important; }
+  body:has(#page-profile) .entry-row .entry-title,
+  body:has(#page-settings) .entry-row .entry-title { font-size: 16px !important; line-height: 20px !important; }
+/* Entry-row title must not run under the top-right status badge. Reserve badge
+     space so long titles ("US Passport – Sarah Johnson") wrap within their column
+     instead of overlapping "Digital File & Location". (Violetka 2026-06-08) */
+  body:has(#page-profile) .entry-row .entry-type,
+  body:has(#page-profile) .entry-row .entry-sub,
+  body:has(#page-settings) .entry-row .entry-sub { font-size: 12px !important; line-height: 15px !important; }
+  /* Document EXPAND body (.ownership-doc-expand) lives inside the full-bleed
+     .ownership-docs (no padding), unlike the Basic Info contact expand which
+     lives inside accordion-inner (30px padding). The shared .rk-expand-body
+     mobile rule uses margin:0 -10 (correct only with the 30px parent pad) →
+     here it would land content at 10. Override to margin:0 20 so the body sits
+     at card-rel 20 and, with the inherited 20px padding, VALUES land at 40 and
+     the .ee-pad boxes escape (-20) back to 20 — matching the XD (Home Safe @40,
+     Location/Notes boxes @20). (Violetka 2026-06-06.) */
+  body.page-record-asset .ownership-docs .rk-expand-body {
+    margin: 0 20px !important;
+    width: auto !important;
+  }
+  /* File chip escapes to the box edge (left 20) like the .ee-pad boxes, so its
+     hover background spans 353 @ left 20 per XD. */
+  body.page-record-asset .ownership-doc-expand .file-list-row {
+    width: calc(100% + 40px) !important;
+    margin-left: -20px !important;
+  }
+  /* Canonical ANEF Add-Document / Add-Entry form — mobile: full-bleed 393,
+     padding 30 (desktop is 100 L/R for a 400 column), solid white per the XD
+     (form pad 393×… #FFFFFF radius 30 blur 10, Cancel X top-right).
+     SAME component whether opened from the Documents tab (.docs-tab-section) or
+     inline from any My-Profile section accordion (.accordion-section — Essential,
+     Medical, Education, Employment, Beliefs all share .anef-entry-form). The
+     desktop 100px L/R inset assumes a 600px column; on the reflowed mobile
+     My-Profile page that column is ~391px → 100px each side crushed the content
+     to ~191px. Scoped to #page-profile so asset records (page-record-asset, which
+     keep the 600px column on a horizontal scroll) are untouched. (Violetka
+     2026-06-08: in-section forms had no reflow → "огромно отстояние".) */
+  body:has(#page-profile) .docs-tab-section .entry-form-wrap,
+  body:has(#page-profile) .accordion-section .entry-form-wrap {
+    padding: 30px !important;
+    /* Glass pad at 0.33 (the canonical popup-pad value) — greyer than the 0.5
+       base so the form + the 0.33 timeline pills on it read as grey as the XD,
+       not too white. (Violetka 2026-06-06: "искам да е като по-сивото".) */
+    background: rgba(255, 255, 255, 0.33) !important;
+  }
+  /* The canonical generator renders About/Documentation fields as .ee-field
+     (base padding 0 20) — unlike the .ee-input-row the rk rule zeroes. That
+     extra 20 pushes values to 60; zero it so Home Safe & co land at 40 (XD). */
+  body.page-record-asset .ownership-doc-expand .ee-field {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  /* People & Contacts card MUST be the SAME SIZE as the RK card in Basic Info
+     (351×100). The generator's .linked-summary-card has the SAME spec (height
+     100, radius 50, avatar 80, name 14/17) — the only difference was width: it
+     sat at 313 (inside the 40 content indent) → name wrapped. Escape the whole
+     .anef-people-section to the box edge (left 20, width 353) like the .ee-pad
+     boxes → card = 353 ≈ RK 351, "Attorney Mark Davis" fits one line. (Violetka
+     2026-06-06: "Mark Davis картата на мобилно = съвсем същия размер като Калинов".) */
+  body.page-record-asset .ownership-doc-expand .anef-people-section {
+    width: calc(100% + 40px) !important;
+    margin-left: -20px !important;
+  }
+  /* ── Canonical Add button (.emc-add-entry-btn) — MOBILE responsive ─────────
+     ONE component, desktop + mobile. Desktop = 400 wide, dashed lines 150 each.
+     Mobile XD (Violetka 2026-06-06): frame 354 (left 20), lines 127 with a 10px
+     gap from the 80×80 circle. Make it responsive: cap at 354, centred; lines
+     flex-fill so they become 127 at 354 / shrink in narrower containers; circle
+     keeps its 10px side gap. Internals (80 wrap @0.33, 40→60 inner, 1.5 dashed
+     @0.16, 20 plus, 600 16/24 label) are already 1:1 with the XD. Universal —
+     applies to every Add slot (Documents tab, Ownership, future). */
+  .emc-add-entry-btn {
+    width: auto !important;
+    max-width: 354px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .emc-add-entry-row {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .emc-add-entry-line {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+  .emc-add-entry-plus-wrap {
+    margin: 0 10px !important;
+  }
+  /* ── Documents tab (.docs-tab-section) — 393 mobile reflow ────────────────
+     Canonical partial (profile/family/pet/network/asset) is built for 600px;
+     reflow the TOP section to the 393 XD: section full-width (gutter 30 →
+     content 333), title 600 20/24 NOT clipped by the accordion-header ellipsis,
+     subtitle 14/17 @0.5 wraps, section-desc 14/17 @1 wraps. Gaps per XD: title
+     (30) → 10 → subtitle (64) → 13 → section-desc (111). (Violetka 2026-06-06
+     Documents tab mobile XD.) */
+  .docs-tab-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 30px !important;
+    /* NO overflow-x:hidden — it forces overflow-y:auto, which CLIPPED the search
+       dropdown. The filter bar/rows are reflowed to 393 now, so nothing overflows
+       horizontally and the dropdown can extend freely. */
+  }
+  /* Filter bar above the document rows so its open search dropdown renders ON TOP
+     (the rows are later in the DOM → without this they bleed through the dropdown). */
+  body:has(#page-profile) .docs-tab-section .docs-filter-bar {
+    z-index: 30 !important;
+  }
+  body:has(#page-profile) .docs-tab-section .docs-search-dropdown {
+    z-index: 40 !important;
+  }
+  /* body:has(#page-profile) prefix → specificity beats the accordion-header
+     ellipsis rule (1,1,1) that was clipping the tab title to "…this r…". */
+  body:has(#page-profile) .docs-tab-section .accordion-title {
+    max-width: 100% !important;
+    width: 100% !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    -webkit-line-clamp: initial !important;
+    font: 600 20px/24px 'Inter', sans-serif !important;
+    /* Browser Inter renders this title ~3px wider than XD's "Inter 18pt" optical
+       size → wrapped to 2 lines and pushed the whole tab down. -0.01em (≈0.2px/
+       char, imperceptible) brings it under 333 so it stays ONE line per the XD. */
+    letter-spacing: -0.01em !important;
+    color: #000 !important;
+  }
+  body:has(#page-profile) .docs-tab-section .accordion-subtitle {
+    width: 100% !important;
+    white-space: normal !important;
+    -webkit-line-clamp: initial !important;
+    font: 400 14px/17px 'Inter', sans-serif !important;
+    color: #000 !important;
+    opacity: 0.5 !important;
+    margin-top: 10px !important;
+  }
+  body:has(#page-profile) .docs-tab-section .section-desc {
+    width: 100% !important;
+    font: 400 14px/17px 'Inter', sans-serif !important;
+    letter-spacing: -0.015em !important;  /* browser-Inter compensation → 6 lines (102) like XD, not 7 */
+    color: #000 !important;
+    opacity: 1 !important;
+    margin-top: 13px !important;
+  }
+  /* Add Document button ESCAPES the 30px section gutter → left 20 / width 354
+     (XD: component at left 20, 354 wide → dashed lines 127 each). The general
+     mobile rule caps it at 354 centred; here the section padding limits it to
+     333, so override to escape -10 each side. */
+  body:has(#page-profile) .docs-tab-section .emc-add-entry-btn {
+    width: calc(100% + 20px) !important;
+    max-width: none !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+    margin-top: 30px !important;        /* XD: 30px gap section-desc → Add Document (was 20) */
+  }
+  /* ── Documents tab FILTER BAR — 393 reflow ───────────────────────────────
+     Desktop is a 600px absolute layout (circle@10, archive@80, remove@120,
+     search pill 420@170). On 393 keep the icon positions and stretch the
+     search pill to the right edge so it fits. Bar fills the full 393 (margin
+     escapes the 30 gutter). (Violetka 2026-06-06 Documents tab mobile target.) */
+  body:has(#page-profile) .docs-tab-section .docs-filter-bar {
+    width: auto !important;
+    margin: 30px -30px 0 !important;
+  }
+  body:has(#page-profile) .docs-tab-section .docs-search-pill {
+    left: 150px !important;   /* XD mobile: search pill at left 150, width 233 (→ right 10) */
+    width: auto !important;
+    right: 10px !important;
+  }
+  /* "Filtering The Documents" caption — XD mobile left 160 (desktop is 180). */
+  body:has(#page-profile) .docs-tab-section .docs-filter-caption:last-of-type {
+    left: 160px !important;
+  }
+  body:has(#page-profile) .docs-tab-section .docs-search-dropdown {
+    left: 150px !important;   /* align with the search pill (XD mobile) */
+    width: auto !important;
+    right: 10px !important;
+  }
+  /* Archive / Remove icons — XD mobile: archive icon @ left 80, trash @ 121
+     (icons have +10/+11 internal offset → shift the 40×40 buttons to 70/110). */
+  body:has(#page-profile) .docs-tab-section .docs-action-archive { left: 70px !important; }
+  body:has(#page-profile) .docs-tab-section .docs-action-remove  { left: 110px !important; }
+  /* ── Documents tab DOCUMENT ROWS (.doc-row.entry-row) — 393 reflow ────────
+     Desktop 600 layout: bulk-check@60, icon@100, text@170, badge far-right.
+     On 393 they collapsed (check+icon overlapped @71, icon shrank to 44, badge
+     overlapped the title). Reflow like the Ownership entry rows: full-bleed row
+     (#documentsList escapes the 30 gutter), height 100, bulk-check@20, icon
+     60@50, text@120, status badge TOP-RIGHT (right 30), menu right 10, fonts
+     1:1. (Violetka 2026-06-06 Documents tab target.) */
+  body:has(#page-profile) .docs-tab-section #documentsList {
+    margin-left: -30px !important;
+    margin-right: -30px !important;
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row {
+    min-height: 100px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 30px 0 110px !important;   /* XD: icon ends at 100 → text at 110 */
+    align-items: center !important;
+  }
+  /* Text block (title/type/date) is VERTICALLY CENTRED per the XD: the 3-line
+     block (title 20 + 4 + type 15 + 4 + date 15 = 58) centres in the 100px row →
+     title lands at top 21, clearing the badge (top 4, bottom ~16). No top-align
+     hack needed once the badge sits at top 4. (Violetka XD: title@21, type@45,
+     date@64.) */
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .doc-info,
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-info {
+    align-self: center !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .doc-bulk-check {
+    left: 10px !important;   /* XD: checkbox at left 10 */
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-icon {
+    left: 40px !important;   /* XD: icon circle at left 40 */
+    width: 60px !important; height: 60px !important;
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-icon svg,
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-icon img {
+    width: 18px !important; height: 20px !important;
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .data-right {
+    right: 30px !important; left: auto !important; top: 4px !important;   /* XD: badge top 4, dot 30 from right edge */
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-menu {
+    right: 10px !important;
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-title,
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .doc-title {
+    font-size: 16px !important; line-height: 20px !important;
+    white-space: normal !important;       /* wrap long titles instead of running off-screen under the badge */
+    overflow-wrap: anywhere !important;
+  }
+  /* Reserve the badge zone on the FIRST line so the title wraps below it rather
+     than colliding: the status badge is top-right (~134 wide); pad the info's
+     first line. Simplest robust approach — cap the title column so it never
+     reaches the badge. */
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-info {
+    padding-right: 0 !important;
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .doc-title,
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-title {
+    max-width: 243px !important;          /* XD: title column 110→353 (243 wide); long names wrap */
+  }
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-type,
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .entry-sub,
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .doc-type,
+  body:has(#page-profile) .docs-tab-section #documentsList .doc-row .doc-meta {
+    font-size: 12px !important; line-height: 15px !important;
+  }
+  /* Expanded summary card (.rk-expand-body — the contact's email/phone/notes/Edit/Hide
+     Details) follows the SAME mobile standard as the main read-mode: it was overflowing
+     (width 400 → Edit pushed past the edge) with fields indented to 61. Make it left 20 /
+     width 353 (like the card it expands from), fields at 40, notes inside. (Violetka
+     2026-06-04 "това не е по стандарт".) */
+  body.page-record-asset .rk-expand-body { width: auto !important; margin: 0 -10px !important; padding-left: 20px !important; padding-right: 20px !important; }
+  /* The expanded contact's DATA must follow the same standards as the read-mode: value
+     600 16/24, label 400 12/15 @0.5, value→label gap 4, between fields 20, notes pad 20px
+     all sides. The ee-input-row had gap 0 / 16, the ee-pad had 18px top/bottom. (Violetka
+     2026-06-04 "виж как не си направил стандартите в данните тук".) */
+  /* Contact Edit button = same position as the main one: circle 10px from the CARD edge
+     (not 40 from the expand-body content). It escapes the expand-body's 20px padding +
+     reaches the canonical 10px. (Violetka 2026-06-04 desktop redline: circle 10 from card
+     edge; "25" was to the column.) */
+  body.page-record-asset .rk-expand-body .ee-edit-btn-row { margin-right: -30px !important; }
+  body.page-record-asset .rk-expand-body .ee-input-row { margin-bottom: 20px !important; }
+  body.page-record-asset .rk-expand-body .ee-input-row .data-value { margin-bottom: 0 !important; }
+  /* :has(#page-profile) needed so this beats the global .accordion-inner .data-label
+     margin-top:4 (which has the :has ID specificity). Row is flex gap:4 → that alone
+     gives the 4px value→label gap; the extra label margin would make it 8. */
+  body.page-record-asset .rk-expand-body .ee-input-row .data-label { margin-top: 0 !important; }
+  /* Notes FRAME starts at 20 from the card edge (like the asset notes box) → it escapes
+     the expand-body's 20px padding with margin -20; the text inside then sits at 40
+     (box 20 + 20 padding). (Violetka 2026-06-04 "знаеш къде почват текстовете и откъде
+     тези рамки" — frame at 20, text at 40.) */
+  body.page-record-asset .rk-expand-body .ee-pad { padding: 20px !important; width: calc(100% + 40px) !important; margin-left: -20px !important; align-self: stretch !important; box-sizing: border-box !important; }
+
+  /* ── STANDARD from asset record Basic Info, applied to EVERY record's contact expand
+     (person / network / pet linked-contact cards) — so the contact fields aren't misplaced
+     on mobile. Same values as the asset rule above, just un-scoped from page-record-asset.
+     (Violetka 2026-06-15: "стандартът е в Basic Info на asset record — наложи го за mobile".) ── */
+  body:has(#page-profile) .entry-expand-body .ee-input-row { margin-bottom: 20px !important; }
+  body:has(#page-profile) .entry-expand-body .ee-input-row .data-value { margin-bottom: 0 !important; }
+  body:has(#page-profile) .entry-expand-body .ee-input-row .data-label { margin-top: 0 !important; }
+  /* label-below-pad gap = the asset Basic Info STANDARD (.data-label mt 4). NOT 10 — that was
+     the person record's quirky desktop value; the asset standard is 4. (Violetka 2026-06-15) */
+  body:has(#page-profile) .entry-expand-body .ee-pad-below-lbl { margin-top: 4px !important; }
+  /* .ee-pad (Notes / value box, view + edit) — flush + SYMMETRIC with the fields,
+     same as desktop. The old calc(100%+40)/-20 escape bled only LEFT (right clipped)
+     → asymmetric box. Stretch to the field width instead. (Violetka 2026-06-16) */
+  body:has(#page-profile) .entry-expand-body .ee-pad,
+  body:has(#page-settings) .entry-expand-body .ee-pad { padding: 20px !important; width: auto !important; margin-left: 0 !important; margin-right: 0 !important; align-self: stretch !important; box-sizing: border-box !important; }
+
+  body:has(#page-profile) .accordion-title {
+    min-width: 0 !important;
+    max-width: calc(100vw - 90px) !important;  /* 30 left pad + 30 right pad + 30 chevron room → ellipsis triggers */
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  body:has(#page-profile) .accordion-subtitle {
+    white-space: normal !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  body:has(#page-profile) .accordion-section.open .accordion-title {
+    white-space: normal !important; overflow: visible !important;
+  }
+  body:has(#page-profile) .accordion-section.open .accordion-subtitle {
+    -webkit-line-clamp: initial !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  /* Tabs row wider than the screen (5 tabs ≈ 611px) → scroll horizontally inside
+     the width, not clipped. ID selector beats the leftover rule in _shared.css (~33845). */
+  body:has(#page-profile) #profileTabs.profile-tabs {
+    display: flex !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;   /* straight clip window */
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    height: 50px !important;          /* canonical tabs pad = 50px tall (Violetka 2026-06-04) */
+    align-items: center !important;
+    position: relative !important;
+    /* The VIEWPORT is a STRAIGHT clip window — NO bg/border/radius on it. The rounded
+       grey pad is the INNER sliding strip (::before below), so rounding shows ONLY at
+       the true content ends (left of first tab / right of last tab); in between the
+       window cuts it straight and the word breaks off. (Violetka 2026-06-04:
+       "падът е заоблен само отляво на Overview и отдясно на последния таб; при скрол
+       краят е правоъгълен и думата се прекъсва".) */
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  /* The sliding rounded glass strip = the whole tab CONTENT. width = scrollWidth (set
+     in JS as --pa-tabs-track-w). Rounded ends at the real content extremes; same glass
+     as the content cards (0.33 + radius 30 + 1px white border). Scrolls WITH the tabs
+     (absolute child of the scroll container), the straight window clips it. */
+  body:has(#page-profile) #profileTabs.profile-tabs::before {
+    content: '';
+    position: absolute;
+    left: var(--pa-tabs-track-left, 0);
+    top: 0;
+    height: 100%;
+    width: var(--pa-tabs-track-w, 100%);
+    background: rgba(255, 255, 255, 0.33);
+    border: 1px solid #FFFFFF;
+    border-radius: 30px;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  /* Kill the trailing flex-gap (a 0-width ::after flex item + gap:20 left a 20px
+     phantom AFTER the last tab → grey sliver / over-scroll). No ::after on mobile. */
+  body:has(#page-profile) #profileTabs.profile-tabs::after {
+    display: none !important;
+  }
+  /* FREEZE tab positions: the edge-margin must NOT flip between active/inactive
+     (Overview had margin-left 0 active / 20 inactive → the whole strip jumped 20px
+     when you picked another tab). Keep it 0 in BOTH states → only the pill moves,
+     the spacing between tabs stays constant. (Violetka 2026-06-04 "разстоянията
+     между думите се менят когато друг е селектиран".) */
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab.pa-tab-edge-first,
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab.pa-tab-edge-first.active {
+    margin-left: 0 !important;
+  }
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab.pa-tab-edge-last,
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab.pa-tab-edge-last.active {
+    margin-right: 0 !important;
+  }
+  /* tabs + pill ride ABOVE the grey strip. The pill MUST stay position:absolute
+     (movePill drives its left/width) — only raise its z-index, never re-position it. */
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab {
+    position: relative;
+    z-index: 1;
+  }
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tabs-pill {
+    z-index: 1;
+  }
+  body:has(#page-profile) #profileTabs.profile-tabs::-webkit-scrollbar { display: none; }
+  body:has(#page-profile) .profile-tabs-pill { height: 50px !important; }
+  /* Tab pads must NOT shrink on mobile — same 50px height as desktop (= the pill
+     + the ::before strip). Stale _shared.css mobile rules forced .profile-tabs /
+     .profile-tab to 42, leaving the tabs shrunk inside the 50 strip. Force 50 so
+     mobile = desktop = My Profile, every record file. (Violetka 2026-06-16) */
+  body:has(#page-profile) .profile-tabs,
+  body:has(#page-profile) .profile-tabs .profile-tab,
+  body:has(#page-profile) .profile-tabs .profile-tab.active { height: 50px !important; line-height: 50px !important; }
+  /* Shared To avatars (header "с кой е споделено") — canonical XS 40 (40 photo +
+     4px white ring), LOCKED two-circle. Stale mobile rules shrank them to 28/30;
+     restore 40 so they're identical desktop = mobile, in EVERY record header.
+     (Violetka 2026-06-16) */
+  body:has(#page-profile) .profile-shared-av,
+  body:has(#page-profile) .profile-shared-avatars > img,
+  body:has(#page-profile) .profile-shared-avatars .shared-initials { width: 40px !important; height: 40px !important; }
+  body:has(#page-profile) .profile-shared-av > img { width: 30px !important; height: 30px !important; }   /* inner photo = 75% */
+  /* Active pill goes flush to the edge — "пила е до края, 30 пиксела от думата"
+     (Violetka 2026-06-04, from XD redlines). NO grey gap: container padding-left 0,
+     so the first-tab pill sits flush at 0 and its text lands at 30px — aligning with
+     the avatar / content (also 30px pad). Each tab = text + 30px L/R (= the pill's
+     30px-from-word). Vertically the word sits 16 top / 17 bottom inside the 50px pill
+     (align-items:center on the 50px strip gives this centering). */
+  body:has(#page-profile) #profileTabs.profile-tabs { padding-left: 0 !important; padding-right: 0 !important; }
+  /* XD spacing (Violetka 2026-06-04): the INACTIVE tab is JUST the word (no padding);
+     a 20px flex-gap → adjacent words sit 20px apart. Only the ACTIVE tab gets the pill
+     with 30px each side of the word, so it's wider and the gap to its neighbour stays
+     20px (measured from the pill edge). Selecting expands that one tab into its pill. */
+  body:has(#page-profile) #profileTabs.profile-tabs { column-gap: 20px !important; }
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab.active {
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+  }
+  /* The FIRST tab keeps 30px on its LEFT and the LAST tab 30px on its RIGHT — ALWAYS,
+     active or not. That's the strip's own left/right inset: the first word always sits
+     30px from the rounded left end, the last word 30px from the rounded right end
+     (aligned with the 30px content pad). (XD redline, Violetka 2026-06-04.) */
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab.pa-tab-edge-first {
+    padding-left: 30px !important;
+  }
+  body:has(#page-profile) #profileTabs.profile-tabs .profile-tab.pa-tab-edge-last {
+    padding-right: 30px !important;
+  }
+
+  /* FIXED 2026-06-10: a stray closing brace here used to end the @media (max-width:767)
+     block EARLY (opened at line 14), so every rule below leaked to DESKTOP — which
+     wrongly pulled entry content to @40 (padding 19) instead of the canonical @100
+     base (the PlanAfter-Prototype copy reference). The block now stays open through
+     to the end of the file, so all rules below are truly mobile-only and desktop
+     reverts to the clean _shared.css base = the reference copy. */
+
+  /* Record read-mode avatar — two-circle pattern restored to canonical 80 outer / 60
+     inner (75% rule). The mobile "one tier down" map shrank it to 56/42. Universal
+     for every record. (Violetka 2026-06-08 "аватаре не е 80/60 а трябва".) */
+  body:has(#page-profile) .ei-avatar-container,
+  body:has(#page-profile) .ei-avatar-shadow { width: 80px !important; height: 80px !important; }
+  body:has(#page-profile) .ei-avatar-row .pa-avatar-clip,
+  body:has(#page-profile) .ei-avatar-row .ei-avatar-photo { width: 60px !important; height: 60px !important; }
+  body:has(#page-profile) .ei-avatar-row .pa-avatar-clip { top: 10px !important; left: 10px !important; right: auto !important; bottom: auto !important; }  /* centre 60 in 80 → 10/10 */
+
+  /* Life dot — re-seat on the 80/60 avatar's photo lower-left edge (it stayed at the
+     old 56-avatar bottom:4/left:8 → floated in the gap). 8px, on the photo arc. */
+  body:has(#page-profile) .ei-avatar-row .ei-life-dot { width: 8px !important; height: 8px !important; left: 14px !important; bottom: 14px !important; top: auto !important; right: auto !important; }
+
+  /* Special edit fields NOT wrapped in .ei-field (Gender radio, DOB Year/Month/Day) —
+     their labels/content sat at 17 (padding 16) instead of the standard. Bring direct
+     children of .ei-edit-mode to label @40 + content frame @20. (Violetka 2026-06-08) */
+  body:has(#page-profile) .ei-edit-mode > .ei-field-label { padding-left: 39px !important; }
+  body:has(#page-profile) .ei-edit-mode > .ei-radio-group,
+  body:has(#page-profile) .ei-edit-mode > .ei-dob-row,
+  body:has(#page-profile) .ei-edit-mode > .ei-dob-wrap { padding-left: 20px !important; box-sizing: border-box !important; }
+  /* Vertical rhythm: Gender (radio) and DOB are bare blocks NOT wrapped in
+     .ei-field, so they miss the field's top padding (pt:10) and their standalone
+     labels carry oversized bottom margins (20 / 24) — leaving Gender and Date
+     visually adrift from the text fields. Give the bare blocks the same 10px top
+     gap and their labels the regular 10px bottom margin → every inter-field gap
+     becomes a uniform 20px (block mb:10 + next block top:10), matching First/
+     Middle/Family. (Violetka 2026-06-08 "полетата трябва да са заедно".) Mobile
+     only; desktop keeps its canonical spacing. */
+  body:has(#page-profile) .ei-edit-mode > .ei-radio-group,
+  body:has(#page-profile) .ei-edit-mode > .ei-dob-row,
+  body:has(#page-profile) .ei-edit-mode > .ei-dob-wrap { margin-top: 10px !important; }
+  body:has(#page-profile) .ei-edit-mode > .ei-field-label { margin-bottom: 10px !important; }
+
+  /* DOB Year/Month/Day — desktop fixed widths (113+149+98=360) overflow the mobile
+     inset row → Day clipped. Shrink: row inset 20, 3 dropdowns flex-share equally,
+     min-width 0 so they fit 393. (Violetka 2026-06-08 "намали полетата за датите".) */
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row { padding-left: 20px !important; padding-right: 20px !important; gap: 10px !important; box-sizing: border-box !important; }
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row > * { min-width: 0 !important; width: auto !important; }
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row > *:nth-child(1) { flex: 113 1 0 !important; }  /* Year */
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row > *:nth-child(2) { flex: 149 1 0 !important; }  /* Month — widest, fits "February" */
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row > *:nth-child(3) { flex: 98 1 0 !important; }   /* Day */
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row .ei-dob-trigger,
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row input,
+  body:has(#page-profile) .ei-edit-mode .ei-dob-row .ei-dob-value { padding-right: 22px !important; text-overflow: ellipsis !important; overflow: hidden !important; white-space: nowrap !important; }
+
+  /* Generic .entry-expand-body (My Profile + person/pet/network doc entries) — desktop
+     padding 100 put fields at 121 / boxes at half-width. Mobile: body padding 100→19
+     (content @20) → .ee-field @20 +20pad = label/value @40; .ee-field/.ee-pad full-width
+     → boxes 20-inset. Excludes the asset expand (.rk-expand-body/.ownership-doc-expand,
+     already correct). (Violetka 2026-06-08 clean structure map.) */
+  body:has(#page-profile) .entry-expand-body:not(.rk-expand-body):not(.ownership-doc-expand),
+  body:has(#page-settings) .entry-expand-body { padding-left: 19px !important; padding-right: 19px !important; }
+  body:has(#page-profile) .entry-expand-body:not(.rk-expand-body):not(.ownership-doc-expand) .ee-field,
+  body:has(#page-profile) .entry-expand-body:not(.rk-expand-body):not(.ownership-doc-expand) .ee-pad { width: auto !important; }
+
+  /* Docs-tab / Additional-Documents entries live inside .file-list, which is ALREADY
+     full-bleed (@0, its own -30 undoes the .docs-tab-section 30 padding). So the base
+     .entry-expand-body margin:-30 DOUBLE-counts → content lands at @-11 and the note
+     boxes overflow the column (413 > 393). The generic rule above assumes the parent is
+     an accordion-body (@30) so its -30 lands at @0; in the file-list it's already @0.
+     Zero the margin here so content lands at the canonical @20 box / @40 field — same as
+     every other entry read view. Now inside the main @media (max-width:767) block
+     (brace fixed above), so it's mobile-only and desktop is untouched. (Violetka 2026-06-10.) */
+  body:has(#page-profile) .file-list > .entry-expand-body:not(.rk-expand-body):not(.ownership-doc-expand) {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  /* Person/pet/network Essential Info avatar-row — sat at left 51 (read-mode 31 +
+     margin 20). The asset Basic Info avatar sits at 20 (escapes the accordion 30 pad).
+     Align: avatar-row margin -10 → avatar @ ~21, matching the asset. The name beside
+     follows. (Violetka 2026-06-08 "направи същите и people records essential info".) */
+  body:has(#page-profile) .ei-read-mode .ei-avatar-row { margin-left: -10px !important; }
+
+  /* Person/pet/network document entries are DIRECT children of .accordion-inner (30px
+     pad → inset @31), unlike asset entries which live in the full-bleed .ownership-docs.
+     Make them full-bleed (escape -30, width +60) so they match the asset: edge-to-edge,
+     icon @41, text @111. Direct-child selector → asset .ownership-docs entries untouched.
+     (Violetka 2026-06-08 "entry rows да са като в assets & liabilities record".) */
+  body:has(#page-profile) .accordion-inner > .entry-row { margin-left: -30px !important; margin-right: -30px !important; width: calc(100% + 60px) !important; box-sizing: border-box !important; }
+
+} /* ── end @media (max-width: 767px) ── (opened line 14; this is the real close) */
+
+/* ── Settings v14–v18 elements on mobile (390): search pill, strength card, payment overlay ── */
+@media (max-width: 767px) {
+    body:has(#page-settings) .set-search-wrap { width: 100% !important; }
+    /* Plan Health analytics tool: the canonical 600px full-bleed treatment */
+    body:has(#page-settings) .vault-header {
+        width: 100vw !important; max-width: 100vw !important;
+        margin-left: calc(-50vw + 50%) !important;
+        height: auto !important; box-sizing: border-box !important;
+        padding: 30px !important;
+    }
+    body:has(#page-settings) .docs-search-pill.set-search-pill { width: 100%; }
+    body:has(#page-settings) .password-strength-card { width: 100% !important; }
+    body:has(#page-settings) .password-strength-card .ps-bar { width: auto; right: 20px; }
+    body:has(#page-settings) .set-pw-helper { width: auto !important; margin-right: 20px !important; }
+    /* Payment overlay: single column, card fits the viewport */
+    body:has(#page-settings) .setpay-wrap { flex-direction: column; align-items: center; }
+    body:has(#page-settings) .setpay-card { width: 100% !important; min-width: 0 !important; max-width: 360px; box-sizing: border-box; }
+    body:has(#page-settings) .setpay-two { flex-wrap: wrap; }
+    body:has(#page-settings) .setpay-two .ci-edit-field { min-width: 0; flex: 1 1 130px; }
+    body:has(#page-settings) .setpay-title { width: auto !important; }
+    body:has(#page-settings) .setpay-sub, body:has(#page-settings) .setpay-context { width: auto !important; max-width: 100%; }
+    body:has(#page-settings) .setpay-method { width: 100%; max-width: 320px; box-sizing: border-box; }
+    /* Touch has no hover — the Manage explanations stay visible */
+    body:has(#page-settings) .set-mgmt-row .set-mgmt-info { opacity: 0.5; max-height: none; margin-top: 6px; }
+    body:has(#page-settings) .set-mgmt-row .aa-sec-info-icon { display: none; }
+}
+
+/* Account Health tiles — 2 columns on mobile (symmetric 2x3 / 2x2) */
+@media (max-width: 767px) {
+    body:has(#page-settings) .ah-tiles { grid-template-columns: repeat(2, 1fr) !important; }
+}

@@ -1,0 +1,20 @@
+# OS junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Editor
+.vscode/
+.idea/
+
+# Dependencies (installed lazily by `npx live-server` — no need to commit)
+node_modules/
+package-lock.json
+
+# Local browser state / dev artifacts
+*.log
+
+# Source asset library — mirror of the private Google Drive (already backed up there).
+# 214MB of raw design source, NOT needed for the prototype to render (uses img/). Keep on disk, out of git.
+PlanAfter-Drive-Assets/

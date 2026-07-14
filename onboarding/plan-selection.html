@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanAfter — Choose your plan</title>
+<link rel="stylesheet" href="_onboarding.css">
+<style>
+/* ════════════════════════════════════════════════════════════════════
+   PLAN SELECTION — Epic 1.5. Grounded in the Accounts/Pricing Matrix (1b):
+     Individual Essential €100 · Individual Premium €200
+     Family Essential €150 (+€50/extra seat) · Family Premium €300 (+€100/extra)
+   Model = {Individual | Family} × {Essential | Premium}: a scope toggle + two
+   tier cards, with a live seat calculator for Family. Premium-only features per
+   the Matrix (net worth/open banking, Zero-Knowledge Vault, extra legal templates,
+   more storage, memorial page designs, marketplace offers). Built on the .onb-*
+   idiom + the existing .onb-plan-card scaffold; wider card to hold two tiers.
+   ════════════════════════════════════════════════════════════════════ */
+.onb-page-plan { min-height: max(100vh, 1000px); position: relative; }
+.plan-wrap {
+    position: absolute; top: 100px; left: 50%; transform: translateX(-50%);
+    width: 940px; z-index: 5;
+}
+.plan-card-pad {
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0.33); border: none; border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029, inset 0 0 0 1px #FFFFFF;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 0;
+}
+.plan-gradient {
+    position: absolute; top: 0; left: 0; width: 100%; height: 260px;
+    background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+    border-radius: 30px 30px 0 0; pointer-events: none; z-index: 1;
+}
+.plan-content { position: relative; z-index: 2; padding: 50px 60px 40px; }
+.plan-title { text-align: center; font: normal normal 600 24px/29px 'Inter', sans-serif; color: #000; margin: 0; }
+.plan-sub { text-align: center; font: normal normal normal 14px/20px 'Inter', sans-serif; color: #000; opacity: 0.5; margin: 14px 0 0; }
+
+/* covered banner — shown when the plan is sponsored (insurance/Allianz) */
+.plan-covered-banner { display: none; align-items: center; gap: 12px; justify-content: center;
+    margin: 22px auto 0; max-width: 560px; padding: 12px 20px; border-radius: 16px;
+    background: rgba(0,55,129,0.06); }
+.plan-covered-banner.show { display: flex; }
+.plan-covered-banner .pcb-dot { width: 9px; height: 9px; border-radius: 50%; background: #003781; flex-shrink: 0; }
+.plan-covered-banner .pcb-txt { font: 600 13px/18px 'Inter', sans-serif; color: #003781; text-align: center; }
+.plan-covered-banner .pcb-txt span { font-weight: 400; color: rgba(0,55,129,0.7); }
+
+/* ── scope toggle: Individual | Family ── */
+.plan-scope { display: flex; justify-content: center; margin: 30px 0 0; }
+.plan-scope-toggle {
+    position: relative; display: flex; width: 320px; height: 60px;
+    background: rgba(0,0,0,0.05); border-radius: 30px; padding: 5px; box-sizing: border-box;
+}
+.plan-scope-thumb {
+    position: absolute; top: 5px; left: 5px; width: calc(50% - 5px); height: 50px;
+    background: #FFFFFF; border-radius: 25px; box-shadow: 0px 4px 10px #0000001a;
+    transition: transform 0.25s ease-out; z-index: 0;
+}
+.plan-scope-toggle.family .plan-scope-thumb { transform: translateX(100%); }
+.plan-scope-opt {
+    position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center;
+    font: normal normal 600 15px/1 'Inter', sans-serif; color: rgba(0,0,0,0.4);
+    cursor: pointer; transition: color 0.2s ease-out; user-select: none;
+}
+.plan-scope-opt.active { color: #000; }
+
+/* ── seat stepper (Family only) ── */
+.plan-seats { display: none; justify-content: center; align-items: center; gap: 16px; margin: 24px 0 0; }
+.plan-scope-toggle.family ~ .plan-seats,
+.plan-content.is-family .plan-seats { display: flex; }
+.plan-seats-label { font: normal normal normal 14px/20px 'Inter', sans-serif; color: #000; opacity: 0.6; }
+.plan-seats-ctrl { display: flex; align-items: center; gap: 14px; }
+.plan-seat-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.14);
+    background: #FFFFFF; color: #000; font: 600 20px/1 'Inter', sans-serif;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background 0.2s ease-out, border-color 0.2s ease-out;
+}
+.plan-seat-btn:hover { background: #000; color: #FFF; border-color: #000; }
+.plan-seat-btn.disabled { opacity: 0.3; pointer-events: none; }
+.plan-seat-count { font: normal normal 600 18px/1 'Inter', sans-serif; color: #000; min-width: 28px; text-align: center; }
+
+/* ── the two tier cards ── */
+.plan-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 30px 0 0; }
+.plan-tier {
+    position: relative; background: rgba(255,255,255,0.7);
+    border: 2px solid rgba(0,0,0,0.08); border-radius: 30px; padding: 30px 28px; cursor: pointer;
+    transition: border-color 0.2s ease-out, transform 0.2s ease-out, box-shadow 0.2s ease-out, background 0.2s ease-out;
+}
+.plan-tier:hover { border-color: rgba(97,197,83,0.5); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+.plan-tier.selected { border-color: #61C553; background: rgba(97,197,83,0.05); }
+.plan-tier .pt-check {
+    position: absolute; top: 24px; right: 24px; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.14); background: #FFF; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s ease-out, border-color 0.2s ease-out;
+}
+.plan-tier.selected .pt-check { background: #61C553; border-color: #61C553; }
+.plan-tier .pt-check::after { content: '✓'; color: #FFF; font: 700 14px/1 'Inter', sans-serif; opacity: 0; transition: opacity 0.2s ease-out; }
+.plan-tier.selected .pt-check::after { opacity: 1; }
+.plan-tier .pt-name { font: 700 24px/30px 'Source Serif 4', serif; color: #000; margin: 0 0 6px; }
+.plan-tier .pt-tag { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 18px; }
+.plan-tier .pt-price { font: 700 36px/40px 'Source Serif 4', serif; color: #000; }
+.plan-tier .pt-price .pt-unit { font: 400 14px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-left: 6px; }
+.plan-tier .pt-extra { font: 400 12px/16px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin: 6px 0 0; min-height: 16px; }
+.plan-tier .pt-feats { list-style: none; margin: 22px 0 0; padding: 0; }
+.plan-tier .pt-feats li { display: flex; align-items: flex-start; gap: 10px; font: 400 13.5px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.8); margin-bottom: 9px; }
+.plan-tier .pt-feats li::before { content: '✓'; color: #61C553; font-weight: 700; margin-top: 1px; }
+.plan-tier .pt-feats .pt-plus { font-weight: 600; color: #000; opacity: 0.85; margin: 4px 0 8px; display: block; }
+.plan-tier .pt-feats .pt-plus::before { content: none; }
+.plan-vat { text-align: center; font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.4; margin: 22px 0 0; }
+
+/* ── actions ── */
+.plan-actions { position: relative; height: 60px; margin-top: 34px; }
+.plan-wrap .btn-back { position: absolute; bottom: 0; left: 0; }
+.plan-continue-btn { position: absolute; top: 0; right: 0; margin: 0 !important; z-index: 2; transition: opacity 0.2s ease-out; }
+.plan-continue-btn.is-disabled { opacity: 0.35; pointer-events: none; }
+
+@media (max-width: 980px) {
+    .plan-wrap { position: relative; top: 0; left: 0; transform: none; width: calc(100% - 40px); max-width: 700px; margin: 100px auto 40px; }
+    .plan-content { padding: 50px 24px 40px; }
+    .plan-tiers { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="onb-page onb-page-plan">
+    <div class="onb-bg-clouds"></div>
+
+    <div class="logo-pill" onclick="window.location.href='onboarding.html'">
+        <svg class="logo-outline" xmlns="http://www.w3.org/2000/svg" width="215" height="60" viewBox="0 0 215 60"><defs><linearGradient id="logo-grad-pl" x1="0.463" x2="0.537" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff"/><stop offset="0.184" stop-color="#fff" stop-opacity="0"/><stop offset="0.825" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,28.817,28.817,0,0,0,30,59H185A29.008,29.008,0,0,0,196.288,3.279,28.817,28.817,0,0,0,185,1H30m0-1H185a30,30,0,0,1,0,60H30A30,30,0,0,1,30,0Z" fill="url(#logo-grad-pl)"/></svg>
+        <svg class="logo-text-svg" xmlns="http://www.w3.org/2000/svg" width="155" height="20" viewBox="0 0 155 20"><path d="M-556.741-472.732a8.936,8.936,0,0,1-1.918-2.587l1.134-1.564a7.587,7.587,0,0,0,1.905,1.648,5.108,5.108,0,0,0,2.581.65,3.914,3.914,0,0,0,2.255-.674,4.737,4.737,0,0,0,1.616-1.925,6.788,6.788,0,0,0,.6-2.936,6.44,6.44,0,0,0-.543-2.744,4.5,4.5,0,0,0-1.5-1.817,3.829,3.829,0,0,0-2.2-.65,3.7,3.7,0,0,0-2.316.866,10.8,10.8,0,0,0-2.171,2.443c-.482.71-.989,1.5-1.5,2.347l-1.061,1.769a36.988,36.988,0,0,1-2.2,3.321,10.694,10.694,0,0,1-2.762,2.635,6.147,6.147,0,0,1-3.389.951,5.7,5.7,0,0,1-3.57-1.191,7.644,7.644,0,0,1-2.4-3.309,13.046,13.046,0,0,1-.844-4.886,12.674,12.674,0,0,1,.82-4.8,7.33,7.33,0,0,1,2.316-3.177,5.46,5.46,0,0,1,3.389-1.143,5.918,5.918,0,0,1,4.052,1.769,8.942,8.942,0,0,1,1.918,2.7l-1.085,1.5a8.009,8.009,0,0,0-1.978-1.733,5.107,5.107,0,0,0-2.581-.65,3.947,3.947,0,0,0-2.231.674,4.6,4.6,0,0,0-1.628,1.925,6.793,6.793,0,0,0-.6,2.936,6.476,6.476,0,0,0,.543,2.744,4.4,4.4,0,0,0,1.5,1.817,3.775,3.775,0,0,0,2.195.65,3.585,3.585,0,0,0,2.34-.891,12.358,12.358,0,0,0,2.171-2.443c.495-.71,1-1.516,1.508-2.359l1-1.661.109-.181c.711-1.155,1.435-2.226,2.147-3.189a10.615,10.615,0,0,1,2.762-2.66,6.081,6.081,0,0,1,3.377-.951,5.629,5.629,0,0,1,3.546,1.191,7.8,7.8,0,0,1,2.376,3.309v.012a13.04,13.04,0,0,1,.844,4.885,12.846,12.846,0,0,1-.82,4.826,7.241,7.241,0,0,1-2.292,3.177A5.457,5.457,0,0,1-552.677-471,5.94,5.94,0,0,1-556.741-472.732Zm45.4.289a3.1,3.1,0,0,1-1.013-2.491,3.389,3.389,0,0,1,.422-1.709,3.806,3.806,0,0,1,1.435-1.348,10.567,10.567,0,0,1,2.714-1.035c.482-.132.965-.265,1.423-.385s.941-.241,1.4-.373a1.253,1.253,0,0,0,.2-.048v-.83a4.709,4.709,0,0,0-.277-1.781,1.624,1.624,0,0,0-.82-.915,3.245,3.245,0,0,0-1.411-.265,6.476,6.476,0,0,0-1.194.108.354.354,0,0,0-.1.024l-.181,1.36a2.243,2.243,0,0,1-.543,1.492,1.538,1.538,0,0,1-1.134.457,1.534,1.534,0,0,1-1.073-.349,1.688,1.688,0,0,1-.507-.89,3.818,3.818,0,0,1,1.773-2.635,7.053,7.053,0,0,1,3.883-.963,6.428,6.428,0,0,1,2.605.457,3.307,3.307,0,0,1,1.616,1.468,5.4,5.4,0,0,1,.555,2.647v5.716a1.42,1.42,0,0,0,.229.9.826.826,0,0,0,.675.289,1.308,1.308,0,0,0,.531-.108h-.012a1.641,1.641,0,0,0,.446-.253l.458.927a3.172,3.172,0,0,1-1.085.987,3.117,3.117,0,0,1-1.568.373,2.736,2.736,0,0,1-1.99-.71,2.858,2.858,0,0,1-.76-1.588h-.3a14.025,14.025,0,0,1-1,1.167,3.867,3.867,0,0,1-1.194.855,3.911,3.911,0,0,1-1.688.325A3.7,3.7,0,0,1-511.345-472.444Zm6.054-6.077c-.579.18-1.146.361-1.713.53a4.106,4.106,0,0,0-1.363.626,2.07,2.07,0,0,0-.687.818,2.4,2.4,0,0,0-.193.987,1.794,1.794,0,0,0,.555,1.408,2.131,2.131,0,0,0,1.483.505,2.481,2.481,0,0,0,.977-.192,5.965,5.965,0,0,0,.977-.554c.157-.108.326-.229.494-.361v-3.935C-504.941-478.629-505.11-478.581-505.291-478.521Zm63.51,6.113a5.444,5.444,0,0,1-2.255-2.262,7.428,7.428,0,0,1-.784-3.526,7.612,7.612,0,0,1,.808-3.6,5.853,5.853,0,0,1,2.255-2.395,6.38,6.38,0,0,1,3.28-.854,6.063,6.063,0,0,1,2.882.65,4.589,4.589,0,0,1,1.893,1.817,5.5,5.5,0,0,1,.676,2.768,7.619,7.619,0,0,1-.048.939c-.036.277-.085.529-.133.758h-8.261a5.76,5.76,0,0,0,.507,2.214,3.776,3.776,0,0,0,1.447,1.637,3.9,3.9,0,0,0,2.1.554,4.521,4.521,0,0,0,2.1-.433v-.024a5.129,5.129,0,0,0,1.483-1.179l.929.746a7.577,7.577,0,0,1-1.278,1.552,5.064,5.064,0,0,1-1.737,1.059,6.84,6.84,0,0,1-2.4.373A7.172,7.172,0,0,1-441.781-472.408Zm1.761-10.71a3.521,3.521,0,0,0-1.073,1.625,7.419,7.419,0,0,0-.374,2.106h4.571a1.178,1.178,0,0,0,.687-.553,2.173,2.173,0,0,0,.169-.915,3.535,3.535,0,0,0-.3-1.516,2.209,2.209,0,0,0-.844-.939,2.5,2.5,0,0,0-1.315-.325A2.468,2.468,0,0,0-440.02-483.118ZM-451.948-472.5a3.444,3.444,0,0,1-.965-2.708c0-.361,0-.722.012-1.059s.012-.722.012-1.131v-5.56h-5.005v5.463c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853v.289l2.267.2v1.36h-7.429v-1.36l1.869-.181v-.3c.012-.614.012-1.24.012-1.853v-7.28h-1.966v-1.42l2.062-.265a11.2,11.2,0,0,1,.386-2.106,6.316,6.316,0,0,1,.736-1.625,6.421,6.421,0,0,1,1.049-1.227,4.628,4.628,0,0,1,1.737-1.071,6.311,6.311,0,0,1,2.074-.349,4.276,4.276,0,0,1,1.954.4,1.978,1.978,0,0,1,1.049,1.251,1.513,1.513,0,0,1-.446,1.047,1.711,1.711,0,0,1-1.23.421,1.959,1.959,0,0,1-1.158-.337,4.832,4.832,0,0,1-1-.951l-.675-.782a1.678,1.678,0,0,0-.386.457,4.4,4.4,0,0,0-.482.915,5.435,5.435,0,0,0-.314,1.167,9.512,9.512,0,0,0-.145,1.564v1.24h5.5l1.013-3.634h1.906l-.217,3.634h3.28v1.673h-3.22v7.521a1.984,1.984,0,0,0,.4,1.372,1.483,1.483,0,0,0,1.122.421,2.527,2.527,0,0,0,.808-.132l.012-.012a3.86,3.86,0,0,0,.712-.337l.591,1.059a2.683,2.683,0,0,1-.736.674,4.491,4.491,0,0,1-1.134.517,5.08,5.08,0,0,1-1.483.2A3.8,3.8,0,0,1-451.948-472.5Zm20.961.578v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.966-.132v-1.24l4-1.42.772.132.289,3.43.181.024v.072h.133a7.863,7.863,0,0,1,.941-2.046,4.465,4.465,0,0,1,1.23-1.276,2.685,2.685,0,0,1,1.5-.433,2.192,2.192,0,0,1,1.387.433l-.024.024a2.035,2.035,0,0,1,.736,1.107,2.545,2.545,0,0,1-.531,1.468,1.594,1.594,0,0,1-1.327.59,2.117,2.117,0,0,1-1.049-.253,3.155,3.155,0,0,1-.808-.7l-.072-.072a5.541,5.541,0,0,0-1.158,1.035,7.7,7.7,0,0,0-.965,1.564v4.164c0,.674.012,1.324.012,1.961v.168l2.364.193v1.36Zm-58.746,0v-1.36l1.7-.168v-.193c0-.638.012-1.288.012-1.949s.012-1.276.012-1.865v-2.575a3.207,3.207,0,0,0-.482-2,1.838,1.838,0,0,0-1.508-.578,3.868,3.868,0,0,0-1.194.192,5.618,5.618,0,0,0-1.23.566,7.873,7.873,0,0,0-.7.469v3.923c0,.566,0,1.179.012,1.853s.012,1.324.012,1.961v.2l1.628.156v1.36h-6.73v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.93-.132v-1.24l3.944-1.42.772.132.314,2.419h.229a7.924,7.924,0,0,1,1.254-1.408,5.622,5.622,0,0,1,1.5-.951,4.419,4.419,0,0,1,1.761-.349,3.492,3.492,0,0,1,2.8,1.119,5.05,5.05,0,0,1,.965,3.357v3.069c0,.578.012,1.2.012,1.865s.012,1.312.012,1.949l.012.024v.193l1.749.168v1.36Zm17.4-.024v-1.492l2.376-.132-1.182-3.526h-6.006l-1.158,3.49,2.279.169v1.492h-6.018v-1.492l2.05-.156,5.439-15.523h2.738l5.524,15.572,1.93.108v1.492Zm.675-6.667-2.653-7.954-.531,2.551-1.8,5.4Zm-65.6,6.667v-1.492l2.316-.132V-487.4l-2.316-.144v-1.492h7.357a12.046,12.046,0,0,1,4.161.614h.024a5.14,5.14,0,0,1,2.436,1.769,4.716,4.716,0,0,1,.8,2.744,5.065,5.065,0,0,1-.784,2.756,5.243,5.243,0,0,1-2.5,1.925,11.911,11.911,0,0,1-4.318.686v-1.468a5.538,5.538,0,0,0,2.3-.457,2.8,2.8,0,0,0,1.351-1.336,4.711,4.711,0,0,0,.422-2.058,3.6,3.6,0,0,0-.977-2.744,4.49,4.49,0,0,0-3.148-.914h-1.266c-.012.361-.012.722-.012,1.083-.012.878-.012,1.745-.012,2.623v6.751c0,.818.012,1.661.012,2.515.012.325.012.638.012.963l2.6.144v1.492Zm16.209-.012v-1.36l1.869-.168v-.313c.012-.614.012-1.24.012-1.853V-488.22l-2.014-.385v-1.155l4.487-.951.8.132-.048,3.393v9.7c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853l.012-.012v.325l1.882.168v1.36Z" transform="translate(575 491)" fill="#000"/></svg>
+    </div>
+
+    <div class="plan-wrap">
+        <div class="plan-card-pad"></div>
+        <div class="plan-gradient"></div>
+
+        <div class="plan-content" id="planContent">
+            <h1 class="plan-title">Choose your plan</h1>
+            <p class="plan-sub">You can upgrade, downgrade or switch to Family anytime in Settings.</p>
+            <div class="plan-covered-banner" id="coveredBanner">
+                <span class="pcb-dot"></span>
+                <span class="pcb-txt" id="coveredBannerTxt"></span>
+            </div>
+
+            <!-- scope toggle -->
+            <div class="plan-scope">
+                <div class="plan-scope-toggle" id="scopeToggle">
+                    <div class="plan-scope-thumb"></div>
+                    <div class="plan-scope-opt active" data-scope="individual" onclick="setScope('individual')">Individual</div>
+                    <div class="plan-scope-opt" data-scope="family" onclick="setScope('family')">Family</div>
+                </div>
+            </div>
+
+            <!-- seat stepper (Family only) -->
+            <div class="plan-seats" id="planSeats">
+                <span class="plan-seats-label">People covered</span>
+                <div class="plan-seats-ctrl">
+                    <div class="plan-seat-btn disabled" id="seatMinus" onclick="stepSeats(-1)">−</div>
+                    <span class="plan-seat-count" id="seatCount">2</span>
+                    <div class="plan-seat-btn" id="seatPlus" onclick="stepSeats(1)">+</div>
+                </div>
+            </div>
+
+            <!-- tier cards -->
+            <div class="plan-tiers">
+                <div class="plan-tier" data-tier="essential" onclick="setTier('essential')">
+                    <div class="pt-check"></div>
+                    <div class="pt-name">Essential</div>
+                    <div class="pt-tag">Everything to plan with clarity</div>
+                    <div class="pt-price" id="priceEssential">€100<span class="pt-unit">/ year</span></div>
+                    <div class="pt-extra" id="extraEssential"></div>
+                    <ul class="pt-feats">
+                        <li>Personal &amp; family records + interactive family tree</li>
+                        <li>Assets, liabilities &amp; net worth</li>
+                        <li>Will &amp; legal documents</li>
+                        <li>Emotional legacy — letters &amp; ethical will</li>
+                        <li>Encrypted vault + 2FA</li>
+                        <li>Executor, Contributor &amp; Beneficiary roles</li>
+                        <li>Post-loss support &amp; AI assistant</li>
+                    </ul>
+                </div>
+
+                <div class="plan-tier" data-tier="premium" onclick="setTier('premium')">
+                    <div class="pt-check"></div>
+                    <div class="pt-name">Premium</div>
+                    <div class="pt-tag">The complete plan</div>
+                    <div class="pt-price" id="pricePremium">€200<span class="pt-unit">/ year</span></div>
+                    <div class="pt-extra" id="extraPremium"></div>
+                    <ul class="pt-feats">
+                        <li class="pt-plus">Everything in Essential, plus:</li>
+                        <li>Live net worth with open banking</li>
+                        <li>Zero-Knowledge Vault</li>
+                        <li>Additional legal document templates</li>
+                        <li>More storage</li>
+                        <li>Memorial page designs</li>
+                        <li>Marketplace exclusive offers</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="plan-vat">Prices exclude VAT. Billed annually · 30-day money-back guarantee.</div>
+
+            <div class="plan-actions">
+                <div class="btn-back" onclick="navBack(this)">
+                    <div class="back-circle"></div>
+                    <div class="back-arrow"></div>
+                    <span class="back-label">Back</span>
+                </div>
+                <div class="onb-arrow-btn plan-continue-btn is-disabled" id="continueBtn" onclick="submitPlan()">
+                    <span class="label" id="continueLabel">Continue</span>
+                    <div class="dash" id="continueDash"></div>
+                    <div class="circle" id="continueCircle">
+                        <svg viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ════════ Pricing — exact Matrix (1b) figures ════════ */
+var PRICING = {
+    individual: { essential: { base: 100 }, premium: { base: 200 } },
+    family:     { essential: { base: 150, extra: 50 }, premium: { base: 300, extra: 100 } }
+};
+var DRAFT_KEY = 'pa_onboarding_plan';
+var state = { scope: 'individual', tier: null, seats: 2 };
+(function restore(){ try { var d = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (d) { state.scope = d.scope||'individual'; state.tier = d.tier||null; state.seats = d.seats||2; } } catch(e){} })();
+
+function priceFor(scope, tier, seats) {
+    var p = PRICING[scope][tier];
+    if (scope === 'individual') return p.base;
+    return p.base + p.extra * Math.max(0, seats - 2);   // Family: base covers 2 seats
+}
+function fmt(n) { return '€' + n; }
+
+function render() {
+    /* scope toggle */
+    var toggle = document.getElementById('scopeToggle');
+    toggle.classList.toggle('family', state.scope === 'family');
+    document.querySelectorAll('.plan-scope-opt').forEach(function(o){ o.classList.toggle('active', o.getAttribute('data-scope') === state.scope); });
+    /* seats visibility + count */
+    document.getElementById('planContent').classList.toggle('is-family', state.scope === 'family');
+    document.getElementById('seatCount').textContent = state.seats;
+    document.getElementById('seatMinus').classList.toggle('disabled', state.seats <= 2);
+    /* prices */
+    var pe = priceFor(state.scope, 'essential', state.seats);
+    var pp = priceFor(state.scope, 'premium', state.seats);
+    document.getElementById('priceEssential').innerHTML = fmt(pe) + '<span class="pt-unit">/ year</span>';
+    document.getElementById('pricePremium').innerHTML   = fmt(pp) + '<span class="pt-unit">/ year</span>';
+    if (state.scope === 'family') {
+        document.getElementById('extraEssential').textContent = '€150 for 2 · +€50 per extra seat';
+        document.getElementById('extraPremium').textContent   = '€300 for 2 · +€100 per extra seat';
+    } else {
+        document.getElementById('extraEssential').textContent = 'One person';
+        document.getElementById('extraPremium').textContent   = 'One person';
+    }
+    /* selected tier */
+    document.querySelectorAll('.plan-tier').forEach(function(t){ t.classList.toggle('selected', t.getAttribute('data-tier') === state.tier); });
+    /* continue enable */
+    document.getElementById('continueBtn').classList.toggle('is-disabled', !state.tier);
+    /* persist */
+    var total = state.tier ? priceFor(state.scope, state.tier, state.seats) : null;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ scope: state.scope, tier: state.tier, seats: state.seats, total: total })); } catch(e){}
+}
+
+function setScope(s) { state.scope = s; if (s === 'individual') state.seats = 2; render(); }
+function setTier(t)  { state.tier = t; render(); }
+function stepSeats(d) { state.seats = Math.max(2, state.seats + d); render(); }
+
+/* Continue arrow auto-layout (canonical) */
+(function layoutContinueBtn(){
+    var btn = document.getElementById('continueBtn'), label = document.getElementById('continueLabel'),
+        dash = document.getElementById('continueDash'), circle = document.getElementById('continueCircle');
+    label.style.width = 'auto';
+    var w = Math.round(label.getBoundingClientRect().width);
+    dash.style.left = (w + 10) + 'px'; circle.style.left = (w + 30) + 'px'; btn.style.width = (w + 90) + 'px';
+    var uniq = 'plcb-' + Math.random().toString(36).slice(2,8); btn.classList.add(uniq);
+    var st = document.createElement('style');
+    st.textContent = '.'+uniq+'::before { width: '+(w+90)+'px; } .'+uniq+':hover::before { width: '+(w+120)+'px; }';
+    document.head.appendChild(st);
+})();
+
+/* covered banner — sponsored sources that still choose a plan (insurance/Allianz) */
+(function coveredBanner(){
+    var SPONSOR = { insurance: 'Allianz', employer: 'your employer', code: 'your family plan' };
+    var s = 'website';
+    try { s = localStorage.getItem('pa_onboarding_source') || 'website'; } catch(e){}
+    if (SPONSOR[s]) {
+        document.getElementById('coveredBanner').classList.add('show');
+        document.getElementById('coveredBannerTxt').innerHTML = 'Covered by ' + SPONSOR[s] + ' <span>— pick the plan, there’s nothing to pay</span>';
+    }
+})();
+
+function navBack(el) { el.classList.add('tapping'); setTimeout(function(){ window.location.href = 'profile-setup.html'; }, 600); }
+function submitPlan() {
+    if (!state.tier) return;
+    render();
+    window.location.href = 'payment.html';   /* Epic 1.6 checkout (next) */
+}
+render();
+</script>
+</body>
+</html>

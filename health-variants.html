@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Health — 4 дизайн варианта + пълните текстове — PlanAfter Reference</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #E9EBEE; font-family: 'Inter', sans-serif; padding: 50px 40px 100px; color: #000; }
+        .ref-title { font: 600 32px/40px 'Source Serif 4', serif; margin-bottom: 6px; }
+        .ref-sub { font: 400 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-bottom: 36px; max-width: 760px; }
+        h2.section { font: 600 24px/32px 'Source Serif 4', serif; margin: 50px 0 14px; }
+        .v-wrap { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
+        .v-col { width: 560px; }
+        .v-name { font: 600 18px/24px 'Inter', sans-serif; margin-bottom: 4px; }
+        .v-note { font: 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.55); margin-bottom: 12px; min-height: 54px; }
+        .card { background: rgba(255,255,255,0.75); border-radius: 20px; padding: 20px;
+            box-shadow: 0px 10px 20px #00000014, inset 0 0 0 1px #FFFFFF; }
+        .h-title { font: 600 20px/24px 'Inter', sans-serif; }
+        .h-score { font: 600 26px/30px 'Source Serif 4', serif; }
+        .h-status { font: 600 13px/17px 'Inter', sans-serif; margin-right: 10px; }
+        .quiet { font: 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+        .pill { display: inline-block; font: 600 11px/15px 'Inter', sans-serif; color: #FFF; padding: 5px 12px;
+            border-radius: 13px; box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28); cursor: pointer; }
+        .mono { filter: grayscale(1) brightness(1.15); transition: filter 0.2s ease-out; }
+        .hovhint:hover .mono, .mono:hover { filter: none; }
+        /* stepper */
+        .steps { display: flex; margin-top: 16px; }
+        .step { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+        .step::before { content: ''; position: absolute; top: 24px; right: 50%; width: 100%; height: 2px; background: rgba(0,0,0,0.08); }
+        .step:first-child::before { display: none; }
+        .sdot { position: relative; z-index: 1; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; color: #FFF; font: 700 20px/1 'Inter'; box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28); }
+        .sname { font: 400 10px/12px 'Inter', sans-serif; color: #000; opacity: 0.5; }
+        /* tiles */
+        .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+        .tile { position: relative; min-height: 72px; padding: 12px 14px; border-radius: 20px; cursor: pointer;
+            background: rgba(255,255,255,0.55); box-shadow: 0px 10px 20px #00000014, inset 0 0 0 1px #FFFFFF; }
+        .tname { font: 400 12px/15px 'Inter', sans-serif; opacity: 0.5; }
+        .tstatus { margin-top: 2px; font: 600 13px/17px 'Inter', sans-serif; }
+        .tact { position: absolute; right: 10px; bottom: 10px; font: 600 11px/15px 'Inter', sans-serif; color: #FFF;
+            padding: 4px 10px; border-radius: 12px; box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28); }
+        /* copy tables */
+        table { border-collapse: collapse; width: 100%; max-width: 1000px; background: rgba(255,255,255,0.75);
+            border-radius: 16px; overflow: hidden; box-shadow: 0px 10px 20px #00000014; margin-bottom: 26px; }
+        th, td { text-align: left; padding: 10px 14px; font: 400 13px/18px 'Inter', sans-serif; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: top; }
+        th { font-weight: 600; background: rgba(255,255,255,0.9); }
+        td b { font-weight: 600; }
+        .tbl-h { font: 600 15px/22px 'Inter', sans-serif; margin: 22px 0 8px; }
+    </style>
+</head>
+<body>
+    <div class="ref-title">Account Health — 4 варианта + всички текстове</div>
+    <div class="ref-sub">Демо: Sponsored mixed (Building 75%). Всички варианти говорят моно-до-hover езика и ползват само канонични атоми. Изберѝ дизайн — прилагам 1:1 с текстовете от библиотеката долу.</div>
+
+    <h2 class="section">Дизайн</h2>
+    <div class="v-wrap">
+        <div class="v-col hovhint">
+            <div class="v-name">В1 — Сегашният, финализиран (stepper + плочки)</div>
+            <div class="v-note">Каквото е в Settings сега: header + 50px стъпки + 6 плочки, всичко моно-до-hover. Плюс: имената на стъпките стават кликаеми (i) — hover показва "какво отключва".</div>
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                    <span class="h-title">Account Health</span>
+                    <span><span class="h-status mono" style="color:#FF9500;">Building</span><span class="h-score">75%</span></span>
+                </div>
+                <div class="steps">
+                    <div class="step"><span class="sdot mono" style="background:#FF2C55;">!</span><span class="sname">Identity</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Two-Factor</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Recovery</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#FF9500;">!</span><span class="sname">Executor</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Payment</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Activation</span></div>
+                </div>
+                <div class="quiet" style="margin-top:14px;">Family Essential · seat covered by Allianz · 4 of 6 areas in good shape</div>
+                <div class="tiles">
+                    <div class="tile"><div class="tname">Identity</div><div class="tstatus mono" style="color:#FF2C55;">Not verified</div><span class="tact mono" style="background:#FF2C55;">Verify</span></div>
+                    <div class="tile"><div class="tname">Two-Factor</div><div class="tstatus" style="color:rgba(0,0,0,0.6);">On</div></div>
+                    <div class="tile"><div class="tname">Executor</div><div class="tstatus mono" style="color:#FF9500;">Pending</div><span class="tact mono" style="background:#FF9500;">Remind</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="v-col hovhint">
+            <div class="v-name">В2 — Stepper-only + Next line (половината височина)</div>
+            <div class="v-note">Плочките отпадат: стъпките СА интерфейсът (клик = действието), а под тях един ред "Next" със следващото най-важно действие. Най-компактният — Settings диша.</div>
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                    <span class="h-title">Account Health</span>
+                    <span><span class="h-status mono" style="color:#FF9500;">Building</span><span class="h-score">75%</span></span>
+                </div>
+                <div class="steps">
+                    <div class="step"><span class="sdot mono" style="background:#FF2C55;">!</span><span class="sname">Identity</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Two-Factor</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Recovery</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#FF9500;">!</span><span class="sname">Executor</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Payment</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Activation</span></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid rgba(0,0,0,0.06);">
+                    <span style="font:400 13px/18px Inter;"><b style="font-weight:600;">Next:</b> Verify your identity — unlocks sharing and roles.</span>
+                    <span class="pill mono" style="background:#FF2C55;">Verify</span>
+                </div>
+            </div>
+        </div>
+        <div class="v-col hovhint">
+            <div class="v-name">В3 — Problems-first (готовото в един ред)</div>
+            <div class="v-note">Header + stepper остават; плочките се заменят от: един тих зелен ред за готовото + ред на проблем с обяснение ЗАЩО + pill. Най-ясната йерархия защо/какво.</div>
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                    <span class="h-title">Account Health</span>
+                    <span><span class="h-status mono" style="color:#FF9500;">Building</span><span class="h-score">75%</span></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 14px;border-radius:14px;background:rgba(97,197,83,0.07);font:400 13px/18px Inter;">✓&nbsp;<span><b style="font-weight:600;">4 areas set</b> — Two-Factor · Recovery · Payment · Activation</span></div>
+                <div style="display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,0.9);margin-top:8px;">
+                    <span class="mono" style="width:8px;height:8px;border-radius:50%;background:#FF2C55;margin-top:5px;flex-shrink:0;box-shadow:0 0 6px #FF2C5580;"></span>
+                    <span style="flex:1;font:400 13px/18px Inter;"><b style="font-weight:600;display:block;">Identity not verified</b>Unlocks sharing, roles and automated protection.</span>
+                    <span class="pill mono" style="background:#FF2C55;">Verify</span>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,0.9);margin-top:8px;">
+                    <span class="mono" style="width:8px;height:8px;border-radius:50%;background:#FF9500;margin-top:5px;flex-shrink:0;box-shadow:0 0 6px #FF950080;"></span>
+                    <span style="flex:1;font:400 13px/18px Inter;"><b style="font-weight:600;display:block;">Executor hasn't accepted</b>Attorney Mark Davis was invited on June 28.</span>
+                    <span class="pill mono" style="background:#FF9500;">Remind</span>
+                </div>
+            </div>
+        </div>
+        <div class="v-col hovhint">
+            <div class="v-name">В4 — Отключвания (Protection Level, без %)</div>
+            <div class="v-note">Процентът изчезва — вместо него Protection Level (Basic / Strong / Full) и стъпките казват какво ОТКЛЮЧВАТ. Най-мотивиращият: ползи, не метрика.</div>
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                    <span class="h-title">Account Health</span>
+                    <span class="h-status mono" style="color:#FF9500;font:600 16px/22px Inter;">Protection: Basic</span>
+                </div>
+                <div class="steps">
+                    <div class="step"><span class="sdot mono" style="background:#FF2C55;">!</span><span class="sname">Identity</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Two-Factor</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Recovery</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#FF9500;">!</span><span class="sname">Executor</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Payment</span></div>
+                    <div class="step"><span class="sdot mono" style="background:#61C553;">✓</span><span class="sname">Activation</span></div>
+                </div>
+                <div style="margin-top:14px;font:400 13px/19px Inter;color:rgba(0,0,0,0.65);">
+                    Verify your identity to reach <b style="font-weight:600;">Strong</b> — it unlocks <b style="font-weight:600;">sharing, roles and automated protection</b>. When Mark accepts, you reach <b style="font-weight:600;">Full</b>: your plan can carry itself forward.
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:10px;"><span class="pill mono" style="background:#FF2C55;">Verify — 2 minutes</span></div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section">Всички текстове</h2>
+
+    <div class="tbl-h">Статус думи (header)</div>
+    <table>
+        <tr><th>Дума</th><th>Кога</th><th>Цвят</th></tr>
+        <tr><td><b>Strong</b></td><td>≥85% (или Protection: Full при В4)</td><td>#61C553</td></tr>
+        <tr><td><b>Building</b></td><td>40–84%</td><td>#FF9500</td></tr>
+        <tr><td><b>At Risk</b></td><td>Провалено плащане или &lt;40%</td><td>#FF2C55</td></tr>
+        <tr><td><b>Just Starting</b></td><td>free / invited (никога аларма на conversion)</td><td>#FF9500</td></tr>
+    </table>
+
+    <div class="tbl-h">Шестте области — статуси + (i) "защо е важно"</div>
+    <table>
+        <tr><th>Област</th><th>Статуси</th><th>Действие</th><th>(i) текст</th></tr>
+        <tr><td><b>Identity</b></td><td>Verified · Not verified</td><td>Verify</td><td>Unlocks sharing, roles and automated protection. Keeps impostors out.</td></tr>
+        <tr><td><b>Two-Factor</b></td><td>On · Off</td><td>Turn On</td><td>No one gets in with your password alone.</td></tr>
+        <tr><td><b>Recovery</b></td><td>Set · Not set</td><td>Set Up</td><td>You can always get back in — backup codes, e-mail and phone.</td></tr>
+        <tr><td><b>Executor</b></td><td>Accepted · Pending · Reminded · Not set</td><td>Remind / Add</td><td>The person who carries your plan forward. Nothing moves without them.</td></tr>
+        <tr><td><b>Payment</b></td><td>Card active · Seat covered — €0 · Covered — €0 · Covered · 3 of X seats · <b>Failed</b></td><td>Update Card / Open</td><td>Keeps your plan renewing without interruption.</td></tr>
+        <tr><td><b>Activation</b></td><td>Executor method · Inactivity Check-In · Not set</td><td>Set Up</td><td>How your plan switches on when you can no longer manage it.</td></tr>
+    </table>
+
+    <div class="tbl-h">Бележката под стъпките (state · брояч) — по състояние</div>
+    <table>
+        <tr><th>Състояние</th><th>Текст</th></tr>
+        <tr><td>Sponsored mixed</td><td>Family Essential · seat covered by Allianz · N of 6 areas in good shape</td></tr>
+        <tr><td>Sponsored Individual E/P</td><td>Individual Essential/Premium · covered by Allianz · N of 6…</td></tr>
+        <tr><td>Sponsored Family E/P</td><td>Family Essential/Premium · covered by Allianz · N of 6…</td></tr>
+        <tr><td>Self-Paid E/P</td><td>Individual Essential/Premium · active · N of 6…</td></tr>
+        <tr><td>Family Payer E/P</td><td>Family Essential/Premium · 2 seats · N of 6…</td></tr>
+        <tr><td>Payment Failed</td><td>Payment failed · grace until July 10 · N of 6…</td></tr>
+        <tr><td>Free / Invited</td><td>Free account · no plan yet / invited roles · N of 4…</td></tr>
+        <tr><td>Seat E/P</td><td>Family (Premium) seat · covered by Sarah · N of 6…</td></tr>
+        <tr><td>Gifted</td><td>Gift from Sarah · until March 3, 2027 · N of 6…</td></tr>
+        <tr><td>Legacy</td><td>Legacy Mode · plan of Margaret Johnson · N of 4…</td></tr>
+    </table>
+
+    <div class="tbl-h">Действия, toasts и промптове</div>
+    <table>
+        <tr><th>Къде</th><th>Текст</th></tr>
+        <tr><td>Verify pill</td><td><b>Verify</b> (В4: <b>Verify — 2 minutes</b>)</td></tr>
+        <tr><td>Remind toast</td><td>Reminder sent to Attorney Mark Davis</td></tr>
+        <tr><td>Update Card pill (grace)</td><td><b>Update Card</b></td></tr>
+        <tr><td>Next line (В2)</td><td><b>Next:</b> Verify your identity — unlocks sharing and roles. / <b>Next:</b> Remind Mark Davis — invited June 28. / <b>Everything is set.</b> Checked today.</td></tr>
+        <tr><td>Всичко готово (празно състояние)</td><td><b>Everything is set and protected.</b> We check daily and alert you the moment something needs you.</td></tr>
+        <tr><td>Free/Invited push</td><td><b>Start your plan</b> — everything you add is already saved.</td></tr>
+    </table>
+</body>
+</html>

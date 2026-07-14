@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Anatomy — PlanAfter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   Dashboard Anatomy — component explorer for index.html
+   Reads the LIVE dashboard in an iframe, lets you hover / click any
+   component, drill into sub-components, isolate them, and see which
+   design-system patterns each one uses.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0E1116; --panel:#161B22; --panel-2:#1C232D; --line:#2A323D;
+  --txt:#E6EDF3; --muted:#8B98A5; --accent:#4C8DFF; --accent-soft:rgba(76,141,255,0.15);
+  --good:#61C553; --warn:#FF9500; --bad:#FF2C55; --mono:'SF Mono',ui-monospace,Menlo,monospace;
+  --catalog-w:300px; --detail-w:340px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{
+  font:400 13px/1.5 'Inter',system-ui,sans-serif; color:var(--txt);
+  background:var(--bg); display:grid;
+  grid-template-columns:var(--catalog-w) 1fr var(--detail-w);
+  grid-template-rows:48px 1fr; grid-template-areas:"top top top" "cat stage detail";
+  height:100vh; overflow:hidden;
+}
+
+/* ════════ Top bar ════════ */
+.topbar{grid-area:top; display:flex; align-items:center; gap:14px; padding:0 16px;
+  background:var(--panel); border-bottom:1px solid var(--line);}
+.topbar .brand{font:600 14px/1 'Source Serif 4',serif; letter-spacing:.2px;}
+.topbar .brand b{color:var(--accent);}
+.topbar .sep{width:1px;height:22px;background:var(--line);}
+.topbar .hint{font-size:11px;color:var(--muted);}
+.topbar .spacer{flex:1;}
+.topbar a.open-real{font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+  padding:5px 10px;border-radius:7px;}
+.topbar a.open-real:hover{color:var(--txt);border-color:var(--accent);}
+.tgl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;user-select:none;}
+.tgl input{accent-color:var(--accent);}
+
+/* ════════ Catalog (left) ════════ */
+.catalog{grid-area:cat; background:var(--panel); border-right:1px solid var(--line);
+  overflow-y:auto; padding:10px 0 30px;}
+.cat-search{position:sticky;top:0;z-index:2;background:var(--panel);padding:10px 12px;border-bottom:1px solid var(--line);}
+.cat-search input{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--txt);
+  border-radius:8px;padding:8px 10px;font-size:12px;outline:none;}
+.cat-search input:focus{border-color:var(--accent);}
+.cat-group{font:600 10px/1 'Inter';letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  padding:16px 14px 6px;}
+.cat-item{padding:8px 14px;cursor:pointer;border-left:2px solid transparent;display:flex;flex-direction:column;gap:2px;}
+.cat-item:hover{background:var(--panel-2);}
+.cat-item.active{background:var(--accent-soft);border-left-color:var(--accent);}
+.cat-item .ci-name{font-size:12.5px;font-weight:500;color:var(--txt);}
+.cat-item .ci-sel{font:400 10.5px/1.3 var(--mono);color:var(--muted);}
+.cat-item.is-hidden-cmp .ci-name::after{content:'hidden';margin-left:6px;font:600 8px/1 'Inter';letter-spacing:.08em;
+  text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:4px;padding:2px 4px;vertical-align:middle;opacity:.7;}
+
+/* ════════ Stage (center) ════════ */
+.stage-wrap{grid-area:stage; position:relative; background:#0A0D11; overflow:hidden; display:flex; flex-direction:column;}
+.stage-toolbar{height:40px;flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 12px;
+  background:var(--panel);border-bottom:1px solid var(--line);}
+.stage-toolbar .crumb{flex:1;min-width:0;font:400 11px/1.3 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stage-toolbar .crumb b{color:var(--accent);}
+.btn{background:var(--panel-2);border:1px solid var(--line);color:var(--txt);font-size:11px;
+  padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap;}
+.btn:hover{border-color:var(--accent);}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.stage-scroll{flex:1;position:relative;overflow:auto;}
+#stage{width:1440px;min-height:100%;border:0;display:block;background:#fff;}
+/* highlight overlay drawn over the iframe */
+.hl{position:fixed;pointer-events:none;z-index:30;border:1.5px solid var(--accent);
+  background:rgba(76,141,255,0.12);border-radius:3px;transition:all .05s linear;display:none;}
+.hl.sel{border-color:var(--good);background:rgba(97,197,83,0.12);border-width:2px;}
+.hl-tag{position:absolute;top:-19px;left:-1.5px;background:var(--accent);color:#fff;font:600 10px/1 var(--mono);
+  padding:3px 6px;border-radius:4px 4px 4px 0;white-space:nowrap;}
+.hl.sel .hl-tag{background:var(--good);}
+
+/* isolate overlay */
+.iso-wrap{position:absolute;inset:40px 0 0 0;display:none;background:
+  repeating-conic-gradient(#15191F 0% 25%, #11151A 0% 50%) 0/22px 22px;z-index:40;overflow:auto;padding:40px;}
+.iso-wrap.show{display:block;}
+.iso-frame{display:block;margin:0 auto;background:transparent;border:0;}
+.iso-note{position:absolute;top:8px;left:12px;font:400 10.5px/1.4 var(--mono);color:var(--muted);}
+
+/* needs-server notice */
+.notice{position:absolute;inset:40px 0 0 0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;text-align:center;padding:40px;z-index:60;background:#0A0D11;}
+.notice.show{display:flex;}
+.notice h2{font:600 17px/1.3 'Source Serif 4',serif;margin:0;}
+.notice p{max-width:520px;color:var(--muted);margin:0;}
+.notice code{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font:400 12px/1 var(--mono);color:var(--good);}
+
+/* ════════ Detail (right) ════════ */
+.detail{grid-area:detail;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;}
+.detail-pad{padding:16px;}
+.d-title{font:600 16px/1.25 'Source Serif 4',serif;margin:0 0 2px;}
+.d-sel{font:400 11px/1.4 var(--mono);color:var(--accent);word-break:break-all;margin-bottom:12px;}
+.d-desc{font-size:12.5px;line-height:1.6;color:var(--txt);opacity:.92;margin-bottom:16px;}
+.d-section{margin-bottom:18px;}
+.d-section > h4{font:600 10px/1 'Inter';letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--panel-2);border:1px solid var(--line);
+  border-radius:20px;padding:5px 11px;font-size:11px;color:var(--txt);text-decoration:none;margin:0 6px 6px 0;}
+.chip:hover{border-color:var(--accent);color:var(--accent);}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+.meta-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:11.5px;}
+.meta-row .k{color:var(--muted);} .meta-row .v{font-family:var(--mono);color:var(--txt);text-align:right;word-break:break-all;}
+
+/* sub-component list */
+.sub-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer;}
+.sub-item:hover{background:var(--panel-2);}
+.sub-item .si-name{font-size:12px;font-weight:500;}
+.sub-item .si-sel{font:400 10px/1 var(--mono);color:var(--muted);margin-left:auto;}
+
+/* DOM tree */
+.tree{font:400 11.5px/1.7 var(--mono);}
+.tnode{cursor:pointer;border-radius:4px;padding:0 4px;white-space:nowrap;}
+.tnode:hover{background:var(--panel-2);}
+.tnode.active{background:var(--accent-soft);}
+.tnode .ttag{color:#79C0FF;}
+.tnode .tid{color:#FFA657;}
+.tnode .tcls{color:var(--good);}
+.tchild{margin-left:14px;border-left:1px solid var(--line);padding-left:6px;}
+.tcaret{display:inline-block;width:12px;color:var(--muted);user-select:none;}
+.empty-detail{color:var(--muted);font-size:12px;padding:40px 16px;text-align:center;line-height:1.7;}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">PlanAfter · <b>Dashboard Anatomy</b></div>
+    <div class="sep"></div>
+    <div class="hint">Hover any element to inspect · Click to select · Trigger live menus inside the page to inspect overlays</div>
+    <div class="spacer"></div>
+    <label class="tgl"><input type="checkbox" id="hoverToggle" checked> live hover</label>
+    <a class="open-real" href="index.html" target="_blank" rel="noopener">Open real dashboard ↗</a>
+  </div>
+
+  <!-- ════ Catalog ════ -->
+  <aside class="catalog">
+    <div class="cat-search"><input id="catSearch" type="text" placeholder="Filter components…"></div>
+    <div id="catList"></div>
+  </aside>
+
+  <!-- ════ Stage ════ -->
+  <section class="stage-wrap">
+    <div class="stage-toolbar">
+      <div class="crumb" id="crumb">Loading dashboard…</div>
+      <button class="btn" id="isoBtn">Isolate</button>
+      <button class="btn" id="resetBtn">Reset</button>
+    </div>
+    <div class="stage-scroll" id="stageScroll">
+      <iframe id="stage" title="Live dashboard"></iframe>
+      <div class="hl" id="hl"><div class="hl-tag" id="hlTag"></div></div>
+    </div>
+    <div class="iso-wrap" id="isoWrap">
+      <div class="iso-note" id="isoNote"></div>
+    </div>
+    <div class="notice" id="notice">
+      <h2>Run the prototype from a local server to inspect it</h2>
+      <p>This tool reads the live dashboard's DOM. Browsers block that when a page is opened directly from disk
+      (<code>file://</code>). Serve the <code>html-prototype</code> folder over HTTP, then open this page from there.</p>
+      <p>From the <code>html-prototype</code> folder run:<br><br><code>python3 -m http.server 8080</code><br><br>
+      then open <code>http://localhost:8080/dashboard-anatomy.html</code></p>
+    </div>
+  </section>
+
+  <!-- ════ Detail ════ -->
+  <aside class="detail">
+    <div class="detail-pad" id="detailPad">
+      <div class="empty-detail">Pick a component on the left,<br>or hover / click anything in the page.</div>
+    </div>
+  </aside>
+
+<script>
+/* ───────────────────────────────────────────────────────────────
+   Component registry — curated map of the Dashboard's components.
+   selector = how to find the root node inside the live page.
+   patterns = design-system patterns it uses (link to design-system.html).
+   ─────────────────────────────────────────────────────────────── */
+const PAT = {
+  glass:   {label:'Glass Circle Solidifies on Hover', href:'design-system.html#pattern-glass'},
+  shift:   {label:'Hover Label Shift (+10px)',        href:'design-system.html#pattern-shift'},
+  chevron: {label:'Chevron Asset Swap',               href:'design-system.html#pattern-chevron'},
+  dropdown:{label:'Universal Dropdown Menu Pad',      href:'design-system.html#dropdown'},
+  avatar:  {label:'Two-Circle / Plan Owner Avatar',   href:'design-system.html#avatar'},
+  glow:    {label:'Glow Bar',                         href:'design-system.html#glow-bar'},
+  logo:    {label:'Logo Pill',                        href:'design-system.html#logo-pill'},
+  hover:   {label:'Hover-Tap-Hold Action',            href:'design-system.html#hover-action'},
+  inset:   {label:'Inset Shadow Border',              href:'design-system.html#pattern-inset'},
+  addnew:  {label:'+ Add X inline button',            href:'design-system.html#add-inline'},
+  card:    {label:'Dashboard Glass Card (gradient + content + footer handle)', href:'design-system.html#locked-card'},
+};
+
+const REGISTRY = [
+  {group:'Header & Chrome', items:[
+    {id:'header', name:'Header Bar', selector:'.header', pats:['glass','logo'],
+     desc:'Top fixed bar. Left: hamburger + logo pill. Right utility group: search, bell (with unread dot) and the avatar button. The three circular icon buttons all use the glass-circle-solidifies-on-hover treatment; the logo pill uses the pad-outline logo pattern.',
+     subs:[['Hamburger','.hamburger-btn'],['Logo pill','.logo-pill'],['Search button','.search-btn'],['Bell / notifications','.bell-btn'],['Unread dot','.notif-dot'],['Avatar button','.avatar-btn'],['Avatar initials','#headerInitials']]},
+    {id:'profileDropdown', name:'Profile Dropdown', selector:'#profileDropdown', hidden:true, reveal:'profile', pats:['dropdown','shift'],
+     desc:'Account menu that overlays the right column. Frosted glass pad appended to body (Universal Dropdown Menu Pad). Three sections: primary account links, secondary (help / terms), and the logout row.',
+     subs:[['Header (name + email)','.profile-dropdown-header'],['Primary section','.section-primary'],['Secondary section','.section-secondary'],['Logout','.section-logout'],['Menu item','.profile-dropdown-item']]},
+    {id:'notifPanel', name:'Notifications Panel', selector:'#notifPanel', hidden:true, reveal:'notif', pats:['dropdown','glow'],
+     desc:'Notifications overlay. Header with count badge, bulk actions (Mark all / Clear all), a scrollable list of priority-coded items, and a footer link. Each item has a colored left bar by priority (info / low / medium / high).',
+     subs:[['Header + badge','.notif-panel-header'],['Bulk actions','.notif-actions'],['List','.notif-list'],['One item','.notif-item'],['Priority bar','.notif-bar'],['Priority tag','.notif-priority'],['Footer','.notif-footer']]},
+  ]},
+  {group:'Sidebar · Column 1', items:[
+    {id:'sidebar', name:'Sidebar (whole)', selector:'.sidebar-fixed', pats:['glass','avatar','chevron','shift'],
+     desc:'Fixed left column (300px). Holds the poster/photo card, identity strip, the plan/sponsor strip, and the full navigation menu. Below also lives the hidden DirectoryCard category view.',
+     subs:[['Poster card','.sidebar-photo'],['Identity strip','.identity-strip'],['Plan / sponsor strip','.plan-strip'],['Nav menu','.menu-section'],['Category view','#sidebar-category']]},
+    {id:'poster', name:'Poster / Photo Card', selector:'.sidebar-photo', pats:['avatar','dropdown','addnew'],
+     desc:'Plan Owner poster image with rounded top corners. Empty state shows the add-circle reveal + placeholder text. The ⋯ photo menu reuses the canonical doc-dropdown (Change Photo / Reposition / Delete Photo). Reposition mode reveals a zoom slider bar.',
+     subs:[['Add circle','.add-circle'],['Placeholder text','.placeholder-text'],['Photo ⋯ menu','.photo-doc-menu'],['Dropdown pad','.doc-dropdown'],['Dropdown row','.dd-row'],['Reposition bar','.reposition-bar'],['Zoom slider','.zoom-slider']]},
+    {id:'identity', name:'Identity Strip', selector:'.identity-strip', pats:['avatar'],
+     desc:'Compact identity row shown under the poster: avatar (photo or initials fallback), name and role (Plan Owner).',
+     subs:[['Avatar','.identity-avatar-mobile'],['Initials fallback','.identity-initials'],['Name','.identity-name'],['Role','.identity-role']]},
+    {id:'planStrip', name:'Plan / Sponsor Strip', selector:'.plan-strip', pats:[],
+     desc:'Subscription strip. Sponsored variant shows "Covered by", the sponsor name and plan type, plus a Take Over button. An individual-plan variant (with Upgrade) is commented out in the markup.',
+     subs:[['Background','.plan-strip-bg'],['Sponsored info','.plan-strip-sponsored-left'],['Sponsor name','.plan-strip-sponsor'],['Action button','.plan-strip-btn']]},
+    {id:'navmenu', name:'Navigation Menu', selector:'.menu-section', pats:['glass','chevron','shift'],
+     desc:'The full nav list. Expandable groups (nav-item) carry a circle-bg hover, an active-bar, an icon, label and a chevron (asset-swap, never rotate). Sub-items (module-row) can expand to colored content-children rows via the toggle-btn.',
+     subs:[['Nav group','.nav-item'],['Circle bg','.circle-bg'],['Active bar','.active-bar'],['Nav icon','.nav-icon'],['Chevron','.nav-chevron'],['Sub items','.sub-items'],['Module row','.module-row'],['Toggle btn','.toggle-btn'],['Content children','.content-children'],['Shared-plan row','.module-row.with-avatar']]},
+    {id:'directoryCard', name:'Directory Card (category)', selector:'.directory-card', hidden:true, pats:['glow'],
+     desc:'Shown in the sidebar when a plan category is opened. Title, progress row + glow bar, and a colored "Learn & Understand" strip with a book icon. One per category (Assets, Legacy, Health, Goals, Will…).',
+     subs:[['Top block','.dir-top'],['Progress bar','.dir-bar'],['Glow fill','.dir-bar-fill'],['Learn strip','.dir-learn'],['Learn circle','.learn-circle']]},
+  ]},
+  {group:'Right Panel · Column 4', items:[
+    {id:'rightpanel', name:'Right Panel (whole)', selector:'.rightpanel-fixed', pats:['glow'],
+     desc:'Fixed right column (300px). Overall progress card, the collapsible category cards, and — on inner pages — the docked AI Assistant.',
+     subs:[['Overall progress','.progress-overview'],['Category cards','#categoryCards'],['AI assistant','.ai-card-col4']]},
+    {id:'progressOverview', name:'Overall Progress Card', selector:'.progress-overview', pats:['glow','inset'],
+     desc:'"Your PlanAfter Progress" card: overall percent, the black glow progress bar (inset highlight + outer glow), and a collapse chevron that folds the category cards.',
+     subs:[['Title','.progress-title'],['Percent','.progress-meta-value'],['Glow bar','.progress-bar'],['Glow fill','.progress-fill'],['Collapse chevron','.collapse-btn']]},
+    {id:'catCards', name:'Category Progress Cards', selector:'#categoryCards', pats:['glow'],
+     desc:'One row per plan category. Each cat-progress row has a hover bg, label, ⋯ dots, a colored glow bar with its percent, and a "Complete Now" hover affordance.',
+     subs:[['One row','.cat-progress'],['Hover bg','.cat-bg'],['Label','.cat-label'],['Dots','.cat-dots'],['Glow bar','.cat-bar-track'],['Glow fill','.cat-bar-fill'],['Percent','.cat-percent']]},
+    {id:'aiCol4', name:'AI Assistant (docked)', selector:'.ai-card-col4', hidden:true, pats:[],
+     desc:'Navy AI panel (#020B66) with animated particles, vignette, chat thread, scroll-to-bottom button, drag-drop zone, and the composite input area (attach + textarea + send). Hidden on the dashboard route; shown on inner pages.',
+     subs:[['Particles','.ai-particles'],['Header','.ai-header'],['Chat thread','.ai-chat'],['Message bubble','.ai-bubble'],['Drop zone','.ai-drop-zone'],['Input area','.ai-input-area'],['Send button','.ai-send'],['Resize handle','.ai-resize']]},
+    {id:'rpToggle', name:'Right-Panel Toggle (ring)', selector:'.rp-toggle', hidden:true, pats:[],
+     desc:'Floating progress ring shown at 1280–1439px to pop the right panel as an overlay. Conic-gradient ring driven by --pct, with percent + "Progress" label.',
+     subs:[['Ring','.rp-toggle-ring'],['Percent','.rp-toggle-pct'],['Label','.rp-toggle-label']]},
+  ]},
+  {group:'Main Content · Column 2–3', items:[
+    {id:'greeting', name:'Greeting', selector:'.greeting-zone', pats:[],
+     desc:'Centered serif welcome line ("Welcome back, Sarah!") above the dashboard cards.',
+     subs:[['Greeting text','.greeting-text']]},
+    {id:'aiCard', name:'AI Assistant Card (main)', selector:'.ai-card', pats:[],
+     desc:'The large in-flow AI Assistant card on the dashboard. Same anatomy as the docked panel: particles, vignette, chat, drop zone, composite input, resize handle.',
+     subs:[['Particles','.ai-particles'],['Header','.ai-header'],['Chat thread','.ai-chat'],['Message bubble','.ai-bubble'],['Typing dots','.ai-typing-dots'],['Drop zone','.ai-drop-zone'],['Input area','.ai-input-area'],['Attach','.ai-attach'],['Textarea','.ai-input'],['Send','.ai-send']]},
+    {id:'tasksCard', name:'Today’s Tasks Card', selector:'.twin-cards .dashboard-card:nth-child(1)', pats:['card','glow'],
+     desc:'Left twin card. Glass card shell (gradient overlay + content + footer handle). Each task pad has a colored priority bar + priority text, a dot, label and category. Footer "View All Tasks" handle.',
+     subs:[['Gradient','.card-gradient'],['Title','.card-title'],['Task pad','.task-pad'],['Priority bar','.priority-bar'],['Priority text','.priority-text'],['Task label','.task-label'],['Footer handle','.task-footer']]},
+    {id:'activityCard', name:'Recent Activity Card', selector:'.twin-cards .dashboard-card:nth-child(2)', pats:['card','hover'],
+     desc:'Right twin card. Activity pads with a hover bar + hover circle, an icon (svg or avatar photo), title and relative time. Footer "View All Activity" handle.',
+     subs:[['Gradient','.card-gradient'],['Activity pad','.activity-pad'],['Hover bar','.hover-bar'],['Hover circle','.hover-circle'],['Icon','.act-icon'],['Title','.act-title'],['Time','.act-time'],['Footer','.task-footer']]},
+    {id:'keyPeople', name:'Key People Card', selector:'.dashboard-card:has(.person-pad)', pats:['card','avatar','addnew'],
+     desc:'"Key People in My Plan" list. Each person pad: hover bar + circle, avatar (photo over initials fallback), life-status dot, name, role + last-updated meta, and a ⋯ dots menu. Ends with the "+ Add Key Contact" inline button.',
+     subs:[['Person pad','.person-pad'],['Avatar','.person-avatar'],['Initials fallback','.person-avatar-initials'],['Life dot','.person-life-dot'],['Name','.person-name'],['Meta (role + updated)','.person-meta'],['Dots menu','.dots-menu'],['Add contact','.add-contact-pad']]},
+    {id:'quickActions', name:'Quick Actions Card', selector:'.dashboard-card:has(.actions-grid)', pats:['card','glass'],
+     desc:'Four quick-action buttons (Upload / Invite / Write / Schedule) in a grid; each is an icon tile with a label.',
+     subs:[['Actions grid','.actions-grid'],['Action button','.action-btn'],['Action icon','.action-icon'],['Action label','.action-label']]},
+    {id:'articles', name:'Articles & Resources Card', selector:'.dashboard-card:has(.featured-article)', pats:['card'],
+     desc:'Recommendations card. A featured article hero (image, gradient overlay, AI "recommended" label, title, meta, progress ring) plus a row of two small article cards (one shown as already read), and a "View All Articles" footer.',
+     subs:[['New badge','.articles-new-badge'],['Featured article','.featured-article'],['AI label','.featured-ai-label'],['Progress ring','.featured-progress-ring'],['Small card','.article-small-card'],['Read state','.article-small-card.is-read'],['Footer','.articles-footer']]},
+  ]},
+  {group:'Mobile & Overlays', items:[
+    {id:'bottomNav', name:'Mobile Bottom Nav', selector:'.mobile-bottom-nav', hidden:true, pats:[],
+     desc:'Mobile-only bottom tab bar (Menu / Home / Profile / My Plan / Vault). Hidden on desktop widths.',
+     subs:[['Tab item','.bnav-item'],['Active tab','.bnav-item.active'],['Label','.bnav-label']]},
+    {id:'moreSheet', name:'More Bottom Sheet', selector:'.more-sheet', hidden:true, pats:[],
+     desc:'Mobile bottom sheet for overflow nav (Tasks, Marketplace, Shared plans, AI, Settings, Logout). Slides up over a dimmed overlay.',
+     subs:[['Handle','.more-sheet-handle'],['Item','.more-sheet-item'],['Divider','.more-sheet-divider']]},
+    {id:'search', name:'Search Overlay', selector:'.search-overlay', hidden:true, reveal:'search', pats:[],
+     desc:'Full-screen search. Close button, label, input with clear button, and a recent-searches list.',
+     subs:[['Body','.search-body'],['Close','.search-close-btn'],['Input','.search-input'],['Clear','.search-clear'],['Recent searches','.last-searches']]},
+    {id:'voiceFab', name:'Voice FAB', selector:'.voice-fab', pats:[],
+     desc:'Floating voice button. Collapsed speaker icon expands into a mini player with animated waveform, timer and pause button.',
+     subs:[['Speaker icon','.fab-speaker'],['Player','.fab-player'],['Waves','.fab-waves'],['Timer','.fab-time'],['Pause','.fab-pause']]},
+  ]},
+];
+
+/* ─────────────────────── State & elements ─────────────────────── */
+const stage = document.getElementById('stage');
+const stageScroll = document.getElementById('stageScroll');
+const hl = document.getElementById('hl');
+const hlTag = document.getElementById('hlTag');
+const crumb = document.getElementById('crumb');
+const detailPad = document.getElementById('detailPad');
+const notice = document.getElementById('notice');
+const isoWrap = document.getElementById('isoWrap');
+const isoNote = document.getElementById('isoNote');
+const isoBtn = document.getElementById('isoBtn');
+const hoverToggle = document.getElementById('hoverToggle');
+
+let doc=null, win=null;          // iframe document / window
+let curComponent=null;           // active registry entry
+let curEl=null;                  // currently selected element in the page
+let hoverEl=null;                // element under cursor
+
+/* ─────────────────────── Build catalog ─────────────────────── */
+const catList = document.getElementById('catList');
+const flat = [];
+REGISTRY.forEach(g=>{
+  const h=document.createElement('div'); h.className='cat-group'; h.textContent=g.group; catList.appendChild(h);
+  g.items.forEach(it=>{
+    flat.push(it);
+    const row=document.createElement('div');
+    row.className='cat-item'+(it.hidden?' is-hidden-cmp':'');
+    row.dataset.id=it.id;
+    row.innerHTML=`<span class="ci-name">${it.name}</span><span class="ci-sel">${it.selector}</span>`;
+    row.onclick=()=>selectComponent(it);
+    catList.appendChild(row);
+  });
+});
+document.getElementById('catSearch').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  catList.querySelectorAll('.cat-item').forEach(r=>{
+    const it=flat.find(x=>x.id===r.dataset.id);
+    const hit=!q||it.name.toLowerCase().includes(q)||it.selector.toLowerCase().includes(q)||(it.desc||'').toLowerCase().includes(q);
+    r.style.display=hit?'':'none';
+  });
+});
+
+/* ─────────────────────── Iframe wiring ─────────────────────── */
+stage.addEventListener('load', ()=>{
+  try{
+    doc = stage.contentDocument; win = stage.contentWindow;
+    if(!doc || !doc.body) throw new Error('no doc');
+    // touch it to trigger cross-origin throw early
+    void doc.body.tagName;
+  }catch(err){
+    notice.classList.add('show');
+    crumb.textContent='DOM access blocked (file://) — serve over HTTP';
+    return;
+  }
+  notice.classList.remove('show');
+  crumb.innerHTML='Ready · hover the page or pick a component →';
+  attachInspector();
+});
+
+function attachInspector(){
+  doc.addEventListener('mousemove', onMove, true);
+  doc.addEventListener('mouseleave', ()=>{ if(!curEl) hideHL(); });
+  doc.addEventListener('click', onClick, true);
+  // keep overlay aligned while the page scrolls internally
+  doc.addEventListener('scroll', ()=>{ if(curEl) drawHL(curEl,true); else if(hoverEl) drawHL(hoverEl,false); }, true);
+  stageScroll.addEventListener('scroll', ()=>{ if(curEl) drawHL(curEl,true); else if(hoverEl) drawHL(hoverEl,false); });
+}
+
+function onMove(e){
+  if(!hoverToggle.checked) return;
+  const el = e.target;
+  if(el===hoverEl) return;
+  hoverEl = el;
+  // hover always highlights (even when something is pinned) so inspection never feels dead
+  drawHL(el, el===curEl);
+  crumb.innerHTML = breadcrumb(el);
+}
+function onClick(e){
+  // let real links/menus still fire, but capture the inspect selection
+  e.preventDefault(); e.stopPropagation();
+  selectElement(e.target);
+}
+
+/* draw the highlight box over the iframe element */
+function drawHL(el, selected){
+  if(!el || !el.getBoundingClientRect){ hideHL(); return; }
+  const r = el.getBoundingClientRect();
+  const fr = stage.getBoundingClientRect();
+  hl.style.display='block';
+  hl.classList.toggle('sel', !!selected);
+  hl.style.left = (fr.left + r.left) + 'px';
+  hl.style.top  = (fr.top  + r.top ) + 'px';
+  hl.style.width = r.width + 'px';
+  hl.style.height = r.height + 'px';
+  hlTag.textContent = tagLabel(el);
+}
+function hideHL(){ hl.style.display='none'; }
+
+/* ─────────────────────── Selection ─────────────────────── */
+function selectComponent(it){
+  curComponent = it;
+  catList.querySelectorAll('.cat-item').forEach(r=>r.classList.toggle('active', r.dataset.id===it.id));
+  if(!doc) return;
+  // reveal hidden overlays via the app's own toggle functions
+  if(it.reveal) tryReveal(it.reveal);
+  const el = queryDeep(it.selector);
+  if(el){
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    setTimeout(()=>selectElement(el, it), it.reveal?260:120);
+  }else{
+    renderDetail(it, null);
+    crumb.innerHTML = `<b>${it.name}</b> — not in current DOM (try resizing / triggering it)`;
+  }
+}
+
+function tryReveal(kind){
+  try{
+    if(kind==='profile' && win.toggleProfileDropdown) win.toggleProfileDropdown(new win.Event('click'));
+    else if(kind==='notif' && win.toggleHeaderState) win.toggleHeaderState('notif');
+    else if(kind==='search' && win.toggleHeaderState) win.toggleHeaderState('search');
+  }catch(e){/* ignore */}
+}
+
+function selectElement(el, comp){
+  curEl = el;
+  drawHL(el, true);
+  crumb.innerHTML = breadcrumb(el);
+  // figure out which registry component this element belongs to
+  const owner = comp || ownerComponentOf(el);
+  if(owner!==curComponent){
+    curComponent = owner;
+    catList.querySelectorAll('.cat-item').forEach(r=>r.classList.toggle('active', owner && r.dataset.id===owner.id));
+  }
+  renderDetail(owner, el);
+  if(isoWrap.classList.contains('show')) buildIsolation(el);
+}
+
+function ownerComponentOf(el){
+  for(const it of flat){
+    try{ if(el.closest(it.selector)) {
+      // prefer the most specific (deepest) match
+    }}catch(e){}
+  }
+  // choose the registry item whose root is an ancestor (or self) and closest
+  let best=null, bestDepth=-1;
+  for(const it of flat){
+    let root; try{ root=queryDeep(it.selector); }catch(e){ root=null; }
+    if(root && (root===el || root.contains(el))){
+      const d=depthOf(root);
+      if(d>bestDepth){best=it;bestDepth=d;}
+    }
+  }
+  return best;
+}
+function depthOf(el){let d=0;while(el){el=el.parentElement;d++;}return d;}
+
+/* ─────────────────────── Detail panel ─────────────────────── */
+function renderDetail(comp, el){
+  let html='';
+  if(comp){
+    html += `<h3 class="d-title">${comp.name}</h3>`;
+    html += `<div class="d-sel">${comp.selector}</div>`;
+    html += `<p class="d-desc">${comp.desc||''}</p>`;
+    if(comp.pats && comp.pats.length){
+      html += `<div class="d-section"><h4>Design patterns used</h4>`;
+      comp.pats.forEach(p=>{ const P=PAT[p]; if(P) html+=`<a class="chip" href="${P.href}" target="_blank"><span class="dot"></span>${P.label}</a>`; });
+      html += `</div>`;
+    }
+    if(comp.subs && comp.subs.length){
+      html += `<div class="d-section"><h4>Sub-components (${comp.subs.length})</h4>`;
+      comp.subs.forEach(([n,s])=>{ html+=`<div class="sub-item" data-sub="${escAttr(s)}"><span class="si-name">${n}</span><span class="si-sel">${s}</span></div>`; });
+      html += `</div>`;
+    }
+  }
+  if(el){
+    html += `<div class="d-section"><h4>Selected element</h4>`;
+    const r=el.getBoundingClientRect();
+    html += metaRow('tag', el.tagName.toLowerCase());
+    if(el.id) html += metaRow('id', '#'+el.id);
+    if(el.className && typeof el.className==='string') html += metaRow('class', el.className.trim().split(/\s+/).join(' . ').replace(/^/,'.'));
+    html += metaRow('size', Math.round(r.width)+' × '+Math.round(r.height)+' px');
+    html += metaRow('children', el.children.length);
+    html += `</div>`;
+    html += `<div class="d-section"><h4>DOM tree</h4><div class="tree" id="treeRoot"></div></div>`;
+  }
+  if(!comp && !el){
+    detailPad.innerHTML = `<div class="empty-detail">Pick a component on the left,<br>or hover / click anything in the page.</div>`;
+    return;
+  }
+  detailPad.innerHTML = html;
+  // wire sub-component clicks
+  detailPad.querySelectorAll('.sub-item').forEach(si=>{
+    const sel=si.dataset.sub;
+    si.onmouseenter=()=>{ const t=queryDeep(sel, el||doc); if(t) drawHL(t,false); };
+    si.onmouseleave=()=>{ if(curEl) drawHL(curEl,true); };
+    si.onclick=()=>{ const t=queryDeep(sel, el||doc); if(t){ t.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>selectElement(t),120);} };
+  });
+  // build DOM tree of the selected element
+  if(el){ const tr=document.getElementById('treeRoot'); tr.appendChild(buildTree(el, true)); }
+}
+function metaRow(k,v){return `<div class="meta-row"><span class="k">${k}</span><span class="v">${escHtml(String(v))}</span></div>`;}
+
+/* recursive DOM tree (collapsible) */
+function buildTree(el, open){
+  const wrap=document.createElement('div');
+  const node=document.createElement('div'); node.className='tnode';
+  const kids=[...el.children];
+  const caret=document.createElement('span'); caret.className='tcaret'; caret.textContent=kids.length?(open?'▾':'▸'):'·';
+  node.appendChild(caret);
+  const lbl=document.createElement('span'); lbl.innerHTML=tagMarkup(el); node.appendChild(lbl);
+  wrap.appendChild(node);
+  let childBox=null;
+  if(kids.length){
+    childBox=document.createElement('div'); childBox.className='tchild'; childBox.style.display=open?'':'none';
+    kids.forEach(k=>childBox.appendChild(buildTree(k,false)));
+    wrap.appendChild(childBox);
+    caret.style.cursor='pointer';
+    caret.onclick=(ev)=>{ ev.stopPropagation(); const o=childBox.style.display==='none'; childBox.style.display=o?'':'none'; caret.textContent=o?'▾':'▸'; };
+  }
+  node.onmouseenter=()=>drawHL(el, el===curEl);
+  node.onmouseleave=()=>{ if(curEl) drawHL(curEl,true); };
+  node.onclick=(ev)=>{ ev.stopPropagation(); selectElement(el); };
+  if(el===curEl) node.classList.add('active');
+  return wrap;
+}
+function tagMarkup(el){
+  let s=`<span class="ttag">&lt;${el.tagName.toLowerCase()}</span>`;
+  if(el.id) s+=` <span class="tid">#${el.id}</span>`;
+  if(el.className && typeof el.className==='string'){ const c=el.className.trim(); if(c) s+=` <span class="tcls">.${c.split(/\s+/).join(' .')}</span>`; }
+  s+=`<span class="ttag">&gt;</span>`;
+  return s;
+}
+
+/* ─────────────────────── Isolation mode ─────────────────────── */
+isoBtn.onclick=()=>{
+  const on=!isoWrap.classList.contains('show');
+  if(on){ if(!curEl){ alert('Select a component first.'); return;} isoWrap.classList.add('show'); isoBtn.classList.add('on'); buildIsolation(curEl); }
+  else { isoWrap.classList.remove('show'); isoBtn.classList.remove('on'); }
+};
+document.getElementById('resetBtn').onclick=()=>{
+  curEl=null; curComponent=null; hideHL();
+  isoWrap.classList.remove('show'); isoBtn.classList.remove('on');
+  catList.querySelectorAll('.cat-item').forEach(r=>r.classList.remove('active'));
+  detailPad.innerHTML=`<div class="empty-detail">Pick a component on the left,<br>or hover / click anything in the page.</div>`;
+  crumb.innerHTML='Ready · hover the page or pick a component →';
+};
+
+function buildIsolation(el){
+  isoNote.textContent = (curComponent?curComponent.name:tagLabel(el)) + '  ·  isolated copy';
+  // remove any previous frame
+  isoWrap.querySelectorAll('.iso-frame').forEach(f=>f.remove());
+  const f=document.createElement('iframe'); f.className='iso-frame';
+  const r=el.getBoundingClientRect();
+  const w=Math.min(Math.max(Math.ceil(r.width)+80, 360), 1280);
+  f.style.width=w+'px'; f.style.height=(Math.ceil(r.height)+120)+'px';
+  isoWrap.appendChild(f);
+  const fdoc=f.contentDocument;
+  // NOTE: never put literal body/html/head closing tags in this script source —
+  // live-server scans raw text for the body close tag and would inject its reload
+  // snippet mid-script (even inside comments/strings), corrupting this file.
+  const HEAD_CLOSE = '</'+'head>', BODY_OPEN='<'+'body>';
+  const html =
+    '<!DOCTYPE html><html><head>'+
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">'+
+    '<link rel="stylesheet" href="_shared.css">'+
+    '<style>'+
+      'html,body{margin:0;background:transparent;}'+
+      '.ce-stage{padding:40px;display:flex;align-items:flex-start;justify-content:center;}'+
+      '.ce-stage > *{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;'+
+        'right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;'+
+        'display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;}'+
+    '</style>'+HEAD_CLOSE+BODY_OPEN+
+    '<div class="ce-stage" id="ce">'+el.outerHTML+'</div>';
+  fdoc.open(); fdoc.write(html); fdoc.close();
+}
+
+/* ─────────────────────── Helpers ─────────────────────── */
+function tagLabel(el){
+  let s=el.tagName.toLowerCase();
+  if(el.id) s+='#'+el.id;
+  else if(el.className && typeof el.className==='string'){ const c=el.className.trim().split(/\s+/)[0]; if(c) s+='.'+c; }
+  return s;
+}
+function breadcrumb(el){
+  const parts=[]; let n=el, i=0;
+  while(n && n.nodeType===1 && i<6){ parts.unshift(tagLabel(n)); n=n.parentElement; i++; }
+  return parts.map((p,idx)=> idx===parts.length-1?`<b>${p}</b>`:p).join('  ›  ');
+}
+function queryDeep(sel, scope){
+  try{ return (scope&&scope.querySelector? scope.querySelector(sel): doc.querySelector(sel)); }
+  catch(e){ try{ return doc.querySelector(sel); }catch(_){ return null; } }
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escAttr(s){return s.replace(/"/g,'&quot;');}
+
+/* ─────────────────────── Load the dashboard ───────────────────────
+   Preferred: fetch index.html and load it via srcdoc. A srcdoc iframe
+   inherits the parent's origin, so reading its DOM ALWAYS works (even
+   from file://). Relative URLs inside (_shared.css, img/, _data/*.js)
+   resolve against this page's base URL — same folder — so they load.
+   Fallback: if fetch is blocked (opening this file directly via
+   file://), point the iframe at the file and try cross-origin access;
+   if the browser blocks that too, the load handler shows the notice. */
+function loadStage(){
+  crumb.textContent = 'Loading dashboard…';
+  fetch('index.html', {cache:'no-store'})
+    .then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.text(); })
+    .then(html=>{ stage.srcdoc = html; })
+    .catch(()=>{ stage.removeAttribute('srcdoc'); stage.src = 'index.html'; });
+}
+loadStage();
+</script>
+</body>
+</html>

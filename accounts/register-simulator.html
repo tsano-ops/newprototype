@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanAfter — Registration &amp; Activation Simulator</title>
+<base href="../">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="onboarding/_onboarding.css">
+<style>
+/* ════════════════════════════════════════════════════════════════════
+   REGISTRATION & ACTIVATION SIMULATOR — every way a person enters PlanAfter.
+   Sibling to accounts/index.html ("Who is signing in?" = login sim). This one
+   launches each journey from its TRUE entry point: source-select (self-serve),
+   invitation inbox (invited), or gift email (gifted). Reuses the .acc-* glass
+   card system. Honest status pills — built vs partial — no silent gaps.
+   ════════════════════════════════════════════════════════════════════ */
+.acc-hub { min-height: 100vh; position: relative; padding: 120px 30px 80px; }
+.acc-hub-inner { max-width: 1060px; margin: 0 auto; position: relative; z-index: 5; }
+.acc-hub h1 { font: normal normal 600 34px/1.2 'Source Serif 4', serif; color: #000; text-align: center; margin: 0 0 10px; }
+.acc-hub .sub { font: normal normal normal 15px/1.6 'Inter', sans-serif; color: rgba(0,0,0,0.55); text-align: center; max-width: 680px; margin: 0 auto 30px; }
+.acc-switch { text-align: center; margin: 0 auto 50px; }
+.acc-switch a { font: normal normal 600 13px/1 'Inter', sans-serif; color: #020B66; text-decoration: none; border-bottom: 1px solid rgba(2,11,102,0.3); padding-bottom: 2px; }
+
+.acc-section { position: relative; z-index: 5; margin: 42px 0 18px; }
+.acc-section h2 { font: normal normal 600 13px/1 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(0,0,0,0.45); margin: 0 0 4px; }
+.acc-section p { font: normal normal normal 13px/1.5 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin: 0; }
+
+.acc-users { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.acc-user {
+    display: block; text-decoration: none; color: #000; position: relative;
+    background: rgba(255,255,255,0.33); border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029, inset 0 0 0 1px #FFFFFF;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 30px; overflow: hidden;
+    transition: transform 0.2s ease-out, background 0.2s ease-out;
+}
+.acc-user::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+    background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+    border-radius: 30px 30px 0 0; pointer-events: none; }
+.acc-user:hover { transform: translateY(-3px); background: rgba(255,255,255,0.55); }
+.acc-user-top { display: flex; align-items: center; gap: 16px; position: relative; margin-bottom: 14px; }
+.acc-user-top img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #FFF; box-shadow: 0 4px 10px #0000001f; }
+.acc-user-top .au-emoji { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(2,11,102,0.08); font-size: 28px; border: 2px solid #FFF; box-shadow: 0 4px 10px #0000001f; }
+.acc-user-top h3 { font: normal normal 600 19px/1.2 'Source Serif 4', serif; margin: 0 0 3px; }
+.acc-user-top .au-role { font: normal normal normal 12px/1.4 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+.acc-user p { position: relative; font: normal normal normal 12.5px/1.6 'Inter', sans-serif; color: rgba(0,0,0,0.65); margin: 0 0 14px; min-height: 54px; }
+.au-flow { position: relative; font: normal normal 600 11px/1.5 'Inter', sans-serif; color: rgba(0,0,0,0.55); margin: 0 0 14px; }
+.au-flow span { color: rgba(0,0,0,0.3); font-weight: 400; }
+.au-pill { display: inline-flex; align-items: center; gap: 7px; font: normal normal 600 11px/1 'Inter', sans-serif;
+    border-radius: 16px; padding: 7px 13px; margin-right: 6px; position: relative; }
+.au-green  { background: rgba(97,197,83,0.14);  color: #3E9A32; }
+.au-orange { background: rgba(255,149,0,0.14);  color: #C77500; }
+.au-blue   { background: rgba(102,126,234,0.14); color: #4A5FD0; }
+.au-navy   { background: rgba(2,11,102,0.10);   color: #020B66; }
+.au-grey   { background: rgba(0,0,0,0.06);      color: rgba(0,0,0,0.5); }
+.au-cta { display: block; margin-top: 14px; font: normal normal 600 12px/1 'Inter', sans-serif; color: #000; position: relative; }
+</style>
+</head>
+<body>
+<div class="onb-page acc-hub">
+    <div class="onb-bg-clouds"></div>
+    <div class="acc-hub-inner">
+        <h1>Registration &amp; Activation</h1>
+        <p class="sub">Всеки начин, по който човек влиза в PlanAfter — стартиран от истинския си вход. Self-serve тръгва от избора на източник; поканените — от имейла с поканата; подареният — от подаръчния имейл. Status pill-овете казват честно кое е напълно построено и кое е частично.</p>
+        <div class="acc-switch"><a href="accounts/index.html">← Или: „Who is signing in?" (login симулатор)</a></div>
+
+        <!-- ══════════ SELF-SERVE — new Plan Owner (Epic 1.1–1.7) ══════════ -->
+        <div class="acc-section">
+            <h2>Self-serve · нов Plan Owner</h2>
+            <p>Публична регистрация. Source select (Epic 1.5) → account → verify → profile → plan → payment → done.</p>
+        </div>
+        <div class="acc-users">
+
+            <a class="acc-user" href="onboarding/onboarding.html">
+                <div class="acc-user-top">
+                    <div class="au-emoji">🌐</div>
+                    <div><h3>Website · self-paid</h3><div class="au-role">Плаща сам · Individual / Family</div></div>
+                </div>
+                <p>Каноничният път. Избира „Website", създава акаунт, верифицира, попълва профил, избира и плаща план.</p>
+                <div class="au-flow">source <span>›</span> sign-up <span>›</span> verify <span>›</span> profile <span>›</span> plan <span>›</span> pay <span>›</span> done</div>
+                <span class="au-pill au-navy">Paid</span><span class="au-pill au-green">Built → plan</span><span class="au-pill au-grey">pay next</span>
+                <span class="au-cta">Стартирай от избор на източник →</span>
+            </a>
+
+            <a class="acc-user" href="onboarding/insurance-invite.html">
+                <div class="acc-user-top">
+                    <div class="au-emoji">🛡️</div>
+                    <div><h3>Insurance provider · Allianz</h3><div class="au-role">Покрито от застраховката — за него и семейството</div></div>
+                </div>
+                <p>Получава имейл от Allianz: планът е част от полицата му — застрахователят покрива него и семейството му в най-трудните моменти.</p>
+                <div class="au-flow">Allianz email <span>›</span> activate <span>›</span> sign-up <span>›</span> verify <span>›</span> <b>covered</b></div>
+                <span class="au-pill au-blue">Sponsored · Allianz</span><span class="au-pill au-grey">skip-payment pending</span>
+                <span class="au-cta">Стартирай от имейла на Allianz →</span>
+            </a>
+
+            <a class="acc-user" href="onboarding/sign-up.html?source=employer">
+                <div class="acc-user-top">
+                    <div class="au-emoji">🏢</div>
+                    <div><h3>Employer · sponsored</h3><div class="au-role">Работодателят плаща — без checkout</div></div>
+                </div>
+                <p>Спонсориран план. По Epic 1.6 плащане не се изисква — checkout се прескача, entitlement-ът се пази.</p>
+                <div class="au-flow">source=employer <span>›</span> sign-up <span>›</span> verify <span>›</span> profile <span>›</span> <b>skip pay</b> <span>›</span> done</div>
+                <span class="au-pill au-green">Sponsored</span><span class="au-pill au-grey">skip-payment pending</span>
+                <span class="au-cta">Стартирай (source=employer) →</span>
+            </a>
+
+            <a class="acc-user" href="onboarding/sign-up.html?source=code">
+                <div class="acc-user-top">
+                    <div class="au-emoji">🔑</div>
+                    <div><h3>Access code · family</h3><div class="au-role">Код за семеен пакет — без checkout</div></div>
+                </div>
+                <p>Валиден код за семейно място. По Epic 1.6 плащане не се изисква; кодът дава достъп до семейния план.</p>
+                <div class="au-flow">source=code <span>›</span> code entry <span>›</span> sign-up <span>›</span> <b>skip pay</b> <span>›</span> done</div>
+                <span class="au-pill au-orange">Family seat</span><span class="au-pill au-grey">code entry · skip-payment pending</span>
+                <span class="au-cta">Стартирай (source=code) →</span>
+            </a>
+
+        </div>
+
+        <!-- ══════════ INVITED — into Sarah's plan (Epic 2.2, Epics 17–19) ══════════ -->
+        <div class="acc-section">
+            <h2>Поканени · в плана на Сара</h2>
+            <p>Безплатни роли. Тръгват от имейла с поканата → регистрация → техния (заключен) достъп.</p>
+        </div>
+        <div class="acc-users">
+
+            <a class="acc-user" href="accounts/john/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_jj.png" alt="John">
+                    <div><h3>John · Executor</h3><div class="au-role">Съпруг — изпълнител в плана на Сара</div></div>
+                </div>
+                <p>Действа само когато дойде времето. До активация вижда заглавия, дати и получатели — не съдържанието.</p>
+                <div class="au-flow">invite email <span>›</span> register <span>›</span> verify <span>›</span> dashboard (locked)</div>
+                <span class="au-pill au-green">Executor</span><span class="au-pill au-green">Built</span>
+                <span class="au-cta">Стартирай от поканата →</span>
+            </a>
+
+            <a class="acc-user" href="accounts/emma/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_em.png" alt="Emma">
+                    <div><h3>Emma · Contributor</h3><div class="au-role">Дъщеря — помощник с краен срок</div></div>
+                </div>
+                <p>Scoped достъп само до Medical Info, само предложения. Facebook-style contribute flow.</p>
+                <div class="au-flow">invite email <span>›</span> register <span>›</span> verify <span>›</span> scoped task</div>
+                <span class="au-pill au-blue">Contributor</span><span class="au-pill au-green">Built</span>
+                <span class="au-cta">Стартирай от поканата →</span>
+            </a>
+
+            <a class="acc-user" href="accounts/noah/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_no.png" alt="Noah">
+                    <div><h3>Noah · Beneficiary</h3><div class="au-role">Син — получател</div></div>
+                </div>
+                <p>View-only. Папки с 3 статуса: Unlocked / Scheduled / Pending Executor Trigger.</p>
+                <div class="au-flow">invite email <span>›</span> register <span>›</span> verify <span>›</span> holding screen</div>
+                <span class="au-pill au-orange">Beneficiary</span><span class="au-pill au-green">Built</span>
+                <span class="au-cta">Стартирай от поканата →</span>
+            </a>
+
+        </div>
+
+        <!-- ══════════ GIFTED — someone else paid (Epic 2.1) ══════════ -->
+        <div class="acc-section">
+            <h2>Подарен · някой друг плаща</h2>
+            <p>Пълен собствен план, подарен. Тръгва от подаръчния имейл → активация → собствен dashboard.</p>
+        </div>
+        <div class="acc-users">
+
+            <a class="acc-user" href="accounts/robert/inbox.html">
+                <div class="acc-user-top">
+                    <img src="img/Profile_rs.png" alt="Robert">
+                    <div><h3>Robert · Gifted Plan Owner</h3><div class="au-role">Бащата на Сара — план, подарен от нея</div></div>
+                </div>
+                <p>Пълен собствен план. Banner „Gifted by Sarah" + Take Over Payment. Сара е негов Executor.</p>
+                <div class="au-flow">gift email <span>›</span> activate <span>›</span> register <span>›</span> own dashboard</div>
+                <span class="au-pill au-navy">Gifted · Essential</span><span class="au-pill au-green">Built</span>
+                <span class="au-cta">Стартирай от подаръка →</span>
+            </a>
+
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

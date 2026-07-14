@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EAEFF5">
+<title>PlanAfter — Native App (Proposal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<!-- Platform canonical components (real .ei-* fields/avatars, .data-value/.data-label,
+     .ei-btn-*, .anef-* entry forms). Loaded before the app style so app-shell rules
+     win on the few generic selectors; the real component classes come through. -->
+<link rel="stylesheet" href="_shared.css?v=mobileapp">
+<style>
+/* =====================================================================
+   PlanAfter — NATIVE APPLICATION proposal (self-contained concept)
+   A real app: a native TAB BAR switches root sections, and a NAVIGATION
+   STACK pushes detail screens (slide-in, back button, tab bar persists) —
+   the iOS/Android standard, not the mobile web view.
+   Reuses the canonical glass tokens from _shared.css / CLAUDE.md.
+   Does NOT touch any production page or locked component.
+   ===================================================================== */
+:root{
+  --glass:rgba(255,255,255,0.45);
+  --glass-line:rgba(255,255,255,0.9);
+  --ink:#0a0f1c;
+  --ink-60:rgba(10,15,28,0.6);
+  --ink-40:rgba(10,15,28,0.4);
+  --ink-30:rgba(10,15,28,0.3);
+  --green:#61C553; --red:#FF2C55; --orange:#FF9500; --blue:#667EEA; --navy:#020B66; --gift:#826B96;
+  --serif:'Source Serif 4',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(1200px 700px at 15% -10%, #eaf0f7 0%, rgba(234,240,247,0) 55%),
+    radial-gradient(1000px 900px at 110% 10%, #f3ece6 0%, rgba(243,236,230,0) 50%),
+    linear-gradient(170deg,#EAEFF5 0%,#F2EFEA 55%,#FBFAF8 100%);
+  display:flex;flex-direction:column;align-items:center;padding:40px 16px 64px;
+}
+.board-head{max-width:760px;text-align:center;margin-bottom:34px}
+.board-eyebrow{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-40);margin-bottom:14px}
+.board-title{font:600 clamp(28px,5vw,40px)/1.1 var(--serif);letter-spacing:-.01em;margin:0 0 14px}
+.board-sub{font:400 16px/1.6 var(--sans);color:var(--ink-60);margin:0 auto;max-width:560px}
+.stage{display:flex;gap:56px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* ---------- phone ---------- */
+.phone{position:relative;width:390px;height:844px;flex:0 0 auto;border-radius:56px;padding:12px;
+  background:linear-gradient(160deg,#20242e,#0b0d12);
+  box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 50px 90px -30px rgba(20,28,48,.55),0 20px 50px -20px rgba(20,28,48,.4)}
+.phone::after{content:"";position:absolute;left:50%;top:14px;transform:translateX(-50%);width:126px;height:32px;background:#05060a;border-radius:20px;z-index:400}
+/* Platform signature background — cloud + faceted crystal texture (same asset the
+   web platform uses on print pages + mobile dashboard), softened by a white veil
+   for readability. Glass cards' backdrop-filter frosts it behind them. */
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;
+  background:
+    linear-gradient(180deg, rgba(247,249,252,0.5) 0%, rgba(250,249,246,0.62) 55%, rgba(252,251,249,0.78) 100%),
+    url('img/Background%20image.png') center top / cover no-repeat,
+    linear-gradient(180deg,#EDF1F6 0%,#F5F1EC 60%,#FCFBF9 100%)}
+
+/* ---------- global status bar ---------- */
+.statusbar{position:absolute;top:0;left:0;right:0;height:52px;z-index:600;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font:600 15px/1 var(--sans);pointer-events:none}
+.sb-right{display:flex;align-items:center;gap:7px}
+
+/* ---------- nav stack ---------- */
+.stack{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden}
+.rootscreen{position:absolute;inset:0;display:none;flex-direction:column;z-index:1}
+.rootscreen.active{display:flex}
+.detail{position:absolute;inset:0;display:flex;flex-direction:column;
+  background:
+    linear-gradient(180deg, rgba(247,249,252,0.5) 0%, rgba(250,249,246,0.62) 55%, rgba(252,251,249,0.78) 100%),
+    url('img/Background%20image.png') center top / cover no-repeat,
+    linear-gradient(180deg,#EDF1F6 0%,#F5F1EC 60%,#FCFBF9 100%);
+  transform:translateX(100%);transition:transform .36s cubic-bezier(.32,.72,0,1);pointer-events:none;
+  box-shadow:-16px 0 40px rgba(20,28,48,.16);z-index:100}
+.detail.in{transform:none;pointer-events:auto}
+
+/* ---------- top app bar (root) ---------- */
+.appbar{flex:0 0 auto;padding:56px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.appbar h1{font:600 27px/1.15 var(--serif);letter-spacing:-.01em;margin:0}
+.appbar .sub{font:400 13px/1.3 var(--sans);color:var(--ink-40);margin-bottom:3px}
+/* Morphic-glass utility button — canonical liquid-glass chrome: glass fill,
+   NO css border, drop shadow + blur, mandatory gradient ring (inline SVG) */
+.ab-btn{position:relative;width:44px;height:44px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.33);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 20px rgba(0,0,0,.08);cursor:pointer}
+.ab-btn>svg:not(.gring){position:relative;z-index:1;width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* Canonical gradient ring — white→transparent→white diagonal, never a css border */
+.gring{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none;z-index:0}
+.ab-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:0 0 auto;cursor:pointer;
+  background:#fff center/cover;border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 20px rgba(0,0,0,.10)}
+.ab-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+
+/* ---------- native nav bar (detail) ---------- */
+.navbar{flex:0 0 auto;height:96px;padding:52px 12px 8px;display:flex;align-items:center;gap:4px;position:relative;
+  background:rgba(245,243,240,.72);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border-bottom:1px solid rgba(0,0,0,.06)}
+.navback{display:flex;align-items:center;gap:2px;border:none;background:none;cursor:pointer;padding:8px 8px 8px 6px;color:var(--navy);font-family:var(--sans)}
+.navback svg{width:11px;height:19px;stroke:var(--navy);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.navback span{font:500 16px/1 var(--sans)}
+.navbar .nav-title{position:absolute;left:0;right:0;text-align:center;font:600 17px/1 var(--sans);pointer-events:none}
+.navbar .nav-right{margin-left:auto;padding:8px 10px}
+.navbar .nav-right .ab-btn{width:38px;height:38px}
+.navbar .nav-right .ab-btn svg{width:18px;height:18px}
+
+/* ---------- scroll body ---------- */
+.body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:6px 16px 118px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.body::-webkit-scrollbar{display:none}
+
+/* ---------- glass card ---------- */
+.card{background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-radius:26px;box-shadow:0 12px 30px rgba(20,28,48,.10);padding:18px;margin-bottom:14px}
+.card.tight{padding:14px}
+
+/* hero */
+.hero{position:relative;border-radius:28px;overflow:hidden;height:220px;margin:2px 0 16px;box-shadow:0 18px 40px rgba(20,28,48,.20);background:#c7d0e0}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 32%,rgba(0,0,0,.6) 100%)}
+.hero .h-txt{position:absolute;left:20px;right:20px;bottom:18px;color:#fff}
+.hero .h-hi{font:500 22px/1.2 var(--serif)}
+.hero .h-sub{font:400 13px/1.4 var(--sans);opacity:.86;margin-top:4px}
+.hero .h-ring{position:absolute;top:16px;right:16px;width:60px;height:60px}
+
+.sec-label{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 12px}
+.sec-label h2{font:600 15px/1 var(--sans);letter-spacing:.02em;margin:0}
+.sec-label a{font:500 13px/1 var(--sans);color:var(--blue);text-decoration:none;cursor:pointer}
+.sec-blurb{font:400 14px/1.55 var(--sans);color:var(--ink-60);margin:2px 4px 14px}
+
+/* progress bar */
+.bar{height:6px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;position:relative}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.47),0 0 6px currentColor}
+.bar>i.g{background:var(--green);color:var(--green)}
+.bar>i.o{background:var(--orange);color:var(--orange)}
+.bar>i.b{background:var(--blue);color:var(--blue)}
+
+/* row list */
+.row{display:flex;align-items:center;gap:14px;padding:14px 4px;cursor:pointer}
+.row.static{cursor:default}
+.row+.row{border-top:1px solid rgba(0,0,0,.06)}
+.row:active:not(.static){background:rgba(0,0,0,.03);border-radius:14px}
+.row-ic{width:44px;height:44px;flex:0 0 auto;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);box-shadow:0 6px 14px rgba(0,0,0,.06)}
+.row-ic svg{width:21px;height:21px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.row-main{flex:1 1 auto;min-width:0}
+.row-title{font:600 15px/1.2 var(--sans);margin-bottom:3px}
+.row-meta{font:400 12.5px/1.3 var(--sans);color:var(--ink-40);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-right{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+.chev{width:8px;height:13px;stroke:var(--ink-30);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pct{font:600 13px/1 var(--sans);color:var(--ink-40);min-width:34px;text-align:right}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.dot.g{background:var(--green)}.dot.o{background:var(--orange)}.dot.b{background:var(--blue)}.dot.r{background:var(--red)}
+.pill{font:600 11px/1 var(--sans);padding:6px 10px;border-radius:20px;white-space:nowrap}
+.pill.g{background:rgba(97,197,83,.14);color:#3f8a34}
+.pill.o{background:rgba(255,149,0,.15);color:#b46a00}
+.pill.b{background:rgba(102,126,234,.15);color:#4658c4}
+.pill.navy{background:rgba(2,11,102,.10);color:var(--navy)}
+
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.qa a{text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.qa .qa-ic{position:relative;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.33);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 20px rgba(0,0,0,.08)}
+.qa .qa-ic>svg:not(.gring){position:relative;z-index:1;width:23px;height:23px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.qa span{font:500 11px/1.2 var(--sans);color:var(--ink-60);text-align:center}
+.stats{display:flex;gap:10px;margin-bottom:16px}
+.stat{flex:1;text-align:center}
+.stat b{display:block;font:600 24px/1 var(--serif)}
+.stat span{font:400 11px/1.3 var(--sans);color:var(--ink-40);margin-top:5px;display:block}
+.check{width:24px;height:24px;border-radius:8px;border:1.6px solid rgba(0,0,0,.18);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.check.done{background:var(--green);border-color:var(--green)}
+.check.done svg{width:13px;height:13px;stroke:#fff;stroke-width:2.4;fill:none}
+.av{width:44px;height:44px;border-radius:50%;flex:0 0 auto;background:rgba(0,0,0,.08) center/cover;display:flex;align-items:center;justify-content:center;font:600 15px/1 var(--serif);color:var(--ink-40);border:1px solid rgba(255,255,255,.7);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.owner{background:#fff}
+
+/* detail: profile hero */
+.pf-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 6px}
+.pf-photo{width:96px;height:96px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 30px rgba(20,28,48,.16);margin-bottom:12px}
+.pf-photo img{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.pf-name{font:500 23px/1.2 var(--serif)}
+.pf-role{font:400 13px/1.3 var(--sans);color:var(--ink-40);margin-top:3px}
+/* Record tabs (Person: Overview·Documents·Album·Life Story·Memorial / Asset: Overview·Documents·Credentials) */
+.rec-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;margin-top:8px;scrollbar-width:none}
+.rec-tabs::-webkit-scrollbar{display:none}
+.rec-tab{flex:0 0 auto;padding:9px 15px;border-radius:20px;font:600 13px/1 var(--sans);color:var(--ink-40);background:rgba(255,255,255,.5);border:1px solid var(--glass-line);backdrop-filter:blur(10px);cursor:pointer;white-space:nowrap}
+.rec-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rec-pane{display:none}
+.rec-pane.active{display:block;animation:fade .25s ease}
+/* Real platform page embedded in the native shell (full functionality, isolated) */
+.rec-frame{flex:1 1 auto;width:100%;border:none;background:transparent;display:block}
+/* Read-view fields (label → value), like the platform record cards */
+.fld-label{font:500 12px/1.3 var(--sans);color:var(--ink-40);margin-bottom:3px}
+.fld-value{font:500 15px/1.35 var(--sans);color:var(--ink);white-space:normal}
+.fld-empty{color:var(--ink-30);font-weight:400;font-style:italic}
+.nav-edit{border:none;background:none;color:var(--navy);font:600 15px/1 var(--sans);cursor:pointer;padding:8px 6px}
+
+/* detail: doc preview */
+.docprev{height:200px;border-radius:20px;background:#fff;box-shadow:0 12px 30px rgba(20,28,48,.12);margin-bottom:16px;overflow:hidden;position:relative;padding:22px 20px}
+.docprev .dl{height:8px;border-radius:4px;background:rgba(0,0,0,.10);margin-bottom:11px}
+.docprev .dl.t{height:14px;width:55%;background:rgba(0,0,0,.16);margin-bottom:18px}
+.docprev .dl.s{width:90%}.docprev .dl.s2{width:78%}.docprev .dl.s3{width:84%}
+.docprev .dstamp{position:absolute;right:18px;bottom:16px;width:52px;height:52px;border-radius:50%;border:2px solid rgba(97,197,83,.5);display:flex;align-items:center;justify-content:center}
+.docprev .dstamp svg{width:22px;height:22px;stroke:var(--green);stroke-width:2;fill:none}
+
+.pbtn{width:100%;border:none;border-radius:22px;padding:16px;font:600 15px/1 var(--sans);cursor:pointer;margin-bottom:10px}
+.pbtn.primary{background:var(--navy);color:#fff;box-shadow:0 12px 24px rgba(2,11,102,.28)}
+.pbtn.ghost{background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);backdrop-filter:blur(10px)}
+
+/* ---------- tab bar ---------- */
+.tabbar{position:absolute;left:12px;right:12px;bottom:12px;height:74px;z-index:250;
+  background:rgba(255,255,255,.72);border:1px solid var(--glass-line);
+  backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  border-radius:30px;box-shadow:0 16px 40px rgba(20,28,48,.18);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;cursor:pointer;color:var(--ink-40);border:none;background:none;font-family:var(--sans)}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .2s}
+.tab span{font:600 10px/1 var(--sans)}
+.tab.active{color:var(--navy)}
+.tab.active svg{stroke-width:2.1}
+.orb{position:relative;flex:0 0 auto;width:60px;margin-top:-26px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;background:none;border:none}
+/* Real AI orb — canonical: navy inner + particle video halo (mix-blend screen) */
+.orb .orb-ball{position:relative;width:56px;height:56px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#020B66;box-shadow:0 14px 26px rgba(2,11,102,.5),0 0 0 6px rgba(255,255,255,.7);color:#fff;font:700 13px/1 var(--sans);letter-spacing:.04em}
+.orb .orb-halo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:.95;pointer-events:none}
+.orb .orb-lab{position:relative;z-index:2}
+.orb>span{font:600 10px/1 var(--sans);color:var(--ink-40)}
+
+/* AI sheet */
+.sheet-wrap{position:absolute;inset:0;z-index:350;display:none}
+.sheet-wrap.open{display:block}
+.sheet-scrim{position:absolute;inset:0;background:rgba(10,15,28,.28);backdrop-filter:blur(2px);animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{position:absolute;left:0;right:0;bottom:0;overflow:hidden;background:#020B66;border-radius:34px 34px 44px 44px;padding:14px 20px 30px;color:#fff;box-shadow:0 -20px 60px rgba(0,0,0,.4);transform:translateY(100%);animation:rise .34s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{transform:translateY(0)}}
+/* Real AI energy — canonical layers: navy base + particle image + particle video (screen) + vignette */
+.sheet-media{position:absolute;left:0;right:0;top:0;bottom:0;z-index:0;overflow:hidden;border-radius:34px 34px 44px 44px}
+.sheet-media .ai-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;opacity:.92}
+.sheet-media .ai-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:1;pointer-events:none}
+.sheet-media .ai-vig{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,11,102,.6) 0%,rgba(2,11,102,.22) 26%,rgba(2,11,102,.5) 66%,rgba(2,11,102,.94) 100%)}
+.sheet>*:not(.sheet-media){position:relative;z-index:2}
+.sheet-handle{width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.35);margin:2px auto 16px}
+.sheet h3{font:500 20px/1.2 var(--serif);margin:0 0 4px}
+.sheet .sh-sub{font:400 13px/1.4 var(--sans);color:rgba(255,255,255,.6);margin-bottom:18px}
+.bubble{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:20px 20px 20px 8px;padding:14px 16px;font:400 14px/1.5 var(--sans);color:rgba(255,255,255,.92);margin-bottom:14px;max-width:86%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{font:500 12.5px/1 var(--sans);padding:10px 14px;border-radius:20px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer}
+.sheet-input{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:12px 16px}
+.sheet-input span{flex:1;font:400 14px/1 var(--sans);color:rgba(255,255,255,.5)}
+.sheet-input .send{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.sheet-input .send svg{width:17px;height:17px;stroke:var(--navy);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* legend */
+.legend{max-width:330px;flex:0 0 auto}
+.legend h3{font:600 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-40);margin:0 0 18px}
+.leg-item{display:flex;gap:14px;margin-bottom:20px}
+.leg-num{width:30px;height:30px;flex:0 0 auto;border-radius:9px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font:600 12px/1 var(--sans)}
+.leg-item h4{font:600 15px/1.3 var(--sans);margin:0 0 4px}
+.leg-item p{font:400 13px/1.55 var(--sans);color:var(--ink-60);margin:0}
+.leg-foot{margin-top:22px;padding-top:20px;border-top:1px solid rgba(0,0,0,.08);font:400 12.5px/1.6 var(--sans);color:var(--ink-40)}
+.leg-foot b{color:var(--ink-60);font-weight:600}
+
+/* ===================== AUTH (pre-app: welcome / login / sign up) ===================== */
+.auth-layer{position:absolute;inset:0;z-index:480;overflow:hidden;
+  background:radial-gradient(700px 380px at 20% -8%, #eef3f9 0%, rgba(238,243,249,0) 60%),linear-gradient(180deg,#EDF1F6 0%,#F3EEE8 55%,#FCFBF9 100%)}
+.auth-layer::before{content:"";position:absolute;inset:0;z-index:0;background:url('img/onboarding/OnBoarding%20Background%20image@2x.png') center top/cover no-repeat;opacity:.4;pointer-events:none}
+.auth-layer.hidden{display:none}
+.auth-screen{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;padding:62px 24px 30px;overflow-y:auto;scrollbar-width:none}
+.auth-screen::-webkit-scrollbar{display:none}
+.auth-screen.active{display:flex;animation:fade .3s ease}
+.auth-logo{height:26px;width:auto;margin:6px auto 0;display:block}
+.auth-back{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.5);border:1px solid var(--glass-line);backdrop-filter:blur(10px);box-shadow:0 8px 18px rgba(0,0,0,.06);cursor:pointer;margin-bottom:26px}
+.auth-back svg{width:11px;height:19px;stroke:var(--navy);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.auth-h1{font:500 30px/1.16 var(--serif);letter-spacing:-.01em;margin:0 0 10px}
+.auth-sub{font:400 15px/1.5 var(--sans);color:var(--ink-60);margin:0 0 26px;max-width:300px}
+.auth-field{width:100%;height:56px;border-radius:18px;background:rgba(255,255,255,.62);border:1px solid var(--glass-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:0 18px;margin-bottom:12px;box-shadow:0 8px 20px rgba(20,28,48,.06);display:flex;align-items:center;gap:12px}
+.auth-field svg{width:19px;height:19px;flex:0 0 auto;stroke:var(--ink-40);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.auth-field input{border:none;background:none;outline:none;width:100%;font:400 15px/1 var(--sans);color:var(--ink)}
+.auth-field input::placeholder{color:var(--ink-40)}
+.auth-forgot{display:block;text-align:right;font:500 13px/1 var(--sans);color:var(--navy);text-decoration:none;margin:2px 2px 0;cursor:pointer}
+.auth-primary{width:100%;height:56px;border-radius:18px;background:var(--navy);color:#fff;border:none;font:600 16px/1 var(--sans);box-shadow:0 14px 26px rgba(2,11,102,.3);cursor:pointer;margin-top:18px}
+.auth-primary:active{transform:scale(.99)}
+.auth-ghost{width:100%;height:56px;border-radius:18px;background:rgba(255,255,255,.5);border:1px solid var(--glass-line);backdrop-filter:blur(10px);color:var(--ink);font:600 16px/1 var(--sans);cursor:pointer;margin-top:12px}
+.auth-or{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--ink-40);font:500 12px/1 var(--sans);letter-spacing:.04em}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:rgba(0,0,0,.1)}
+.auth-social{display:flex;gap:12px}
+.auth-social button{flex:1;height:54px;border-radius:16px;background:rgba(255,255,255,.62);border:1px solid var(--glass-line);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:9px;font:600 14px/1 var(--sans);color:var(--ink);cursor:pointer}
+.auth-social svg{width:19px;height:19px}
+.auth-foot{text-align:center;font:400 14px/1.4 var(--sans);color:var(--ink-60);margin-top:24px}
+.auth-foot a{color:var(--navy);font-weight:600;text-decoration:none;cursor:pointer}
+.auth-spacer{flex:1 1 auto;min-height:20px}
+.auth-terms{text-align:center;font:400 11.5px/1.5 var(--sans);color:var(--ink-40);margin-top:16px}
+/* Registration flow: step bar, source options, OTP, plan cards, payment */
+.auth-steps{display:flex;gap:6px;margin:0 0 22px}
+.auth-steps i{flex:1;height:4px;border-radius:4px;background:rgba(0,0,0,.1)}
+.auth-steps i.done{background:var(--navy)}
+.auth-steps i.active{background:var(--navy);opacity:.5}
+.auth-opt{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid var(--glass-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-bottom:12px;cursor:pointer}
+.auth-opt .opt-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(0,0,0,.2);flex:0 0 auto;position:relative}
+.auth-opt.sel{border-color:var(--navy)}
+.auth-opt.sel .opt-dot{border-color:var(--navy)}
+.auth-opt.sel .opt-dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--navy)}
+.auth-opt .opt-label{font:600 15px/1.2 var(--sans)}
+.auth-opt .opt-sub{font:400 12.5px/1.3 var(--sans);color:var(--ink-40);margin-top:2px}
+.otp{display:flex;gap:10px;justify-content:space-between;margin:4px 0 12px}
+.otp input{width:100%;min-width:0;height:60px;text-align:center;font:600 24px/1 var(--sans);border-radius:16px;background:rgba(255,255,255,.62);border:1px solid var(--glass-line);backdrop-filter:blur(10px);color:var(--ink);outline:none}
+.otp input:focus{border-color:var(--navy)}
+.otp-resend{text-align:center;font:500 13px/1 var(--sans);color:var(--ink-40);margin:0 0 8px}
+.otp-resend b{color:var(--navy);cursor:pointer}
+.plan-card{position:relative;padding:18px;border-radius:20px;background:rgba(255,255,255,.55);border:1.5px solid var(--glass-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-bottom:12px;cursor:pointer}
+.plan-card.sel{border-color:var(--navy);background:rgba(255,255,255,.78)}
+.plan-card .pc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.plan-card .pc-name{font:600 18px/1 var(--serif)}
+.plan-card .pc-price{font:600 17px/1 var(--sans);color:var(--navy);white-space:nowrap}
+.plan-card .pc-price span{font:400 12px/1 var(--sans);color:var(--ink-40)}
+.plan-card .pc-desc{font:400 13px/1.45 var(--sans);color:var(--ink-60);margin-top:7px}
+.plan-card .pc-badge{position:absolute;top:-9px;right:16px;background:var(--navy);color:#fff;font:600 10px/1 var(--sans);padding:5px 10px;border-radius:12px;letter-spacing:.04em}
+.pay-grid{display:flex;gap:12px}
+.pay-grid .auth-field{flex:1}
+.auth-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.auth-done .done-check{width:88px;height:88px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 34px rgba(97,197,83,.4);margin-bottom:22px}
+.auth-done .done-check svg{width:42px;height:42px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){.legend{max-width:390px;order:2}body{padding-top:24px}}
+/* FULL PROTOTYPE mode — on a real phone (or narrow viewport) the app runs
+   full-bleed: board copy, side legend and the device frame all fall away,
+   the screen fills the viewport. This is what installs to a home screen. */
+@media(max-width:480px){
+  body{padding:0;margin:0;background:#000;display:block;min-height:100dvh}
+  .board-head,.legend{display:none}
+  .stage{display:block;gap:0}
+  .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+  .phone::after{display:none}
+  .screen{border-radius:0;height:100dvh}
+  .tabbar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+
+<!-- Canonical liquid-glass gradient ring def (shared by every .gring) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pa-ring" x1="0.189" y1="0.126" x2="0.831" y2="0.86" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff"/><stop offset="0.133" stop-color="#fff" stop-opacity="0"/><stop offset="0.856" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs></svg>
+
+<div class="board-head">
+  <div class="board-eyebrow">PlanAfter · Native Application</div>
+  <h1 class="board-title">A real app, not the mobile site</h1>
+  <p class="board-sub">Native five-slot tab bar switches sections. Tapping any row pushes onto a navigation stack — a detail screen slides in with a back button, the tab bar stays. Try tapping the avatar, a plan section, a document, a person, and the AI orb.</p>
+</div>
+
+<div class="stage">
+
+  <!-- ============ PHONE ============ -->
+  <div class="phone"><div class="screen">
+
+    <!-- status bar -->
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="sb-right">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#0a0f1c"/><rect x="5" y="4" width="3" height="8" rx="1" fill="#0a0f1c"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#0a0f1c"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#0a0f1c"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 3C11 3 13.2 4 14.8 5.6l-6.3 6.3L2.2 5.6C3.8 4 6 3 8.5 3Z" fill="#0a0f1c"/></svg>
+        <svg width="26" height="13" viewBox="0 0 26 13"><rect x="1" y="1" width="21" height="11" rx="3" stroke="#0a0f1c" stroke-opacity=".4"/><rect x="3" y="3" width="15" height="7" rx="1.5" fill="#0a0f1c"/><rect x="23.5" y="4" width="2" height="5" rx="1" fill="#0a0f1c" opacity=".4"/></svg>
+      </div>
+    </div>
+
+    <!-- ============ AUTH (shown before the app) ============ -->
+    <div class="auth-layer" id="authLayer">
+
+      <!-- Welcome -->
+      <div class="auth-screen active" data-auth="welcome">
+        <img class="auth-logo" src="img/PlanAfter%20logo.svg" alt="PlanAfter" onerror="this.outerHTML='&lt;div style=\'text-align:center;font:600 20px/1 var(--serif);letter-spacing:.02em\'&gt;PlanAfter&lt;/div&gt;'">
+        <div class="auth-spacer"></div>
+        <h1 class="auth-h1">The clear line through unclear times.</h1>
+        <p class="auth-sub">Organize what matters and share it with the people you trust — calmly, on your terms.</p>
+        <button class="auth-primary" onclick="showAuth('sup-source')">Create your account</button>
+        <button class="auth-ghost" onclick="showAuth('login')">I already have an account</button>
+        <p class="auth-terms">By continuing you agree to our Terms &amp; Privacy Policy.</p>
+      </div>
+
+      <!-- Login -->
+      <div class="auth-screen" data-auth="login">
+        <div class="auth-back" onclick="showAuth('welcome')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <h1 class="auth-h1">Welcome back</h1>
+        <p class="auth-sub">Sign in to continue to your plan.</p>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input type="email" placeholder="Email address" value="sarah@johnson.co"></div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input type="password" placeholder="Password" value="••••••••"></div>
+        <a class="auth-forgot" onclick="showAuth('forgot')">Forgot password?</a>
+        <button class="auth-primary" onclick="enterApp()">Sign in</button>
+        <div class="auth-or">OR</div>
+        <div class="auth-social">
+          <button onclick="enterApp()"><svg viewBox="0 0 24 24" fill="#000"><path d="M16.4 12.9c0-2 1.6-3 1.7-3-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7c-1.3 0-2.6.8-3.2 2-1.4 2.4-.4 6 1 8 .6 1 1.4 2.1 2.4 2 1-.1 1.3-.6 2.5-.6s1.5.6 2.6.6c1 0 1.7-1 2.4-2 .7-1.1 1-2.1 1-2.2-.1 0-1.9-.7-1.9-2.9zM14.5 6.8c.5-.7.9-1.6.8-2.5-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.7-.4 2.3-1.1z"/></svg>Apple</button>
+          <button onclick="enterApp()"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.6-.1-1.2-.2-1.8H12v3.4h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.1z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.8V7.6H3.1a10 10 0 0 0 0 8.9L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.6l3.3 2.6C7.2 7.8 9.4 5.9 12 5.9z"/></svg>Google</button>
+        </div>
+        <p class="auth-foot">New to PlanAfter? <a onclick="showAuth('signup')">Create an account</a></p>
+      </div>
+
+      <!-- Registration step 1: sign-up source -->
+      <div class="auth-screen" data-auth="sup-source">
+        <div class="auth-back" onclick="showAuth('welcome')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <div class="auth-steps"><i class="active"></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h1 class="auth-h1">How are you signing up?</h1>
+        <p class="auth-sub">PlanAfter may be offered through your employer, insurer, or a partner organisation.</p>
+        <div class="auth-opt sel" onclick="selectSrc(this)"><div class="opt-dot"></div><div><div class="opt-label">Website</div><div class="opt-sub">I'm signing up directly</div></div></div>
+        <div class="auth-opt" onclick="selectSrc(this)"><div class="opt-dot"></div><div><div class="opt-label">My insurance provider</div><div class="opt-sub">Offered by my insurer or broker</div></div></div>
+        <div class="auth-opt" onclick="selectSrc(this)"><div class="opt-dot"></div><div><div class="opt-label">My employer</div><div class="opt-sub">A benefit from work</div></div></div>
+        <div class="auth-opt" onclick="selectSrc(this)"><div class="opt-dot"></div><div><div class="opt-label">I have an access code</div><div class="opt-sub">Gift or partner code</div></div></div>
+        <button class="auth-primary" onclick="showAuth('signup')">Continue</button>
+      </div>
+
+      <!-- Registration step 2: account details -->
+      <div class="auth-screen" data-auth="signup">
+        <div class="auth-back" onclick="showAuth('sup-source')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <div class="auth-steps"><i class="done"></i><i class="active"></i><i></i><i></i><i></i><i></i></div>
+        <h1 class="auth-h1">Create your account</h1>
+        <p class="auth-sub">A few details to begin building your plan.</p>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg><input type="text" placeholder="Full name"></div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input type="email" placeholder="Email address"></div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input type="password" placeholder="Create a password"></div>
+        <p class="auth-terms" style="margin-top:12px">By creating an account you agree to the Terms of Service and Privacy Policy.</p>
+        <button class="auth-primary" onclick="showAuth('sup-verify')">Continue</button>
+        <div class="auth-or">OR</div>
+        <div class="auth-social">
+          <button onclick="showAuth('sup-plan')"><svg viewBox="0 0 24 24" fill="#000"><path d="M16.4 12.9c0-2 1.6-3 1.7-3-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7c-1.3 0-2.6.8-3.2 2-1.4 2.4-.4 6 1 8 .6 1 1.4 2.1 2.4 2 1-.1 1.3-.6 2.5-.6s1.5.6 2.6.6c1 0 1.7-1 2.4-2 .7-1.1 1-2.1 1-2.2-.1 0-1.9-.7-1.9-2.9zM14.5 6.8c.5-.7.9-1.6.8-2.5-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.7-.4 2.3-1.1z"/></svg>Apple</button>
+          <button onclick="showAuth('sup-plan')"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.6-.1-1.2-.2-1.8H12v3.4h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.1z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.8V7.6H3.1a10 10 0 0 0 0 8.9L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.6l3.3 2.6C7.2 7.8 9.4 5.9 12 5.9z"/></svg>Google</button>
+        </div>
+        <p class="auth-foot">Already have an account? <a onclick="showAuth('login')">Sign in</a></p>
+      </div>
+
+      <!-- Registration step 3: email verification (6-digit code) -->
+      <div class="auth-screen" data-auth="sup-verify">
+        <div class="auth-back" onclick="showAuth('signup')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <div class="auth-steps"><i class="done"></i><i class="done"></i><i class="active"></i><i></i><i></i><i></i></div>
+        <h1 class="auth-h1">Verify your email</h1>
+        <p class="auth-sub">Enter the 6-digit code we sent to sarah@johnson.co.</p>
+        <div class="otp">
+          <input maxlength="1" inputmode="numeric" value="4" onkeyup="otpMove(this,event)">
+          <input maxlength="1" inputmode="numeric" value="8" onkeyup="otpMove(this,event)">
+          <input maxlength="1" inputmode="numeric" value="2" onkeyup="otpMove(this,event)">
+          <input maxlength="1" inputmode="numeric" value="9" onkeyup="otpMove(this,event)">
+          <input maxlength="1" inputmode="numeric" value="1" onkeyup="otpMove(this,event)">
+          <input maxlength="1" inputmode="numeric" value="3" onkeyup="otpMove(this,event)">
+        </div>
+        <div class="otp-resend" id="otpCount">Resend code in 0:30</div>
+        <button class="auth-primary" onclick="showAuth('sup-profile')">Verify</button>
+        <p class="auth-foot"><a onclick="showAuth('signup')">Change email address</a></p>
+      </div>
+
+      <!-- Registration step 4: profile setup -->
+      <div class="auth-screen" data-auth="sup-profile">
+        <div class="auth-back" onclick="showAuth('sup-verify')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <div class="auth-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="active"></i><i></i><i></i></div>
+        <h1 class="auth-h1">A few details</h1>
+        <p class="auth-sub">This tailors your plan and legal templates to you.</p>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg><input type="text" placeholder="Full legal name" value="Sarah Elizabeth Johnson"></div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg><input type="text" placeholder="Date of birth" value="14 March 1979"></div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><input type="text" placeholder="Nationality / citizenship" value="British"></div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><input type="text" placeholder="Country of residence" value="Bulgaria"></div>
+        <button class="auth-primary" onclick="showAuth('sup-plan')">Continue</button>
+      </div>
+
+      <!-- Registration step 5: plan selection -->
+      <div class="auth-screen" data-auth="sup-plan">
+        <div class="auth-back" onclick="showAuth('sup-profile')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <div class="auth-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="active"></i><i></i></div>
+        <h1 class="auth-h1">Choose your plan</h1>
+        <p class="auth-sub">Start with a free trial. Billed annually after it ends — change anytime.</p>
+        <div class="plan-card" onclick="selectPlan(this)"><div class="pc-top"><div class="pc-name">Basic</div><div class="pc-price">€100<span> /yr</span></div></div><div class="pc-desc">Core planning across all sections, encrypted Vault, Smart Task Engine, guided onboarding.</div></div>
+        <div class="plan-card sel" onclick="selectPlan(this)"><div class="pc-badge">RECOMMENDED</div><div class="pc-top"><div class="pc-name">Premium</div><div class="pc-price">€200<span> /yr</span></div></div><div class="pc-desc">Everything in Basic plus the Zero-Knowledge Vault, extended AI guidance, extra storage and priority support.</div></div>
+        <div class="plan-card" onclick="selectPlan(this)"><div class="pc-top"><div class="pc-name">Family</div><div class="pc-price">€150–300<span> /yr</span></div></div><div class="pc-desc">Up to 5 owners with shared Person Records and Family Tree. Second account at 50% off.</div></div>
+        <button class="auth-primary" onclick="showAuth('sup-pay')">Continue</button>
+      </div>
+
+      <!-- Registration step 6: checkout & payment -->
+      <div class="auth-screen" data-auth="sup-pay">
+        <div class="auth-back" onclick="showAuth('sup-plan')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <div class="auth-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="active"></i></div>
+        <h1 class="auth-h1">Payment</h1>
+        <p class="auth-sub">Premium — €200 / year after your 14-day free trial. Cancel anytime.</p>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg><input type="text" placeholder="Cardholder name"></div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><input type="text" inputmode="numeric" placeholder="Card number"></div>
+        <div class="pay-grid">
+          <div class="auth-field"><input type="text" placeholder="MM / YY" style="text-align:left"></div>
+          <div class="auth-field"><input type="text" placeholder="CVC" style="text-align:left"></div>
+        </div>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><input type="text" placeholder="Promo code (optional)"></div>
+        <button class="auth-primary" onclick="showAuth('sup-done')">Start free trial</button>
+        <p class="auth-terms">Sponsored by an employer, or using a family / access code? Payment is skipped automatically.</p>
+      </div>
+
+      <!-- Registration complete -->
+      <div class="auth-screen" data-auth="sup-done">
+        <div class="auth-done">
+          <div class="done-check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+          <h1 class="auth-h1" style="margin-bottom:8px">You're all set, Sarah</h1>
+          <p class="auth-sub" style="max-width:280px">Your plan is ready. We'll guide you to the best first step.</p>
+        </div>
+        <button class="auth-primary" onclick="enterApp()">Enter PlanAfter</button>
+      </div>
+
+      <!-- Forgot -->
+      <div class="auth-screen" data-auth="forgot">
+        <div class="auth-back" onclick="showAuth('login')"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg></div>
+        <h1 class="auth-h1">Reset password</h1>
+        <p class="auth-sub">Enter your email and we'll send you a reset link.</p>
+        <div class="auth-field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input type="email" placeholder="Email address"></div>
+        <button class="auth-primary" onclick="showAuth('login')">Send reset link</button>
+        <p class="auth-foot"><a onclick="showAuth('login')">Back to sign in</a></p>
+      </div>
+
+    </div>
+
+    <div class="stack">
+
+    <!-- ROOT: real platform page loaded for the active tab (Plan/Vault/Circle/Home/Post-Loss) -->
+    <div class="rootscreen" data-screen="tabframe" id="tabframe">
+      <div class="appbar" style="padding-bottom:6px"><div><h1 class="tf-title" style="font:600 24px/1.15 var(--serif)">Vault</h1></div></div>
+      <iframe class="rec-frame" id="tabIframe" title="section"></iframe>
+    </div>
+
+
+    <!-- ===== ROOT: HOME ===== -->
+    <div class="rootscreen" data-screen="home">
+      <div class="appbar">
+        <div><div class="sub">Sunday, 13 July</div><h1>Good morning</h1></div>
+        <div class="ab-avatar" onclick="showTab('menu')"><img src="img/Profile_img@2x.png" alt="Sarah"></div>
+      </div>
+      <div class="body">
+        <div class="hero">
+          <img src="img/Profile_img@2x.png" alt="">
+          <div class="scrim"></div>
+          <svg class="h-ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="30" cy="30" r="25" fill="none" stroke="#61C553" stroke-width="5" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="50" transform="rotate(-90 30 30)"/><text x="30" y="33" text-anchor="middle" fill="#fff" font-family="Inter" font-size="15" font-weight="700">820</text><text x="30" y="43" text-anchor="middle" fill="#fff" font-family="Inter" font-size="7" font-weight="600" opacity="0.8">PTS</text></svg>
+          <div class="h-txt"><div class="h-hi">Your plan is taking shape, Sarah</div><div class="h-sub">820 of 1,200 completeness points · 3 sections left</div></div>
+        </div>
+        <div class="qa">
+          <a onclick="showTab('plan')"><span class="qa-ic"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span>My Plan</span></a>
+          <a onclick="showTab('vault')"><span class="qa-ic"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>Vault</span></a>
+          <a onclick="showTab('circle')"><span class="qa-ic"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></span><span>Circle</span></a>
+          <a onclick="openAI()"><span class="qa-ic"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Ask AI</span></a>
+        </div>
+        <div class="sec-label"><h2>Continue where you left off</h2></div>
+        <div class="card" onclick="push('d-legacy')" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <div class="row-ic" style="background:rgba(130,107,150,.14)"><svg viewBox="0 0 24 24" stroke="#826B96"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div style="flex:1"><div class="row-title">Emotional Legacy</div><div class="row-meta">2 of 5 letters written</div></div>
+            <span class="pill navy">Resume</span>
+          </div>
+          <div class="bar"><i class="o" style="width:40%"></i></div>
+        </div>
+        <div class="sec-label"><h2>Next for you</h2><a onclick="showTab('plan')">All tasks</a></div>
+        <div class="card tight">
+          <div class="row static" style="padding:10px 4px"><div class="check done"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div><div class="row-main"><div class="row-title" style="opacity:.5;text-decoration:line-through">Add primary beneficiary</div></div></div>
+          <div class="row" style="padding:10px 4px" onclick="push('d-doc')"><div class="check"></div><div class="row-main"><div class="row-title">Upload your will</div><div class="row-meta">Legal Documents · due soon</div></div><span class="pill o">Today</span></div>
+          <div class="row" style="padding:10px 4px" onclick="push('d-person')"><div class="check"></div><div class="row-main"><div class="row-title">Confirm executor contact</div><div class="row-meta">Family &amp; Network</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROOT: PLAN ===== -->
+    <div class="rootscreen" data-screen="plan">
+      <div class="appbar"><div><div class="sub">820 of 1,200 pts · 3 sections left</div><h1>My Plan</h1></div><div class="ab-btn"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div></div>
+      <div class="body">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div style="font:600 14px/1 var(--sans);margin-bottom:5px">Plan Completeness</div><div style="font:400 12px/1 var(--sans);color:var(--ink-40)">of 1,200 recommended for your profile</div></div><div style="font:600 28px/1 var(--serif);color:#3f8a34">820<span style="font:600 13px/1 var(--sans)"> pts</span></div></div>
+          <div class="bar"><i class="g" style="width:68%"></i></div>
+        </div>
+        <div class="sec-label"><h2>Plan sections</h2></div>
+        <div class="card tight">
+          <div class="row" onclick="openPage('assets.html','Assets & Liabilities')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#667EEA"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><div class="row-main"><div class="row-title">Assets &amp; Liabilities</div><div class="row-meta">What you own &amp; owe</div></div><div class="row-right"><span class="pct">75%</span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+          <div class="row" onclick="openPage('legacy.html','Emotional Legacy')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#826B96"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="row-main"><div class="row-title">Emotional Legacy</div><div class="row-meta">Letters, values &amp; memories</div></div><div class="row-right"><span class="pct">40%</span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+          <div class="row" onclick="openPage('health.html','Body & Health')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#FF9500"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg></div><div class="row-main"><div class="row-title">Body &amp; Health</div><div class="row-meta">Emergency, aging &amp; wishes</div></div><div class="row-right"><span class="pct">50%</span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+          <div class="row" onclick="openPage('goals.html','Goals & Aspirations')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#61C553"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div><div class="row-main"><div class="row-title">Goals &amp; Aspirations</div><div class="row-meta">Short- &amp; long-term ambitions</div></div><div class="row-right"><span class="pct">30%</span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+          <div class="row" onclick="openPage('will.html','Will & Legal Actions')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#FF2C55"><path d="M12 3v18M7 21h10M6 7l-4 7a4 4 0 0 0 8 0zM18 7l-4 7a4 4 0 0 0 8 0zM3 7h18"/></svg></div><div class="row-main"><div class="row-title">Will &amp; Legal Actions</div><div class="row-meta">Documents &amp; directives</div></div><div class="row-right"><span class="pct">20%</span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROOT: VAULT ===== -->
+    <div class="rootscreen" data-screen="vault">
+      <div class="appbar"><div><div class="sub">Encrypted · shared on your terms</div><h1>Vault</h1></div><div class="ab-btn"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="body">
+        <div class="stats card"><div class="stat"><b>24</b><span>Documents</span></div><div class="stat"><b>3</b><span>Shared</span></div><div class="stat"><b>100%</b><span>Encrypted</span></div></div>
+        <div class="sec-label"><h2>Recent documents</h2><a>See all</a></div>
+        <div class="card tight">
+          <div class="row" onclick="push('d-doc')"><div class="row-ic" style="background:rgba(97,197,83,.12)"><svg viewBox="0 0 24 24" stroke="#61C553"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="row-main"><div class="row-title">Last Will &amp; Testament</div><div class="row-meta">Updated 2 days ago</div></div><div class="row-right"><span class="dot g"></span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+          <div class="row" onclick="push('d-doc')"><div class="row-ic" style="background:rgba(102,126,234,.12)"><svg viewBox="0 0 24 24" stroke="#667EEA"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="row-main"><div class="row-title">Property Deed — 14 Elm St</div><div class="row-meta">Digital file</div></div><div class="row-right"><span class="dot b"></span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+          <div class="row" onclick="push('d-doc')"><div class="row-ic" style="background:rgba(255,149,0,.12)"><svg viewBox="0 0 24 24" stroke="#FF9500"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg></div><div class="row-main"><div class="row-title">Life Insurance Policy</div><div class="row-meta">Location only · file missing</div></div><div class="row-right"><span class="dot o"></span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+          <div class="row" onclick="push('d-doc')"><div class="row-ic" style="background:rgba(97,197,83,.12)"><svg viewBox="0 0 24 24" stroke="#61C553"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div class="row-main"><div class="row-title">Password Vault Access</div><div class="row-meta">Executor-only</div></div><div class="row-right"><span class="dot g"></span><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+        </div>
+        <div class="card static" style="display:flex;gap:14px;align-items:center"><div class="row-ic" style="background:rgba(2,11,102,.08)"><svg viewBox="0 0 24 24" stroke="#020B66"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div style="flex:1"><div class="row-title">Delivery is armed</div><div class="row-meta">Contents release to your executor only when the plan activates.</div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== ROOT: CIRCLE ===== -->
+    <div class="rootscreen" data-screen="circle">
+      <div class="appbar"><div><div class="sub">People who matter to the plan</div><h1>Circle</h1></div><div class="ab-btn"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="body">
+        <div class="sec-label"><h2>Roles</h2></div>
+        <div class="qa" style="grid-template-columns:repeat(3,1fr)">
+          <div style="text-align:center"><div class="card tight" style="margin:0 0 8px;padding:14px 0"><b style="font:600 22px/1 var(--serif);color:#3f8a34">1</b></div><span style="font:500 11px/1.2 var(--sans);color:var(--ink-60)">Executor</span></div>
+          <div style="text-align:center"><div class="card tight" style="margin:0 0 8px;padding:14px 0"><b style="font:600 22px/1 var(--serif);color:#4658c4">2</b></div><span style="font:500 11px/1.2 var(--sans);color:var(--ink-60)">Beneficiaries</span></div>
+          <div style="text-align:center"><div class="card tight" style="margin:0 0 8px;padding:14px 0"><b style="font:600 22px/1 var(--serif);color:#b46a00">1</b></div><span style="font:500 11px/1.2 var(--sans);color:var(--ink-60)">Contributor</span></div>
+        </div>
+        <div class="card tight"><div class="row" onclick="openNode(IA.roles)"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></div><div class="row-main"><div class="row-title">How roles &amp; access work</div><div class="row-meta">Owner, executor, contributor, beneficiary</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div></div>
+        <div class="sec-label"><h2>Your people</h2><a>Manage</a></div>
+        <div class="card tight">
+          <div class="row static"><div class="av owner"><img src="img/Profile_img@2x.png" alt=""></div><div class="row-main"><div class="row-title">Sarah Johnson</div><div class="row-meta">You · Plan Owner</div></div><span class="pill navy">Owner</span></div>
+          <div class="row" onclick="push('d-person')"><div class="av">MJ</div><div class="row-main"><div class="row-title">Michael Johnson</div><div class="row-meta">Spouse</div></div><span class="pill g">Executor</span></div>
+          <div class="row" onclick="push('d-person')"><div class="av">EJ</div><div class="row-main"><div class="row-title">Emma Johnson</div><div class="row-meta">Daughter</div></div><span class="pill b">Beneficiary</span></div>
+          <div class="row" onclick="push('d-person')"><div class="av">LJ</div><div class="row-main"><div class="row-title">Liam Johnson</div><div class="row-meta">Son</div></div><span class="pill b">Beneficiary</span></div>
+          <div class="row" onclick="push('d-person')"><div class="av">RT</div><div class="row-main"><div class="row-title">Rachel Torres</div><div class="row-meta">Sister · helping with assets</div></div><span class="pill o">Contributor</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ DETAIL SCREENS (stack) ============ -->
+
+    <!-- full site menu — now a ROOT screen (leftmost bottom tab) -->
+    <div class="rootscreen active" data-screen="menu">
+      <div class="appbar"><div><div class="sub">Your whole plan, in one place</div><h1>Menu</h1></div></div>
+      <div class="body">
+        <div class="pf-hero">
+          <div class="pf-photo"><img src="img/Profile_img@2x.png" alt="Sarah"></div>
+          <div class="pf-name">Sarah Johnson</div>
+          <div class="pf-role">Plan Owner · Individual Essential</div>
+        </div>
+
+        <div class="card" onclick="toggleLossMode()" style="cursor:pointer;display:flex;align-items:center;gap:14px">
+          <div class="row-ic" style="background:rgba(130,107,150,.14)"><svg viewBox="0 0 24 24" fill="none" stroke="#826B96" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <div style="flex:1"><div class="row-title">Have you lost someone?</div><div class="row-meta" id="lossSub">Puts Post-Loss on your bottom bar for quick access</div></div>
+          <span class="pill navy" id="lossPill">Turn on</span>
+        </div>
+        <div class="sec-label"><h2>Your plan</h2></div>
+        <div class="card tight">
+          <div class="row" onclick="showTab('home')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="row-main"><div class="row-title">Home</div><div class="row-meta">Dashboard &amp; today</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openNode(IA.mefn)"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></div><div class="row-main"><div class="row-title">Me, Family &amp; Network</div><div class="row-meta">Profile · Family · Network · Tree</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="clearStack();showTab('plan')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="row-main"><div class="row-title">My Plan</div><div class="row-meta">5 pillars · 820 pts</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('vault.html','Vault')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="row-main"><div class="row-title">Vault</div><div class="row-meta">Documents · credentials · Zero-Knowledge</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('post-loss.html','Post-Loss Support')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="row-main"><div class="row-title">Post-Loss Support</div><div class="row-meta">6 areas · memorial</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('tasks.html','Tasks & Reminders')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="row-main"><div class="row-title">Tasks &amp; Reminders</div><div class="row-meta">3 due this week</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('marketplace.html','Marketplace')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><div class="row-main"><div class="row-title">Marketplace</div><div class="row-meta">Legal &amp; advisor services</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('shared.html','Plans Shared With Me')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div><div class="row-main"><div class="row-title">Plans Shared With Me</div><div class="row-meta">1 plan · Robert Johnson</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+        </div>
+
+        <div class="sec-label"><h2>Account</h2></div>
+        <div class="card tight">
+          <div class="row" onclick="openPage('settings.html','Settings')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 00-1.7-1L14.5 2h-5l-.3 2.6a7 7 0 00-1.7 1l-2.4-1-2 3.4L2.6 11a7 7 0 000 2l-2 1.6 2 3.4 2.4-1a7 7 0 001.7 1L9.5 22h5l.3-2.6a7 7 0 001.7-1l2.4 1 2-3.4-2-1.6a7 7 0 00.1-1z"/></svg></div><div class="row-main"><div class="row-title">Settings</div><div class="row-meta">9 areas · account, security, activation</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('settings.html','Subscription & Billing')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M12 2l3 3 4 .5-2.5 3.5L18 12l-4 1-2 3.5L10 13l-4-1 1.5-3L5 5.5 9 5z"/></svg></div><div class="row-main"><div class="row-title">Subscription &amp; billing</div><div class="row-meta">Renews Apr 17</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('settings.html','Privacy & Security')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div class="row-main"><div class="row-title">Privacy &amp; security</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          <div class="row" onclick="openPage('settings.html','Help & Support')"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 4"/><path d="M12 17h.01"/></svg></div><div class="row-main"><div class="row-title">Help &amp; support</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+        </div>
+        <button class="pbtn ghost" style="color:var(--red)" onclick="signOut()">Sign out</button>
+      </div>
+    </div>
+
+    <!-- emotional legacy section -->
+    <div class="detail" data-screen="d-legacy">
+      <div class="navbar"><button class="navback" onclick="pop()"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg><span>Back</span></button><div class="nav-title">Emotional Legacy</div><div class="nav-right"><div class="ab-btn"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div></div>
+      <div class="body">
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div style="font:600 14px/1 var(--sans);margin-bottom:5px">Letters written</div><div style="font:400 12px/1 var(--sans);color:var(--ink-40)">2 of 5 planned</div></div><div style="font:600 26px/1 var(--serif);color:#b46a00">40%</div></div><div class="bar"><i class="o" style="width:40%"></i></div></div>
+        <div class="sec-label"><h2>Your letters</h2></div>
+        <div class="card tight">
+          <div class="row static"><div class="row-ic" style="background:rgba(97,197,83,.12)"><svg viewBox="0 0 24 24" stroke="#61C553"><path d="M4 12l5 5L20 6"/></svg></div><div class="row-main"><div class="row-title">To Emma, on her wedding day</div><div class="row-meta">Written · delivers on event</div></div><span class="dot g"></span></div>
+          <div class="row static"><div class="row-ic" style="background:rgba(97,197,83,.12)"><svg viewBox="0 0 24 24" stroke="#61C553"><path d="M4 12l5 5L20 6"/></svg></div><div class="row-main"><div class="row-title">To Liam, my son</div><div class="row-meta">Written · delivers after loss</div></div><span class="dot g"></span></div>
+          <div class="row static"><div class="row-ic" style="background:rgba(255,149,0,.12)"><svg viewBox="0 0 24 24" stroke="#FF9500"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg></div><div class="row-main"><div class="row-title">To Michael, my husband</div><div class="row-meta">Draft started</div></div><span class="dot o"></span></div>
+          <div class="row static"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#0a0f1c"><path d="M12 5v14M5 12h14"/></svg></div><div class="row-main"><div class="row-title" style="color:var(--ink-40)">To Mom</div><div class="row-meta">Not started</div></div></div>
+          <div class="row static"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#0a0f1c"><path d="M12 5v14M5 12h14"/></svg></div><div class="row-main"><div class="row-title" style="color:var(--ink-40)">Ethical will — my values</div><div class="row-meta">Not started</div></div></div>
+        </div>
+        <button class="pbtn primary" onclick="pop()">Write a new letter</button>
+      </div>
+    </div>
+
+    <!-- document detail -->
+    <div class="detail" data-screen="d-doc">
+      <div class="navbar"><button class="navback" onclick="pop()"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg><span>Back</span></button><div class="nav-title">Document</div><div class="nav-right"><div class="ab-btn"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></div></div></div>
+      <div class="body">
+        <div class="docprev"><div class="dl t"></div><div class="dl s"></div><div class="dl s2"></div><div class="dl s3"></div><div class="dl s"></div><div class="dstamp"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div></div>
+        <div style="font:500 21px/1.2 var(--serif);margin:2px 0 4px">Last Will &amp; Testament</div>
+        <div style="font:400 13px/1.3 var(--sans);color:var(--ink-40);margin-bottom:16px">PDF · 240 KB · updated 2 days ago</div>
+        <div class="card tight">
+          <div class="row static"><div class="row-main"><div class="row-title">Status</div><div class="row-meta">Digital file &amp; location</div></div><span class="pill g">Complete</span></div>
+          <div class="row static"><div class="row-main"><div class="row-title">Shared with</div><div class="row-meta">Michael Johnson · Executor</div></div><span class="dot g"></span></div>
+          <div class="row static"><div class="row-main"><div class="row-title">Release</div><div class="row-meta">On plan activation only</div></div><span class="pill navy">Timed</span></div>
+        </div>
+        <button class="pbtn primary" onclick="pop()">View document</button>
+        <button class="pbtn ghost" onclick="pop()">Replace file</button>
+      </div>
+    </div>
+
+    <!-- person detail -->
+    <div class="detail" data-screen="d-person">
+      <div class="navbar"><button class="navback" onclick="pop()"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg><span>Back</span></button><div class="nav-title">Michael Johnson</div><div class="nav-right"><div class="ab-btn"><svg class="gring" viewBox="0 0 60 60"><path d="M30,1A29.008,29.008,0,0,0,18.712,56.721,29.008,29.008,0,0,0,41.288,3.279,28.818,28.818,0,0,0,30,1m0-1A30,30,0,1,1,0,30,30,30,0,0,1,30,0Z" fill="url(#pa-ring)"/></svg><svg viewBox="0 0 24 24"><path d="M11 4h2M12 4v0a8 8 0 018 8v3l1.5 3h-19L4 15v-3a8 8 0 018-8z"/><path d="M9 20a3 3 0 006 0"/></svg></div></div></div>
+      <div class="body">
+        <div class="pf-hero"><div class="ei-avatar-container" style="margin:0 auto 12px;width:80px;height:80px"><div class="ei-avatar-shadow"></div><span class="ei-read-initials">MJ</span><div class="ei-life-dot"></div></div><div class="pf-name">Michael Johnson</div><div class="pf-role">Spouse · Executor</div><span class="pill g" style="margin-top:10px">Executor</span></div>
+        <!-- Person Record tabs (Memorial appears only when the person is deceased) -->
+        <div class="rec-tabs">
+          <button class="rec-tab active" onclick="showRecTab(this,'overview')">Overview</button>
+          <button class="rec-tab" onclick="showRecTab(this,'docs')">Document Entries</button>
+          <button class="rec-tab" onclick="showRecTab(this,'album')">Album</button>
+          <button class="rec-tab" onclick="showRecTab(this,'story')">Life Story</button>
+        </div>
+        <div class="rec-pane active" data-pane="overview">
+          <div class="sec-label"><h2>Contact</h2></div>
+          <div class="card tight">
+            <div class="row static"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><path d="M3 5a2 2 0 012-2h2l2 5-2 1a11 11 0 006 6l1-2 5 2v2a2 2 0 01-2 2A16 16 0 013 5z"/></svg></div><div class="row-main"><div class="row-title">+1 555 0142</div><div class="row-meta">Mobile</div></div></div>
+            <div class="row static"><div class="row-ic"><svg viewBox="0 0 24 24" stroke="#020B66"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div class="row-main"><div class="row-title">michael@johnson.co</div><div class="row-meta">Email</div></div></div>
+          </div>
+          <div class="sec-label"><h2>Role &amp; access</h2></div>
+          <div class="card tight">
+            <div class="row static"><div class="row-main"><div class="row-title">Executor</div><div class="row-meta">Post-loss operations · delivery</div></div><span class="dot g"></span></div>
+            <div class="row static"><div class="row-main"><div class="row-title">Receives on activation</div><div class="row-meta">Will · vault access · letters</div></div><svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg></div>
+          </div>
+        </div>
+        <div class="rec-pane" data-pane="docs">
+          <div class="sec-label"><h2>Document Entries</h2></div>
+          <div class="card tight">
+            <div class="row static"><div class="row-ic" style="background:rgba(102,126,234,.12)"><svg viewBox="0 0 24 24" stroke="#667EEA"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="row-main"><div class="row-title">Passport</div><div class="row-meta">Digital file · expires 2028</div></div><span class="dot b"></span></div>
+            <div class="row static"><div class="row-ic" style="background:rgba(97,197,83,.12)"><svg viewBox="0 0 24 24" stroke="#61C553"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="row-main"><div class="row-title">Marriage certificate</div><div class="row-meta">Digital &amp; location</div></div><span class="dot g"></span></div>
+          </div>
+        </div>
+        <div class="rec-pane" data-pane="album">
+          <div class="sec-label"><h2>Album</h2></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="aspect-ratio:1;border-radius:14px;background:rgba(0,0,0,.06)"></div>
+            <div style="aspect-ratio:1;border-radius:14px;background:rgba(0,0,0,.08)"></div>
+            <div style="aspect-ratio:1;border-radius:14px;background:rgba(0,0,0,.05)"></div>
+            <div style="aspect-ratio:1;border-radius:14px;background:rgba(0,0,0,.07)"></div>
+            <div style="aspect-ratio:1;border-radius:14px;background:rgba(0,0,0,.05)"></div>
+            <div style="aspect-ratio:1;border-radius:14px;background:rgba(0,0,0,.06)"></div>
+          </div>
+        </div>
+        <div class="rec-pane" data-pane="story">
+          <div class="sec-label"><h2>Life Story</h2></div>
+          <div class="card"><div class="row-meta" style="line-height:1.55;white-space:normal">Written milestones, memories and reflections — the narrative that also feeds the family archive and AI-assisted life story. Add chapters with text, photos, audio and video.</div></div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- /.stack -->
+
+    <!-- ===== AI SHEET ===== -->
+    <div class="sheet-wrap" id="aiSheet">
+      <div class="sheet-scrim" onclick="closeAI()"></div>
+      <div class="sheet">
+        <div class="sheet-media"><img class="ai-img" src="img/ai-image@2x.png" alt=""><video class="ai-vid" autoplay loop muted playsinline preload="auto"><source src="img/ai-video.mp4" type="video/mp4"></video><div class="ai-vig"></div></div>
+        <div class="sheet-handle"></div>
+        <h3>Your Assistant</h3><div class="sh-sub">Here to make the next step easy</div>
+        <div class="bubble">You're at 820 of 1,200 completeness points. The fastest win right now is uploading your will — it unlocks 3 dependent tasks. Want me to open the upload flow?</div>
+        <div class="chips"><div class="chip" onclick="closeAI();push('d-doc')">Upload my will</div><div class="chip" onclick="closeAI();push('d-person')">Explain executor role</div><div class="chip" onclick="closeAI();showTab('plan')">What's left?</div></div>
+        <div class="sheet-input"><span>Ask anything about your plan…</span><div class="send"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></div></div>
+      </div>
+    </div>
+
+    <!-- ===== TAB BAR ===== -->
+    <nav class="tabbar">
+      <button class="tab active" data-tab="menu" onclick="showTab('menu')"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span>Menu</span></button>
+      <button class="tab" data-tab="plan" onclick="showTab('plan')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Plan</span></button>
+      <button class="tab" data-tab="postloss" onclick="showTab('postloss')" style="display:none"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Post-Loss</span></button>
+      <button class="orb" onclick="openAI()"><span class="orb-ball"><video class="orb-halo" autoplay loop muted playsinline preload="auto"><source src="img/ai-video.mp4" type="video/mp4"></video><span class="orb-lab">AI</span></span><span>Assistant</span></button>
+      <button class="tab" data-tab="vault" onclick="showTab('vault')"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><span>Vault</span></button>
+      <button class="tab" data-tab="circle" onclick="showTab('circle')"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg><span>Circle</span></button>
+    </nav>
+
+  </div></div><!-- /.screen /.phone -->
+
+  <!-- ============ LEGEND ============ -->
+  <aside class="legend">
+    <h3>Native standards used</h3>
+    <div class="leg-item"><div class="leg-num">1</div><div><h4>Tab bar = root switch</h4><p>Five persistent destinations. Tapping a tab swaps the root section instantly and resets its stack — never a page reload.</p></div></div>
+    <div class="leg-item"><div class="leg-num">2</div><div><h4>Navigation stack</h4><p>Any row pushes a detail screen that slides in from the right with a back button. Pop returns. The tab bar stays put — the iOS/Android norm.</p></div></div>
+    <div class="leg-item"><div class="leg-num">3</div><div><h4>Elevated AI</h4><p>Centre orb opens a bottom sheet over the current context, then can push you straight into the relevant screen.</p></div></div>
+    <div class="leg-item"><div class="leg-num">4</div><div><h4>Native chrome</h4><p>Status bar, safe-area padding, translucent blurred nav bars, momentum scroll per screen, large serif titles.</p></div></div>
+    <div class="leg-foot"><b>This is the app, not the site.</b> The responsive web view reflows desktop pages; this is a ground-up mobile app — stack navigation, gestures-ready, and offline-capable in production — sharing only the glass design language.</div>
+  </aside>
+
+</div>
+
+<script>
+/* ============ Uniform navigation stack (static + dynamic screens) ============ */
+const stackEl = document.querySelector('.stack');
+let stack = [];      // array of screen ELEMENTS
+let z = 100;
+function slideIn(elem){ elem.style.zIndex = ++z; const b=elem.querySelector('.body'); if(b)b.scrollTop=0; requestAnimationFrame(()=>elem.classList.add('in')); stack.push(elem); }
+function popStack(){ const e=stack.pop(); if(!e)return; e.classList.remove('in'); if(e.dataset.dyn){ setTimeout(()=>e.remove(),400); } }
+function clearStack(){ while(stack.length){ const e=stack.pop(); e.classList.remove('in'); if(e.dataset.dyn){ (function(x){setTimeout(()=>x.remove(),400);})(e); } } }
+function push(id){ const e=document.querySelector('.detail[data-screen="'+id+'"]'); if(e) slideIn(e); }
+function pop(){ popStack(); }
+/* Open a real platform page inside the native shell — full functionality, isolated in an iframe */
+function openPage(url, title){
+  const scr = document.createElement('div');
+  scr.className='detail'; scr.dataset.dyn='1';
+  scr.innerHTML = '<div class="navbar"><button class="navback"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg><span>Back</span></button><div class="nav-title">'+title+'</div></div><iframe class="rec-frame" src="'+url+'" title="'+title+'"></iframe>';
+  stackEl.appendChild(scr);
+  scr.querySelector('.navback').onclick = popStack;
+  nestFrame(scr.querySelector('iframe'));
+  slideIn(scr);
+}
+/* Tab → real platform page (variant A). Menu stays native. */
+const TAB_PAGE = { home:'mobile-dashboard.html', plan:'plan-overview.html', vault:'vault.html', circle:'family.html', postloss:'post-loss.html' };
+const TAB_TITLE = { home:'Home', plan:'My Plan', vault:'Vault', circle:'Family & Circle', postloss:'Post-Loss Support' };
+function nestFrame(fr){
+  fr.addEventListener('load', function(){
+    try{ const d=fr.contentDocument, s=d.createElement('style');
+      s.textContent='.header,.mobile-bottom-nav,.sidebar,.sidebar-surface,.hamburger-btn,.md-header-row,.md-ai-fab,.ai-card-col4{display:none!important}'
+        +'body{padding-top:12px!important;padding-bottom:104px!important;background:transparent!important}';
+      d.head.appendChild(s);
+    }catch(e){}
+  });
+}
+function showTab(tab){
+  clearStack(); z=100;
+  const page = TAB_PAGE[tab];
+  document.querySelectorAll('.rootscreen').forEach(s=>s.classList.remove('active'));
+  if(page){
+    const rf=document.getElementById('tabframe'); rf.classList.add('active');
+    const t=rf.querySelector('.tf-title'); if(t) t.textContent = TAB_TITLE[tab]||'';
+    const fr=document.getElementById('tabIframe');
+    if(fr.dataset.page!==page){ fr.dataset.page=page; fr.src=page; }
+  } else {
+    const rs=document.querySelector('.rootscreen[data-screen="'+tab+'"]'); if(rs) rs.classList.add('active');
+  }
+  const navTab = (tab==='home') ? 'menu' : tab;   /* Home lives under the Menu tab */
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===navTab));
+  closeAI();
+}
+/* Adaptive bottom bar: post-loss mode swaps Plan → Post-Loss */
+function setMode(mode){
+  document.body.dataset.mode = mode;
+  const planTab=document.querySelector('.tab[data-tab="plan"]'), plTab=document.querySelector('.tab[data-tab="postloss"]');
+  const post = mode==='postloss';
+  if(planTab) planTab.style.display = post?'none':'';
+  if(plTab) plTab.style.display = post?'':'none';
+  showTab(post?'postloss':'menu');
+}
+function openAI(){document.getElementById('aiSheet').classList.add('open');}
+function closeAI(){document.getElementById('aiSheet').classList.remove('open');}
+
+/* ---- Auth (pre-app) ---- */
+function showAuth(scr){
+  const layer = document.getElementById('authLayer');
+  layer.classList.remove('hidden');
+  layer.querySelectorAll('.auth-screen').forEach(s=>{ const on=s.dataset.auth===scr; s.classList.toggle('active', on); if(on) s.scrollTop=0; });
+  if(scr==='sup-verify') startOtpCountdown();
+}
+function selectSrc(el){ el.parentElement.querySelectorAll('.auth-opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); }
+function selectPlan(el){ el.parentElement.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function otpMove(el,e){ const boxes=[...el.parentElement.querySelectorAll('input')]; const i=boxes.indexOf(el); if(e&&e.key==='Backspace'){ if(!el.value&&i>0)boxes[i-1].focus(); return; } if(el.value&&i<boxes.length-1)boxes[i+1].focus(); }
+let otpTimer;
+function startOtpCountdown(){ clearInterval(otpTimer); let s=30; const el=document.getElementById('otpCount'); const upd=()=>{ if(!el)return; el.innerHTML = s>0 ? 'Resend code in 0:'+(s<10?'0':'')+s : "Didn't get it? <b onclick=\"startOtpCountdown()\">Resend code</b>"; }; upd(); otpTimer=setInterval(()=>{ s--; if(s<=0)clearInterval(otpTimer); upd(); },1000); }
+function enterApp(){
+  closeAI(); clearStack();
+  document.getElementById('authLayer').classList.add('hidden');
+  showTab('menu');
+}
+function signOut(){ clearStack(); showAuth('welcome'); }
+function showRecTab(btn, name){
+  const scope = btn.closest('.detail') || btn.closest('.rootscreen');
+  scope.querySelectorAll('.rec-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  scope.querySelectorAll('.rec-pane').forEach(p=>p.classList.toggle('active', p.dataset.pane===name));
+}
+
+/* ============ Real platform glyphs (Feather set) ============ */
+const G = {
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/>',
+ family:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>',
+ network:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M10.4 6.9l-3.8 9.2M13.6 6.9l3.8 9.2"/>',
+ tree:'<rect x="8.5" y="2" width="7" height="5" rx="1"/><rect x="2" y="17" width="7" height="5" rx="1"/><rect x="15" y="17" width="7" height="5" rx="1"/><path d="M12 7v3.5M5.5 17v-2.5h13V17"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+ home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+ bag:'<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 2h-5l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L2.6 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1L9.5 22h5l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+ shield:'<path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/>',
+ id:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h6M13 14h4"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ star:'<path d="M12 2l3 6.5 7 .8-5 4.7 1.3 7L12 17.8 5.4 21l1.3-7-5-4.7 7-.8z"/>',
+ scale:'<path d="M12 3v18M7 21h10M6 7l-4 7a4 4 0 0 0 8 0zM18 7l-4 7a4 4 0 0 0 8 0zM3 7h18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/>',
+ crypto:'<circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4m0 0h4.5a2 2 0 0 1 0 4H9.5m1-10v12"/>',
+ car:'<path d="M5 11l1.6-4.8A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.2L19 11M4 11h16v6H4zM7 17v2M17 17v2"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/>',
+ briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8S10.8 3.5 8.5 4.4 12 8 12 8zm0 0s1.2-4.5 3.5-3.6S12 8 12 8z"/>',
+ download:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+ home2:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+};
+function icon(n){ return '<svg viewBox="0 0 24 24" stroke="#020B66" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(G[n]||G.file)+'</svg>'; }
+
+/* ============ Full platform information architecture (source of truth: EPICS) ============ */
+const IA = {
+ /* ===== Me, My Family & My Network (Epic 5) ===== */
+ mefn:{title:'Me, Family & Network', blurb:'The people in your life — your own record, your family and pets, and your wider network. Each one is structured, shareable, and yours to pass on.', groupLabel:'Identity hub', children:[
+   {title:'My Profile', icon:'user', page:'profile.html', meta:'Your main personal record', groupLabel:'Overview cards', children:[
+     {title:'Essential Info', icon:'id', meta:'Core identity and basic details', fields:[
+       {label:'Full legal name', value:'Sarah Elizabeth Johnson'},
+       {label:'Preferred name', value:'Sarah'},
+       {label:'Date of birth', value:'14 March 1979'},
+       {label:'Age', value:'47 (from date of birth)'},
+       {label:'Sex / gender', value:'Female'},
+       {label:'Nationality / citizenship', value:'British'},
+       {label:'Country of residence (jurisdiction)', value:'Bulgaria'},
+       {label:'City / region', value:'Sofia'},
+       {label:'Marital status', value:'Married (from Family & Relationships)'},
+       {label:'Life status', value:'Alive'},
+       {label:'Identity verification', value:'Verified'},
+       {label:'Role in plan', value:'Plan Owner'}
+     ]},
+     {title:'Contact Info', icon:'network', meta:'Phone, email and address', fields:[
+       {label:'Primary email', value:'sarah.johnson@gmail.com'},
+       {label:'Secondary email', value:'sarah@planafter.co'},
+       {label:'Mobile phone', value:'+359 88 123 4567'},
+       {label:'Home / landline', value:'+359 2 987 6543'},
+       {label:'Street address', value:'12 Vitosha Boulevard, Apt 5'},
+       {label:'City', value:'Sofia'},
+       {label:'Postal code', value:'1000'},
+       {label:'Country', value:'Bulgaria'},
+       {label:'Preferred pronouns', value:'She / her'}
+     ]},
+     {title:'Family & Relationships', icon:'family', meta:'Your links to other records', fields:[
+       {label:'Spouse / partner', value:'Michael Johnson', chev:true},
+       {label:'Marriage date', value:'22 June 2005'},
+       {label:'Children', value:'Emma Johnson, Liam Johnson', chev:true},
+       {label:'Parents', value:'Robert & Patricia Miller'},
+       {label:'Siblings', value:'Anna Miller'},
+       {label:'Marital status (derived)', value:'Married'}
+     ]},
+     {title:'Medical Info', icon:'heart', meta:'Health details and conditions', fields:[
+       {label:'Blood type', value:'O+'},
+       {label:'Primary physician', value:'Dr. Ivan Petrov'},
+       {label:'Known conditions', value:'Hypothyroidism'},
+       {label:'Current medications', value:'Levothyroxine 75mcg daily'},
+       {label:'Allergies', value:'Penicillin (Severe) · Pollen (Mild)'},
+       {label:'Organ donor', value:'Yes'},
+       {label:'Health insurance', value:'Bupa Global · BG-4471902'}
+     ]},
+     {title:'Education', icon:'book', meta:'Schools, degrees and milestones', fields:[
+       {label:'Institution', value:'University of Manchester'},
+       {label:'Qualification', value:'BA Economics'},
+       {label:'Field of study', value:'Economics'},
+       {label:'Years', value:'1997 – 2000'},
+       {label:'Honours', value:'First Class Honours'}
+     ]},
+     {title:'Employment & Affiliations', icon:'briefcase', meta:'Jobs, employers and organisations', fields:[
+       {label:'Employer', value:'PlanAfter Ltd'},
+       {label:'Job title', value:'Managing Director'},
+       {label:'Employment type', value:'Full-time'},
+       {label:'Since', value:'January 2015'},
+       {label:'Location', value:'Sofia, Bulgaria'},
+       {label:'Professional affiliation', value:'Institute of Directors (Member)'}
+     ]},
+     {title:'Beliefs, Hobbies & Interests', icon:'star', meta:'What matters to you', fields:[
+       {label:'Faith', value:'Church of England'},
+       {label:'Values', value:'Environmentalism'},
+       {label:'Hobbies', value:'Gardening, Hiking'},
+       {label:'Interests', value:'Classical music, Travel'},
+       {label:'Languages spoken', value:'English, Bulgarian'},
+       {label:'Personal notes', value:'Weekend trips to Vitosha mountain'}
+     ]},
+     {title:'Roles & Access in your Plan', icon:'shield', meta:'Who can see this record', fields:[
+       {label:'Owner', value:'You'},
+       {label:'Shared with', value:'Michael Johnson (Executor) — on activation'},
+       {label:'Access log', value:'View history', chev:true}
+     ]},
+     {title:'Documents', icon:'file', meta:'Every file on your record', leafText:'Every Document Entry from all of your cards, in one place — passport, ID, certificates — digital, physical location, or both.'},
+     {title:'Album', icon:'grid', meta:'Photos and media'},
+     {title:'Life Story', icon:'clock', meta:'Milestones, memories and reflections', leafText:'Written milestones, memories and reflections — the narrative that feeds the family archive and AI-assisted life story.'}
+   ]},
+   {title:'My Family', icon:'family', page:'family.html', meta:'Spouse, children, parents, pets', children:[
+     {title:'Michael Johnson', icon:'user', meta:'Spouse · Executor', screen:'d-person'},
+     {title:'Emma Johnson', icon:'user', meta:'Daughter · Beneficiary', screen:'d-person'},
+     {title:'Liam Johnson', icon:'user', meta:'Son · Beneficiary', screen:'d-person'},
+     {title:'Rachel Torres', icon:'user', meta:'Sister · Contributor', screen:'d-person'},
+     {title:'Add family member', icon:'family', meta:'Create a person or pet record'}
+   ]},
+   {title:'My Network', icon:'network', page:'network.html', meta:'Friends, advisors, doctors, lawyers', children:[
+     {title:'Dr. Emily Carter', icon:'user', meta:'Family physician'},
+     {title:'James Wilson', icon:'user', meta:'Estate lawyer'},
+     {title:'Grace Bennett', icon:'user', meta:'Financial advisor'},
+     {title:'Add contact', icon:'network', meta:'Link a person to a plan role'}
+   ]},
+   {title:'Family Tree', icon:'tree', page:'family-tree.html', meta:'Visual map of your relationships', leafText:'A visual map of your family relationships — parents, spouse, children and extended relations, kept consistent both ways. Network contacts never appear here.'}
+ ]},
+
+ /* ===== My Plan — 5 pillars (Epics 6-10) ===== */
+ assets:{title:'Assets & Liabilities', blurb:'Record everything you own and everything you owe in one structured place, with documents and reminders attached to each item.', groupLabel:'What you own & owe', children:[
+   {title:'Net worth & insights', icon:'target', meta:'Total assets, liabilities and net worth', leafText:'See your total assets, liabilities and net worth, broken down by category, with prompts for anything still missing.'},
+   {title:'Assets', icon:'card', meta:'Everything you own', children:[
+     {title:'Financial Accounts', icon:'card', meta:'Banking, investments, retirement, insurance, cash'},
+     {title:'Crypto & Blockchain', icon:'crypto', meta:'Wallets, exchange accounts, NFTs, DeFi'},
+     {title:'Real Estate', icon:'home2', meta:'Residential, commercial, land and more'},
+     {title:'Vehicles', icon:'car', meta:'Cars, motorcycles, boats, aircraft'},
+     {title:'Digital & Online', icon:'grid', meta:'Domains, accounts, cloud, streaming, software'},
+     {title:'Personal Property', icon:'star', meta:'Electronics, jewellery, art, heirlooms'},
+     {title:'Business', icon:'briefcase', meta:'Shares, partnerships, ventures, freelance work'},
+     {title:'Intellectual Property', icon:'book', meta:'Patents, trademarks, copyrights, trade secrets'},
+     {title:'Other Assets', icon:'file', meta:'Anything outside the categories above'}
+   ]},
+   {title:'Liabilities', icon:'scale', meta:'Everything you owe', children:[
+     {title:'Debts & Loans', icon:'scale', meta:'Mortgage, loans, credit, leases', children:[
+       {title:'Mortgage', icon:'home2', meta:'Home loan linked to a property'},
+       {title:'Consumer / Personal Loan', icon:'card', meta:'Secured or unsecured personal loans'},
+       {title:'Business Loans', icon:'briefcase', meta:'Loans taken for business purposes'},
+       {title:'Credit Card Debts', icon:'card', meta:'Balances, limits and utilisation'},
+       {title:'Leasing Agreements', icon:'file', meta:'Vehicle, property or equipment leases'},
+       {title:'Private Loans', icon:'user', meta:'Loans between individuals'},
+       {title:'Lines of Credit', icon:'card', meta:'Limits, utilisation and draw periods'},
+       {title:'Co-signed / Guarantees', icon:'users', meta:'Where you are a co-signer or guarantor'},
+       {title:'Other Financial Liabilities', icon:'file', meta:'Debts outside the defined types'}
+     ]},
+     {title:'Bills & Ongoing Expenses', icon:'file', meta:'Recurring and one-off bills', children:[
+       {title:'Medical Bills', icon:'heart', meta:'Invoices, claims and payment plans'},
+       {title:'Utility Bills', icon:'home2', meta:'Electricity, water, gas, internet, phone'},
+       {title:'Rent', icon:'home2', meta:'Recurring rent linked to a lease'},
+       {title:'Subscriptions & Memberships', icon:'card', meta:'Streaming, gym and recurring plans'},
+       {title:'Insurance Payments', icon:'shield', meta:'Life, health, auto or property premiums'},
+       {title:'Elder or Home Care', icon:'heart', meta:'Recurring care provider payments'},
+       {title:'Service Provider Fees', icon:'briefcase', meta:'Lawyers, accountants, consultants'},
+       {title:'Other Recurring Expenses', icon:'file', meta:'Expenses outside the defined types'}
+     ]},
+     {title:'Legal & Tax Liabilities', icon:'shield', meta:'Taxes, judgments, fines, support', children:[
+       {title:'Unpaid Taxes', icon:'file', meta:'By jurisdiction and year, with penalties'},
+       {title:'Tax Repayment Plans', icon:'card', meta:'Installment agreements with payoff tracking'},
+       {title:'Court Judgments & Fines', icon:'scale', meta:'Court-ordered financial obligations'},
+       {title:'Alimony or Child Support', icon:'users', meta:'Support obligations and arrears'},
+       {title:'Liens, Seizures & Freeze Orders', icon:'lock', meta:'Enforcement restricting your assets'},
+       {title:'Other Legal Liability', icon:'file', meta:'Legal liabilities not predefined'}
+     ]}
+   ]},
+   {title:'Archived items', icon:'lock', meta:'Sold, closed or retired — kept out of totals', leafText:'Sold, closed or retired items in read-only form. They stay in your records but no longer count toward your totals.'}
+ ]},
+ legacy:{title:'Emotional Legacy', blurb:'Capture your memories, values and messages, and pass them to the people you love — delivered exactly when you choose.', groupLabel:'What you leave behind', children:[
+   {title:'Letters & Messages', icon:'pen', meta:'Write and schedule secure delivery', screen:'d-legacy'},
+   {title:'Ethical Will — Life Story & Values', icon:'book', meta:'Your life in chapters, with photos and audio'},
+   {title:'Year in Review / Time Capsule', icon:'clock', meta:'A guided yearly questionnaire'},
+   {title:'Family Story & Tree', icon:'tree', meta:'Map your family around you'},
+   {title:'Professional Psychological Support', icon:'heart', meta:'Guided assessments and care', pill:'Phase 2', pillc:'b'}
+ ]},
+ health:{title:'Body & Health', blurb:'Record your health, aging and after-death wishes, so the right people can act at the right moment.', groupLabel:'Care & wishes', children:[
+   {title:'In Case of Emergency', icon:'heart', meta:'Medical history, allergies, medications', blurb:'The essentials a hospital needs immediately — exportable as an ICE card.', fields:[
+     {label:'Blood type', value:'O+'},
+     {label:'Allergies', value:'Penicillin (Severe) · Pollen (Mild)'},
+     {label:'Current medications', value:'Levothyroxine 75mcg daily'},
+     {label:'Existing conditions', value:'Hypothyroidism'},
+     {label:'Emergency contact', value:'Michael Johnson · +359 88 234 5678'},
+     {label:'Primary physician', value:'Dr. Ivan Petrov'},
+     {label:'Organ donor', value:'Yes'},
+     {label:'Health insurance', value:'Bupa Global · BG-4471902'}
+   ]},
+   {title:'Family Health History', icon:'family', meta:'Hereditary conditions, linked to relatives'},
+   {title:'Organ & Tissue Donation', icon:'heart', meta:'State your donation wishes clearly'},
+   {title:'Getting Old — End-of-Life Care', icon:'clock', meta:'Palliative, hospice, pain and spiritual care'},
+   {title:"When I'm Gone — Funeral & Memorial", icon:'file', meta:'Burial or cremation, service, provider'},
+   {title:'Pre-Paid Funeral Arrangements', icon:'card', meta:'Plans, contracts, receipts and provider'},
+   {title:'Digital Obituary / Memorial Page', icon:'star', meta:'Prepared now, published by your executor'},
+   {title:'Emergency View & Export', icon:'download', meta:'Print or export critical health info'}
+ ]},
+ goals:{title:'Goals & Aspirations', blurb:'Capture your short- and long-term ambitions and track your progress toward each one.', groupLabel:'What you are working toward', children:[
+   {title:'Annual Goals', icon:'target', meta:'Yearly goals with deadlines and milestones'},
+   {title:'Dreams & Aspirations', icon:'star', meta:'Long-term visions on a vision board'},
+   {title:'Bucket List', icon:'check', meta:'Once-in-a-lifetime experiences', pill:'Phase 2', pillc:'b'}
+ ]},
+ will:{title:'Will & Legal Actions', blurb:'Upload, download and manage the legal documents and directives that carry out your wishes.', groupLabel:'Legal directives', children:[
+   {title:'Will', icon:'file', meta:'Upload yours or download a template', screen:'d-doc'},
+   {title:'Power of Attorney', icon:'scale', meta:'Assign a POA and define its scope'},
+   {title:'Guardianship Declaration', icon:'users', meta:'Guardian choices for dependents'},
+   {title:'Advance Directive', icon:'heart', meta:'Treatment and end-of-life instructions'},
+   {title:'Business Continuity', icon:'briefcase', meta:'Continuity if you are incapacitated'},
+   {title:'Trust', icon:'book', meta:'Reference content on trusts', pill:'Info', pillc:'b'},
+   {title:'Templates & Legalization', icon:'download', meta:'Download with steps to complete and legalise'}
+ ]},
+
+ /* ===== Post-Loss Support (Epic 11) ===== */
+ postloss:{title:'Post-Loss Support', blurb:'When someone dies, the people left behind face grief and an overwhelming amount of admin. Post-Loss Support helps with both — structured, guided, and available at any time.', groupLabel:'After a loss', children:[
+   {title:'Personalised Plan', icon:'check', meta:'A prioritised, step-by-step plan for your specific loss'},
+   {title:'Practical Support', icon:'file', meta:'Chronological toolkit, template letters, checklists'},
+   {title:'Emotional Support', icon:'heart', meta:'Grief resources, reflections and counselling'},
+   {title:'Obituary', icon:'pen', meta:'Draft and publish a meaningful announcement'},
+   {title:'Memorial Page', icon:'star', meta:'A lasting online space to remember and contribute'},
+   {title:'Resources', icon:'book', meta:'Curated, jurisdiction-aware guides and articles'}
+ ]},
+
+ /* ===== Vault (Epic 12) ===== */
+ vault2:{title:'Vault', blurb:'One searchable inventory of every document and credential across your plan. Not raw files — structured entries that keep their original context.', groupLabel:'Secure store', children:[
+   {title:'Document Entries', icon:'file', meta:'Title, type, location, expiry — digital, physical or both'},
+   {title:'Credentials', icon:'lock', meta:'How each login is kept', children:[
+     {title:'Manager Entry', icon:'lock', meta:'Lives in your external password manager · we note where'},
+     {title:'Direct Entry', icon:'shield', meta:'Stored and encrypted inside PlanAfter'},
+     {title:'Offline Entry', icon:'file', meta:'Physical only · we note the location'}
+   ]},
+   {title:'Zero-Knowledge Vault', icon:'shield', meta:'Client-side encrypted — no one but you can read it', pill:'Premium', pillc:'b'},
+   {title:'Share with Trusted Contacts', icon:'users', meta:'Share items or access by role, revoke anytime'},
+   {title:'Bulk Export & Download', icon:'download', meta:'Export as a password-protected package'}
+ ]},
+ roles:{title:'Roles & Access', blurb:'You stay the single author. Everyone else gets precisely scoped access — what they see, what they can do, and when.', groupLabel:'The permission model', children:[
+   {title:'Plan Owner', icon:'user', meta:'You — sole editor and source of truth'},
+   {title:'Executor', icon:'shield', meta:'Carries out your wishes; delivery without disclosure'},
+   {title:'Contributor', icon:'pen', meta:'Suggests changes on scoped tasks — you approve'},
+   {title:'Beneficiary', icon:'gift', meta:'Receives what you assigned, when the trigger fires'},
+   {title:'Delivery without disclosure', icon:'lock', meta:'An executor can release a message without reading it', leafText:'A uniquely private capability: your executor can trigger access to a letter, video or document for a beneficiary — without ever being able to open or view it themselves. They confirm the event; the system delivers.'}
+ ]},
+
+ /* ===== Tasks & Reminders (Epic 13) ===== */
+ tasks:{title:'Tasks & Reminders', blurb:'One place for every task in your plan — whether the platform made it, you added it, or another section raised it.', groupLabel:'3 due this week', children:[
+   {title:'Upload your will', icon:'file', meta:'Legal Documents · from your plan', pill:'Today', pillc:'o', screen:'d-doc'},
+   {title:'Confirm executor contact', icon:'user', meta:'Family & Network', screen:'d-person'},
+   {title:'Review beneficiaries', icon:'family', meta:'Assets & Liabilities'},
+   {title:'Annual PlanAfter Review', icon:'clock', meta:'Yearly · review, update, reflect · adds points'},
+   {title:'Add a task', icon:'pen', meta:'Custom task with due date and assignee'},
+   {title:'Notification preferences', icon:'bell', meta:'Email, push or SMS · frequency and mute'}
+ ]},
+
+ /* ===== Marketplace (Epic 14) ===== */
+ marketplace:{title:'Marketplace', blurb:'Browse trusted professionals for your financial, legal, health, memorial and personal goals, then add them to your network.', groupLabel:'Vetted professionals', children:[
+   {title:'Legal Services', icon:'scale', meta:'Estate attorneys and will-writing specialists'},
+   {title:'Financial Advisory', icon:'card', meta:'Advisors, tax, retirement and investment'},
+   {title:'Healthcare & Emotional Support', icon:'heart', meta:'Therapists, grief counsel, palliative care'},
+   {title:'Life Goals & Aspirations', icon:'star', meta:'Travel, coaching, education and wellness'}
+ ]},
+
+ /* ===== Plans Shared With Me (Epic 15) ===== */
+ shared:{title:'Plans Shared With Me', blurb:'See the plans other people have shared with you, and open each one in the role they gave you.', groupLabel:'External roles', children:[
+   {title:"Robert Johnson's plan", icon:'shield', meta:'You are Executor', pill:'Executor', pillc:'g', screen:'d-person'},
+   {title:'How roles work', icon:'users', meta:'Executor, Contributor and Beneficiary views', leafText:'Entering a plan loads the correct role-based view automatically. Executor: post-loss operations and delivery. Contributor: suggest on scoped items. Beneficiary: see what was shared with you. Every access is logged.'}
+ ]},
+
+ /* ===== Settings (Epic 4) ===== */
+ settings:{title:'Settings', blurb:'Control your account, identity, security, roles, payments, privacy and support in one place.', groupLabel:'Governance', children:[
+   {title:'Account Information', icon:'user', meta:'Name, email, phone, address, language, region', blurb:'These verified details flow into My Profile and every generated legal document — they must be exact.', fields:[
+     {label:'Full legal name', value:'Sarah Elizabeth Johnson'},
+     {label:'Date of birth', value:'14 March 1979'},
+     {label:'Country of residence', value:'Bulgaria'},
+     {label:'Citizenship', value:'British'},
+     {label:'Marital status', value:'Married'},
+     {label:'Primary language', value:'English'},
+     {label:'Primary email', value:'sarah.johnson@gmail.com'},
+     {label:'Secondary email', value:'sarah@planafter.co'},
+     {label:'Mobile phone', value:'+359 88 123 4567'},
+     {label:'Preferred pronouns', value:'She / her'}
+   ]},
+   {title:'Change Password', icon:'lock', meta:'Set a new password'},
+   {title:'Email & Phone Verification', icon:'id', meta:'Verify your email and phone number'},
+   {title:'Identity Verification', icon:'id', meta:'eID (Evrotrust / eIDAS) or document KYC · Verified'},
+   {title:'Security & Devices', icon:'shield', meta:'Active sessions and devices, revoke access'},
+   {title:'Two-Factor Authentication', icon:'lock', meta:'App, SMS or email · recovery codes'},
+   {title:'Notifications', icon:'bell', meta:'Email, SMS and push channels'},
+   {title:'Plan Activation (Legacy Mode)', icon:'bell', meta:'How your plan activates after death', children:[
+     {title:'Death-Registry Verification', icon:'shield', meta:'Automatic via national eID registry match'},
+     {title:'Executor-Initiated', icon:'users', meta:'Executor submits death certificate · 72h grace period'},
+     {title:"Dead Man's Switch", icon:'clock', meta:'Activates if you miss check-ins after all alerts'},
+     {title:'Legacy Mode — after activation', icon:'lock', meta:'Executors & beneficiaries get their access · 72h grace'}
+   ]},
+   {title:'Trusted Contacts & Roles', icon:'users', meta:'Invitations, preferences and access'},
+   {title:'Subscription & Billing', icon:'card', meta:'Plan, payment, invoices, gifting'},
+   {title:'Family Account', icon:'family', meta:'Shared records & tree · up to 5 owners', leafText:'A Family Account links up to five PlanOwners. Person Records and the Family Tree are shared and always in sync, while each owner keeps their assets, legal documents and Emotional Legacy private. The second account is 50% off, and any owner can split off into their own plan later.'},
+   {title:'Privacy & Legal Policies', icon:'lock', meta:'Terms, privacy, cookies and AI permissions'},
+   {title:'Help & Support', icon:'book', meta:'FAQs, support ticket and chat'},
+   {title:'Account Closure', icon:'file', meta:'Close your account with retention handling'},
+   {title:'Log out', icon:'lock', meta:'This device or all devices', leafText:'Log out of this device or all devices, and set your inactivity auto-logout timer.'}
+ ]},
+ subscription:{title:'Subscription & Billing', leafText:'Individual Essential · €100 / yr · renews 17 Apr 2026. Manage your plan, payment methods, invoices, promo codes and gifting.'},
+ privacy:{title:'Privacy & Security', leafText:'Read the terms, privacy and cookie policies, record your acceptance, manage AI permissions, review every sharing grant, export your data, or close your account.'},
+ support:{title:'Help & Support', leafText:'Search FAQs, submit a support ticket, or chat with the support bot. Read step-by-step guides to building your plan.'}
+};
+
+function rowHtml(node){
+  const chev = '<svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5 5.5L1 12"/></svg>';
+  const right = node.pill ? '<span class="pill '+(node.pillc||'navy')+'">'+node.pill+'</span>' : chev;
+  return '<div class="row"><div class="row-ic">'+icon(node.icon)+'</div><div class="row-main"><div class="row-title">'+node.title+'</div>'+(node.meta?'<div class="row-meta">'+node.meta+'</div>':'')+'</div>'+right+'</div>';
+}
+// Real platform read-field component: value on top (.data-value), label below (.data-label)
+function fieldHtml(f){
+  return '<div class="ei-field-row">'+
+    '<div class="data-value">'+(f.value!=null&&f.value!==''?f.value:'—')+'</div>'+
+    '<div class="data-label">'+f.label+'</div></div>';
+}
+function openNode(node){
+  const scr = document.createElement('div');
+  scr.className='detail'; scr.dataset.dyn='1';
+  let h = '<div class="navbar"><button class="navback"><svg viewBox="0 0 11 19"><path d="M9.5 1L1.5 9.5l8 8.5"/></svg><span>Back</span></button><div class="nav-title">'+node.title+'</div>'+(node.fieldGroups||node.fields?'<div class="nav-right"><button class="nav-edit">Edit</button></div>':'')+'</div><div class="body">';
+  if(node.blurb) h += '<p class="sec-blurb">'+node.blurb+'</p>';
+  // Real platform fields (label → value), grouped like the platform cards
+  const groups = node.fieldGroups || (node.fields ? [{label:node.fieldsLabel||'', fields:node.fields}] : null);
+  if(groups){
+    groups.forEach(g=>{
+      if(g.label) h += '<div class="sec-label"><h2>'+g.label+'</h2></div>';
+      h += '<div class="card"><div class="ei-fields-block">'+g.fields.map(fieldHtml).join('')+'</div></div>';
+    });
+  }
+  const kids = node.children;
+  if(kids && kids.length){
+    h += '<div class="sec-label"><h2>'+(node.groupLabel||'Sections')+'</h2></div>';
+    h += '<div class="card tight">'+kids.map(rowHtml).join('')+'</div>';
+  } else if(!groups){
+    h += '<div class="card"><div class="row-title">'+node.title+'</div><div class="row-meta" style="margin-top:7px;line-height:1.5;white-space:normal">'+(node.leafText||'This section lives here in the app.')+'</div></div>';
+  }
+  h += '</div>';
+  scr.innerHTML = h;
+  stackEl.appendChild(scr);
+  scr.querySelector('.navback').onclick = popStack;
+  if(kids){
+    const rows = scr.querySelectorAll('.card > .row:not(.static)');
+    let i=0;
+    kids.forEach((c)=>{ const r=rows[i++]; if(r) r.onclick = ()=>{ if(c.page){ openPage(c.page, c.title); } else if(c.tab){ clearStack(); showTab(c.tab); } else if(c.screen){ push(c.screen); } else { openNode(c); } }; });
+  }
+  slideIn(scr);
+}
+/* Post-loss mode toggle (surfaces Post-Loss on the bottom bar when you've lost someone) */
+function toggleLossMode(){
+  const on = document.body.dataset.mode==='postloss';
+  setMode(on?'planning':'postloss');
+  updateLossCard();
+}
+function updateLossCard(){
+  const on = document.body.dataset.mode==='postloss';
+  const p=document.getElementById('lossPill'), s=document.getElementById('lossSub');
+  if(p){ p.textContent = on?'On':'Turn on'; p.className = 'pill '+(on?'o':'navy'); }
+  if(s) s.textContent = on ? 'Post-Loss is on your bottom bar' : 'Puts Post-Loss on your bottom bar for quick access';
+}
+nestFrame(document.getElementById('tabIframe'));
+</script>
+</body>
+</html>

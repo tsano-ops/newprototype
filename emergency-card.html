@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Emergency Medical Card — PlanAfter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --card-w: 393px;
+    --red: #FF2C55;
+    --red-light: rgba(255,44,85,0.12);
+    --red-border: rgba(255,44,85,0.35);
+    --orange: #FF9500;
+    --green: #61C553;
+    --white: #FFFFFF;
+    --black: #000000;
+    --grey-50: rgba(0,0,0,0.5);
+    --grey-40: rgba(0,0,0,0.4);
+    --grey-30: rgba(0,0,0,0.3);
+    --grey-15: rgba(0,0,0,0.15);
+    --grey-08: rgba(0,0,0,0.08);
+    --grey-05: rgba(0,0,0,0.05);
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #F2F2F7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ─── iPhone frame (Wallet mock) ─── */
+.wallet-frame {
+    width: var(--card-w);
+    background: #F2F2F7;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Status bar */
+.wallet-status {
+    height: 54px;
+    padding: 14px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 600 15px/18px 'Inter', sans-serif;
+    color: var(--black);
+}
+.wallet-status-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Wallet header */
+.wallet-header {
+    padding: 8px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.wallet-title {
+    font: 700 34px/40px 'Inter', sans-serif;
+    color: var(--black);
+}
+.wallet-done-btn {
+    font: 400 17px/22px 'Inter', sans-serif;
+    color: #007AFF;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── Emergency card elements (used inside wallet card) ─── */
+
+/* Pink gradient fade below header (XD: 353×170, opacity 0.5) */
+.ec-gradient {
+    height: 170px;
+    border-radius: 14px 14px 0 0;
+    background: linear-gradient(180deg, #FF2C55 0%, rgba(255,44,85,0) 100%);
+    opacity: 0.5;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Solid red header (XD: 353×70, #FF2C55) */
+.ec-header {
+    position: relative;
+    z-index: 3;
+    height: 70px;
+    background: #FF2C55;
+    border-radius: 14px 14px 0 0;
+    box-shadow: inset 0px 2px 0px rgba(255,255,255,0.28), 0px 3px 6px #00000029;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ec-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ec-header-logo {
+    height: 15px;
+}
+.ec-header-right {
+    text-align: right;
+}
+.ec-header-emergency {
+    font: 600 16px/24px 'Inter', sans-serif;
+    color: var(--white);
+}
+.ec-header-subtitle {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: var(--white);
+    opacity: 0.5;
+}
+
+/* Identity (XD: 333×80 container, positioned over gradient) */
+.ec-identity {
+    position: relative;
+    z-index: 2;
+    padding: 20px 10px 20px;
+    height: 130px;
+}
+.ec-avatar-wrap {
+    position: absolute;
+    left: 10px;
+    top: 20px;
+    width: 80px;
+    height: 80px;
+}
+.ec-avatar-outer {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.33);
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.ec-avatar-inner {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--grey-08);
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+.ec-avatar-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ec-avatar-initials {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 24px/1 'Source Serif 4', serif;
+    color: var(--grey-40);
+    letter-spacing: 0.05em;
+    text-indent: 0.05em;
+    background: var(--white);
+}
+.ec-life-dot {
+    position: absolute;
+    left: 20px;
+    top: 62px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+}
+.ec-identity-text {
+    position: absolute;
+    left: 100px;
+    top: 41px;
+}
+.ec-name {
+    font: 600 16px/24px 'Inter', sans-serif;
+    color: var(--black);
+}
+.ec-meta {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: var(--black);
+}
+
+/* Card body (XD: left:30 = 10px from card edge) */
+.ec-body {
+    padding: 0 10px 24px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Section labels (XD: 14/17 Inter, opacity 0.5) */
+.ec-section {
+    margin-top: 20px;
+}
+.ec-section:first-child { margin-top: 0; }
+.ec-section-label {
+    font: 400 14px/17px 'Inter', sans-serif;
+    color: var(--black);
+    opacity: 0.5;
+    margin-bottom: 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--grey-08);
+}
+
+/* Blood type pill (XD: 157×40, white bg, radius 20) */
+.ec-blood-pill {
+    display: flex;
+    align-items: center;
+    width: 157px;
+    height: 40px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 1px solid #FFFFFF;
+    box-shadow: 0px 3px 6px rgba(0,0,0,0.08);
+    position: relative;
+}
+.ec-blood-text {
+    font: 600 16px/20px 'Inter', sans-serif;
+    color: var(--red);
+    text-align: center;
+    width: 100%;
+}
+.ec-blood-drop {
+    width: 16px;
+    height: 20px;
+    position: absolute;
+    right: 12px;
+    top: 10px;
+}
+
+/* Allergy severity bars (XD: 313×30 track, glass + shadows) */
+.ec-allergy-bar {
+    display: flex;
+    align-items: center;
+    width: 313px;
+    height: 30px;
+    border-radius: 15px;
+    margin-bottom: 6px;
+    position: relative;
+    background: rgba(255,255,255,0.33);
+    border: 1px solid #FFFFFF;
+    box-shadow: 0px 3px 6px rgba(0,0,0,0.08);
+}
+.ec-allergy-bar:last-child { margin-bottom: 0; }
+.ec-allergy-fill {
+    height: 100%;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    min-width: 0;
+    background: #FF2C55;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.28), 0px 0px 6px rgba(255,44,85,0.5);
+    position: relative;
+    z-index: 1;
+}
+.ec-allergy-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--white);
+    flex-shrink: 0;
+}
+.ec-allergy-name {
+    font: 600 12px/15px 'Inter', sans-serif;
+    color: var(--white);
+    white-space: nowrap;
+}
+.ec-allergy-severity {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: rgba(255,255,255,0.5);
+    margin-left: auto;
+    white-space: nowrap;
+    text-align: right;
+}
+
+/* Empty field dash */
+.ec-dash {
+    font: 400 16px/20px 'Inter', sans-serif;
+    color: var(--grey-30);
+    padding: 4px 0;
+    display: block;
+}
+.ec-dash--nka {
+    font: 600 14px/18px 'Inter', sans-serif;
+    color: var(--red);
+    font-style: normal;
+    opacity: 0.7;
+}
+
+/* Condition/device pills (XD: 50px tall, radius 25, 1px #FF2C55 border) */
+.ec-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.ec-pill {
+    height: 50px;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 25px;
+    border: 1px solid #FF2C55;
+    background: rgba(255,255,255,0.33);
+}
+.ec-pill-name {
+    font: 600 16px/24px 'Inter', sans-serif;
+    color: var(--black);
+}
+.ec-pill-detail {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: var(--black);
+    opacity: 0.5;
+}
+
+/* Medication bullet list (XD: dot at left:53, text at left:67 → 23px indent, 10px gap) */
+.ec-med-list {
+    padding-left: 23px;
+}
+.ec-med-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.ec-med-row:last-child { margin-bottom: 0; }
+.ec-med-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+}
+.ec-med-name {
+    font: 600 16px/24px 'Inter', sans-serif;
+    color: var(--black);
+}
+.ec-med-detail {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: var(--black);
+    opacity: 0.5;
+}
+
+/* Emergency Contacts / Primary Doctor */
+.ec-contacts-section {
+    margin-top: 20px;
+}
+.ec-contacts-label {
+    font: 400 14px/17px 'Inter', sans-serif;
+    color: var(--red);
+    margin-bottom: 10px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--grey-08);
+}
+.ec-contact-card {
+    display: flex;
+    align-items: center;
+    height: 80px;
+    text-decoration: none;
+    position: relative;
+    padding-left: 13px;
+    margin-bottom: 10px;
+    padding-right: 10px;
+}
+.ec-contact-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3px;
+    height: 80px;
+    background: var(--red);
+    border-radius: 0 3px 3px 0;
+}
+.ec-contact-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    background: rgba(0,0,0,0.08);
+}
+.ec-contact-avatar-inner {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--grey-08);
+}
+.ec-contact-avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+.ec-contact-avatar-initials {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 24px/1 'Source Serif 4', serif;
+    color: var(--grey-40);
+    letter-spacing: 0.05em;
+    text-indent: 0.05em;
+    background: var(--white);
+}
+.ec-contact-life-dot {
+    position: absolute;
+    left: 20px;
+    top: 62px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+}
+.ec-contact-info {
+    flex: 1;
+    min-width: 0;
+    margin-left: 5px;
+}
+.ec-contact-name {
+    font: 600 14px/17px 'Inter', sans-serif;
+    color: var(--black);
+}
+.ec-contact-role {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: var(--black);
+    margin-top: 4px;
+}
+.ec-contact-phone {
+    font: 400 10px/12px 'Inter', sans-serif;
+    color: var(--black);
+    opacity: 0.5;
+    margin-top: 4px;
+}
+.ec-call-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ec-call-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Footer */
+.ec-footer {
+    padding: 20px 10px;
+    text-align: center;
+    border-top: 1px solid var(--grey-08);
+    margin: 8px 10px 0;
+    position: relative;
+    z-index: 2;
+}
+.ec-footer-logo {
+    height: 14px;
+    opacity: 0.2;
+}
+.ec-footer-updated {
+    font: 400 11px/14px 'Inter', sans-serif;
+    color: var(--grey-30);
+    margin-top: 4px;
+}
+
+
+/* Quick-glance strip — overlays bottom of collapsed card */
+.ec-glance {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 44px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    background: linear-gradient(0deg, rgba(255,255,255,0.95) 60%, rgba(255,255,255,0) 100%);
+    border-radius: 0 0 14px 14px;
+    transition: opacity 0.3s ease-out;
+    pointer-events: none;
+}
+.ec-glance-blood {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(255,44,85,0.08);
+    border: 1px solid rgba(255,44,85,0.25);
+    border-radius: 10px;
+    padding: 3px 8px;
+    font: 600 11px/14px 'Inter', sans-serif;
+    color: var(--red);
+    white-space: nowrap;
+}
+.ec-glance-blood img {
+    width: 8px;
+    height: 11px;
+}
+.ec-glance-alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 11px/14px 'Inter', sans-serif;
+    color: var(--red);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ec-glance-alert-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+.ec-glance-more {
+    font: 400 10px/12px 'Inter', sans-serif;
+    color: var(--grey-40);
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+/* ─── Bottom safe area ─── */
+.wallet-bottom {
+    height: 34px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 8px;
+}
+.wallet-home-indicator {
+    width: 134px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--black);
+    opacity: 0.2;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 420px) {
+    :root { --card-w: 100%; }
+}
+@media (min-width: 421px) {
+    body { padding-top: 20px; padding-bottom: 20px; }
+    .wallet-frame {
+        border-radius: 40px;
+        border: 8px solid var(--black);
+        height: 844px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .wallet-frame::-webkit-scrollbar { display: none; }
+    .wallet-frame { scrollbar-width: none; }
+}
+
+/* ─── Mock wallet card stack (Apple Wallet replica) ─── */
+.wallet-stack {
+    padding: 0 16px;
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 360px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    transition: height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wallet-mock-card {
+    border-radius: 14px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 210px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    overflow: hidden;
+    cursor: pointer;
+    transform-origin: center top;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.4s ease;
+    will-change: transform, opacity;
+}
+
+/* Card face layout */
+.wmc-face {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+.wmc-carkey {
+    background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+    border: 1px solid rgba(0,0,0,0.06);
+}
+.wmc-revolut {
+    background: linear-gradient(160deg, #7B2FBE 0%, #9B59F0 100%);
+}
+.wmc-mastercard {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+}
+
+/* PlanAfter Emergency Card as wallet card */
+.wmc-planafter {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid #FFFFFF;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.4s ease,
+                height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wmc-planafter::-webkit-scrollbar { width: 3px; }
+.wmc-planafter::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+
+.wmc-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.wmc-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.wmc-logo-text {
+    font: 700 20px/24px 'Inter', sans-serif;
+    color: #fff;
+}
+.wmc-sub-label {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: rgba(255,255,255,0.6);
+}
+.wmc-card-number {
+    font: 500 16px/20px 'Inter', sans-serif;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 0.05em;
+}
+
+/* Embed mode */
+body.embed-mode .wallet-mock-card:not(.wmc-planafter) { display: none; }
+body.embed-mode .wallet-stack {
+    height: auto !important;
+    overflow: visible;
+    padding: 0;
+    margin-bottom: 0;
+}
+body.embed-mode .wmc-planafter {
+    position: relative;
+    height: auto !important;
+    overflow: visible;
+    border-radius: 30px 30px 0 0;
+    transform: none !important;
+}
+body.embed-mode .wmc-planafter .ec-header,
+body.embed-mode .wmc-planafter .ec-gradient {
+    border-radius: 30px 30px 0 0;
+}
+body.embed-mode .wallet-status,
+body.embed-mode .wallet-header { display: none; }
+
+/* Cancel button — embed mode only */
+.emc-cancel-bar { display: none; }
+body.embed-mode:not(.preview-mode) .emc-cancel-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 20px 8px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: linear-gradient(180deg, #F2F2F7 60%, transparent);
+}
+.emc-cancel-btn {
+    font: 400 16px/20px 'Inter', sans-serif;
+    color: var(--red);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+body.embed-mode {
+    background: transparent;
+    padding: 0;
+    overflow-y: auto;
+}
+body.embed-mode .wallet-frame {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: auto;
+    max-height: none;
+    width: 100%;
+    max-width: 393px;
+    margin: 0 auto;
+}
+html:has(body.embed-mode),
+body.embed-mode,
+body.embed-mode .wallet-frame {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+html:has(body.embed-mode)::-webkit-scrollbar,
+body.embed-mode::-webkit-scrollbar,
+body.embed-mode .wallet-frame::-webkit-scrollbar { display: none; }
+
+/* ─── Mock iOS call screen ─── */
+.mock-call-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    background: linear-gradient(180deg, #1c1c1e 0%, #2c2c2e 50%, #1c1c1e 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 80px;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+    border-radius: 32px;
+    overflow: hidden;
+}
+.mock-call-overlay.visible { opacity: 1; }
+.mock-call-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mock-call-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.mock-call-initials {
+    font: 600 36px/1 'Source Serif 4', serif;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.05em;
+}
+.mock-call-name {
+    font: 600 28px/34px 'Inter', sans-serif;
+    color: #fff;
+    margin-bottom: 8px;
+}
+.mock-call-status {
+    font: 400 16px/20px 'Inter', sans-serif;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 60px;
+}
+.mock-call-status::after {
+    content: '';
+    animation: callDots 1.5s steps(4,end) infinite;
+}
+@keyframes callDots {
+    0% { content: ''; }
+    25% { content: '.'; }
+    50% { content: '..'; }
+    75% { content: '...'; }
+}
+.mock-call-actions {
+    display: flex;
+    gap: 50px;
+    margin-bottom: 40px;
+}
+.mock-call-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.mock-call-action-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mock-call-action-label {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: rgba(255,255,255,0.6);
+}
+.mock-call-end {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: #FF3B30;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+    margin-bottom: 60px;
+    transition: transform 0.15s ease-out;
+}
+.mock-call-end:active { transform: scale(0.9); }
+.mock-call-end svg { transform: rotate(135deg); }
+</style>
+</head>
+<body>
+
+<div class="wallet-frame">
+    <!-- Cancel bar — visible only in embed mode -->
+    <div class="emc-cancel-bar">
+        <button class="emc-cancel-btn" onclick="if(window.parent!==window){window.parent.postMessage('emc-close','*')}else{history.back()}">Cancel</button>
+    </div>
+    <!-- Status bar -->
+    <div class="wallet-status">
+        <span>9:41</span>
+        <div class="wallet-status-right">
+            <svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 9h1.5v3H1zM4 7h1.5v5H4zM7 5h1.5v7H7zM10 3h1.5v9H10z" fill="#000"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.5c2.7 0 5.1 1.1 6.9 2.8l-1.4 1.4C12 5.3 10.1 4.5 8 4.5S4 5.3 2.5 6.7L1.1 5.3C2.9 3.6 5.3 2.5 8 2.5zm0 4c1.6 0 3 .6 4.1 1.7L10.7 9.6c-.7-.7-1.7-1.1-2.7-1.1s-2 .4-2.7 1.1L3.9 8.2C5 7.1 6.4 6.5 8 6.5z" fill="#000"/><circle cx="8" cy="11" r="1.5" fill="#000"/></svg>
+            <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0" y="1" width="22" height="10" rx="2" stroke="#000" stroke-width="1" fill="none"/><rect x="23" y="4" width="2" height="4" rx="1" fill="#000" opacity=".4"/><rect x="1.5" y="2.5" width="17" height="7" rx="1" fill="#000"/></svg>
+        </div>
+    </div>
+
+    <!-- Wallet title -->
+    <div class="wallet-header">
+        <div class="wallet-title">Wallet</div>
+        <button class="wallet-done-btn" onclick="history.back()">Done</button>
+    </div>
+
+    <!-- Apple Wallet card stack — PlanAfter Emergency FIRST, then other cards -->
+    <div class="wallet-stack" id="walletStack">
+        <!-- PlanAfter Emergency Medical Card — ALWAYS FIRST in the wallet -->
+        <div class="wallet-mock-card wmc-planafter" data-card="0" id="ecCard">
+            <div class="ec-gradient"></div>
+            <div class="ec-header">
+                <div class="ec-header-left">
+                    <svg class="ec-header-logo" xmlns="http://www.w3.org/2000/svg" width="116" height="15" viewBox="0 0 155 20"><path d="M-556.741-472.732a8.936,8.936,0,0,1-1.918-2.587l1.134-1.564a7.587,7.587,0,0,0,1.905,1.648,5.108,5.108,0,0,0,2.581.65,3.914,3.914,0,0,0,2.255-.674,4.737,4.737,0,0,0,1.616-1.925,6.788,6.788,0,0,0,.6-2.936,6.44,6.44,0,0,0-.543-2.744,4.5,4.5,0,0,0-1.5-1.817,3.829,3.829,0,0,0-2.2-.65,3.7,3.7,0,0,0-2.316.866,10.8,10.8,0,0,0-2.171,2.443c-.482.71-.989,1.5-1.5,2.347l-1.061,1.769a36.988,36.988,0,0,1-2.2,3.321,10.694,10.694,0,0,1-2.762,2.635,6.147,6.147,0,0,1-3.389.951,5.7,5.7,0,0,1-3.57-1.191,7.644,7.644,0,0,1-2.4-3.309,13.046,13.046,0,0,1-.844-4.886,12.674,12.674,0,0,1,.82-4.8,7.33,7.33,0,0,1,2.316-3.177,5.46,5.46,0,0,1,3.389-1.143,5.918,5.918,0,0,1,4.052,1.769,8.942,8.942,0,0,1,1.918,2.7l-1.085,1.5a8.009,8.009,0,0,0-1.978-1.733,5.107,5.107,0,0,0-2.581-.65,3.947,3.947,0,0,0-2.231.674,4.6,4.6,0,0,0-1.628,1.925,6.793,6.793,0,0,0-.6,2.936,6.476,6.476,0,0,0,.543,2.744,4.4,4.4,0,0,0,1.5,1.817,3.775,3.775,0,0,0,2.195.65,3.585,3.585,0,0,0,2.34-.891,12.358,12.358,0,0,0,2.171-2.443c.495-.71,1-1.516,1.508-2.359l1-1.661.109-.181c.711-1.155,1.435-2.226,2.147-3.189a10.615,10.615,0,0,1,2.762-2.66,6.081,6.081,0,0,1,3.377-.951,5.629,5.629,0,0,1,3.546,1.191,7.8,7.8,0,0,1,2.376,3.309v.012a13.04,13.04,0,0,1,.844,4.885,12.846,12.846,0,0,1-.82,4.826,7.241,7.241,0,0,1-2.292,3.177A5.457,5.457,0,0,1-552.677-471,5.94,5.94,0,0,1-556.741-472.732Zm45.4.289a3.1,3.1,0,0,1-1.013-2.491,3.389,3.389,0,0,1,.422-1.709,3.806,3.806,0,0,1,1.435-1.348,10.567,10.567,0,0,1,2.714-1.035c.482-.132.965-.265,1.423-.385s.941-.241,1.4-.373a1.253,1.253,0,0,0,.2-.048v-.83a4.709,4.709,0,0,0-.277-1.781,1.624,1.624,0,0,0-.82-.915,3.245,3.245,0,0,0-1.411-.265,6.476,6.476,0,0,0-1.194.108.354.354,0,0,0-.1.024l-.181,1.36a2.243,2.243,0,0,1-.543,1.492,1.538,1.538,0,0,1-1.134.457,1.534,1.534,0,0,1-1.073-.349,1.688,1.688,0,0,1-.507-.89,3.818,3.818,0,0,1,1.773-2.635,7.053,7.053,0,0,1,3.883-.963,6.428,6.428,0,0,1,2.605.457,3.307,3.307,0,0,1,1.616,1.468,5.4,5.4,0,0,1,.555,2.647v5.716a1.42,1.42,0,0,0,.229.9.826.826,0,0,0,.675.289,1.308,1.308,0,0,0,.531-.108h-.012a1.641,1.641,0,0,0,.446-.253l.458.927a3.172,3.172,0,0,1-1.085.987,3.117,3.117,0,0,1-1.568.373,2.736,2.736,0,0,1-1.99-.71,2.858,2.858,0,0,1-.76-1.588h-.3a14.025,14.025,0,0,1-1,1.167,3.867,3.867,0,0,1-1.194.855,3.911,3.911,0,0,1-1.688.325A3.7,3.7,0,0,1-511.345-472.444Zm6.054-6.077c-.579.18-1.146.361-1.713.53a4.106,4.106,0,0,0-1.363.626,2.07,2.07,0,0,0-.687.818,2.4,2.4,0,0,0-.193.987,1.794,1.794,0,0,0,.555,1.408,2.131,2.131,0,0,0,1.483.505,2.481,2.481,0,0,0,.977-.192,5.965,5.965,0,0,0,.977-.554c.157-.108.326-.229.494-.361v-3.935C-504.941-478.629-505.11-478.581-505.291-478.521Zm63.51,6.113a5.444,5.444,0,0,1-2.255-2.262,7.428,7.428,0,0,1-.784-3.526,7.612,7.612,0,0,1,.808-3.6,5.853,5.853,0,0,1,2.255-2.395,6.38,6.38,0,0,1,3.28-.854,6.063,6.063,0,0,1,2.882.65,4.589,4.589,0,0,1,1.893,1.817,5.5,5.5,0,0,1,.676,2.768,7.619,7.619,0,0,1-.048.939c-.036.277-.085.529-.133.758h-8.261a5.76,5.76,0,0,0,.507,2.214,3.776,3.776,0,0,0,1.447,1.637,3.9,3.9,0,0,0,2.1.554,4.521,4.521,0,0,0,2.1-.433v-.024a5.129,5.129,0,0,0,1.483-1.179l.929.746a7.577,7.577,0,0,1-1.278,1.552,5.064,5.064,0,0,1-1.737,1.059,6.84,6.84,0,0,1-2.4.373A7.172,7.172,0,0,1-441.781-472.408Zm1.761-10.71a3.521,3.521,0,0,0-1.073,1.625,7.419,7.419,0,0,0-.374,2.106h4.571a1.178,1.178,0,0,0,.687-.553,2.173,2.173,0,0,0,.169-.915,3.535,3.535,0,0,0-.3-1.516,2.209,2.209,0,0,0-.844-.939,2.5,2.5,0,0,0-1.315-.325A2.468,2.468,0,0,0-440.02-483.118ZM-451.948-472.5a3.444,3.444,0,0,1-.965-2.708c0-.361,0-.722.012-1.059s.012-.722.012-1.131v-5.56h-5.005v5.463c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853v.289l2.267.2v1.36h-7.429v-1.36l1.869-.181v-.3c.012-.614.012-1.24.012-1.853v-7.28h-1.966v-1.42l2.062-.265a11.2,11.2,0,0,1,.386-2.106,6.316,6.316,0,0,1,.736-1.625,6.421,6.421,0,0,1,1.049-1.227,4.628,4.628,0,0,1,1.737-1.071,6.311,6.311,0,0,1,2.074-.349,4.276,4.276,0,0,1,1.954.4,1.978,1.978,0,0,1,1.049,1.251,1.513,1.513,0,0,1-.446,1.047,1.711,1.711,0,0,1-1.23.421,1.959,1.959,0,0,1-1.158-.337,4.832,4.832,0,0,1-1-.951l-.675-.782a1.678,1.678,0,0,0-.386.457,4.4,4.4,0,0,0-.482.915,5.435,5.435,0,0,0-.314,1.167,9.512,9.512,0,0,0-.145,1.564v1.24h5.5l1.013-3.634h1.906l-.217,3.634h3.28v1.673h-3.22v7.521a1.984,1.984,0,0,0,.4,1.372,1.483,1.483,0,0,0,1.122.421,2.527,2.527,0,0,0,.808-.132l.012-.012a3.86,3.86,0,0,0,.712-.337l.591,1.059a2.683,2.683,0,0,1-.736.674,4.491,4.491,0,0,1-1.134.517,5.08,5.08,0,0,1-1.483.2A3.8,3.8,0,0,1-451.948-472.5Zm20.961.578v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.966-.132v-1.24l4-1.42.772.132.289,3.43.181.024v.072h.133a7.863,7.863,0,0,1,.941-2.046,4.465,4.465,0,0,1,1.23-1.276,2.685,2.685,0,0,1,1.5-.433,2.192,2.192,0,0,1,1.387.433l-.024.024a2.035,2.035,0,0,1,.736,1.107,2.545,2.545,0,0,1-.531,1.468,1.594,1.594,0,0,1-1.327.59,2.117,2.117,0,0,1-1.049-.253,3.155,3.155,0,0,1-.808-.7l-.072-.072a5.541,5.541,0,0,0-1.158,1.035,7.7,7.7,0,0,0-.965,1.564v4.164c0,.674.012,1.324.012,1.961v.168l2.364.193v1.36Zm-58.746,0v-1.36l1.7-.168v-.193c0-.638.012-1.288.012-1.949s.012-1.276.012-1.865v-2.575a3.207,3.207,0,0,0-.482-2,1.838,1.838,0,0,0-1.508-.578,3.868,3.868,0,0,0-1.194.192,5.618,5.618,0,0,0-1.23.566,7.873,7.873,0,0,0-.7.469v3.923c0,.566,0,1.179.012,1.853s.012,1.324.012,1.961v.2l1.628.156v1.36h-6.73v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.93-.132v-1.24l3.944-1.42.772.132.314,2.419h.229a7.924,7.924,0,0,1,1.254-1.408,5.622,5.622,0,0,1,1.5-.951,4.419,4.419,0,0,1,1.761-.349,3.492,3.492,0,0,1,2.8,1.119,5.05,5.05,0,0,1,.965,3.357v3.069c0,.578.012,1.2.012,1.865s.012,1.312.012,1.949l.012.024v.193l1.749.168v1.36Zm17.4-.024v-1.492l2.376-.132-1.182-3.526h-6.006l-1.158,3.49,2.279.169v1.492h-6.018v-1.492l2.05-.156,5.439-15.523h2.738l5.524,15.572,1.93.108v1.492Zm.675-6.667-2.653-7.954-.531,2.551-1.8,5.4Zm-65.6,6.667v-1.492l2.316-.132V-487.4l-2.316-.144v-1.492h7.357a12.046,12.046,0,0,1,4.161.614h.024a5.14,5.14,0,0,1,2.436,1.769,4.716,4.716,0,0,1,.8,2.744,5.065,5.065,0,0,1-.784,2.756,5.243,5.243,0,0,1-2.5,1.925,11.911,11.911,0,0,1-4.318.686v-1.468a5.538,5.538,0,0,0,2.3-.457,2.8,2.8,0,0,0,1.351-1.336,4.711,4.711,0,0,0,.422-2.058,3.6,3.6,0,0,0-.977-2.744,4.49,4.49,0,0,0-3.148-.914h-1.266c-.012.361-.012.722-.012,1.083-.012.878-.012,1.745-.012,2.623v6.751c0,.818.012,1.661.012,2.515.012.325.012.638.012.963l2.6.144v1.492Zm16.209-.012v-1.36l1.869-.168v-.313c.012-.614.012-1.24.012-1.853V-488.22l-2.014-.385v-1.155l4.487-.951.8.132-.048,3.393v9.7c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853l.012-.012v.325l1.882.168v1.36Z" transform="translate(575 491)" fill="#fff"/></svg>
+                </div>
+                <div class="ec-header-right">
+                    <div class="ec-header-emergency">Emergency</div>
+                    <div class="ec-header-subtitle">Medical Card</div>
+                </div>
+            </div>
+            <div class="ec-identity">
+                <div class="ec-avatar-wrap">
+                    <div class="ec-avatar-outer"></div>
+                    <div class="ec-avatar-inner" id="ecAvatar"></div>
+                </div>
+                <div class="ec-identity-text">
+                    <div class="ec-name" id="ecName"></div>
+                    <div class="ec-meta" id="ecMeta"></div>
+                </div>
+            </div>
+            <div class="ec-body" id="ecBody"></div>
+            <div class="ec-body">
+                <div class="ec-contacts-section" id="ecEmergencyContacts"></div>
+                <div class="ec-contacts-section" id="ecPrimaryDoctor"></div>
+            </div>
+            <div class="ec-footer">
+                <svg class="ec-footer-logo" xmlns="http://www.w3.org/2000/svg" width="116" height="14" viewBox="0 0 155 20"><path d="M-556.741-472.732a8.936,8.936,0,0,1-1.918-2.587l1.134-1.564a7.587,7.587,0,0,0,1.905,1.648,5.108,5.108,0,0,0,2.581.65,3.914,3.914,0,0,0,2.255-.674,4.737,4.737,0,0,0,1.616-1.925,6.788,6.788,0,0,0,.6-2.936,6.44,6.44,0,0,0-.543-2.744,4.5,4.5,0,0,0-1.5-1.817,3.829,3.829,0,0,0-2.2-.65,3.7,3.7,0,0,0-2.316.866,10.8,10.8,0,0,0-2.171,2.443c-.482.71-.989,1.5-1.5,2.347l-1.061,1.769a36.988,36.988,0,0,1-2.2,3.321,10.694,10.694,0,0,1-2.762,2.635,6.147,6.147,0,0,1-3.389.951,5.7,5.7,0,0,1-3.57-1.191,7.644,7.644,0,0,1-2.4-3.309,13.046,13.046,0,0,1-.844-4.886,12.674,12.674,0,0,1,.82-4.8,7.33,7.33,0,0,1,2.316-3.177,5.46,5.46,0,0,1,3.389-1.143,5.918,5.918,0,0,1,4.052,1.769,8.942,8.942,0,0,1,1.918,2.7l-1.085,1.5a8.009,8.009,0,0,0-1.978-1.733,5.107,5.107,0,0,0-2.581-.65,3.947,3.947,0,0,0-2.231.674,4.6,4.6,0,0,0-1.628,1.925,6.793,6.793,0,0,0-.6,2.936,6.476,6.476,0,0,0,.543,2.744,4.4,4.4,0,0,0,1.5,1.817,3.775,3.775,0,0,0,2.195.65,3.585,3.585,0,0,0,2.34-.891,12.358,12.358,0,0,0,2.171-2.443c.495-.71,1-1.516,1.508-2.359l1-1.661.109-.181c.711-1.155,1.435-2.226,2.147-3.189a10.615,10.615,0,0,1,2.762-2.66,6.081,6.081,0,0,1,3.377-.951,5.629,5.629,0,0,1,3.546,1.191,7.8,7.8,0,0,1,2.376,3.309v.012a13.04,13.04,0,0,1,.844,4.885,12.846,12.846,0,0,1-.82,4.826,7.241,7.241,0,0,1-2.292,3.177A5.457,5.457,0,0,1-552.677-471,5.94,5.94,0,0,1-556.741-472.732Zm45.4.289a3.1,3.1,0,0,1-1.013-2.491,3.389,3.389,0,0,1,.422-1.709,3.806,3.806,0,0,1,1.435-1.348,10.567,10.567,0,0,1,2.714-1.035c.482-.132.965-.265,1.423-.385s.941-.241,1.4-.373a1.253,1.253,0,0,0,.2-.048v-.83a4.709,4.709,0,0,0-.277-1.781,1.624,1.624,0,0,0-.82-.915,3.245,3.245,0,0,0-1.411-.265,6.476,6.476,0,0,0-1.194.108.354.354,0,0,0-.1.024l-.181,1.36a2.243,2.243,0,0,1-.543,1.492,1.538,1.538,0,0,1-1.134.457,1.534,1.534,0,0,1-1.073-.349,1.688,1.688,0,0,1-.507-.89,3.818,3.818,0,0,1,1.773-2.635,7.053,7.053,0,0,1,3.883-.963,6.428,6.428,0,0,1,2.605.457,3.307,3.307,0,0,1,1.616,1.468,5.4,5.4,0,0,1,.555,2.647v5.716a1.42,1.42,0,0,0,.229.9.826.826,0,0,0,.675.289,1.308,1.308,0,0,0,.531-.108h-.012a1.641,1.641,0,0,0,.446-.253l.458.927a3.172,3.172,0,0,1-1.085.987,3.117,3.117,0,0,1-1.568.373,2.736,2.736,0,0,1-1.99-.71,2.858,2.858,0,0,1-.76-1.588h-.3a14.025,14.025,0,0,1-1,1.167,3.867,3.867,0,0,1-1.194.855,3.911,3.911,0,0,1-1.688.325A3.7,3.7,0,0,1-511.345-472.444Zm6.054-6.077c-.579.18-1.146.361-1.713.53a4.106,4.106,0,0,0-1.363.626,2.07,2.07,0,0,0-.687.818,2.4,2.4,0,0,0-.193.987,1.794,1.794,0,0,0,.555,1.408,2.131,2.131,0,0,0,1.483.505,2.481,2.481,0,0,0,.977-.192,5.965,5.965,0,0,0,.977-.554c.157-.108.326-.229.494-.361v-3.935C-504.941-478.629-505.11-478.581-505.291-478.521Zm63.51,6.113a5.444,5.444,0,0,1-2.255-2.262,7.428,7.428,0,0,1-.784-3.526,7.612,7.612,0,0,1,.808-3.6,5.853,5.853,0,0,1,2.255-2.395,6.38,6.38,0,0,1,3.28-.854,6.063,6.063,0,0,1,2.882.65,4.589,4.589,0,0,1,1.893,1.817,5.5,5.5,0,0,1,.676,2.768,7.619,7.619,0,0,1-.048.939c-.036.277-.085.529-.133.758h-8.261a5.76,5.76,0,0,0,.507,2.214,3.776,3.776,0,0,0,1.447,1.637,3.9,3.9,0,0,0,2.1.554,4.521,4.521,0,0,0,2.1-.433v-.024a5.129,5.129,0,0,0,1.483-1.179l.929.746a7.577,7.577,0,0,1-1.278,1.552,5.064,5.064,0,0,1-1.737,1.059,6.84,6.84,0,0,1-2.4.373A7.172,7.172,0,0,1-441.781-472.408Zm1.761-10.71a3.521,3.521,0,0,0-1.073,1.625,7.419,7.419,0,0,0-.374,2.106h4.571a1.178,1.178,0,0,0,.687-.553,2.173,2.173,0,0,0,.169-.915,3.535,3.535,0,0,0-.3-1.516,2.209,2.209,0,0,0-.844-.939,2.5,2.5,0,0,0-1.315-.325A2.468,2.468,0,0,0-440.02-483.118ZM-451.948-472.5a3.444,3.444,0,0,1-.965-2.708c0-.361,0-.722.012-1.059s.012-.722.012-1.131v-5.56h-5.005v5.463c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853v.289l2.267.2v1.36h-7.429v-1.36l1.869-.181v-.3c.012-.614.012-1.24.012-1.853v-7.28h-1.966v-1.42l2.062-.265a11.2,11.2,0,0,1,.386-2.106,6.316,6.316,0,0,1,.736-1.625,6.421,6.421,0,0,1,1.049-1.227,4.628,4.628,0,0,1,1.737-1.071,6.311,6.311,0,0,1,2.074-.349,4.276,4.276,0,0,1,1.954.4,1.978,1.978,0,0,1,1.049,1.251,1.513,1.513,0,0,1-.446,1.047,1.711,1.711,0,0,1-1.23.421,1.959,1.959,0,0,1-1.158-.337,4.832,4.832,0,0,1-1-.951l-.675-.782a1.678,1.678,0,0,0-.386.457,4.4,4.4,0,0,0-.482.915,5.435,5.435,0,0,0-.314,1.167,9.512,9.512,0,0,0-.145,1.564v1.24h5.5l1.013-3.634h1.906l-.217,3.634h3.28v1.673h-3.22v7.521a1.984,1.984,0,0,0,.4,1.372,1.483,1.483,0,0,0,1.122.421,2.527,2.527,0,0,0,.808-.132l.012-.012a3.86,3.86,0,0,0,.712-.337l.591,1.059a2.683,2.683,0,0,1-.736.674,4.491,4.491,0,0,1-1.134.517,5.08,5.08,0,0,1-1.483.2A3.8,3.8,0,0,1-451.948-472.5Zm20.961.578v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.966-.132v-1.24l4-1.42.772.132.289,3.43.181.024v.072h.133a7.863,7.863,0,0,1,.941-2.046,4.465,4.465,0,0,1,1.23-1.276,2.685,2.685,0,0,1,1.5-.433,2.192,2.192,0,0,1,1.387.433l-.024.024a2.035,2.035,0,0,1,.736,1.107,2.545,2.545,0,0,1-.531,1.468,1.594,1.594,0,0,1-1.327.59,2.117,2.117,0,0,1-1.049-.253,3.155,3.155,0,0,1-.808-.7l-.072-.072a5.541,5.541,0,0,0-1.158,1.035,7.7,7.7,0,0,0-.965,1.564v4.164c0,.674.012,1.324.012,1.961v.168l2.364.193v1.36Zm-58.746,0v-1.36l1.7-.168v-.193c0-.638.012-1.288.012-1.949s.012-1.276.012-1.865v-2.575a3.207,3.207,0,0,0-.482-2,1.838,1.838,0,0,0-1.508-.578,3.868,3.868,0,0,0-1.194.192,5.618,5.618,0,0,0-1.23.566,7.873,7.873,0,0,0-.7.469v3.923c0,.566,0,1.179.012,1.853s.012,1.324.012,1.961v.2l1.628.156v1.36h-6.73v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.93-.132v-1.24l3.944-1.42.772.132.314,2.419h.229a7.924,7.924,0,0,1,1.254-1.408,5.622,5.622,0,0,1,1.5-.951,4.419,4.419,0,0,1,1.761-.349,3.492,3.492,0,0,1,2.8,1.119,5.05,5.05,0,0,1,.965,3.357v3.069c0,.578.012,1.2.012,1.865s.012,1.312.012,1.949l.012.024v.193l1.749.168v1.36Zm17.4-.024v-1.492l2.376-.132-1.182-3.526h-6.006l-1.158,3.49,2.279.169v1.492h-6.018v-1.492l2.05-.156,5.439-15.523h2.738l5.524,15.572,1.93.108v1.492Zm.675-6.667-2.653-7.954-.531,2.551-1.8,5.4Zm-65.6,6.667v-1.492l2.316-.132V-487.4l-2.316-.144v-1.492h7.357a12.046,12.046,0,0,1,4.161.614h.024a5.14,5.14,0,0,1,2.436,1.769,4.716,4.716,0,0,1,.8,2.744,5.065,5.065,0,0,1-.784,2.756,5.243,5.243,0,0,1-2.5,1.925,11.911,11.911,0,0,1-4.318.686v-1.468a5.538,5.538,0,0,0,2.3-.457,2.8,2.8,0,0,0,1.351-1.336,4.711,4.711,0,0,0,.422-2.058,3.6,3.6,0,0,0-.977-2.744,4.49,4.49,0,0,0-3.148-.914h-1.266c-.012.361-.012.722-.012,1.083-.012.878-.012,1.745-.012,2.623v6.751c0,.818.012,1.661.012,2.515.012.325.012.638.012.963l2.6.144v1.492Zm16.209-.012v-1.36l1.869-.168v-.313c.012-.614.012-1.24.012-1.853V-488.22l-2.014-.385v-1.155l4.487-.951.8.132-.048,3.393v9.7c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853l.012-.012v.325l1.882.168v1.36Z" transform="translate(575 491)" fill="#000"/></svg>
+                <div class="ec-footer-updated" id="ecUpdated"></div>
+            </div>
+        </div>
+        <div class="wallet-mock-card wmc-carkey" data-card="1">
+            <div class="wmc-face">
+                <div class="wmc-top-row">
+                    <svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#fff" stroke="#ccc" stroke-width="0.5"/><text x="18" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#333" font-family="Inter">BMW</text></svg>
+                    <span class="wmc-logo-text" style="color:#222; font-size:18px">iX3 50 xDrive</span>
+                </div>
+                <div class="wmc-bottom-row">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                    <span style="font:400 12px/15px 'Inter',sans-serif; color:rgba(0,0,0,0.4)">Car Key</span>
+                </div>
+            </div>
+        </div>
+        <div class="wallet-mock-card wmc-revolut" data-card="2">
+            <div class="wmc-face">
+                <div class="wmc-top-row">
+                    <span class="wmc-logo-text" style="font-size:22px">Revolut</span>
+                    <span class="wmc-sub-label">VIRTUAL</span>
+                </div>
+                <div class="wmc-bottom-row">
+                    <span class="wmc-card-number">•••• 8837</span>
+                    <svg width="40" height="26" viewBox="0 0 40 26"><circle cx="15" cy="13" r="11" fill="#EB001B" opacity=".85"/><circle cx="25" cy="13" r="11" fill="#F79E1B" opacity=".85"/></svg>
+                </div>
+            </div>
+        </div>
+        <div class="wallet-mock-card wmc-mastercard" data-card="3">
+            <div class="wmc-face">
+                <div class="wmc-top-row">
+                    <span class="wmc-logo-text" style="font-size:16px">UniCredit</span>
+                    <svg width="40" height="26" viewBox="0 0 40 26"><circle cx="15" cy="13" r="11" fill="#EB001B" opacity=".85"/><circle cx="25" cy="13" r="11" fill="#F79E1B" opacity=".85"/></svg>
+                </div>
+                <div class="wmc-bottom-row">
+                    <span class="wmc-card-number">•••• 4291</span>
+                    <span class="wmc-sub-label">Debit</span>
+                </div>
+            </div>
+        </div>
+        <div class="ec-glance" id="ecGlance"></div>
+    </div>
+
+    <!-- Home indicator -->
+    <div class="wallet-bottom">
+        <div class="wallet-home-indicator"></div>
+    </div>
+</div>
+
+<script src="_data/peopleStore.js"></script>
+<script src="_data/persistence.js"></script>
+<script src="_data/entriesStore.js"></script>
+<script>
+(function(){
+    var params = new URLSearchParams(window.location.search);
+    var personId = params.get('id') || 'sj';
+    if (params.get('embed') === '1') document.body.classList.add('embed-mode');
+    if (params.get('preview') === '1') document.body.classList.add('preview-mode');
+
+    function getEmcData(pid) {
+        var key = 'paEmcMed_' + pid;
+        try { return JSON.parse(localStorage.getItem(key)) || {}; } catch(e) { return {}; }
+    }
+
+    function getPerson(pid) {
+        if (!Array.isArray(window.peopleStore)) return null;
+        return window.peopleStore.find(function(p){ return p && p.id === pid; }) || null;
+    }
+
+    function calcAge(dob) {
+        if (!dob || !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return '';
+        var parts = dob.split('-'), y = +parts[0], m = +parts[1], d = +parts[2];
+        var now = new Date(), age = now.getFullYear() - y;
+        if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+        return age;
+    }
+
+    function formatDob(dob) {
+        if (!dob) return '';
+        var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        var parts = dob.split('-');
+        return months[+parts[1]-1] + ' ' + +parts[2] + ', ' + parts[0];
+    }
+
+    function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    function initials(p) {
+        return ((p.firstName || p.name || '').charAt(0) + (p.familyName || '').charAt(0)).toUpperCase() || '?';
+    }
+
+    function severityWidth(sev) {
+        var s = (sev || '').toLowerCase().replace(/[\s-]/g, '');
+        if (s === 'lifethreatening') return '297px';
+        if (s === 'severe') return '261px';
+        if (s === 'moderate') return '209px';
+        return '157px';
+    }
+
+    function bloodDropSvg() {
+        return '<img class="ec-blood-drop" src="img/drop.png" srcset="img/drop@2x.png 2x" alt="">';
+    }
+
+    function findEmergencyContact(pid) {
+        var person = getPerson(pid);
+        if (!person || !person.relationships) return null;
+        var spouseRel = person.relationships.find(function(r){ return r.type === 'spouse'; });
+        if (spouseRel) {
+            var spouse = getPerson(spouseRel.toId);
+            if (spouse && spouse.phones && spouse.phones.length) return spouse;
+        }
+        var familyTypes = ['parent', 'child', 'sibling'];
+        for (var i = 0; i < familyTypes.length; i++) {
+            var rel = person.relationships.find(function(r){ return r.type === familyTypes[i]; });
+            if (rel) {
+                var p = getPerson(rel.toId);
+                if (p && p.phones && p.phones.length) return p;
+            }
+        }
+        return null;
+    }
+
+    function findPrimaryDoctor(pid) {
+        var entries = (window.entriesStore || []).filter(function(e){ return e.ownerId === pid && e.cardKey === 'medical'; });
+        var relIds = [];
+        entries.forEach(function(e){ (e.relatedTo || []).forEach(function(rid){ if (relIds.indexOf(rid) === -1) relIds.push(rid); }); });
+        for (var i = 0; i < relIds.length; i++) {
+            var p = getPerson(relIds[i]);
+            if (p && p.roleLayer1 === 'Doctor') return p;
+        }
+        var all = window.peopleStore || [];
+        return all.find(function(p){ return p && p.roleLayer1 === 'Doctor' && p.phones && p.phones.length; }) || null;
+    }
+
+    function getPhone(person) {
+        if (!person || !person.phones || !person.phones.length) return '';
+        var primary = person.phones.find(function(p){ return p.primary; });
+        return (primary || person.phones[0]).value || '';
+    }
+
+    function buildBody(emcData) {
+        var html = '';
+        var DASH = '<span class="ec-dash">—</span>';
+        var nka = emcData._nka || {};
+
+        // ── Priority A: Allergies (drug interactions, anaphylaxis risk) ──
+        html += '<div class="ec-section">';
+        html += '<div class="ec-section-label">Allergies</div>';
+        var allergies = emcData.allergies || [];
+        if (allergies.length) {
+            allergies.forEach(function(a){
+                html += '<div class="ec-allergy-bar"><div class="ec-allergy-fill" style="width:' + severityWidth(a.severity) + '"><span class="ec-allergy-dot"></span><span class="ec-allergy-name">' + escHtml(a.name) + '</span><span class="ec-allergy-severity">' + escHtml(a.severity) + '</span></div></div>';
+                if (a.notes) {
+                    html += '<div class="ec-med-row" style="margin-top:2px;margin-bottom:6px;"><span class="ec-med-name" style="opacity:0.5;font-style:italic;font-size:10px;line-height:14px;">' + escHtml(a.notes) + '</span></div>';
+                }
+            });
+        } else if (nka.nka) {
+            html += '<span class="ec-dash ec-dash--nka">No Known Allergies</span>';
+        } else {
+            html += DASH;
+        }
+        html += '</div>';
+
+        // ── Priority B: Medical Conditions + Medications (epilepsy, diabetes) ──
+        var conditions = emcData.conditions || [];
+        var standaloneMeds = emcData.medications || [];
+        var allMeds = standaloneMeds.slice();
+        conditions.forEach(function(c){ (c.meds || []).forEach(function(m){ allMeds.push(m); }); });
+        html += '<div class="ec-section">';
+        html += '<div class="ec-section-label">Medical Conditions</div>';
+        if (conditions.length || allMeds.length) {
+            if (conditions.length) {
+                html += '<div class="ec-pill-row">';
+                conditions.forEach(function(c){ html += '<div class="ec-pill"><span class="ec-pill-name">' + escHtml(c.name) + '</span></div>'; });
+                html += '</div>';
+                // Condition notes below pill row
+                conditions.forEach(function(c){
+                    if (c.notes) {
+                        html += '<div class="ec-med-row" style="margin-top:2px;"><span class="ec-med-name" style="opacity:0.5;font-style:italic;font-size:10px;line-height:14px;">' + escHtml(c.name) + ': ' + escHtml(c.notes) + '</span></div>';
+                    }
+                });
+            }
+            if (allMeds.length) {
+                html += '<div class="ec-med-list">';
+                allMeds.forEach(function(m){
+                    var details = [m.intake, m.dosage].filter(Boolean).join(', ');
+                    html += '<div class="ec-med-row"><span class="ec-med-dot"></span><span class="ec-med-name">' + escHtml(m.name) + '</span>' + (details ? '<span class="ec-med-detail">(' + escHtml(details) + ')</span>' : '') + '</div>';
+                });
+                html += '</div>';
+            }
+        } else if (nka.nkmc) {
+            html += '<span class="ec-dash ec-dash--nka">No Known Conditions</span>';
+        } else {
+            html += DASH;
+        }
+        html += '</div>';
+
+        // ── Priority C: Blood Type (transfusions) ──
+        html += '<div class="ec-section">';
+        html += '<div class="ec-section-label">Blood Type</div>';
+        if (emcData.bloodType) {
+            html += '<div class="ec-blood-pill"><span class="ec-blood-text">' + escHtml(emcData.bloodType) + '</span>' + bloodDropSvg() + '</div>';
+        } else {
+            html += DASH;
+        }
+        html += '</div>';
+
+        // ── Priority D: Medical Devices (pacemaker = no MRI) ──
+        var devices = emcData.devices || [];
+        html += '<div class="ec-section">';
+        html += '<div class="ec-section-label">Medical Devices &amp; Implants</div>';
+        if (devices.length) {
+            html += '<div class="ec-pill-row">';
+            devices.forEach(function(d){
+                html += '<div class="ec-pill"><span class="ec-pill-name">' + escHtml(d.name) + '</span>';
+                if (d.location) html += '<span class="ec-pill-detail">(' + escHtml(d.location) + ')</span>';
+                html += '</div>';
+            });
+            html += '</div>';
+        } else if (nka.nkdi) {
+            html += '<span class="ec-dash ec-dash--nka">No Known Devices</span>';
+        } else {
+            html += DASH;
+        }
+        html += '</div>';
+
+        // ── Lower priority: Body Measurements ──
+        html += '<div class="ec-section">';
+        html += '<div class="ec-section-label">Body Measurements</div>';
+        if (emcData.height || emcData.weight) {
+            var bodyParts = [];
+            if (emcData.height) bodyParts.push(escHtml(emcData.height) + ' ' + escHtml(emcData.heightUnit || 'cm'));
+            if (emcData.weight) bodyParts.push(escHtml(emcData.weight) + ' ' + escHtml(emcData.weightUnit || 'kg'));
+            html += '<div class="ec-pill-row"><div class="ec-pill"><span class="ec-pill-name">' + bodyParts.join(' &middot; ') + '</span></div></div>';
+        } else {
+            html += DASH;
+        }
+        html += '</div>';
+
+        // ── Lower priority: Organ Donor ──
+        html += '<div class="ec-section">';
+        html += '<div class="ec-section-label">Organ Donor</div>';
+        if (emcData.organDonor) {
+            html += '<div class="ec-pill-row"><div class="ec-pill"><span class="ec-pill-name">' + escHtml(emcData.organDonor) + '</span></div></div>';
+            if (emcData.organDonorNotes) {
+                html += '<div class="ec-med-row" style="margin-top:2px;margin-bottom:6px;"><span class="ec-med-name" style="opacity:0.5;font-style:italic;font-size:10px;line-height:14px;">' + escHtml(emcData.organDonorNotes) + '</span></div>';
+            }
+        } else {
+            html += DASH;
+        }
+        html += '</div>';
+
+        return html;
+    }
+
+    function buildContactCard(p, phoneVal) {
+        var phoneClean = (phoneVal || '').replace(/[^+0-9]/g, '');
+        var innerHtml;
+        if (p.photo) {
+            var src = p.photo.indexOf('/') > -1 ? p.photo : 'img/Profile_' + p.id + '.png';
+            innerHtml = '<img src="' + src + '" alt="" onerror="this.parentElement.innerHTML=\'<span class=ec-contact-avatar-initials>' + initials(p) + '</span>\'">';
+        } else {
+            innerHtml = '<span class="ec-contact-avatar-initials">' + initials(p) + '</span>';
+        }
+        var callIconSvg = '<svg class="ec-call-icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+        var html = '<a class="ec-contact-card" href="tel:' + escHtml(phoneClean) + '"';
+        html += ' data-name="' + escHtml(p.name) + '"';
+        html += ' data-phone="' + escHtml(phoneVal || '') + '"';
+        html += ' data-initials="' + escHtml(initials(p)) + '"';
+        if (p.photo) html += ' data-photo="' + escHtml(p.photo.indexOf('/') > -1 ? p.photo : 'img/Profile_' + p.id + '.png') + '"';
+        html += '>';
+        html += '<div class="ec-contact-bar"></div>';
+        html += '<div class="ec-contact-avatar"><div class="ec-contact-avatar-inner">' + innerHtml + '</div></div>';
+        html += '<div class="ec-contact-info">';
+        html += '<div class="ec-contact-name">' + escHtml(p.name) + '</div>';
+        html += '<div class="ec-contact-role">' + escHtml(p.role || '') + '</div>';
+        if (phoneVal) html += '<div class="ec-contact-phone">' + escHtml(phoneVal) + '</div>';
+        html += '</div>';
+        html += '<div class="ec-call-btn">' + callIconSvg + '</div>';
+        html += '</a>';
+        return html;
+    }
+
+    function buildEmcFromEntries(pid) {
+        var entries = (window.entriesStore || []).filter(function(e){ return e.ownerId === pid && e.cardKey === 'medical'; });
+        var data = { bloodType: '', height: '', weight: '', heightUnit: '', weightUnit: '', organDonor: '', organDonorNotes: '', allergies: [], conditions: [], medications: [], devices: [] };
+
+        entries.forEach(function(e){
+            if (e.subcategory === 'Blood Type') {
+                data.bloodType = e.title || (e.fields && e.fields[0] && e.fields[0].value) || '';
+            } else if (e.subcategory === 'Body Measurements') {
+                (e.fields || []).forEach(function(f) {
+                    if (f.label === 'Height') { data.height = f.value; data.heightUnit = f.unit || 'cm'; }
+                    if (f.label === 'Weight') { data.weight = f.value; data.weightUnit = f.unit || 'kg'; }
+                });
+            } else if (e.subcategory === 'Allergy') {
+                var sev = '';
+                (e.fields || []).forEach(function(f){ if (f.label === 'Severity') sev = f.value; });
+                data.allergies.push({ name: e.title, severity: sev, notes: e.notes || '' });
+            } else if (e.subcategory === 'Medical Condition') {
+                var meds = [];
+                if (Array.isArray(e.meds) && e.meds.length) {
+                    e.meds.forEach(function(m){ meds.push({ name: m.name, intake: m.intake || '', dosage: m.dosage || '' }); });
+                } else {
+                    (e.fields || []).forEach(function(f){
+                        if (f.label === 'Medications' && f.value) {
+                            f.value.split('+').forEach(function(m){
+                                var raw = m.trim();
+                                var parenMatch = raw.match(/\(([^)]+)\)/);
+                                var detail = parenMatch ? parenMatch[1] : '';
+                                var before = parenMatch ? raw.substring(0, raw.indexOf('(')).trim() : raw;
+                                var after = parenMatch ? raw.substring(raw.indexOf(')') + 1).trim() : '';
+                                var dosageMatch = after.match(/(\d+\s*(?:mg|mcg|ml|g)\b)/i);
+                                var freqMatch = after.match(/(once|twice|three times|four times)\s+daily/i) || after.match(/(as needed|daily|weekly)/i);
+                                meds.push({
+                                    name: before || raw.split(/[\s(]/)[0],
+                                    intake: freqMatch ? freqMatch[0] : detail,
+                                    dosage: dosageMatch ? dosageMatch[1] : ''
+                                });
+                            });
+                        }
+                    });
+                }
+                data.conditions.push({ name: e.title, meds: meds, notes: e.notes || '' });
+            } else if (e.subcategory === 'Medical Device') {
+                var loc = '';
+                (e.fields || []).forEach(function(f){ if (f.label === 'Location on Body') loc = f.value; });
+                var shortLoc = loc.replace(/\s*\(.*?\)\s*/g, '').trim();
+                data.devices.push({ name: e.title, location: shortLoc || '' });
+            } else if (e.subcategory === 'Organ Donor') {
+                var statusField = '';
+                (e.fields || []).forEach(function(f){ if (f.label === 'Status') statusField = f.value; });
+                data.organDonor = statusField || e.title || '';
+            }
+        });
+        var sevOrder = { mild: 0, moderate: 1, severe: 2, lifethreatening: 3 };
+        data.allergies.sort(function(a, b){
+            var sa = sevOrder[(a.severity || '').toLowerCase().replace(/[\s-]/g, '')] || 0;
+            var sb = sevOrder[(b.severity || '').toLowerCase().replace(/[\s-]/g, '')] || 0;
+            return sa - sb;
+        });
+        return data;
+    }
+
+    function render() {
+        var person = getPerson(personId);
+        if (!person) return;
+
+        var emcData = buildEmcFromEntries(personId);
+        var lsData = getEmcData(personId);
+        if (!emcData.bloodType && !emcData.allergies.length && !emcData.conditions.length) {
+            emcData = lsData;
+        }
+        if (!emcData.height && lsData.bodyMeasurements) {
+            emcData.height = lsData.bodyMeasurements.height || '';
+            emcData.weight = lsData.bodyMeasurements.weight || '';
+            emcData.heightUnit = lsData.bodyMeasurements.heightUnit || 'cm';
+            emcData.weightUnit = lsData.bodyMeasurements.weightUnit || 'kg';
+        }
+        if (!emcData.organDonor && lsData.organDonor) {
+            emcData.organDonor = lsData.organDonor;
+        }
+        if (!emcData.organDonorNotes && lsData.organDonorNotes) {
+            emcData.organDonorNotes = lsData.organDonorNotes;
+        }
+        emcData._nka = lsData.nkaFlags || {};
+
+        var avatarEl = document.getElementById('ecAvatar');
+        if (person.photo) {
+            var src = person.photo.indexOf('/') > -1 ? person.photo : 'img/Profile_' + person.id + '.png';
+            avatarEl.innerHTML = '<img src="' + src + '" alt="">';
+        } else {
+            avatarEl.innerHTML = '<span class="ec-avatar-initials">' + initials(person) + '</span>';
+        }
+
+        var fullName = person.name || '';
+        if (person.middleName) {
+            var parts = fullName.split(' ');
+            if (parts.length === 2) fullName = parts[0] + ' ' + person.middleName + ' ' + parts[1];
+        }
+        document.getElementById('ecName').textContent = fullName;
+
+        var age = calcAge(person.dob);
+        var metaText = formatDob(person.dob);
+        if (age) metaText += ' (Age ' + age + ')';
+        var vitals = [];
+        if (emcData.height) vitals.push(emcData.height + ' ' + (emcData.heightUnit || 'cm'));
+        if (emcData.weight) vitals.push(emcData.weight + ' ' + (emcData.weightUnit || 'kg'));
+        if (vitals.length) metaText += '  ·  ' + vitals.join('  ·  ');
+        document.getElementById('ecMeta').textContent = metaText;
+
+        document.getElementById('ecBody').innerHTML = buildBody(emcData);
+
+        var emergencyPerson = findEmergencyContact(personId);
+        if (emergencyPerson) {
+            document.getElementById('ecEmergencyContacts').innerHTML =
+                '<div class="ec-contacts-label">Emergency Contacts</div>' +
+                buildContactCard(emergencyPerson, getPhone(emergencyPerson));
+        }
+
+        var doctor = findPrimaryDoctor(personId);
+        if (doctor) {
+            document.getElementById('ecPrimaryDoctor').innerHTML =
+                '<div class="ec-contacts-label">Primary Doctor</div>' +
+                buildContactCard(doctor, getPhone(doctor));
+        }
+
+        var now = new Date();
+        var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        document.getElementById('ecUpdated').textContent = 'Updated ' + months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+
+        // Build quick-glance strip for collapsed state
+        var glanceHtml = '';
+        if (emcData.bloodType) {
+            glanceHtml += '<span class="ec-glance-blood">' + escHtml(emcData.bloodType) + ' <img src="img/drop.png" srcset="img/drop@2x.png 2x" alt=""></span>';
+        }
+        var severeAllergies = (emcData.allergies || []).filter(function(a){
+            var s = (a.severity || '').toLowerCase().replace(/[\s-]/g, '');
+            return s === 'severe' || s === 'lifethreatening';
+        });
+        if (severeAllergies.length) {
+            var worst = severeAllergies[severeAllergies.length - 1];
+            glanceHtml += '<span class="ec-glance-alert"><svg class="ec-glance-alert-icon" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#FF2C55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + escHtml(worst.name) + '</span>';
+        }
+        var totalItems = (emcData.allergies || []).length + (emcData.conditions || []).length + (emcData.devices || []).length;
+        if (totalItems > 2) {
+            glanceHtml += '<span class="ec-glance-more">Tap for details</span>';
+        }
+        document.getElementById('ecGlance').innerHTML = glanceHtml;
+    }
+
+    render();
+
+    /* ─── Interactive wallet behavior (standalone mode only) ─── */
+    if (!document.body.classList.contains('embed-mode')) {
+
+        var walletStack = document.getElementById('walletStack');
+        var walletCards = walletStack.querySelectorAll('.wallet-mock-card');
+        var activeCardIndex = -1;
+        var CARD_H = 210;
+        var BOTTOM_PEEK = 12;
+        var EC_ACTIVE_H = 580;
+
+        function calcStackGap() {
+            var frameEl = document.querySelector('.wallet-frame');
+            var statusH = document.querySelector('.wallet-status') ? document.querySelector('.wallet-status').offsetHeight : 54;
+            var headerH = document.querySelector('.wallet-header') ? document.querySelector('.wallet-header').offsetHeight : 60;
+            var bottomH = document.querySelector('.wallet-bottom') ? document.querySelector('.wallet-bottom').offsetHeight : 34;
+            var frameH = frameEl ? frameEl.offsetHeight : 844;
+            var available = frameH - statusH - headerH - bottomH - 20;
+            var total = walletCards.length;
+            if (total <= 1) return 0;
+            var gap = Math.floor((available - CARD_H) / (total - 1));
+            if (gap > 120) gap = 120;
+            if (gap < 30) gap = 30;
+            return gap;
+        }
+
+        function layoutCards() {
+            var total = walletCards.length;
+            var STACK_GAP = calcStackGap();
+
+            var glanceEl = document.getElementById('ecGlance');
+
+            if (activeCardIndex === -1) {
+                if (glanceEl) {
+                    glanceEl.style.opacity = '0';
+                }
+                walletCards.forEach(function(card, i) {
+                    var y = i * STACK_GAP;
+                    card.style.transform = 'translateY(' + y + 'px)';
+                    card.style.opacity = '1';
+                    card.style.zIndex = i + 1;
+                    card.style.boxShadow = '0 8px 20px rgba(0,0,0,0.15)';
+                    card.style.pointerEvents = 'auto';
+                    if (card.classList.contains('wmc-planafter')) {
+                        card.style.height = CARD_H + 'px';
+                        card.style.overflowY = 'hidden';
+                    }
+                });
+                walletStack.style.height = (CARD_H + (total - 1) * STACK_GAP) + 'px';
+            } else {
+                if (glanceEl) glanceEl.style.opacity = '0';
+                var belowIdx = 0;
+                var activeIsPA = walletCards[activeCardIndex].classList.contains('wmc-planafter');
+                var activeH = activeIsPA ? EC_ACTIVE_H : CARD_H;
+                var PEEK_START = activeH + 20;
+
+                walletCards.forEach(function(card, i) {
+                    var isPA = card.classList.contains('wmc-planafter');
+
+                    if (i < activeCardIndex) {
+                        card.style.transform = 'translateY(-250px)';
+                        card.style.opacity = '0';
+                        card.style.zIndex = 1;
+                        card.style.boxShadow = '0 0 0 rgba(0,0,0,0)';
+                        card.style.pointerEvents = 'none';
+                        if (isPA) { card.style.height = CARD_H + 'px'; card.style.overflowY = 'hidden'; }
+                    } else if (i === activeCardIndex) {
+                        card.style.transform = 'translateY(10px)';
+                        card.style.opacity = '1';
+                        card.style.zIndex = 50;
+                        card.style.boxShadow = '0 12px 40px rgba(0,0,0,0.25)';
+                        card.style.pointerEvents = 'auto';
+                        if (isPA) { card.style.height = EC_ACTIVE_H + 'px'; card.style.overflowY = 'auto'; }
+                    } else {
+                        var peekY = PEEK_START + (belowIdx * BOTTOM_PEEK);
+                        card.style.transform = 'translateY(' + peekY + 'px)';
+                        card.style.opacity = '1';
+                        card.style.zIndex = belowIdx + 2;
+                        card.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+                        card.style.pointerEvents = 'auto';
+                        if (isPA) { card.style.height = CARD_H + 'px'; card.style.overflowY = 'hidden'; }
+                        belowIdx++;
+                    }
+                });
+
+                var belowCount = total - activeCardIndex - 1;
+                var stackH = PEEK_START + (belowCount > 0 ? belowCount * BOTTOM_PEEK + 40 : 10) + 10;
+                walletStack.style.height = stackH + 'px';
+            }
+        }
+
+        /* Touch drag-to-dismiss */
+        var dragCard = null;
+        var dragStartY = 0;
+        var dragCurrentY = 0;
+        var isDragging = false;
+
+        walletStack.addEventListener('touchstart', function(e) {
+            if (activeCardIndex === -1) return;
+            var card = e.target.closest('.wallet-mock-card');
+            if (!card) return;
+            var idx = parseInt(card.getAttribute('data-card'), 10);
+            if (idx !== activeCardIndex) return;
+            if (card.classList.contains('wmc-planafter')) return;
+            dragCard = card;
+            dragStartY = e.touches[0].clientY;
+            isDragging = false;
+            dragCard.style.transition = 'none';
+        }, { passive: true });
+
+        walletStack.addEventListener('touchmove', function(e) {
+            if (!dragCard) return;
+            dragCurrentY = e.touches[0].clientY;
+            var deltaY = dragCurrentY - dragStartY;
+            if (deltaY < 0) deltaY = 0;
+            if (deltaY > 10) isDragging = true;
+            var rubberY = deltaY * 0.8;
+            dragCard.style.transform = 'translateY(' + (10 + rubberY) + 'px)';
+        }, { passive: true });
+
+        walletStack.addEventListener('touchend', function(e) {
+            if (!dragCard) return;
+            var deltaY = dragCurrentY - dragStartY;
+            dragCard.style.transition = '';
+            if (deltaY > 120) {
+                activeCardIndex = -1;
+                layoutCards();
+            } else if (isDragging) {
+                layoutCards();
+            }
+            dragCard = null;
+            isDragging = false;
+        });
+
+        /* Click handler */
+        walletStack.addEventListener('click', function(e) {
+            if (isDragging) return;
+            var card = e.target.closest('.wallet-mock-card');
+            if (!card) return;
+            var idx = parseInt(card.getAttribute('data-card'), 10);
+
+            if (activeCardIndex === idx && card.classList.contains('wmc-planafter')) {
+                if (!e.target.closest('.ec-header')) return;
+            }
+
+            if (activeCardIndex === idx) {
+                activeCardIndex = -1;
+            } else {
+                activeCardIndex = idx;
+            }
+            layoutCards();
+        });
+
+        layoutCards();
+
+        /* Mock iOS call screen on emergency contact tap */
+        document.addEventListener('click', function(e) {
+            var link = e.target.closest('.ec-contact-card');
+            if (!link) return;
+            e.preventDefault();
+
+            var name = link.getAttribute('data-name') || 'Unknown';
+            var phone = link.getAttribute('data-phone') || '';
+            var photo = link.getAttribute('data-photo') || '';
+            var ini = link.getAttribute('data-initials') || '';
+
+            var overlay = document.createElement('div');
+            overlay.className = 'mock-call-overlay';
+
+            var avatarHtml;
+            if (photo) {
+                avatarHtml = '<img src="' + photo + '" alt="" onerror="this.parentElement.innerHTML=\'<span class=mock-call-initials>' + ini + '</span>\'">';
+            } else {
+                avatarHtml = '<span class="mock-call-initials">' + ini + '</span>';
+            }
+
+            overlay.innerHTML =
+                '<div class="mock-call-avatar">' + avatarHtml + '</div>' +
+                '<div class="mock-call-name">' + name + '</div>' +
+                '<div class="mock-call-status">calling</div>' +
+                '<div class="mock-call-actions">' +
+                    '<div class="mock-call-action">' +
+                        '<div class="mock-call-action-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>' +
+                        '<div class="mock-call-action-label">mute</div>' +
+                    '</div>' +
+                    '<div class="mock-call-action">' +
+                        '<div class="mock-call-action-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></div>' +
+                        '<div class="mock-call-action-label">contacts</div>' +
+                    '</div>' +
+                    '<div class="mock-call-action">' +
+                        '<div class="mock-call-action-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>' +
+                        '<div class="mock-call-action-label">speaker</div>' +
+                    '</div>' +
+                '</div>' +
+                '<button class="mock-call-end" aria-label="End call">' +
+                    '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
+                '</button>';
+
+            var frame = document.querySelector('.wallet-frame');
+            frame.scrollTop = 0;
+            frame.appendChild(overlay);
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() {
+                    overlay.classList.add('visible');
+                });
+            });
+
+            overlay.querySelector('.mock-call-end').addEventListener('click', function() {
+                overlay.classList.remove('visible');
+                setTimeout(function() { overlay.remove(); }, 300);
+            });
+        });
+    }
+
+    render();
+})();
+</script>
+</body>
+</html>
