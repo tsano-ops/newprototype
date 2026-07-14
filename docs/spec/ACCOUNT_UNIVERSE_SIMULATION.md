@@ -9,6 +9,16 @@ mobile web · mobile app**.
 locked), [[platform_architecture]], EPICS v2 "Plan Types and Management", and the existing
 `accounts/` simulation (hub + per-persona journeys) + `onboarding/` flows.
 
+**⭐ CANONICAL SOURCE — the Accounts/Roles/Plans Matrix** (Violetka, 2026-07-14):
+`docs/spec/accounts-matrix/PlanAfter_Accounts_Roles_Plans_Matrix.xlsx` — 12 sheets:
+Account types · Pricing · Role coexistence · Role definitions · **Role × Action** (permission
+detail for role-lens views) · **Journeys** (Entry Point vs Inside-Platform actions per plan
+type — drives the hub) · **Scenarios** (14) · **Edge cases** (~50) · **Family split** · States
+(11) · Notifications · Open questions. **The simulation is MATRIX-DRIVEN:** the hub is the
+interactive version of this spreadsheet; scenario coverage = this matrix's Scenarios + Edge
+cases. Still-open product questions (Essential-vs-Basic name, downgrade timing, Executor
+preview/download, Admin+role combining) are FLAGGED, not resolved.
+
 **Decisions locked (Violetka, 2026-07-14):**
 - Depth of role views = **full working role-lens dashboards** (not storyboard).
 - Cast = family **+ external people** (attorney, friend, employer) for full role / account
@@ -115,7 +125,9 @@ Must be simulatable end to end:
    - The link ends; both continue independently. **From then on each edits their own copy and
      no longer sees the other's changes.**
    - Spec only says "both continue independently" (4966) — the duplicate-snapshot semantics are
-     this product decision, consistent with "each keeps their family knowledge."
+     this product decision, **CONFIRMED by the Matrix** (Edge cases → "Family split with shared
+     records" → *"Preserve personal data; convert shared data to snapshot or duplicated"*). The
+     Matrix's "no copy/migration" note (Family split sheet) refers to BILLING only, not content.
 
 **Simulation must let you trigger:** invite-join, live co-edit + sync, then Separate → show the
 snapshot duplication and the subsequent divergence (a change on one side NOT appearing on the
@@ -129,8 +141,23 @@ in `mobile-app/`, links `../_shared.css` + native chrome).
 
 ---
 
-## Layer 5 — Simulator hub ("control room")
-One place to pick **persona → flow → role-lens → variant**. Builds on `accounts/index.html`.
+## Layer 5 — Simulator hub ("control room") = the interactive Matrix
+The hub IS the clickable version of the Accounts/Roles/Plans Matrix. One run is selected on
+**4 axes** (mirrors the matrix's Journeys sheet — Entry Point vs Inside-Platform):
+
+1. **WHO** — persona / account-type (row): Sarah, John, Emma, Noah, Robert, Mark, Grace + the
+   account-type entries (Sponsored/Gifted/Promo/Corporate/Admin).
+2. **HOW they enter** — a toggle:
+   - **Register / Onboard** — replay their true entry door (self-serve · invited email ·
+     gift · sponsor · code), ending by landing inside the platform as them.
+   - **Enter as them** — skip registration, jump straight in already logged in as them, in
+     their role-lens view.
+3. **Scenario / action** (optional) — pick a lifecycle scenario from the matrix to run:
+   upgrade · downgrade · take-over · family join · family split · death→Legacy · etc.
+4. **Variant** — web desktop · mobile web · mobile app.
+
+→ **one run = persona × [Register | Enter as them] × (scenario) × variant.**
+Builds on `accounts/index.html`.
 
 ---
 
