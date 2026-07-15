@@ -980,6 +980,12 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         </div>
 
         <div class="f-group">
+            <div class="f-label">Client benefits — click to add, edit on the page</div>
+            <div class="chips" id="benChips"></div>
+            <button class="btn-ghost" style="margin-top:10px; height:40px; font-size:12px;" onclick="var b=prompt('Your custom benefit — title: one line'); if(b){S.benefits.push(b); renderBenefits();}">+ Write your own benefit</button>
+        </div>
+
+        <div class="f-group">
             <div class="f-label">Included at no cost</div>
             <div class="perk-row on" data-perk="legacy">
                 <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -1356,6 +1362,10 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
             </div>
 
             <div class="perklist" id="perkList"></div>
+            <div id="benefitBlock" style="display:none; margin-top:30px;">
+                <div class="sec-kicker" style="margin-bottom:14px;">Benefits for <span id="benCompany"></span></div>
+                <div class="perklist" id="benefitList"></div>
+            </div>
         </div>
     </section>
 
@@ -1824,6 +1834,7 @@ var S = {
     lang: 'en',
     secStyles: { why: 'charcoal', gallery: '', journey: 'lavender', whyus: 'sage', devices: 'cloud', faq: 'cloud', impl: 'blush', security: 'sage-deep' },
     extraSections: [],
+    benefits: ['Quarterly business review with adoption insights', 'Launch webinar for your people, hosted by us'],
     motion: true,
     valid: '2026-08-31',
     ref: 'PA-B2B-2026-014',
@@ -2340,6 +2351,47 @@ document.getElementById('editToggle').addEventListener('click', function () {
     });
 });
 
+/* ---------- Client benefits: suggested library + custom ---------- */
+var BENEFIT_LIB = [
+    'Quarterly business review with adoption insights',
+    'Live adoption dashboard for your team',
+    'Launch webinar for your people, hosted by us',
+    'Priority support SLA — 4-hour response',
+    'Jurisdiction-specific legal templates for your market',
+    'Co-marketing moment — joint PR at launch',
+    'Executor concierge for your clients\u2019 families',
+    'On-site planning day at your office, once a year',
+    'Early access to the corporate dashboard',
+    'Dedicated onboarding for your advisors / HR team'
+];
+function renderBenChips() {
+    document.getElementById('benChips').innerHTML = BENEFIT_LIB.map(function (b, i) {
+        var on = (S.benefits || []).indexOf(b) > -1;
+        return '<div class="chip' + (on ? ' on' : '') + '" data-b="' + i + '">' + b.split(' — ')[0].split(',')[0] + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#benChips .chip'), function (c) {
+        c.addEventListener('click', function () {
+            var b = BENEFIT_LIB[+c.getAttribute('data-b')];
+            var i = S.benefits.indexOf(b);
+            if (i > -1) S.benefits.splice(i, 1); else S.benefits.push(b);
+            renderBenefits();
+        });
+    });
+}
+function renderBenefits() {
+    var block = document.getElementById('benefitBlock');
+    var list = document.getElementById('benefitList');
+    document.getElementById('benCompany').textContent = S.company;
+    block.style.display = (S.benefits || []).length ? 'block' : 'none';
+    list.innerHTML = (S.benefits || []).map(function (b, i) {
+        var parts = b.split(' — ');
+        return '<div class="perk-item benefit-item"><div class="perk-dot"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#61C553" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+            '<div style="flex:1;"><span class="t" contenteditable="true">' + esc(parts[0]) + '</span>' + (parts[1] ? '<div class="d" contenteditable="true">' + esc(parts[1]) + '</div>' : '') + '</div>' +
+            '<button class="del" style="border:none; background:rgba(255,255,255,0.7); border-radius:50%; width:24px; height:24px; cursor:pointer;" onclick="S.benefits.splice(' + i + ',1); renderBenefits();">✕</button></div>';
+    }).join('');
+    renderBenChips();
+}
+
 /* ---------- Hero slideshow (video feel) ---------- */
 var HERO_REEL = ['img/partners/people/mother-child-sky.jpg','img/partners/people/family-field-walk.jpg','img/partners/people/grandpa-granddaughter.jpg'];
 var heroReelIdx = -1;
@@ -2500,11 +2552,19 @@ function deckSlides() {
           sub: 'Why this partnership works for ' + S.company + ':',
           bullets: c.args.map(function (x) { return '<b>' + x.t + '.</b> ' + x.d; }) },
 
+    ].concat((S.extraSections || []).map(function (xs) {
+        var el = document.querySelector('.sec[data-sec="' + xs.id + '"]');
+        var t = el ? (el.querySelector('.sec-h2, .quote-text') || {}).textContent : '';
+        var b = el ? (el.querySelector('.sec-lead, .quote-sub') || {}).textContent : '';
+        var im = el ? (el.querySelector('img') || {}).src : '';
+        if (xs.type === 'photo') return { type: 'photo', img: im || 'img/partners/people/family-sunset-field.jpg', kicker: 'From ' + S.by, h: t || 'A moment worth keeping.', sub: b || '' };
+        return { type: 'photo', img: 'img/partners/people/family-autumn.jpg', kicker: 'From ' + S.by, h: t || 'Your section', sub: b || '' };
+    })).concat([
         { type: 'cta', img: c.heroImg,
           kicker: 'Your offer',
           h: 'Now — the numbers.',
           sub: S.seats.toLocaleString('en-US') + ' accounts for your ' + a.short + ', at up to −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% against list price, with pilot, co-branding and support included.' }
-    ];
+    ]);
 }
 
 var deckIdx = 0, deckBuilt = false;
@@ -2722,6 +2782,7 @@ window.addEventListener('resize', sizeScreens);
     renderExtraSections();
     applySecStyles();
     buildSecMan();
+    renderBenefits();
     if (S.lang === 'bg') {
         Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (o) { o.classList.toggle('on', o.getAttribute('data-v') === 'bg'); });
         applyLang();
