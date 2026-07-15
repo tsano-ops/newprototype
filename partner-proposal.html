@@ -915,6 +915,8 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="f-group">
             <div class="f-label">Quick presets</div>
             <div class="chips">
+                <div class="chip" data-preset="allianz">Allianz BG</div>
+                <div class="chip" data-preset="fibank">Fibank</div>
                 <div class="chip" data-preset="bank">Bank</div>
                 <div class="chip" data-preset="insurer">Insurer</div>
                 <div class="chip" data-preset="employer">Employer</div>
@@ -1800,7 +1802,7 @@ var MARKETS = {
     eu: { name: 'European Union', stats: [
         { n: '4.84M', d: 'deaths of EU residents in a single year — each one starting an estate process for a family', s: 'Eurostat, 2023' },
         { n: '85%', d: 'of EU deaths occur at age 65+ — foreseeable, plannable transfers', s: 'Eurostat, 2023' },
-        { n: '27', d: 'different succession regimes; Regulation (EU) 650/2012 decides whose law applies across borders', s: 'EUR-Lex' },
+        { n: '450,000', d: 'cross-border successions in the EU every year, worth over €120 billion', s: 'European Commission (Reg. 650/2012 impact assessment)' },
         { n: '420 hrs', d: 'of administration for a family settling affairs after a death', s: 'Empathy, The Cost of Dying' }
     ]},
     uk: { name: 'United Kingdom', stats: [
@@ -2103,6 +2105,10 @@ document.getElementById('motionToggle').addEventListener('click', function () {
 
 /* Presets */
 var PRESETS = {
+    allianz:  { industry: 'bank',    audience: 'both',    company: 'Allianz Bank Bulgaria', segment: 'Private & Premium clients — bank and insurance, one group offer', seats: 1000, promo: 10, plan: 'premium', market: 'bg',
+                benefits: ['Group synergy — one rollout across Allianz Bank and Allianz insurance clients', 'Policy vault: every Allianz policy findable by beneficiaries at the moment of claim', 'Quarterly business review with adoption insights'] },
+    fibank:   { industry: 'bank',    audience: 'clients', company: 'Fibank (First Investment Bank)', segment: 'Premium & affluent clients — the first Bulgarian bank to offer legacy planning', seats: 500, promo: 10, plan: 'premium', market: 'bg',
+                benefits: ['First-mover: Fibank launches legacy planning before any Bulgarian bank', 'Co-marketing moment — joint PR at launch', 'Dedicated onboarding for your advisors / HR team'] },
     bank:     { industry: 'bank',     audience: 'clients',   company: 'Bulgarian-American Credit Bank', segment: 'Premium Banking clients', seats: 500,  promo: 5,  plan: 'premium', market: 'bg' },
     insurer:  { industry: 'insurer',  audience: 'clients',   company: 'Bulstrad Life',                  segment: 'Life insurance policyholders', seats: 1000, promo: 5, plan: 'basic', market: 'bg' },
     employer: { industry: 'employer', audience: 'employees', company: 'Telerik Academy',                segment: 'All full-time employees', seats: 250,  promo: 10, plan: 'premium', market: 'bg' },
@@ -2114,6 +2120,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.chip[data-preset]'), fu
         el.classList.add('on');
         var p = PRESETS[el.getAttribute('data-preset')];
         Object.keys(p).forEach(function (k) { S[k] = p[k]; });
+        if (p.benefits) { S.benefits = p.benefits.slice(); renderBenefits(); }
         document.getElementById('cCompany').value = S.company;
         document.getElementById('cIndustry').value = S.industry;
         document.getElementById('cSegment').value = S.segment;
