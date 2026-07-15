@@ -1,0 +1,403 @@
+{
+  "ilia": {
+    "args": [
+      {
+        "claim": "The problem is universal and massively under-served: most people never plan for the one guaranteed event of their lives.",
+        "evidence": "67% of U.S. adults have no will or estate plan; 42% of UK adults haven't made a will; only 30% of EU citizens have planned their estate (p.4, sourced to Caring.com 2023, Eurobarometer 2024, National Will Register 2023).",
+        "payoff": "The non-consumers ARE the market — an enormous untapped user base rather than a share-stealing fight."
+      },
+      {
+        "claim": "Failure to plan has quantifiable financial and emotional costs, so prevention has clear willingness-to-pay.",
+        "evidence": "80% of families experience conflict during the end-of-life phase; 40% face prolonged inheritance disputes and legal battles; probate fees consume 3–10% of estate value; funerals average £4,056 (UK) / $7,000–12,000 (US); unresolved grief drives depression/anxiety in 18–35% of family members; 73% feel overwhelmed by funeral planning (p.6, NFDA, AARP 2023, LegalZoom, The Times).",
+        "payoff": "The product is framed as insurance against concrete, named losses — money, time, and family relationships."
+      },
+      {
+        "claim": "Digital assets are being permanently destroyed at scale, and no incumbent (lawyer, notary, registry) can solve it.",
+        "evidence": "Unclaimed digital assets projected to reach up to $1 trillion by 2025; 2.3–3.8 million bitcoins worth hundreds of billions estimated lost or inaccessible due to forgotten keys, lost hardware, or owner death without succession (p.6–7, McAfee 2023, CoinDesk, Chainalysis, NYT); most platforms have no legal or automatic succession model.",
+        "payoff": "A brand-new problem class that only a secure digital platform can address — territory traditional estate planning cannot enter."
+      },
+      {
+        "claim": "People don't plan because of five identifiable barriers, and PlanAfter is engineered against each one.",
+        "evidence": "p.5 names them: emotional avoidance & taboo, procrastination ('plenty of time'/'estate too simple'), complexity & cost of traditional estate planning, misconceptions about wealth, and fragmented solutions — then states 'PlanAfter addresses all of these barriers with a single, guided, secure experience.'",
+        "payoff": "Positions the product as a behavior-change mechanism, not just a vault — product-problem fit argued barrier by barrier."
+      },
+      {
+        "claim": "Why now: multiple macro tailwinds are converging simultaneously.",
+        "evidence": "p.7: global 65+ population doubles by 2050 (UN); the $84 trillion generational wealth transfer is underway over the next 20 years (Wealth-X); COVID raised mortality awareness while most feel unprepared; non-traditional households outgrow current legal frameworks; new EU/US legislation on digital identity and digital-asset inheritance (eIDAS) drives demand for compliant integrated solutions.",
+        "payoff": "Timing argument — PlanAfter rides regulatory, demographic, and cultural tailwinds instead of paying to create a market."
+      },
+      {
+        "claim": "The market is large, growing fast, and already validated by capital flows.",
+        "evidence": "p.8: end-of-life planning market $25B → $45.17B by 2030 (Grand View Research 2024); $1B+ VC into death-tech since 2020; $500M+ into legaltech estate-planning startups since 2020; individual digital-legacy deals exceeding $100M; banks, insurers, and wealth managers actively investing in integrated legacy platforms.",
+        "payoff": "De-risks the category for a partner/investor — funding paths, comparables, and institutional demand all exist."
+      },
+      {
+        "claim": "Differentiation #1 — holistic 360° scope versus fragmented point solutions.",
+        "evidence": "p.10 & 16: three distinct service sets (end-of-life planning & legacy creation/protection/transfer, life organization & optimization, post-loss support) spanning legal, financial, medical, emotional, digital, and aspirational domains; 'not just a secured vault, legal templates or checklists.'",
+        "payoff": "Whole-of-life engagement yields higher retention and LTV than one-off will-writing tools; answers the 'fragmented solutions' barrier directly."
+      },
+      {
+        "claim": "Differentiation #2 — role-based conditional access is the core mechanic.",
+        "evidence": "p.16, 21, 24: PlanOwners assign Executors, Contributors, and Beneficiaries with granular rules on when, what, and how access is granted — post-death release, time-based triggers, collaborative editing; 7 user types defined, each with its own billing and upgrade path (p.18: 'defined not only by access level, but also by their billing, upgrade paths').",
+        "payoff": "Every plan owner pulls multiple people onto the platform — built-in viral growth plus per-role monetization (matches the €12/yr Legacy Mode logic)."
+      },
+      {
+        "claim": "Differentiation #3 (the moat) — automated death verification via eID and national death registries.",
+        "evidence": "p.16: unlike platforms relying on passive signals (missed logins) or trust circles to 'declare' death, PlanAfter integrates national death registries and eID infrastructure for real-time verification via API — reducing fraud, delays, and emotional stress, and turning post-mortem access into an automated trusted process.",
+        "payoff": "A hard technical/regulatory moat; it is the linchpin that makes the entire posthumous-delivery promise actually credible."
+      },
+      {
+        "claim": "Security is the trust engine that unlocks the most sensitive data category on the internet.",
+        "evidence": "p.16 & 20: AES-256 encryption on all data; Premium users can activate a Zero-Knowledge Vault 'which even PlanAfter cannot access'; 'military-grade' framing repeated in values (p.13).",
+        "payoff": "Users entrust passwords, crypto keys, and medical directives — data no competitor holds — and ZKV doubles as a premium-tier upsell."
+      },
+      {
+        "claim": "B2B2C: six institutional partner classes each have their own self-interested reason to distribute PlanAfter.",
+        "evidence": "p.15: insurers (support policyholders 'not just through payouts, but through care'), banks/wealth ('intergenerational loyalty and monetizable trust services'), crypto platforms (compliant inheritance of digital assets), employers (well-being/continuity benefit), law firms (digitize executor workflows, reduce errors), pension funds (reduce liability, increase lifetime member value).",
+        "payoff": "Low-CAC bulk distribution and recurring institutional revenue layered on top of B2C subscriptions — matches the B2B2C bulk-license model."
+      },
+      {
+        "claim": "The product mechanic that defeats procrastination: PlanAfter is, in practice, an adaptive task list with an AI guide.",
+        "evidence": "p.20 & 24: 'In practice PlanAfter is a task list' — a smart engine generating actionable tasks adapted to profile, jurisdiction, life stage, and family setup; AI Assistant gives personalized guidance and proactive automation; smart reminders, life-event triggers, and annual check-ins keep plans current (p.16 'Continuous, Adaptive Planning').",
+        "payoff": "Converts an overwhelming taboo into small guided steps — solves the #1 behavioral barrier and justifies a recurring subscription (plans never 'finish')."
+      },
+      {
+        "claim": "Post-loss support extends the business relationship beyond the customer's death.",
+        "evidence": "p.14, 16, 19, 24: on verified death, PlanAfter activates an AI-supported sequence of administrative, legal, and emotional support — executor checklists, guided institution notifications, account closures, grief tools, timed unlocking of documents per pre-defined permissions.",
+        "payoff": "Revenue and relationship continue with survivors; every activated plan converts beneficiaries and executors into the next generation of users."
+      },
+      {
+        "claim": "A marketplace of vetted professionals adds a services-revenue layer without building services in-house.",
+        "evidence": "p.20, 21, 24: integrated marketplace hub connecting users to vetted legal, financial, and emotional-support experts (legal consults, account closures, funeral coordination); 'Marketplace Provider' is a formally defined user type.",
+        "payoff": "Take-rate/commission revenue plus completeness of the 360° offer — deepens the ecosystem moat."
+      },
+      {
+        "claim": "The emotional reframe: planning for death is the key to living better — turning a taboo into an aspiration.",
+        "evidence": "p.11 founder letter: 'what if embracing the reality of death was the key to living a better, more meaningful life?'; cover promise 'Live a fuller life today'; p.10: transform 'life's most challenging transitions into journeys of clarity, care, dignity and love.'",
+        "payoff": "A marketing wedge that lowers acquisition resistance in an avoidance-driven category — sells clarity and love, not death."
+      },
+      {
+        "claim": "The architecture is built for global, multi-jurisdiction scale from day one.",
+        "evidence": "p.10, 18, 22: modular six-pillar ecosystem (1 admin + 4 planning + 1 post-loss support pillar); microservices backend, hybrid database (PostgreSQL relational + NoSQL + encrypted S3 vault storage), mobile-first PWA with native apps post-MVP, multilingual, cross-jurisdictional legal compliance logic.",
+        "payoff": "Credibility that the platform scales across countries and legal systems without rebuilds — supports the 'global standard' vision (p.12)."
+      }
+    ],
+    "killerLines": [
+      "We All Die — But Most of Us Never Plan for It",
+      "We spend months planning weddings, birthdays, and vacations… Yet most people spend zero time preparing for the only event guaranteed to happen.",
+      "In a digital, diverse, and globally connected world, this failure is no longer just personal. It's one of the most urgent, most human, and most technically complex problems of our time.",
+      "Planning for death is no longer enough — we must plan for incapacity, complexity, and continuity.",
+      "PlanAfter is not just a secured vault, legal templates or checklists.",
+      "But what if embracing the reality of death was the key to living a better, more meaningful life?",
+      "Shape, secure and transfer your legacy. Live a fuller life today. Protect and empower your loved ones.",
+      "In practice PlanAfter is a task list.",
+      "Zero-Knowledge Vault … even PlanAfter cannot access the content.",
+      "Not just through payouts, but through care.",
+      "Transform life's most challenging transitions into journeys of clarity, care, dignity and love.",
+      "Plan with clarity, compassion and control.",
+      "To become the global standard for proactive end-of-life planning, legacy management and professional post-loss support — trusted by families, adopted by institutions, and recommended across generations."
+    ],
+    "sequence": [
+      "Cover — three-part promise: shape/secure/transfer your legacy, live fuller today, protect loved ones (p.1)",
+      "Agenda — 7 sections announced: Problem, Purpose, Platform Concept, Architecture, Security, Business Model, Roadmap (p.2–3)",
+      "THE PROBLEM — universal avoidance backed by will/estate statistics (67% US, 42% UK, only 30% EU) (p.4)",
+      "THE BARRIERS — why people don't plan: 5 named barriers, each answered by 'a single, guided, secure experience' (p.5)",
+      "THE IMPACT — quantified consequences: family conflict, funeral/probate costs, inheritance battles, business continuity, legal non-recognition, $1T digital asset loss (p.6)",
+      "WHY NOW — global trends: aging population, $84T wealth transfer, COVID cultural shift, changing families, digital asset explosion, regulatory shifts (eIDAS) (p.7)",
+      "MARKET OPPORTUNITY — $25B→$45.17B by 2030, $1B+ death-tech VC, $500M+ legaltech estate funding, institutional demand (p.8)",
+      "WHAT IS PLANAFTER — 360-degree platform, three service sets: end-of-life planning & legacy, life organization, post-loss support (p.9–10)",
+      "FOUNDER LETTER — Violetka's personal vision: reframe death-taboo into living better (p.11)",
+      "MISSION & VISION — 'global standard' vision statement + empowerment mission (p.12)",
+      "VALUES — 8 values/design principles: empathy, security non-negotiable, holistic, expertise, innovation, partnerships, integrity, dedicated support (p.13)",
+      "SOLUTION FOR INDIVIDUALS — organize & secure, plan legacy, structured post-loss support (p.14)",
+      "BUSINESS FOR INSTITUTIONS — 6 B2B2C partner classes with named value props: insurers, banks, crypto, employers, law firms, pension funds (p.15)",
+      "WHAT MAKES US DIFFERENT — 8 differentiators, culminating in automated eID death verification vs passive-signal competitors (p.16)",
+      "SYSTEM OVERVIEW — modular 6-pillar ecosystem (1 admin + 4 planning + 1 post-loss), multi-user role model with per-role billing/upgrade paths (p.17–19)",
+      "KEY COMPONENTS — Smart Task List, Secure Vault/ZKV, AI Assistant, document cross-linking, Marketplace & My Network (p.20)",
+      "USER TYPES — 7 roles: PlanOwner, Executor, Beneficiary, Contributor, Corporate Client, Marketplace Provider, Platform Admin (p.21)",
+      "TECH STACK — PWA-first, microservices, hybrid DB (PostgreSQL+NoSQL+S3), compliant cloud (p.22)",
+      "THE JOURNEY — PlanOwner lifecycle: define wishes → secure everything → assign roles & triggers → AI-guided tasks → collaborate → post-loss support → optional marketplace help (p.23–24)",
+      "DEFERRAL — Sections 4–7 (architecture detail, security/compliance, business model, roadmap/KPIs) linked in an external document, not in this deck (p.25)",
+      "PERSONAL CLOSE — recruitment ask: 'Join Us, Ilia :) Let's Build Something Incredible!' — this is a co-founder/partner pitch, not a fundraise deck (p.26)"
+    ]
+  },
+  "grief": {
+    "args": [
+      {
+        "claim": "Grief has a quantifiable price tag — name it and it becomes a budgetable business problem, not a soft HR topic.",
+        "evidence": "The report coins 'the Grief Tax' (financial, logistical, physical, emotional toll). Hard anchor: 200,000+ memorial GoFundMe fundraisers in one year raising $580M+ to cover funeral/end-of-life costs; 54% of bereaved used their own money, and of those 52% used credit cards, 15% took bank loans, 39% sold investments/belongings (pp. 3-4, 7).",
+        "payoff": "For a bank/insurer: your bereaved customers are taking on consumer debt at the exact moment they touch your claims and estate processes. A preparedness/loss-support product converts a debt-and-churn moment into a retention and cross-sell moment — and the vendor who names the cost owns the category."
+      },
+      {
+        "claim": "Bereavement leave covers days; the productivity damage lasts 16+ months — grief is a measurable P&L drain on employers.",
+        "evidence": "Average bereavement leave is 5.56 days vs. 16 months of self-reported negative work impacts for Millennials/Gen X; 93.7% had trouble concentrating, 90.6% were significantly less productive, 84.4% regularly missed work, 79% considered quitting, 76% feared being let go; executor work effects last 17+ months = 375 business days, nearly six full quarters (pp. 8-10, 20).",
+        "payoff": "For the corporate buyer: this reframes loss support as retention and productivity ROI (79% quit-consideration is an attrition alarm), not a compassion perk. The 5.56-days-vs-16-months gap is the single most saleable contrast in the report."
+      },
+      {
+        "claim": "Estate settlement is a ~20-month unpaid second job that lands on one person — the executor — usually a woman, usually already a caregiver.",
+        "evidence": "62% of bereaved respondents served as executor; average duration 19.5 months ('as long as an associate's degree'); 68% women; 71% were the primary caregiver (caregiving makes you 4x more likely to become executor); 75% of executors reported panic attacks; ~70% needed medical or mental-health support (pp. 14-17).",
+        "payoff": "For financial institutions: the executor IS the person navigating your probate, claims, and account-closure processes. Supporting them shortens settlement cycles, cuts service costs, and turns the worst customer-experience moment into loyalty — and it gives the buyer a concrete persona to fund, not an abstraction."
+      },
+      {
+        "claim": "Absent planning is the multiplier of the Grief Tax — prevention (planning tools) is dramatically cheaper than remediation.",
+        "evidence": "Only 24% of adults have a will in 2025 (Caring.com, cited p. 15); over half of surveyed deaths had no will or trust in place; more than two-thirds of executors could not access essential documents like tax records; the 19.5-month settlement timeline is 'often prolonged by inadequate estate planning' (p. 15).",
+        "payoff": "This is the direct PlanAfter arc: a vault + plan-sharing product attacks the documented root cause of the 20-month burden. Sell it as pre-need infrastructure — 'estate planning as an act of care' that reduces the tax before it is ever incurred — with the 76% no-will population as the addressable market."
+      },
+      {
+        "claim": "Existing wellness benefits demonstrably fail at bereavement — buying dedicated loss support fills a measured gap, it does not duplicate the EAP.",
+        "evidence": "25-30% of employees who HAD resources did not use them in bereavement (30% EAP/ERG, 29% mental-health resources, 28% additional paid leave unused); reason given: they are evergreen wellness tools, not acute-moment support. MetLife 2024: 37% of employees impacted by a loss but only 22% of those felt supported at work — the widest support gap measured (pp. 20-22).",
+        "payoff": "Pre-empts the buyer's strongest objection ('we already have an EAP'): the data shows the tools they pay for go unused at the moment of loss. The 37%-impacted / 22%-supported 'empathy gap' gives procurement a defensible reason to add a new line item."
+      },
+      {
+        "claim": "The hardest-hit group — the Sandwich Generation — is simultaneously the buyer's core workforce and the financial institution's peak-earning customer segment.",
+        "evidence": "Millennials + Gen X = 67% of the U.S. workforce (DOL, cited p. 8); they were 67% of those using their own funds for loss costs and 69% of those relying on credit cards; they experienced up to 40% more physical and 36% more emotional symptoms than other generations, ~7 symptoms per person (pp. 7, 11-12).",
+        "payoff": "The pain concentrates exactly where the buyer's value concentrates: mid-career employees and prime-age banking/insurance customers. Protecting this segment protects the buyer's revenue engine — an argument that works identically for CHROs and heads of retail banking."
+      },
+      {
+        "claim": "Unsupported grief compounds into a health-and-isolation flywheel with claims-cost and public-health consequences.",
+        "evidence": "89% reported physical impacts, 93% emotional impacts, 90% anxiety specifically alongside administrative burdens; 65.3% stopped everyday activities, 41.6% withdrew socially; 30% of executors had a marriage/primary relationship strained or ended; report links this to the U.S. Surgeon General's loneliness-epidemic advisory (heart disease, premature death) via its 'flywheel of grief': grief → isolation → health decline → mortality (pp. 12, 19).",
+        "payoff": "For insurers and health-adjacent buyers: unaddressed grief is a driver of downstream claims and disability cost. Loss support is positioned as the intervention that breaks the flywheel — a risk-management purchase, not charity."
+      },
+      {
+        "claim": "Loss support is an already-proven B2B2C category that financial institutions buy — carriers are distribution, not just customers.",
+        "evidence": "Empathy's own credentials page: available to 40M+ people, partnered with 7 of the top 10 U.S. life insurance carriers, serving 1 in 5 U.S. life insurance claims, $90M raised, strategic backing from Allianz, MassMutual, MetLife, New York Life, Securian, Sumitomo (p. 24).",
+        "payoff": "Category validation for PlanAfter's own pitch: insurers demonstrably pay for this to differentiate the claims experience and add policyholder value. The same slide doubles as competitive intelligence — Empathy's carrier lock-up defines the whitespace (European market, banks, employers, pre-need planning-first positioning)."
+      },
+      {
+        "claim": "Grief is invisible but omnipresent inside the buyer's organization — a 'second shift' happening in their meetings and Slack channels right now.",
+        "evidence": "CEO foreword frames grief as present 'in your meetings, your Slack channels, and your family text threads,' creating a months-to-years 'second shift' of invisible labor; 74.4% said work was impacted after a death (pp. 3, 20).",
+        "payoff": "The emotional opener for any corporate pitch: it makes an invisible problem feel immediate and universal inside the buyer's own walls before a single statistic lands — the softening move that earns permission for the ROI numbers."
+      }
+    ],
+    "killerLines": [
+      "The Grief Tax (the coinage itself — the report's core reframe; attribute to Empathy, 2025)",
+      "\"Grief is made harder by logistics, and logistics are made harder by grief\" — Ron Gura, Empathy CEO",
+      "Grief doesn't clock out when we clock in (section headline, p. 20)",
+      "The invisible side job (executor section headline, p. 15)",
+      "Compound interest on loss (headline, p. 17)",
+      "Showing up while breaking down (headline, p. 8)",
+      "The quietest cost of loss (isolation headline, p. 19)",
+      "The flywheel of grief (diagram label: grief → isolation → health decline → mortality, p. 19)",
+      "Offered, but not used (unused-benefits headline, p. 21)",
+      "The Sandwich Generation — taxed from every angle (Part One title)",
+      "Estate planning becomes an act of care (foreword, p. 3)",
+      "A 'second shift' of invisible labor (foreword, p. 3)",
+      "5.56 days of bereavement leave vs. 16 months of workplace impact (the report's sharpest contrast)",
+      "17 months of executor work effects = 375 business days, nearly six full quarters (p. 20)",
+      "19.5 months settling an estate — as long as it takes to earn an associate's degree (p. 15)",
+      "Being the primary caregiver makes you 4x more likely to become the executor (p. 16)",
+      "3 out of 4 executors reported panic attacks (p. 17)",
+      "$580 million raised on GoFundMe in one year just to bury loved ones (p. 7)",
+      "Grief is inevitable; the compounding tax doesn't have to be (wrap-up thesis, p. 23)"
+    ],
+    "sequence": [
+      "1. CEO foreword — personal loss story establishes authority; names the enemy ('the Grief Tax') and pre-plants the solution frame ('estate planning as an act of care')",
+      "2. Introduction — defines the Grief Tax (financial + logistical + emotional), states methodology (survey of bereaved Americans across generations), and the thesis: 'loss is personal, but its patterns are systemic'",
+      "3. Part One: the persona — the Sandwich Generation (Millennials + Gen X, 67% of the workforce) as the hardest-hit, most valuable population",
+      "4. Quantify the financial cost — how families pay ($580M GoFundMe, 54% own money, 52% credit cards, 15% loans)",
+      "5. Quantify the employer cost — 5.56-day leave vs. 16-month impact; the 10-item 'stacked pressures at work' stat wall (93.7% concentration, 79% considered quitting)",
+      "6. Quantify the body cost — emotional/physical symptoms (89% physical, 93% emotional, ~7 symptoms per Sandwich-Gen person) + expert voice (David Kessler quote for clinical credibility)",
+      "7. Part Two: zoom to the single hardest-hit role — the executor (defined for lay readers), 62% of the bereaved, 19.5 months, 68% women, caregiver-to-executor 4x pipeline",
+      "8. Insert the product wedge mid-narrative — 'How Empathy is helping' box (LifeVault legacy-planning platform) placed exactly where the no-will/no-documents root cause is revealed (24% have wills, 2/3 can't access documents)",
+      "9. Escalate the stakes — compounding health toll (75% panic attacks, 70% needing clinical care), then the isolation 'flywheel of grief' tied to the Surgeon General's loneliness epidemic for public-health gravitas",
+      "10. Return to the workplace and kill the objection — 'Grief doesn't clock out': 74.4% work impacted, 375 business days; then 'Offered, but not used' (EAP/wellness benefits go unused) and MetLife's 'empathy gap' (37% impacted, only 22% supported)",
+      "11. Wrap-up — 'Building a grief-literate future': the tax is inevitable but reducible; positions the vendor as the answer; direct CTA ('Contact us today — learn the impact on your business')",
+      "12. Credibility close — About Empathy (40M covered, 7 of top-10 carriers, 1 in 5 claims, $90M funding, insurer strategic backers) + sourced endnotes for research legitimacy",
+      "META-PATTERN worth stealing: name the cost → make it visible inside the buyer's own walls → quantify in the buyer's units (business days, quarters, attrition) → isolate one vivid persona (the executor) → prove existing solutions fail → show prevention (planning) shrinks the cost → close with market proof that peers already buy this"
+    ]
+  },
+  "wealth": {
+    "args": [
+      {
+        "claim": "The wealth transfer is not a future trend — it is underway now, on timelines shorter than institutions are planning for.",
+        "evidence": "$124 trillion in global wealth changing hands by 2048; nearly 60% of families expect transfer within the next decade, average timeline just 7 years; 1 in 5 say transfers are already in motion; 18% have unpredictable timelines where a health crisis could force a transfer tomorrow (doc p.02 exec summary, p.07 — PDF pp.3, 8).",
+        "payoff": "Buyers can't defer heir-retention strategy to a future budget cycle — the churn/acquisition event is inside the current one."
+      },
+      {
+        "claim": "Advisors systematically underestimate how many of their own clients are about to hit a transfer event.",
+        "evidence": "83% of advisors believe fewer than half of their clients will experience a wealth transfer event in the next 5 years — a significant gap vs family-reported timelines; 58% think only 10-25% of clients are affected (doc p.08 — PDF p.9).",
+        "payoff": "Institutions relying on advisor intuition will be blindsided; data-driven estate-readiness assessment beats gut feel and justifies a platform purchase."
+      },
+      {
+        "claim": "Families themselves expect their transfers to fail.",
+        "evidence": "Only 28% expect a smooth, problem-free transfer; 53% anticipate problems, delays, or conflict; 19% haven't even thought about it (doc pp.02, 15 — PDF pp.3, 16).",
+        "payoff": "Every messy transfer is an attrition event for the institution holding the assets; smoothing the transfer is a direct retention lever."
+      },
+      {
+        "claim": "Preparedness is an illusion — the 'planning' clients believe they've done doesn't legally exist.",
+        "evidence": "82% of families report conversations, but 50% admit no clear outcomes and 18% had no meaningful conversation; only ~31% have formal estate plans; less than 1 in 3 families have a will (US just 26% vs Canada 46%); 26% rely on informal/verbal plans with no legal protection (doc pp.10-12 — PDF pp.11-13).",
+        "payoff": "Massive whitespace: the buyer's client base is not 'already covered by their attorney' — most of it has nothing enforceable at all."
+      },
+      {
+        "claim": "Even existing documents can't be relied on in the moment they're needed.",
+        "evidence": "In a family emergency, 53% of families would find their estate documents incomplete, outdated, or simply unfindable; only 47% say documents are complete, up-to-date, and immediately usable (doc p.13 — PDF p.14).",
+        "payoff": "Document-readiness and secure-vault capability directly prevents the post-death chaos that drives heirs to fire the incumbent institution."
+      },
+      {
+        "claim": "Knowledge isn't transferring to the people who will inherit — and they are the flight risk.",
+        "evidence": "60% of family members operate with fragmented or zero knowledge of the family's financial plans; women — a primary inheriting demographic of the Great Wealth Transfer — are 2-3x more likely than men to be unaware/uninvolved (doc p.14 — PDF p.15).",
+        "payoff": "The uninformed heir has no relationship with the institution and no reason to stay; engaging spouses and next-gen before the event is the retention play."
+      },
+      {
+        "claim": "The barriers blocking planning are human, not technical — so better portfolios can't fix them.",
+        "evidence": "57% of families cite emotional/relational barriers (discomfort discussing money, aging, death; fear of conflict); 42% are unsure what to discuss, where to start, or who should initiate; 41% think 'it's too early' or someone else is handling it. Advisors' top obstacles mirror this: 51% incomplete client estate planning, 49% client avoidance, 49% reluctance to involve heirs early, 47% family dynamics (doc pp.19-20, 30 — PDF pp.20-21, 31).",
+        "payoff": "Guided workflows and facilitation frameworks — not product features — are what unblock clients; the institution that provides them becomes indispensable."
+      },
+      {
+        "claim": "Wealth is eroding before it ever transfers, shrinking the future book of business.",
+        "evidence": "93% of families say present-day challenges (retirement pressure, housing, healthcare costs, debt, caregiving — each ~20%) are actively disrupting or eroding their ability to transfer wealth; 28% say they reduce what can realistically be passed on; 2 in 5 higher-wealth families expect impact (doc pp.03, 21-22 — PDF pp.4, 22-23).",
+        "payoff": "Acting early protects the transferable AUM itself, not just the relationship — a defend-the-asset-base argument for the CFO."
+      },
+      {
+        "claim": "Client values have shifted from legacy maximization to present-day protection — the pitch must change.",
+        "evidence": "70% of families prioritize present-oriented or balanced living; only 16% prioritize preserving wealth for the next generation. The report reframes: families aren't asking how to leave the most behind, but how to protect what matters today (doc pp.24, 26 — PDF pp.25, 27).",
+        "payoff": "Messaging wealth transfer as an extension of today's protection converts where legacy-preservation pitches fall flat."
+      },
+      {
+        "claim": "The advisory industry is aware but complacent — a preparedness arbitrage for first movers.",
+        "evidence": "97% of advisors are aware of the transfer, but 72-73% are not highly concerned and only 44% are prepared; 56% describe themselves as only somewhat or minimally prepared to support clients through wealth transfer (doc pp.02-03, 29 — PDF pp.3-4, 30).",
+        "payoff": "The institution that operationalizes readiness now differentiates against a market that knows the wave is coming and still isn't moving."
+      },
+      {
+        "claim": "The transfer event is simultaneously the institution's biggest churn risk and its biggest acquisition channel — preparation decides which.",
+        "evidence": "Advisors' own risk list: 49% client/account turnover during or after transition, 42% increased workload without proportional revenue, 40% reduced share of wallet, 30% losing AUM. Their opportunity list: 61% grow AUM through deeper family engagement, 54% acquire new clients through heirs and referrals, 51% expand scope of services (doc p.31 — PDF p.32). Act III closes: those who don't adapt 'will lose assets at the transfer event' precisely when relationships matter most (doc p.36 — PDF p.37).",
+        "payoff": "One capability investment flips the same demographic event from AUM outflow to multi-generational inflow."
+      },
+      {
+        "claim": "Advisors have lost the front door: clients now start with AI and online research, and arrive already informed.",
+        "evidence": "Only 19% of clients turn to a financial advisor first for estate/financial planning; 29% start with self-directed online research or AI; 97% of consumers use AI for financial guidance and 1 in 4 treat AI as their primary starting point; 71% already use at least one digital planning tool (doc pp.33, 39-40 — PDF pp.34, 40-41).",
+        "payoff": "Institutions must meet digitally-fluent clients with equivalent digital depth or lose the relationship before the first meeting."
+      },
+      {
+        "claim": "There is a gaping education-and-guidance mismatch clients are begging institutions to fill.",
+        "evidence": "Education to make confident decisions and clear guidance on next steps rank as top client expectations (26% and 24%), yet only 4% of advisors list client education as an explicit service; 1 in 5 clients expect help navigating family conversations while 47% of advisors say family dynamics are a key challenge they lack tools for. Advisors still lead with investment management (56%) (doc pp.34-35 — PDF pp.35-36).",
+        "payoff": "Education-first, facilitation-capable service is the cheapest available differentiation — and the report says it builds 'intergenerational loyalty that compounds.'"
+      },
+      {
+        "claim": "Digital estate planning is a proven, measurable heir-retention mechanism — strongest exactly where the assets are.",
+        "evidence": "If an advisor offered digital estate planning: ~48% of general-population clients — rising to ~67% of higher-wealth clients — say it would strengthen trust, increase willingness to continue, and increase likelihood of keeping assets with that advisor, plus encourage sharing key asset/estate information (doc p.44 — PDF p.45). 96% of families using digital planning tools report tangible value: reduced stress, confidence, completed documents, better family communication (doc pp.03, 42 — PDF pp.4, 43). Advisors report 65-73% effectiveness across growth levers, topped by differentiation through holistic planning at 73% and retaining/growing AUM (doc p.45 — PDF p.46).",
+        "payoff": "A concrete ROI story for retention through the transfer event, with the effect amplified in the high-net-worth segment the institution most fears losing."
+      },
+      {
+        "claim": "Digital document generation shifts control back from attorneys to the institution, keeping it central to the plan.",
+        "evidence": "57% of general population — rising to 87% of mass affluent and 89% of high-net-worth clients — say digital estate planning tools would reduce their reliance on attorneys; the traditional attorney-referral handoff 'reduces advisor visibility, introduces delays, and creates friction,' while integrated tools give advisors control, visibility into client plans, and centrality; 69% cite capturing comprehensive client data as a benefit (doc pp.45-46 — PDF pp.46-47). Meanwhile 80% of advisor practices still rely on manual workflows (doc p.41 — PDF p.42).",
+        "payoff": "The institution captures the full estate picture (data + documents + relationship) instead of exporting it to a law firm."
+      },
+      {
+        "claim": "The playbook is codified: four strategic imperatives for institutions that want to win the transfer.",
+        "evidence": "Conclusion (doc p.48 — PDF p.49): (1) make wealth transfer a today conversation — estate-readiness assessments in every client review, proactive next-gen engagement; (2) integrate digital estate planning tools into advisory practices; (3) lead with guidance and education, not product recommendations; (4) develop family facilitation capabilities, because the barriers 'cannot be resolved by better portfolios.'",
+        "payoff": "A ready-made strategic agenda the buyer can adopt wholesale — and the report's framing: institutions that act now 'will define the next era of wealth management.'"
+      }
+    ],
+    "killerLines": [
+      "The Great Wealth Transfer is no longer a forecast. It is happening now. (p.02)",
+      "…the most anticipated and the least prepared-for financial event of our era (p.02)",
+      "Awareness has not translated into urgency. (p.02)",
+      "They want education and guidance, not product recommendations. (p.02)",
+      "Wealth is eroding before it transfers (chapter heading, p.21)",
+      "…the hardest problems are not technical, they are human (p.30)",
+      "Digital channels aren't displacing advisors — they are redefining where the relationship begins. (p.33)",
+      "Advisors who can sit with families through hard moments will build loyalty that compounds. (p.48)"
+    ],
+    "sequence": [
+      "Hook — scale + compressed timeline: $124T moving by 2048, average family timeline just 7 years, 1 in 5 transfers already in motion; advisors underestimate exposure (Act I, Ch.1)",
+      "The preparedness paradox — conversations without outcomes (50%), documents missing (<1 in 3 have a will) or unreliable (53% unfindable/outdated in an emergency), knowledge not transferring (60% fragmented, women 2-3x unaware) (Act I, Ch.2)",
+      "Stakes crystallized — only 28% of families expect a smooth transfer; 53% expect problems, delays, or conflict (Act I close)",
+      "The hidden barriers — emotional/relational discomfort (57%), process paralysis (42% don't know where to start), and present-day pressures eroding wealth before it moves (93%) (Act II, Ch.3)",
+      "The values shift — 70% prioritize today over legacy (only 16% prioritize preservation); reframe planning as present-day protection (Act II, Ch.4)",
+      "The advisory crossroads — 97% aware / 72% unconcerned / 44% prepared; obstacles are human and mirror the families'; risk vs opportunity ledger: 49% fear churn vs 61% see AUM growth via family engagement (Act III, Ch.5)",
+      "The new advisory model — clients start with AI/online (29%) not advisors (19%); they want education (only 4% offer it) and family-conversation facilitation (Act III, Ch.6)",
+      "Technology as the pathway — AI mainstream (97% of consumers, 68% of advisors), 71% use digital planning tools, 96% of users report tangible value; advisors lag on hybrid/manual workflows (80%) (Act IV, Ch.7)",
+      "The business case for digital estate planning — trust, willingness to stay, and asset retention (~48% general, ~67% higher-wealth); reduces attorney dependence (57%→89% by wealth tier); shifts control and data back to the advisor (Act IV, Ch.8)",
+      "Close — four strategic imperatives: make it a today conversation, integrate digital tools, lead with education, build family facilitation (Conclusion, p.48)"
+    ]
+  },
+  "aggio": {
+    "args": [
+      {
+        "claim": "Loss is the single biggest life moment that employers under-serve — the care delivery gap is enormous.",
+        "evidence": "Slide 4: loss is '#1 most impactful and prevalent life moment with the largest care delivery gap'; average bereavement leave is 5 days, while slide 5 shows the full process takes 15 months on average.",
+        "payoff": "The buyer fills a glaring, provable gap — 5 days of leave vs 15 months of need — and gets ahead of a market wave (35% of companies have or will enhance their bereavement policy within a year)."
+      },
+      {
+        "claim": "Loss is prevalent and devastating, so the benefit will actually get used.",
+        "evidence": "Slide 5: 1 in 4 people experience a loss in any 12-month period; 94.5% of the bereaved suffer mental or physical health symptoms; $12,702 average extra cost falls on each bereaved family.",
+        "payoff": "Large addressable population inside any book of members/employees — high utilization and visible member gratitude, not a shelf benefit."
+      },
+      {
+        "claim": "Personal loss directly damages business performance and retention.",
+        "evidence": "Slide 6: 52% of employees said dealing with loss harmed their work performance; each grieving employee drags 9 others into productivity implications; 1 in 2 employees who feel unsupported during difficult moments consider leaving their job.",
+        "payoff": "Hard ROI story for the buyer's employer clients: reduced productivity loss and attrition risk, not just a feel-good perk."
+      },
+      {
+        "claim": "Empathy is proven, at scale, and financially safe to partner with.",
+        "evidence": "Slide 3: 5M lives covered by the employer offering, 95% net employer retention, 82 NPS, 4.8/5 average user rating after a Care Manager session, $160M in funding from tier-1 mission-driven VCs.",
+        "payoff": "De-risks the partnership decision — the buyer attaches to a category leader with sticky clients and delighted end users."
+      },
+      {
+        "claim": "Support is full-spectrum: emotional AND practical/administrative, delivered by real humans.",
+        "evidence": "Slides 8-9: parallel task walls — emotional (grief coping, therapy, family feuds, return to work, explaining loss to children) and practical (file probate petition, plan the funeral, close accounts, transfer the house deed, notify Social Security, claim veterans benefits). Slide 10: dedicated in-house Care Managers from social work/behavioral health backgrounds, plus behind-the-scenes Care Advisors at task level.",
+        "payoff": "One benefit covers the entire burden of loss — clearly differentiated from an EAP or a documents-only tool; the human layer is the emotional close."
+      },
+      {
+        "claim": "Care is personalized to each person's story, not one-size-fits-all.",
+        "evidence": "Slide 11: 'Bereavement is different for everyone' — tailored by Culture (religious/ethnic traditions), Region (state-by-state legal/bureaucratic detail), Income (funeral financing to estate tax), Relationship (every kind of loss and scenario).",
+        "payoff": "Works credibly across a diverse workforce or member base — pre-empts the 'our population is too varied' objection."
+      },
+      {
+        "claim": "Empathy covers all types of loss, not just death of a loved one.",
+        "evidence": "Slide 2: losing a loved one, anticipatory loss, pet loss (badged NOW AVAILABLE), pregnancy loss (badged COMING SOON) — with an active product roadmap visibly expanding coverage.",
+        "payoff": "More trigger moments per member per year → higher utilization and a benefit that keeps growing in value after signing."
+      },
+      {
+        "claim": "It is a life-cycle benefit — engaging every member BEFORE a death, not only the bereaved few.",
+        "evidence": "Slides 13-15: Empathy LifeVault ('The New Standard in Legacy Planning') attacks the fact that 67% of Americans have no estate plan; product spans Legacy Planning → Anticipatory Loss → Loss Support, with legacy planning tools, secure storage, educational video library, and sharing options (UI shows Last Will, Revocable Living Trust, Healthcare Directive, Power of Attorney, Funeral Directive, asset distribution to beneficiaries).",
+        "payoff": "Transforms a rarely-triggered bereavement benefit into an always-on planning benefit relevant to 100% of the population — the strategic pivot of the whole deck."
+      },
+      {
+        "claim": "Community adds peer support at scale (newly released).",
+        "evidence": "Slide 12: Empathy Community — moderated peer grief feed ('Finding comfort, together'), Community Manager and Empathy Team posts, member stories.",
+        "payoff": "Ongoing engagement surface between crises; shows continuous product investment."
+      },
+      {
+        "claim": "Outcomes are measured and quantifiable.",
+        "evidence": "Slide 16: 25% reduction in lost productivity due to bereavement; 75% reported time back ('Empathy takes tedious tasks off the family's plate'); 92% of Empathy families report feeling better; 189 hours saved per employee on average.",
+        "payoff": "The buyer can defend the spend with numbers — productivity math plus a headline hours-saved stat per employee."
+      },
+      {
+        "claim": "This is a strategic workforce initiative, not a niche perk.",
+        "evidence": "Slide 17 ('A WEALTH OF BUSINESS OPPORTUNITIES'): five pillars — transform bereavement support beyond leave, create a compassionate culture, increase loyalty & advocacy, enhance well-being holistically (emotional/financial/physical/social), boost productivity.",
+        "payoff": "Elevates the conversation to C-suite framing — brand, culture, and retention wins for the partner, on top of member value. Note: the deck shows NO pricing or packaging anywhere; it closes on strategy + 'Request a demo,' leaving commercials for the live conversation."
+      }
+    ],
+    "killerLines": [
+      "Redefining support for life's hardest moments",
+      "Loss is the most impactful and prevalent life moment with the largest care delivery gap",
+      "Showing up for employees through all types of loss",
+      "Empathy connects compassionate tech with a human touch to help individuals manage life's toughest moments, including loss",
+      "Bereavement is different for everyone — the experience of loss is framed by each employee's own story",
+      "For each employee dealing with loss, 9 others also face performance and productivity implications",
+      "1 in 2 of employees who feel unsupported during difficult moments consider leaving their job",
+      "Empathy LifeVault™: The New Standard in Legacy Planning",
+      "67% of Americans have no estate plan in place",
+      "A life cycle benefit that supports all stages of loss",
+      "Empathy takes tedious tasks off the family's plate & saves them dozens of hours every month",
+      "189 hours saved per employee, on average",
+      "Go beyond bereavement leave by addressing the challenges employees face",
+      "Empathy as a strategic workforce initiative",
+      "The next step in bereavement support",
+      "A new approach in compassionate care — helping organizations address the impact of 'loss'"
+    ],
+    "sequence": [
+      "Slide 1 — Emotional cover: 'Redefining support for life's hardest moments', partner framing ('Partnering with leading organizations to bring more clarity, care, and connection to life's most complex transitions'), Request-a-demo CTA, product-UI vignettes (probate chat, grief audio guide, 'Review your Legacy Plan')",
+      "Slide 2 — Breadth of coverage: 'Showing up for employees through all types of loss' — losing a loved one, anticipatory loss, pet loss (NOW AVAILABLE), pregnancy loss (COMING SOON)",
+      "Slide 3 — Credibility wall: 5M lives covered, 4.8/5 Care Manager session rating, 95% net employer retention, 82 NPS, $160M tier-1 funding — 'A New Approach in Compassionate Care'",
+      "Slide 4 — Problem (market): bereavement leave status quo — loss is the #1 life moment with the largest care delivery gap; 5 days average leave; 35% of companies enhancing policy within a year",
+      "Slide 5 — Problem (human): 1 in 4 lose someone per year, 94.5% suffer mental/physical symptoms, 15 months to complete the process, $12,702 extra cost per bereaved family",
+      "Slide 6 — Problem (business): 52% say loss harmed work performance, 9x ripple effect on colleagues, 1 in 2 unsupported employees consider leaving",
+      "Slide 7 — Solution positioning: 'compassionate tech with a human touch' + app screens (feelings check-in, needs picker, video call with Care Manager, chat, identity-theft guides, close-accounts flow)",
+      "Slide 8 — Emotional support breadth: grief coping, therapy sessions, family feuds, return to work, memorial planning, explaining loss to children, support groups…",
+      "Slide 9 — Practical support breadth: probate petition, funeral planning, close accounts, locate the will, transfer house dee [TRUNCATED IN SOURCE — the provided JSON was cut off mid-string at this point; remaining aggio.sequence entries were not received]"
+    ]
+  }
+}
