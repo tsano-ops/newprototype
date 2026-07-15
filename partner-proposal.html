@@ -2632,6 +2632,7 @@ var BG_EXTRA = {
 "A caption for this moment.": "Надпис за този момент."
 };
 Object.assign(BG, BG_EXTRA);
+Object.assign(BG, {"When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.": "Когато човек си отиде неподготвен, семейството наследява хаос — и този хаос се разлива навън.", "<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.": "<b>Моментът.</b> Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул. Двама от трима възрастни нямат план.", "<b>→ For the family:</b> 420 hours and 13 months of administration, $12,616 out of pocket (Empathy, Cost of Dying)": "<b>→ За семейството:</b> 420 часа и 13 месеца администрация, 12 616 долара от джоба (Empathy, Cost of Dying)", "<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)": "<b>→ За работодателя:</b> 37% от служителите преживяват загуба всяка година, а само 22% усещат подкрепа (MetLife 2024); 79% обмислят напускане; 100 работни дни отражение (Grief Tax 2025)", "<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)": "<b>→ За институцията:</b> недокументираните активи никога не стигат до наследниците — а 90% от наследниците си тръгват (Empathy FI research)"});
 
 var LANG_STASH = new WeakMap();
 function applyLang() {
@@ -2861,12 +2862,12 @@ function deckSlides() {
         { type: 'photo', img: 'img/partners/people/mother-child-sky.jpg',
           kicker: 'The reality',
           h: 'Unprepared is the default.',
-          sub: 'When someone dies, their family inherits not just assets — but chaos. Passwords nobody knows. Policies nobody finds. Wishes nobody heard.',
+          sub: 'When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.',
           bullets: [
-              '<b>2 of 3 adults</b> have no will or estate plan',
-              '<b>37% of employees</b> are impacted by a loss each year — only 22% felt supported at work (MetLife, 2024)',
-              '<b>79%</b> considered quitting their job over loss-related challenges (Empathy, The Grief Tax 2025)',
-              '<b>420 hours over 13 months</b> — the administration of an average estate (Empathy, The Cost of Dying)'
+              '<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.',
+              '<b>→ For the family:</b> 420 hours and 13 months of administration, $12,616 out of pocket (Empathy, Cost of Dying)',
+              '<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)',
+              '<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)'
           ] },
 
         { type: 'data',
@@ -2973,7 +2974,7 @@ function buildDeck() {
                 (sl.type === 'cta' ? '<button class="btn-deck-cta" onclick="deckToOffer()">See your offer</button>' : '') +
                 '</div></div></div>';
         }
-        var bullets = sl.bullets ? '<ul class="slide-bullets">' + sl.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '';
+        var bullets = sl.bullets ? '<ul class="slide-bullets">' + sl.bullets.map(function (b) { return '<li>' + ((S.lang === 'bg' && BG[b]) ? BG[b] : b) + '</li>'; }).join('') + '</ul>' : '';
         var stat = sl.stat ? '<div class="slide-stat-callout"><div class="n">' + sl.stat.n + '</div><div class="d">' + esc(sl.stat.d) + '</div></div>' : '';
         if (sl.type === 'data') {
             var ds = sl.stats.map(function (st) {
