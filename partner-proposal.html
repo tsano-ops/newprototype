@@ -1792,37 +1792,51 @@ var CONTENT = {
 };
 
 /* Market statistics — every figure carries its institution and year. */
+/* Official institutions only — full sources in OFFICIAL_STATS.md */
 var MARKETS = {
-    bg: { name: 'Bulgaria', stats: [
-        { n: '100,736', d: 'deaths in Bulgaria in 2024 — about 276 families begin estate administration every day', s: 'НСИ (National Statistical Institute), 2024' },
-        { n: '15.6‰', d: 'crude mortality rate — the highest in the European Union', s: 'НСИ 2024 / Eurostat' },
-        { n: '1 in 4', d: 'Bulgarians is aged 65 or over — planning is today’s task, not tomorrow’s', s: 'НСИ / Eurostat, 2024' },
-        { n: '60.7%', d: 'of deaths come from circulatory disease — often sudden, rarely planned for', s: 'НСИ, 2024' }
-    ]},
-    eu: { name: 'European Union', stats: [
-        { n: '4.84M', d: 'deaths of EU residents in a single year — each one starting an estate process for a family', s: 'Eurostat, 2023' },
-        { n: '85%', d: 'of EU deaths occur at age 65+ — foreseeable, plannable transfers', s: 'Eurostat, 2023' },
-        { n: '450,000', d: 'cross-border successions in the EU every year, worth over €120 billion', s: 'European Commission (Reg. 650/2012 impact assessment)' },
-        { n: '420 hrs', d: 'of administration for a family settling affairs after a death', s: 'Empathy, The Cost of Dying' }
-    ]},
-    uk: { name: 'United Kingdom', stats: [
-        { n: '56%', d: 'of UK adults do not have a will', s: 'Canada Life / MaPS, 2024–25' },
-        { n: '£5.5T', d: 'expected to pass between UK generations by 2047', s: 'Kings Court Trust estimate' },
-        { n: '6,000+', d: 'unclaimed estates currently sit with the Crown because no heir could be found', s: 'UK Bona Vacantia register' },
-        { n: '420 hrs', d: 'of estate administration per family after a death', s: 'Empathy, The Cost of Dying' }
-    ]},
-    us: { name: 'United States', stats: [
-        { n: '24%', d: 'of US adults report having a will — a record low', s: 'Caring.com, 2025 (cited in Empathy, Grief Tax)' },
-        { n: '$84T', d: 'passing to heirs and charities by 2045 — the largest wealth transfer in history', s: 'Cerulli Associates' },
-        { n: '5.6 days', d: 'of bereavement leave offered on average — against a recommended minimum of 20', s: 'Empathy, The Cost of Dying 2024' },
-        { n: '$12,616', d: 'average family out-of-pocket spend on a loved one’s passing', s: 'Empathy, The Cost of Dying 2024' }
-    ]},
-    global: { name: 'Global', stats: [
-        { n: '2 of 3', d: 'adults have no will or estate plan in place', s: 'National surveys incl. Caring.com, Canada Life' },
-        { n: '79%', d: 'of bereaved employees considered quitting their job over loss-related challenges', s: 'Empathy, The Grief Tax 2025' },
-        { n: '$84T', d: 'moving between generations by 2045 in the US alone', s: 'Cerulli Associates' },
-        { n: '13 mo', d: 'and 420 hours of administration to settle the average estate', s: 'Empathy, The Cost of Dying' }
-    ]}
+    eu: {
+        name: 'European Union',
+        stats: [
+            { n: '450,000 successions / €120+ billion per year', d: 'International successions opened in the EU every year and their estimated combined value — the founding figure behind EU Succession Regulation 650/2012', s: 'European Commission, 2009' },
+            { n: '4.81 million deaths', d: 'Persons who died in the EU in 2024 — each death opening a succession and an estate settlement', s: 'Eurostat, 2024' },
+            { n: '22.0% aged 65+', d: 'Share of the EU population aged 65 and over on 1 January 2025, projected to reach 32.5% by 2100', s: 'Eurostat, 2025' },
+            { n: '€17.05 trillion in bank deposits', d: 'Deposits from households and businesses held in EU27 banks in 2024 — accounts heirs must identify and access after a death', s: 'European Banking Federation, 2025' }
+        ]
+    },
+    bg: {
+        name: 'Bulgaria',
+        stats: [
+            { n: '100 736', d: 'Умирания в България през 2024 г. — всяка смърт открива наследство, което близките трябва да издирят и уредят', s: 'НСИ, 2025' },
+            { n: '24.0%', d: 'Дял на населението на 65 и повече години към 31.12.2024 г. (1 544 245 души) — ядрото на аудиторията за планиране на наследство', s: 'НСИ, 2025' },
+            { n: '107.08 млрд лв.', d: 'Депозити на домакинствата в банките към 31.12.2025 г. — рекордно богатство, което при смърт остава „заключено“, ако наследниците не знаят за него', s: 'БНБ, 2026' },
+            { n: '≈50 000', d: 'Завещания, регистрирани в системата „Единство“ за близо 17 години — под 3% от смъртните случаи имат регистрирано завещание', s: 'Нотариална камара на РБ, 2025' }
+        ]
+    },
+    uk: {
+        name: 'United Kingdom',
+        stats: [
+            { n: '568,613', d: 'Deaths registered in England and Wales in 2024 — every one leaves an estate someone has to settle', s: 'Office for National Statistics, 2025' },
+            { n: '56%', d: 'Share of UK adults who do not have a will — including 53% of those aged 50-64', s: 'Money and Pensions Service, 2025' },
+            { n: '£8.5bn', d: 'Record inheritance tax receipts in 2025-26 — frozen thresholds and rising asset values pull ever more ordinary estates into IHT without planning', s: 'HM Revenue & Customs, 2026' },
+            { n: '5,442', d: 'Unclaimed estates on the official Bona Vacantia list — people who died with no will and no traceable heirs; after 30 years they pass to the Crown', s: 'Government Legal Department (Bona Vacantia), 2026' }
+        ]
+    },
+    us: {
+        name: 'United States',
+        stats: [
+            { n: '3,090,964', d: 'Deaths registered in the United States in 2023 — roughly 8,500 families every day begin dealing with what comes after a loss', s: 'CDC / National Center for Health Statistics, 2024' },
+            { n: '46%', d: 'Share of US adults who have a will — Gallup\'s polls since 1990 have never found more than 51%', s: 'Gallup, 2021' },
+            { n: '$350B/yr', d: 'Average annual flow of inheritances and substantial gifts between US generations — at least 26% of total household wealth', s: 'Federal Reserve Board, 2018' },
+            { n: '$22.2T', d: 'Record US life insurance coverage in force — insurers paid a record $100 billion to beneficiaries in 2021 alone', s: 'American Council of Life Insurers, 2024' }
+        ]
+    },
+    global: {
+        name: 'Global',
+        stats: [
+            { n: '68 million', d: 'Deaths worldwide in a single year — every one leaves a family that must locate documents, settle assets and close accounts, almost always without a plan', s: 'World Health Organization, 2024' },
+            { n: '1.6 billion', d: 'People aged 65+ by 2050 — double today\'s number; 1 in 6 people on Earth', s: 'United Nations DESA, 2023' }
+        ]
+    }
 };
 
 var AUD = {
