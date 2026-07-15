@@ -105,17 +105,6 @@ body.client-mode .doc { margin:0 auto; max-width:1080px; padding:20px 20px 80px;
 }
 .seg-opt.on { background:#FFFFFF; font-weight:600; box-shadow:0 4px 10px #00000014; }
 
-/* Language segmented */
-Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (el) {
-    el.addEventListener('click', function () {
-        Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (o) { o.classList.remove('on'); });
-        el.classList.add('on');
-        S.lang = el.getAttribute('data-v');
-        render();
-        applyLang();
-    });
-});
-
 /* Perk toggles */
 .perk-row {
     display:flex; align-items:center; gap:12px; padding:10px 4px; cursor:pointer; user-select:none;
@@ -451,6 +440,8 @@ input[type=range]::-webkit-slider-thumb {
 .btn-accept:hover { opacity:0.9; }
 .btn-accept:active { transform:scale(0.985); }
 .btn-accept:disabled { background:rgba(0,0,0,0.12); color:rgba(0,0,0,0.35); box-shadow:none; cursor:not-allowed; }
+.accept-reassure { margin-top:14px; text-align:center; font-size:13px; line-height:19px; color:rgba(0,0,0,0.5); }
+.sec.dark-pad .accept-reassure { color:rgba(255,255,255,0.55); }
 .accepted-box { text-align:center; padding:40px 20px; }
 .accepted-ic {
     width:80px; height:80px; border-radius:50%; margin:0 auto;
@@ -1181,17 +1172,17 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <section class="sec navy-card sec-pad" id="secWhy" data-sec="why">
         <div class="sec-kicker">Why this matters</div>
         <h2 class="sec-h2" id="whyH2">Loss is the moment people remember who stood beside them.</h2>
-        <p class="sec-lead" id="whyLead">Every year, loss quietly reaches a large share of the people you serve. Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.</p>
+        <p class="sec-lead" id="whyLead">How many of the people you serve will face a loss this year? More than one in three (MetLife, 2024). Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.</p>
         <div class="stats-src" style="margin-top:16px;">Every figure below is sourced from the institution named beside it.</div>
     </section>
 
     <!-- IMPACT BANDS: photo + one number, expand for more -->
     <section class="sec" data-sec="imp1">
-        <div class="impact">
+        <div class="impact flip">
             <div class="iph"><img src="img/partners/people/mother-child-sky.jpg" alt="" style="object-position:center 30%;"></div>
             <div class="ibody">
                 <div class="inum">2 of 3</div>
-                <div class="iline">adults have no will or estate plan. Unprepared is the default — in every market.</div>
+                <div class="iline">adults have no will or estate plan. Unprepared is the default — in every market, including yours.</div>
                 <div class="isrc">National surveys incl. Caring.com, Canada Life</div>
                 <div class="imore-t" onclick="this.closest('.impact').classList.toggle('open')">See your market <span class="acc-chev"></span></div>
                 <div class="imore"><div class="imore-in" id="impactMarket"></div></div>
@@ -1217,7 +1208,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     </section>
 
     <section class="sec" data-sec="imp3">
-        <div class="impact">
+        <div class="impact flip">
             <div class="iph"><img src="img/partners/people/elderly-hands.jpg" alt=""></div>
             <div class="ibody">
                 <div class="inum">420 <small>hrs</small></div>
@@ -1225,10 +1216,10 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                 <div class="isrc">Empathy, The Cost of Dying</div>
                 <div class="imore-t" onclick="this.closest('.impact').classList.toggle('open')">See what families carry <span class="acc-chev"></span></div>
                 <div class="imore"><div class="imore-in">
-                    <div class="mrow"><b>$12,616</b><span>average out-of-pocket family spend on a loved one’s passing (Cost of Dying 2024)</span></div>
+                    <div class="mrow"><b>≈ €11,600</b><span>average out-of-pocket family spend on a loved one’s passing — $12,616 (Cost of Dying 2024)</span></div>
                     <div class="mrow"><b>220+ calls</b><span>to institutions over the 13-month process (Cost of Dying 2022)</span></div>
                     <div class="mrow"><b>No registry</b><span>self-custody crypto, foreign accounts, digital assets and valuables appear in no public registry — undocumented, they are simply lost</span></div>
-                    <div class="mrow"><b>$5B+</b><span>returned to owners by US unclaimed-property programs in FY2023 alone — assets whose link to their owners broke (NAUPA)</span></div>
+                    <div class="mrow"><b>€4.6B+</b><span>returned to owners by US unclaimed-property programs in FY2023 alone ($5B+) — assets whose link to their owners broke (NAUPA)</span></div>
                 </div></div>
             </div>
         </div>
@@ -1248,7 +1239,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="sec-pad glass">
             <div class="sec-kicker">The platform</div>
             <h2 class="sec-h2">One secure place for everything that matters.</h2>
-            <p class="sec-lead">PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Before loss it brings order. After loss it brings a steady hand.</p>
+            <p class="sec-lead">If something happened tonight, what would each of your people actually leave behind? PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Before loss it brings order. After loss it brings a steady hand.</p>
             <div class="pillars">
                 <div class="pillar">
                     <div class="pillar-ic"><svg viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
@@ -1289,10 +1280,10 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="glass sec-pad">
             <div class="sec-kicker">Why PlanAfter</div>
             <h2 class="sec-h2">Elsewhere, this is four products. Here, it is one.</h2>
-            <p class="sec-lead">The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual. The category itself is proven: a $25B market growing to $45B by 2030 (Grand View Research), with $1B+ of venture capital in death-tech since 2020.</p>
+            <p class="sec-lead">The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual. The category itself is proven: a €23B market growing to €41B by 2030 (Grand View Research; $25–45B), with €0.9B+ of venture capital in death-tech since 2020 ($1B+).</p>
             <div class="pillars" style="grid-template-columns:repeat(4,1fr); margin-top:26px;">
-                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Life &amp; document vault</div><div class="pillar-d">What standalone vault apps charge $10–40/month for — included, with credentials and bulk export.</div></div>
-                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Estate documents</div><div class="pillar-d">Will, POA, guardianship, directives — guided templates with versioning, where US tools stop at $199–599 one-offs.</div></div>
+                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Life &amp; document vault</div><div class="pillar-d">What standalone vault apps charge €9–37/month for ($10–40) — included, with credentials and bulk export.</div></div>
+                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Estate documents</div><div class="pillar-d">Will, POA, guardianship, directives — guided templates with versioning, where US tools stop at €185–550 one-offs ($199–599).</div></div>
                 <div class="pillar"><div class="pillar-t" style="font-size:17px;">Post-loss care</div><div class="pillar-d">The structured after-loss support the category leader distributes only through US insurers — built in for every family.</div></div>
                 <div class="pillar"><div class="pillar-t" style="font-size:17px;">Memorial &amp; legacy</div><div class="pillar-d">Memorial pages, life stories, letters with future delivery — permanent, ad-free, part of the plan.</div></div>
             </div>
@@ -1385,8 +1376,9 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="sec-pad glass">
             <div class="sec-kicker">Your offer</div>
             <h2 class="sec-h2">Choose the plan for your <span id="prAud">clients</span>.</h2>
-            <p class="sec-lead">List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.</p>
+            <p class="sec-lead">What is one family that stays worth to you, per year? Hold that number while you read this one. List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.</p>
             <p class="sec-lead" id="audAngle" style="margin-top:8px; font-weight:600; opacity:0.85;"></p>
+            <p class="sec-lead" style="margin-top:8px;">You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research). You would be first in your market, and that is the only part no one can buy later.</p>
 
             <div class="plan-cards" id="planCards"></div>
 
@@ -1434,6 +1426,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="sec-pad glass">
             <div class="sec-kicker">Implementation</div>
             <h2 class="sec-h2">Live in four weeks.</h2>
+            <p class="sec-lead">How much of your team’s time will this take? One meeting and one e-mail — we carry the rest.</p>
             <div class="tl">
                 <div class="tl-step">
                     <div class="tl-dot">1</div><div class="tl-line"></div>
@@ -1633,6 +1626,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                         <div class="txt">I am authorized to accept this proposal on behalf of my organization, and I agree to be contacted about the partnership agreement.</div>
                     </div>
                     <button class="btn-accept" id="btnAccept" disabled>Accept proposal</button>
+                    <div class="accept-reassure">Nothing is charged today. The 90-day pilot comes first — and this pricing stays locked either way.</div>
                 </div>
             </div>
         </div>
@@ -1778,8 +1772,8 @@ var CONTENT = {
         indH2: 'Nine in ten heirs walk away. Yours don\u2019t have to.',
         args: [
             { t: 'The moment banks lose families', d: '90% of heirs who inherit substantial wealth ultimately switch financial institutions (Empathy, financial-institutions research). The relationship your bank spent decades building ends at the exact moment the money moves — unless the family already lives inside your ecosystem.' },
-            { t: 'And it is happening now, not someday', d: '$124 trillion changes hands by 2048 — but 60% of families expect their transfer within a decade, the average timeline is just 7 years, and 1 in 5 transfers is already in motion (Cerulli; Empathy Wealth Transfer research).' },
-            { t: 'Assets the registries cannot see', d: 'Property and cars sit in registries — foreign accounts, crypto, digital assets and private claims do not. Unclaimed digital assets are projected to reach $1 trillion by 2025, and 2.3–3.8 million bitcoins are already lost forever (McAfee; Chainalysis). Undocumented wealth never reaches the heirs — and never passes through your bank.' },
+            { t: 'And it is happening now, not someday', d: '€114 trillion changes hands by 2048 ($124T) — but 60% of families expect their transfer within a decade, the average timeline is just 7 years, and 1 in 5 transfers is already in motion (Cerulli; Empathy Wealth Transfer research).' },
+            { t: 'Assets the registries cannot see', d: 'Property and cars sit in registries — foreign accounts, crypto, digital assets and private claims do not. Unclaimed digital assets are projected to reach €0.9 trillion by 2025 ($1T), and 2.3–3.8 million bitcoins are already lost forever (McAfee; Chainalysis). Undocumented wealth never reaches the heirs — and never passes through your bank.' },
             { t: 'The whitespace is enormous', d: 'Only ~30% of EU citizens have planned their estate (Eurobarometer 2024); in Bulgaria, fewer than 3 in 100 deaths leave a registered will (Нотариална камара). Whoever offers planning first owns the category.' },
             { t: 'A reason for relationship managers to call', d: 'An annual planning review is a natural, welcome touchpoint — not a sales call. Adoption reporting tells your RMs exactly who is ready for that conversation.' }
         ]
@@ -1810,7 +1804,7 @@ var CONTENT = {
             { t: 'The #1 life moment with the largest care gap', d: 'Companies give 5 days of leave for a process that takes 15 months (Empathy). A bereaved employee\u2019s work is impacted for 100 business days on average; nearly 90% carry anxiety alongside the paperwork (Grief Tax 2025).' },
             { t: 'A benefit people actually feel', d: 'Wellness stipends blur together. Helping someone protect their family — and guiding them after a loss — is remembered for a lifetime, and told to colleagues.' },
             { t: 'Support managers, not just employees', d: 'When loss hits a team, managers improvise. PlanAfter gives the family structure and the company a clear, humane playbook.' },
-            { t: 'ROI you can put in a board deck', d: 'The category leader reports a 25% reduction in grief-related productivity loss and ~$190K saved per 100 engaged employees (Empathy, program metrics). Prevention — a finished plan — starts even earlier.' }
+            { t: 'ROI you can put in a board deck', d: 'The category leader reports a 25% reduction in grief-related productivity loss and ≈ €175K saved per 100 engaged employees ($190K — Empathy, program metrics). Prevention — a finished plan — starts even earlier.' }
         ]
     },
     wealth: {
@@ -1862,20 +1856,20 @@ var MARKETS = {
   ]},
   uk: { name: 'United Kingdom', stats: [
     { n: '56%', d: 'of UK adults do not have a will — including 53% of those aged 50–64', d_bg: 'от пълнолетните британци нямат завещание — включително 53% от хората между 50 и 64 години', s: 'Money & Pensions Service, 2025' },
-    { n: '£8.5bn', d: 'record inheritance-tax receipts — frozen thresholds pull ordinary estates into IHT without planning', d_bg: 'рекордни постъпления от наследствен данък — при замразени прагове и без планиране в обхвата му попадат съвсем обикновени наследства', s: 'HMRC, 2026' },
+    { n: '≈ €10bn', d: 'record inheritance-tax receipts (£8.5bn) — frozen thresholds pull ordinary estates into IHT without planning', d_bg: 'рекордни постъпления от наследствен данък (8,5 млрд паунда) — при замразени прагове и без планиране в обхвата му попадат съвсем обикновени наследства', s: 'HMRC, 2026' },
     { n: '27,400/mo', d: 'probate grants issued per month — record volumes of estates entering administration', d_bg: 'издадени акта за наследяване месечно — рекорден обем наследства в производство', s: 'HMCTS, 2025' },
     { n: '5,442', d: 'unclaimed estates sit with the Crown because no heir could be found', d_bg: 'непотърсени наследства се държат от Короната, защото не е открит нито един наследник', s: 'Bona Vacantia, 2026' }
   ]},
   us: { name: 'United States', stats: [
     { n: '24%', d: 'of American adults have a will in 2025 — down from 33% in 2022, a record low', d_bg: 'от пълнолетните американци имат завещание през 2025 г. — спад от 33% през 2022 г.; най-ниската стойност, измервана някога', s: 'Caring.com / YouGov, 2025' },
-    { n: '$350B/yr', d: 'flows between US generations as inheritances and gifts — at least 26% of household wealth', d_bg: 'преминават между поколенията в САЩ всяка година под формата на наследства и дарения — най-малко 26% от богатството на домакинствата', s: 'Federal Reserve' },
-    { n: '$22.2T', d: 'in life-insurance coverage in force — benefits that must find their way to the right people', d_bg: 'действащо животозастрахователно покритие — обезщетения, които трябва да намерят пътя до правилните хора', s: 'ACLI, 2024' },
-    { n: '$5B+', d: 'returned by unclaimed-property programs in FY2023 alone — assets that lost their owners', d_bg: 'върнати на собствениците им от програмите за непотърсено имущество само за една година — активи, изгубили връзката със своите хора', s: 'NAUPA' }
+    { n: '≈ €322B/yr', d: 'flows between US generations as inheritances and gifts ($350B) — at least 26% of household wealth', d_bg: 'преминават между поколенията в САЩ всяка година под формата на наследства и дарения (350 млрд долара) — най-малко 26% от богатството на домакинствата', s: 'Federal Reserve' },
+    { n: '≈ €20.4T', d: 'in life-insurance coverage in force ($22.2T) — benefits that must find their way to the right people', d_bg: 'действащо животозастрахователно покритие (22,2 трлн долара) — обезщетения, които трябва да намерят пътя до правилните хора', s: 'ACLI, 2024' },
+    { n: '€4.6B+', d: 'returned by unclaimed-property programs in FY2023 alone ($5B+) — assets that lost their owners', d_bg: 'върнати на собствениците им от програмите за непотърсено имущество само за една година (над 5 млрд долара) — активи, изгубили връзката със своите хора', s: 'NAUPA' }
   ]},
   global: { name: 'Global', name_bg: 'Глобално', stats: [
     { n: '68M', d: 'deaths worldwide in a single year — nearly all without a structured plan', d_bg: 'смъртни случая по света за една година — зад почти нито един от тях не стои подреден план', s: 'WHO, 2024' },
     { n: '1.6B', d: 'people aged 65+ by 2050 — double today; 1 in 6 on Earth enters planning age', d_bg: 'души на 65 и повече години към 2050 г. — двойно повече от днес; всеки шести човек на планетата ще е във възрастта, в която планирането е насъщно', s: 'UN DESA, 2023' },
-    { n: '$124T', d: 'changing hands by 2048 — the largest wealth transfer in history, largely unplanned', d_bg: 'ще сменят собственика си до 2048 г. — най-големият трансфер на богатство в историята, в огромната си част непланиран', s: 'Cerulli Associates' },
+    { n: '≈ €114T', d: 'changing hands by 2048 ($124T) — the largest wealth transfer in history, largely unplanned', d_bg: 'ще сменят собственика си до 2048 г. (124 трлн долара) — най-големият трансфер на богатство в историята, в огромната си част непланиран', s: 'Cerulli Associates' },
     { n: '90%', d: 'of heirs who inherit substantial wealth ultimately switch financial institutions', d_bg: 'от наследниците на значимо състояние в крайна сметка напускат финансовата институция на родителите си', s: 'Empathy FI research' }
   ]}
 };
@@ -2279,14 +2273,14 @@ var BG = {
 "Valid until":"Валидно до","Prepared by":"Изготвил","Watch the presentation — 2 minutes":"Вижте презентацията — 2 минути",
 "Why this matters":"Защо това има значение",
 "Loss is the moment people remember who stood beside them.":"Загубата е моментът, в който хората запомнят кой е бил до тях.",
-"Every year, loss quietly reaches a large share of the people you serve. Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.":"Всяка година загубата тихо застига голяма част от хората, на които служите. Повечето я посрещат неподготвени. Организациите, които помагат преди и след този момент, печелят лоялност, която никоя кампания не може да купи.",
+"How many of the people you serve will face a loss this year? More than one in three (MetLife, 2024). Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.":"Колко от хората, на които служите, ще преживеят загуба тази година? Повече от един на трима (MetLife, 2024). Повечето я посрещат неподготвени. Организациите, които помагат преди и след този момент, печелят лоялност, която никоя кампания не може да купи.",
 "adults have no will or estate plan in place":"от възрастните нямат нито завещание, нито подреден план за наследството си",
 "of employees are impacted by a loss each year — and only 22% of them felt supported at work":"от служителите преживяват загуба всяка година — а едва 22% от тях са усетили подкрепа на работното място",
 "of bereaved employees considered quitting their job over loss-related challenges":"от служителите в траур са обмисляли да напуснат работа под тежестта на загубата",
 "of administration, over 13 months, to settle the average estate":"часа администрация — средно 13 месеца — докато едно наследство бъде уредено докрай",
 "Your market":"Вашият пазар","The platform":"Платформата",
 "One secure place for everything that matters.":"Едно сигурно място за всичко, което има значение.",
-"PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Before loss it brings order. After loss it brings a steady hand.":"PlanAfter е операционната система на семейството: едно сигурно място, където човек подрежда какво притежава, какво желае и кои са важните му хора — и решава точно кой какво получава и кога. Преди загубата дава ред. След загубата — опора.",
+"If something happened tonight, what would each of your people actually leave behind? PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Before loss it brings order. After loss it brings a steady hand.":"Ако нещо се случи тази нощ, какво всъщност би оставил след себе си всеки от вашите хора? PlanAfter е операционната система на семейството: едно сигурно място, където човек подрежда какво притежава, какво желае и кои са важните му хора — и решава точно кой какво получава и кога. Преди загубата дава ред. След загубата — опора.",
 "A complete plan":"Цялостен план","A private vault":"Личен трезор","Family & trusted people":"Семейство и доверени лица",
 "Legacy letters":"Писма до близките","Post-loss support":"Подкрепа след загуба","AI assistant":"AI асистент",
 "Assets, liabilities, insurance, property, accounts — mapped in one structured place, with clear progress.":"Активи, задължения, застраховки, имоти, сметки — подредени на едно място, с ясно видим напредък.",
@@ -2303,7 +2297,11 @@ var BG = {
 "Activate":"Активиране","Build the plan":"Изграждане на плана","Share & protect":"Споделяне и защита",
 "Guided by the AI assistant, they map assets, documents, family and wishes — at their own pace, with clear progress.":"Водени от AI асистента, хората подреждат активи, документи, семейство и желания — със собствено темпо и видим напредък.",
 "They assign executors and beneficiaries with controlled access. When life changes, the plan is ready — and so are you.":"Определят изпълнители и наследници с контролиран достъп. Когато животът се промени, планът е готов — и вие също.",
-"Your offer":"Вашата оферта","List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.":"Каталожните цени са за акаунт на година. Обемната отстъпка и партньорските условия са вече приложени. Изберете план и задайте броя акаунти — общата сума се изчислява веднага.",
+"Your offer":"Вашата оферта","What is one family that stays worth to you, per year? Hold that number while you read this one. List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.":"Колко ви носи едно семейство, което остава — на година? Задръжте това число, докато четете следващото. Каталожните цени са за акаунт на година. Обемната отстъпка и партньорските условия са вече приложени. Изберете план и задайте броя акаунти — общата сума се изчислява веднага.",
+"You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research). You would be first in your market, and that is the only part no one can buy later.":"Няма да сте първите, заложили на тази категория — €23 млрд днес, €41 млрд до 2030 г. (Grand View Research). Ще сте първите на вашия пазар — а точно това никой не може да купи по-късно.",
+"How much of your team’s time will this take? One meeting and one e-mail — we carry the rest.":"Колко време на екипа ви ще отнеме това? Една среща и един имейл — останалото носим ние.",
+"Nothing is charged today. The 90-day pilot comes first — and this pricing stays locked either way.":"Днес не се дължи нищо. Първо идва 90-дневният пилот — а тези цени остават запазени при всички случаи.",
+"One day a family will live through their hardest week with order instead of chaos — because you said yes today.":"Един ден нечие семейство ще преживее най-тежката си седмица с ред вместо хаос — защото вие сте казали „да“ днес.",
 "Volume discount":"Обемна отстъпка","Plan":"План","List price per account":"Каталожна цена на акаунт",
 "Your price per account":"Вашата цена на акаунт","Total per year":"Общо за година",
 "The complete plan":"Пълният план","For complex estates and high privacy":"За по-сложни наследства и висока поверителност","One plan per household":"Един план за цялото домакинство",
@@ -2356,9 +2354,9 @@ var BG_EXTRA = {
 "The moment banks lose families": "Моментът, в който банките губят семействата",
 "90% of heirs who inherit substantial wealth ultimately switch financial institutions (Empathy, financial-institutions research). The relationship your bank spent decades building ends at the exact moment the money moves — unless the family already lives inside your ecosystem.": "90% от наследниците на значимо състояние в крайна сметка сменят финансовата институция (Empathy, изследване за финансови институции). Отношенията, които банката ви е градила десетилетия, приключват точно в момента, в който парите се преместват — освен ако семейството вече не живее във вашата екосистема.",
 "And it is happening now, not someday": "И това се случва сега, не някой ден",
-"$124 trillion changes hands by 2048 — but 60% of families expect their transfer within a decade, the average timeline is just 7 years, and 1 in 5 transfers is already in motion (Cerulli; Empathy Wealth Transfer research).": "124 трилиона долара сменят собственика си до 2048 г. — но 60% от семействата очакват своя трансфер до десетилетие, средният срок е едва 7 години, а всеки пети трансфер вече е в ход (Cerulli; Empathy, изследване за трансфера на богатство).",
+"€114 trillion changes hands by 2048 ($124T) — but 60% of families expect their transfer within a decade, the average timeline is just 7 years, and 1 in 5 transfers is already in motion (Cerulli; Empathy Wealth Transfer research).": "€114 трилиона сменят собственика си до 2048 г. (124 трлн долара) — но 60% от семействата очакват своя трансфер до десетилетие, средният срок е едва 7 години, а всеки пети трансфер вече е в ход (Cerulli; Empathy, изследване за трансфера на богатство).",
 "Assets the registries cannot see": "Активите, които регистрите не виждат",
-"Property and cars sit in registries — foreign accounts, crypto, digital assets, valuables and private claims do not. When a client dies undocumented, that wealth never reaches the heirs, and it never passes through your bank. A mapped estate stays whole — and stays with you.": "Имотите и колите стоят в регистри — чуждестранните сметки, криптоактивите, дигиталните активи, ценностите и частните вземания не. Когато клиент почине, без да ги е документирал, това богатство никога не стига до наследниците — и никога не минава през вашата банка. Описаното наследство остава цяло — и остава при вас.",
+"Property and cars sit in registries — foreign accounts, crypto, digital assets and private claims do not. Unclaimed digital assets are projected to reach €0.9 trillion by 2025 ($1T), and 2.3–3.8 million bitcoins are already lost forever (McAfee; Chainalysis). Undocumented wealth never reaches the heirs — and never passes through your bank.": "Имотите и колите стоят в регистри — чуждестранните сметки, криптоактивите, дигиталните активи и частните вземания не. Непотърсените дигитални активи се очаква да достигнат €0.9 трлн до 2025 г. (1 трлн долара), а 2,3–3,8 милиона биткойна вече са изгубени завинаги (McAfee; Chainalysis). Недокументираното богатство никога не стига до наследниците — и никога не минава през вашата банка.",
 "The whitespace is enormous": "Незаетото поле е огромно",
 "Only ~30% of EU citizens have planned their estate (Eurobarometer 2024); in Bulgaria, fewer than 3 in 100 deaths leave a registered will (Нотариална камара). Whoever offers planning first owns the category.": "Едва около 30% от гражданите на ЕС са подредили плана за наследството си (Eurobarometer 2024); в България при по-малко от 3 от 100 смъртни случая има регистрирано завещание (Нотариална камара). Който пръв предложи планиране, притежава категорията.",
 "A reason for relationship managers to call": "Повод личните банкери да се обадят",
@@ -2380,7 +2378,7 @@ var BG_EXTRA = {
 "Support managers, not just employees": "Подкрепа за мениджърите, не само за служителите",
 "When loss hits a team, managers improvise. PlanAfter gives the family structure and the company a clear, humane playbook.": "Когато загубата застигне екип, мениджърите импровизират. PlanAfter дава на семейството структура, а на компанията — ясен и човечен наръчник.",
 "ROI you can put in a board deck": "Възвръщаемост, която може да влезе в презентация пред борда",
-"The category leader reports a 25% reduction in grief-related productivity loss and ~$190K saved per 100 engaged employees (Empathy, program metrics). Prevention — a finished plan — starts even earlier.": "Лидерът в категорията отчита 25% по-малко загуби на продуктивност, свързани със скръбта, и около 190 хил. долара спестени на всеки 100 включени служители (Empathy, програмни метрики). Превенцията — завършеният план — започва още по-рано.",
+"The category leader reports a 25% reduction in grief-related productivity loss and ≈ €175K saved per 100 engaged employees ($190K — Empathy, program metrics). Prevention — a finished plan — starts even earlier.": "Лидерът в категорията отчита 25% по-малко загуби на продуктивност, свързани със скръбта, и около €175 хил. спестени на всеки 100 включени служители (190 хил. долара — Empathy, програмни метрики). Превенцията — завършеният план — започва още по-рано.",
 "90% of heirs fire their parents’ advisor": "90% от наследниците освобождават съветника на родителите си",
 "That is the industry’s own number (Empathy FI research). Heirs stay where they are known — and PlanAfter introduces them to you as trusted people years before the transfer.": "Това е числото на самия бранш (Empathy, изследване за финансови институции). Наследниците остават там, където ги познават — а PlanAfter ги представя на вас като доверени лица години преди трансфера.",
 "The window is shorter than your plans assume": "Прозорецът е по-кратък, отколкото плановете ви допускат",
@@ -2501,7 +2499,7 @@ var BG_EXTRA = {
 "— a step-by-step plan for the first days: documents, notifications, memorial, grief resources.": "— план стъпка по стъпка за първите дни: документи, уведомления, възпоменание, ресурси за скръбта.",
 "keeps executors and beneficiaries connected to what they received — included in this offer at no cost.": "запазва връзката на изпълнителите и наследниците с полученото — включено в тази оферта без допълнителна цена.",
 "Every figure below is sourced from the institution named beside it.": "Всяко число по-долу идва от институцията, посочена до него.",
-"adults have no will or estate plan. Unprepared is the default — in every market.": "от възрастните нямат завещание, нито план за наследството. Неподготвеността е нормата — на всеки пазар.",
+"adults have no will or estate plan. Unprepared is the default — in every market, including yours.": "от възрастните нямат завещание, нито план за наследството. Неподготвеността е нормата — на всеки пазар, включително на вашия.",
 "National surveys incl. Caring.com, Canada Life": "Национални проучвания, вкл. Caring.com, Canada Life",
 "See your market": "Вижте вашия пазар",
 "2 of 3": "2 от 3",
@@ -2514,12 +2512,12 @@ var BG_EXTRA = {
 "hrs": "часа",
 "of administration to settle an estate — and that covers only the assets the family managed to find. What no one wrote down, no registry will surface.": "администрация, докато едно наследство бъде уредено — и това покрива само активите, които семейството е успяло да открие. Каквото никой не е записал, никой регистър няма да извади наяве.",
 "See what families carry": "Вижте какво носят семействата",
-"average out-of-pocket family spend on a loved one’s passing (Cost of Dying 2024)": "среден личен разход на семейство около смъртта на близък (Cost of Dying 2024)",
+"average out-of-pocket family spend on a loved one’s passing — $12,616 (Cost of Dying 2024)": "среден личен разход на семейство около смъртта на близък — 12 616 долара (Cost of Dying 2024)",
 "220+ calls": "220+ обаждания",
 "to institutions over the 13-month process (Cost of Dying 2022)": "до институции в рамките на 13-месечния процес (Cost of Dying 2022)",
 "No registry": "Няма регистър",
 "self-custody crypto, foreign accounts, digital assets and valuables appear in no public registry — undocumented, they are simply lost": "криптоактиви на собствено съхранение, чуждестранни сметки, дигитални активи и ценности не фигурират в никой публичен регистър — недокументирани, те просто се губят",
-"returned to owners by US unclaimed-property programs in FY2023 alone — assets whose link to their owners broke (NAUPA)": "върнати на собствениците им от американските програми за непотърсено имущество само за една финансова година — активи, чиято връзка със собствениците се е прекъснала (NAUPA)",
+"returned to owners by US unclaimed-property programs in FY2023 alone ($5B+) — assets whose link to their owners broke (NAUPA)": "върнати на собствениците им от американските програми за непотърсено имущество само за една финансова година (над 5 млрд долара) — активи, чиято връзка със собствениците се е прекъснала (NAUPA)",
 "A modern family — four people, two generations, one plan.": "Едно съвременно семейство — четирима души, две поколения, един план.",
 "Grandparents — the first stories worth saving.": "Бабите и дядовците — първите истории, които си струва да бъдат съхранени.",
 "A single parent — one signature protects everything.": "Самотен родител — един подпис защитава всичко.",
@@ -2549,13 +2547,13 @@ var BG_EXTRA = {
 "Every account covers a whole circle of trusted people — executors and beneficiaries join with controlled access.": "Всеки акаунт покрива цял кръг от доверени хора — изпълнителите и наследниците се включват с контролиран достъп.",
 "Why PlanAfter": "Защо PlanAfter",
 "Elsewhere, this is four products. Here, it is one.": "Другаде това са четири продукта. Тук е един.",
-"The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual.": "Пазарът се дели на трезори за документи, инструменти за наследствени документи, услуги за грижа след загуба и възпоменателни страници. Вашите хора биха имали нужда от абонамент за всяко от тях — само на английски, под юрисдикцията на САЩ. PlanAfter покрива и четирите, с водене от край до край, роден за ЕС и многоезичен.",
+"The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual. The category itself is proven: a €23B market growing to €41B by 2030 (Grand View Research; $25–45B), with €0.9B+ of venture capital in death-tech since 2020 ($1B+).": "Пазарът се дели на трезори за документи, инструменти за наследствени документи, услуги за грижа след загуба и възпоменателни страници. Вашите хора биха имали нужда от абонамент за всяко от тях — само на английски, под юрисдикцията на САЩ. PlanAfter покрива и четирите, с водене от край до край, роден за ЕС и многоезичен. Самата категория е доказана: пазар от €23 млрд, растящ към €41 млрд до 2030 г. (Grand View Research; 25–45 млрд долара), с над €0.9 млрд рисков капитал в death-tech от 2020 г. насам (над 1 млрд долара).",
 "Life & document vault": "Трезор за живота и документите",
 "Estate documents": "Наследствени документи",
 "Post-loss care": "Грижа след загуба",
 "Memorial & legacy": "Възпоменание и наследство",
-"What standalone vault apps charge $10–40/month for — included, with credentials and bulk export.": "Това, за което самостоятелните трезор-приложения таксуват 10–40 долара месечно — включено, с достъпи и групов експорт.",
-"Will, POA, guardianship, directives — guided templates with versioning, where US tools stop at $199–599 one-offs.": "Завещание, пълномощно, настойничество, разпореждания — водени шаблони с версии, там където американските инструменти спират при еднократни 199–599 долара.",
+"What standalone vault apps charge €9–37/month for ($10–40) — included, with credentials and bulk export.": "Това, за което самостоятелните трезор-приложения таксуват €9–37 месечно (10–40 долара) — включено, с достъпи и групов експорт.",
+"Will, POA, guardianship, directives — guided templates with versioning, where US tools stop at €185–550 one-offs ($199–599).": "Завещание, пълномощно, настойничество, разпореждания — водени шаблони с версии, там където американските инструменти спират при еднократни €185–550 (199–599 долара).",
 "The structured after-loss support the category leader distributes only through US insurers — built in for every family.": "Структурираната подкрепа след загуба, която лидерът в категорията разпространява само чрез американски застрахователи — вградена за всяко семейство.",
 "Memorial pages, life stories, letters with future delivery — permanent, ad-free, part of the plan.": "Възпоменателни страници, житейски истории, писма с бъдеща доставка — постоянни, без реклами, част от плана.",
 "Contract, data processing agreement, account pool provisioned, co-branded activation page prepared.": "Договор, споразумение за обработка на данни, осигурен пул от акаунти, подготвена ко-брандирана страница за активация.",
@@ -2669,7 +2667,7 @@ var BG_EXTRA = {
 Object.assign(BG, BG_EXTRA);
 Object.assign(BG, {"Read this proposal as an executive. Then read it once more as someone's child.": "Прочетете тази оферта като директор. После я прочетете още веднъж — като нечие дете.", "Loyalty no pricing can buy. Heirs you meet before your competitors do. A leadership position in a category with no incumbent.": "Лоялност, която никоя цена не може да купи. Наследници, които срещате преди конкурентите си. Лидерска позиция в категория без заето първо място."});
 Object.assign(BG, {"Why nobody plans": "Защо никой не планира", "Everyone knows. Almost nobody acts.": "Всички знаят. Почти никой не действа.", "People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. PlanAfter was designed against each one — guided, affordable, and complete in one place.": "Хората месеци наред планират сватби и почивки — и не отделят нито ден за единственото сигурно събитие. Бариерите са известни: емоционално избягване, отлагане, цената и сложността на класическото наследствено планиране, митът, че скромното имущество не се нуждае от план, и разпокъсаните еднофункционални инструменти. PlanAfter е създаден срещу всяка от тях — с водеща ръка, достъпно и на едно място."});
-Object.assign(BG, {"When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.": "Когато човек си отиде неподготвен, семейството наследява хаос — и този хаос се разлива навън.", "<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.": "<b>Моментът.</b> Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул. Двама от трима възрастни нямат план.", "<b>→ For the family:</b> 420 hours and 13 months of administration, $12,616 out of pocket (Empathy, Cost of Dying)": "<b>→ За семейството:</b> 420 часа и 13 месеца администрация, 12 616 долара от джоба (Empathy, Cost of Dying)", "<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)": "<b>→ За работодателя:</b> 37% от служителите преживяват загуба всяка година, а само 22% усещат подкрепа (MetLife 2024); 79% обмислят напускане; 100 работни дни отражение (Grief Tax 2025)", "<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)": "<b>→ За институцията:</b> недокументираните активи никога не стигат до наследниците — а 90% от наследниците си тръгват (Empathy FI research)"});
+Object.assign(BG, {"When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.": "Когато човек си отиде неподготвен, семейството наследява хаос — и този хаос се разлива навън.", "<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.": "<b>Моментът.</b> Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул. Двама от трима възрастни нямат план.", "<b>→ For the family:</b> 420 hours and 13 months of administration, ≈ €11,600 out of pocket ($12,616 — Empathy, Cost of Dying)": "<b>→ За семейството:</b> 420 часа и 13 месеца администрация, ≈ €11 600 от джоба (12 616 долара — Empathy, Cost of Dying)", "<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)": "<b>→ За работодателя:</b> 37% от служителите преживяват загуба всяка година, а само 22% усещат подкрепа (MetLife 2024); 79% обмислят напускане; 100 работни дни отражение (Grief Tax 2025)", "<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)": "<b>→ За институцията:</b> недокументираните активи никога не стигат до наследниците — а 90% от наследниците си тръгват (Empathy FI research)"});
 
 var LANG_STASH = new WeakMap();
 function applyLang() {
@@ -2962,7 +2960,7 @@ function deckSlides() {
           sub: 'When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.',
           bullets: [
               '<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.',
-              '<b>→ For the family:</b> 420 hours and 13 months of administration, $12,616 out of pocket (Empathy, Cost of Dying)',
+              '<b>→ For the family:</b> 420 hours and 13 months of administration, ≈ €11,600 out of pocket ($12,616 — Empathy, Cost of Dying)',
               '<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)',
               '<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)'
           ] },
@@ -3056,6 +3054,9 @@ function deckSlides() {
     ]);
 }
 
+/* Pride finale — the deck's last sentence ends on pride, not fear */
+var PRIDE_LINE = 'One day a family will live through their hardest week with order instead of chaos — because you said yes today.';
+
 var deckIdx = 0, deckBuilt = false;
 function buildDeck() {
     var slides = deckSlides();
@@ -3068,6 +3069,7 @@ function buildDeck() {
                 '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
                 '<div class="slide-h cover-h">' + esc(sl.h) + '</div>' +
                 '<div class="slide-sub" style="font-size:19px; line-height:30px;">' + esc(sl.sub) + '</div>' +
+                (sl.type === 'cta' ? '<div class="slide-sub" style="font-size:17px; line-height:27px; margin-top:16px; font-style:italic;">' + esc(PRIDE_LINE) + '</div>' : '') +
                 (sl.type === 'cta' ? '<button class="btn-deck-cta" onclick="deckToOffer()">See your offer</button>' : '') +
                 '</div></div></div>';
         }
@@ -3201,6 +3203,7 @@ function buildDeckPrint() {
                 '<div class="pk">' + esc(sl.kicker) + '</div>' +
                 '<div class="ph2" style="font-size:46px; line-height:54px;">' + esc(sl.h) + '</div>' +
                 '<div class="psub" style="font-size:17px; line-height:27px;">' + esc(sl.sub) + '</div>' +
+                (sl.type === 'cta' ? '<div class="psub" style="font-style:italic;">' + esc(PRIDE_LINE) + '</div>' : '') +
                 '</div>' + foot + '</div>';
         }
         var bullets = sl.bullets ? '<ul>' + sl.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '';
