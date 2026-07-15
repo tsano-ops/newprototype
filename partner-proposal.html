@@ -1824,49 +1824,36 @@ var CONTENT = {
 /* Market statistics — every figure carries its institution and year. */
 /* Official institutions only — full sources in OFFICIAL_STATS.md */
 var MARKETS = {
-    eu: {
-        name: 'European Union',
-        stats: [
-            { n: '450,000 successions / €120+ billion per year', d: 'International successions opened in the EU every year and their estimated combined value — the founding figure behind EU Succession Regulation 650/2012', s: 'European Commission, 2009' },
-            { n: '4.81 million deaths', d: 'Persons who died in the EU in 2024 — each death opening a succession and an estate settlement', s: 'Eurostat, 2024' },
-            { n: '22.0% aged 65+', d: 'Share of the EU population aged 65 and over on 1 January 2025, projected to reach 32.5% by 2100', s: 'Eurostat, 2025' },
-            { n: '€17.05 trillion in bank deposits', d: 'Deposits from households and businesses held in EU27 banks in 2024 — accounts heirs must identify and access after a death', s: 'European Banking Federation, 2025' }
-        ]
-    },
-    bg: {
-        name: 'Bulgaria',
-        stats: [
-            { n: '100 736', d: 'Умирания в България през 2024 г. — всяка смърт открива наследство, което близките трябва да издирят и уредят', s: 'НСИ, 2025' },
-            { n: '24.0%', d: 'Дял на населението на 65 и повече години към 31.12.2024 г. (1 544 245 души) — ядрото на аудиторията за планиране на наследство', s: 'НСИ, 2025' },
-            { n: '107.08 млрд лв.', d: 'Депозити на домакинствата в банките към 31.12.2025 г. — рекордно богатство, което при смърт остава „заключено“, ако наследниците не знаят за него', s: 'БНБ, 2026' },
-            { n: '≈50 000', d: 'Завещания, регистрирани в системата „Единство“ за близо 17 години — под 3% от смъртните случаи имат регистрирано завещание', s: 'Нотариална камара на РБ, 2025' }
-        ]
-    },
-    uk: {
-        name: 'United Kingdom',
-        stats: [
-            { n: '568,613', d: 'Deaths registered in England and Wales in 2024 — every one leaves an estate someone has to settle', s: 'Office for National Statistics, 2025' },
-            { n: '56%', d: 'Share of UK adults who do not have a will — including 53% of those aged 50-64', s: 'Money and Pensions Service, 2025' },
-            { n: '£8.5bn', d: 'Record inheritance tax receipts in 2025-26 — frozen thresholds and rising asset values pull ever more ordinary estates into IHT without planning', s: 'HM Revenue & Customs, 2026' },
-            { n: '5,442', d: 'Unclaimed estates on the official Bona Vacantia list — people who died with no will and no traceable heirs; after 30 years they pass to the Crown', s: 'Government Legal Department (Bona Vacantia), 2026' }
-        ]
-    },
-    us: {
-        name: 'United States',
-        stats: [
-            { n: '3,090,964', d: 'Deaths registered in the United States in 2023 — roughly 8,500 families every day begin dealing with what comes after a loss', s: 'CDC / National Center for Health Statistics, 2024' },
-            { n: '46%', d: 'Share of US adults who have a will — Gallup\'s polls since 1990 have never found more than 51%', s: 'Gallup, 2021' },
-            { n: '$350B/yr', d: 'Average annual flow of inheritances and substantial gifts between US generations — at least 26% of total household wealth', s: 'Federal Reserve Board, 2018' },
-            { n: '$22.2T', d: 'Record US life insurance coverage in force — insurers paid a record $100 billion to beneficiaries in 2021 alone', s: 'American Council of Life Insurers, 2024' }
-        ]
-    },
-    global: {
-        name: 'Global',
-        stats: [
-            { n: '68 million', d: 'Deaths worldwide in a single year — every one leaves a family that must locate documents, settle assets and close accounts, almost always without a plan', s: 'World Health Organization, 2024' },
-            { n: '1.6 billion', d: 'People aged 65+ by 2050 — double today\'s number; 1 in 6 people on Earth', s: 'United Nations DESA, 2023' }
-        ]
-    }
+  eu: { name: 'European Union', stats: [
+    { n: '450,000 / €120B+', d: 'cross-border successions opened in the EU every year — inheritance is already a pan-European, multi-jurisdiction problem', d_bg: 'трансгранични наследства се откриват в ЕС всяка година — наследяването вече е общоевропейски, многоюрисдикционен проблем', s: 'European Commission, Reg. 650/2012' },
+    { n: '4.81M', d: 'deaths of EU residents in a single year — each one opens an estate a family must settle', d_bg: 'смъртни случая на жители на ЕС за една година — всеки отваря наследство, което семейството трябва да уреди', s: 'Eurostat, 2023' },
+    { n: '22.0%', d: 'of the EU population is aged 65+ — the planning-age core is the fastest-growing segment', d_bg: 'от населението на ЕС е на 65+ години — ядрото на планиращата възраст е най-бързо растящият сегмент', s: 'Eurostat, 2024' },
+    { n: '€17.05T', d: 'in household bank deposits across the EU — wealth that locks at death if heirs do not know it exists', d_bg: 'депозити на домакинствата в банките в ЕС — богатство, което се заключва при смърт, ако наследниците не знаят за него', s: 'ECB, 2025' }
+  ]},
+  bg: { name: 'Bulgaria', name_bg: 'България', stats: [
+    { n: '100,736', d: 'deaths in Bulgaria in 2024 — every one opens an estate the family must locate and settle', d_bg: 'умирания в България през 2024 г. — всяка смърт открива наследство, което близките трябва да издирят и уредят', s: 'НСИ, 2025' },
+    { n: '24.0%', d: 'of Bulgarians are aged 65+ (1,544,245 people) — the core estate-planning audience', d_bg: 'от българите са на 65+ години (1 544 245 души) — ядрото на аудиторията за наследствено планиране', s: 'НСИ, 2025' },
+    { n: '107.08 млрд лв', d: 'in household bank deposits — record wealth that locks at death if heirs do not know about it', d_bg: 'депозити на домакинствата в банките — рекордно богатство, което при смърт остава заключено, ако наследниците не знаят за него', s: 'БНБ, 2026' },
+    { n: '≈50,000', d: 'wills registered in the „Единство“ system in ~17 years — fewer than 3% of deaths leave a registered will', d_bg: 'завещания, регистрирани в системата „Единство“ за ~17 години — под 3% от смъртните случаи имат регистрирано завещание', s: 'Нотариална камара, 2025' }
+  ]},
+  uk: { name: 'United Kingdom', stats: [
+    { n: '56%', d: 'of UK adults do not have a will — including 53% of those aged 50–64', d_bg: 'от възрастните във Великобритания нямат завещание — вкл. 53% от хората на 50–64 г.', s: 'Money & Pensions Service, 2025' },
+    { n: '£8.5bn', d: 'record inheritance-tax receipts — frozen thresholds pull ordinary estates into IHT without planning', d_bg: 'рекорден приход от наследствен данък — замразените прагове вкарват обикновени наследства в данъка без планиране', s: 'HMRC, 2026' },
+    { n: '27,400/mo', d: 'probate grants issued per month — record volumes of estates entering administration', d_bg: 'акта за наследяване месечно — рекорден обем наследства влизат в администрация', s: 'HMCTS, 2025' },
+    { n: '5,442', d: 'unclaimed estates sit with the Crown because no heir could be found', d_bg: 'непотърсени наследства са при Короната, защото не е открит наследник', s: 'Bona Vacantia, 2026' }
+  ]},
+  us: { name: 'United States', stats: [
+    { n: '24%', d: 'of American adults have a will in 2025 — down from 33% in 2022, a record low', d_bg: 'от възрастните американци имат завещание през 2025 г. — спад от 33% през 2022 г., рекордно ниско', s: 'Caring.com / YouGov, 2025' },
+    { n: '$350B/yr', d: 'flows between US generations as inheritances and gifts — at least 26% of household wealth', d_bg: 'се прехвърлят между поколенията в САЩ като наследства и дарения — поне 26% от богатството на домакинствата', s: 'Federal Reserve' },
+    { n: '$22.2T', d: 'in life-insurance coverage in force — benefits that must find their way to the right people', d_bg: 'застрахователно покритие „Живот“ в сила — обезщетения, които трябва да стигнат до правилните хора', s: 'ACLI, 2024' },
+    { n: '$5B+', d: 'returned by unclaimed-property programs in FY2023 alone — assets that lost their owners', d_bg: 'върнати от програмите за непотърсена собственост само за FY2023 — активи, изгубили връзка със собствениците си', s: 'NAUPA' }
+  ]},
+  global: { name: 'Global', name_bg: 'Глобално', stats: [
+    { n: '68M', d: 'deaths worldwide in a single year — nearly all without a structured plan', d_bg: 'смъртни случая по света за една година — почти всички без структуриран план', s: 'WHO, 2024' },
+    { n: '1.6B', d: 'people aged 65+ by 2050 — double today; 1 in 6 on Earth enters planning age', d_bg: 'души на 65+ до 2050 г. — двойно повече от днес; 1 от 6 на Земята влиза в планираща възраст', s: 'UN DESA, 2023' },
+    { n: '$124T', d: 'changing hands by 2048 — the largest wealth transfer in history, largely unplanned', d_bg: 'сменят притежателя си до 2048 г. — най-големият трансфер на богатство в историята, до голяма степен непланиран', s: 'Cerulli Associates' },
+    { n: '90%', d: 'of heirs who inherit substantial wealth ultimately switch financial institutions', d_bg: 'от наследниците на значимо богатство в крайна сметка сменят финансовата институция', s: 'Empathy FI research' }
+  ]}
 };
 
 var AUD = {
@@ -1942,6 +1929,9 @@ function render() {
         argsHtml += '<div class="arg"><div class="arg-n">' + (i + 1) + '</div><div><div class="arg-t">' + esc(c.args[i].t) + '</div><div class="arg-d">' + esc(c.args[i].d) + '</div></div></div>';
     }
     document.getElementById('indArgs').innerHTML = argsHtml;
+    if (!document.body.classList.contains('client-mode')) {
+        Array.prototype.forEach.call(document.querySelectorAll('#indArgs .arg-t, #indArgs .arg-d'), function (el) { el.setAttribute('contenteditable', 'true'); });
+    }
 
     /* Journey */
     document.getElementById('jH2').textContent = 'How your ' + a.j + ' will use it';
@@ -2036,14 +2026,15 @@ function render() {
     /* Market data row */
     var mk = MARKETS[S.market] || MARKETS.global;
     var mkName = document.getElementById('marketName');
-    if (mkName) mkName.textContent = mk.name;
+    if (mkName) mkName.textContent = (S.lang === 'bg' && mk.name_bg) ? mk.name_bg : mk.name;
     var impMk = document.getElementById('impactMarket');
+    var mtxt = function (st) { return (S.lang === 'bg' && st.d_bg) ? st.d_bg : st.d; };
     if (impMk) impMk.innerHTML = mk.stats.map(function (st) {
-        return '<div class="mrow"><b>' + esc(st.n) + '</b><span>' + esc(st.d) + ' (' + esc(st.s) + ')</span></div>';
+        return '<div class="mrow"><b>' + esc(st.n) + '</b><span>' + esc(mtxt(st)) + ' (' + esc(st.s) + ')</span></div>';
     }).join('');
     var mkGrid = document.getElementById('marketGrid');
     if (mkGrid) mkGrid.innerHTML = mk.stats.map(function (st) {
-        return '<div class="market-stat"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(st.d) + '</div><div class="s">' + esc(st.s) + '</div></div>';
+        return '<div class="market-stat"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(mtxt(st)) + '</div><div class="s">' + esc(st.s) + '</div></div>';
     }).join('');
 
     /* Footer */
@@ -2655,7 +2646,8 @@ function buildDeck() {
         var stat = sl.stat ? '<div class="slide-stat-callout"><div class="n">' + sl.stat.n + '</div><div class="d">' + esc(sl.stat.d) + '</div></div>' : '';
         if (sl.type === 'data') {
             var ds = sl.stats.map(function (st) {
-                return '<div class="data-stat"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(st.d) + '</div><div class="s">' + esc(st.s) + '</div></div>';
+                var dd = (S.lang === 'bg' && st.d_bg) ? st.d_bg : st.d;
+                return '<div class="data-stat"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(dd) + '</div><div class="s">' + esc(st.s) + '</div></div>';
             }).join('');
             return '<div class="slide" data-i="' + i + '"><div class="slide-inner">' +
                 '<div class="slide-copy" style="flex-basis:46%; max-width:640px;">' +
