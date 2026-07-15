@@ -1044,6 +1044,14 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         </div>
 
         <div class="f-group">
+            <div class="f-label">Price display</div>
+            <div class="perk-row on" id="monthlyToggle">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Show monthly equivalent</div><div class="perk-note">Annual price stays primary; “≈ €/month · excl. VAT” beneath, smaller</div></div>
+            </div>
+        </div>
+
+        <div class="f-group">
             <div class="f-label">Presentation feel</div>
             <div class="perk-row on" id="motionToggle">
                 <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -1358,6 +1366,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                 <div class="tot-row green" id="rowPromo"><span class="lbl" id="tPromoLbl">Partner offer −5%</span><span class="val" id="tPromo">−€10</span></div>
                 <div class="tot-row"><span class="lbl">Your price per account</span><span class="val" id="tSeat">€140</span></div>
                 <div class="tot-row grand"><span class="lbl">Total per year</span><span class="val" id="tTotal">€70,000</span></div>
+                <div style="text-align:right; font-size:11px; opacity:0.45; margin-top:4px;">All prices annual, excl. VAT<span id="tMonthly"></span></div>
                 <div class="tot-save" id="tSave">You save €30,000 per year against list price</div>
             </div>
 
@@ -1623,7 +1632,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <div id="deckSlides"></div>
     <div class="deck-top">
         <div class="hero-logo-pill" style="background:rgba(255,255,255,0.5); border-color:#fff;">
-            <svg width="110" height="15" viewBox="0 0 155 20" fill="#000" xmlns="http://www.w3.org/2000/svg"><use href="#pa-logo-path"/></svg>
+            <img src="img/planafter-logo.svg" alt="PlanAfter" style="height:16px; display:block;">
         </div>
         <button class="deck-close" onclick="closeDeck()" aria-label="Close">✕</button>
     </div>
@@ -1834,6 +1843,7 @@ var S = {
     lang: 'en',
     secStyles: { why: 'charcoal', gallery: '', journey: 'lavender', whyus: 'sage', devices: 'cloud', faq: 'cloud', impl: 'blush', security: 'sage-deep' },
     extraSections: [],
+    showMonthly: true,
     benefits: ['Quarterly business review with adoption insights', 'Launch webinar for your people, hosted by us'],
     motion: true,
     valid: '2026-08-31',
@@ -1903,6 +1913,7 @@ function render() {
             '<div class="plan-strip" style="background:' + p.color + 'D9;">' + p.name + '</div>' +
             '<div class="plan-tag">' + p.tag + (p.note ? ' · ' + p.note : '') + '</div>' +
             '<div class="plan-price-row"><span class="plan-list">' + fmt(p.price) + '</span><span class="plan-price">' + fmt(ps) + '</span><span class="plan-per">/ account / yr</span></div>' +
+            (S.showMonthly ? '<div style="font-size:12px; line-height:16px; opacity:0.5; margin-top:4px;">≈ €' + (ps / 12).toFixed(2) + ' / month · annual billing · excl. VAT</div>' : '') +
             '<ul class="plan-feats" style="--plan-dot:' + p.color + ';">' + feats + '</ul></div>';
     });
     document.getElementById('planCards').innerHTML = cardsHtml;
@@ -1940,6 +1951,8 @@ function render() {
     document.getElementById('tSeat').textContent = fmt(perSeat);
     document.getElementById('tTotal').textContent = fmt(total);
     document.getElementById('tSave').textContent = 'You save ' + fmt(savings) + ' per year against list price';
+    var tM = document.getElementById('tMonthly');
+    if (tM) tM.textContent = S.showMonthly ? ' · ≈ ' + fmt(total / 12) + ' / month' : '';
 
     /* Perks */
     var perksHtml = '';
@@ -2078,6 +2091,11 @@ function applyMotion() {
     var t = document.getElementById('motionToggle');
     if (t) t.classList.toggle('on', !!S.motion);
 }
+document.getElementById('monthlyToggle').addEventListener('click', function () {
+    S.showMonthly = !S.showMonthly;
+    this.classList.toggle('on', S.showMonthly);
+    render();
+});
 document.getElementById('motionToggle').addEventListener('click', function () {
     S.motion = !S.motion;
     applyMotion();
