@@ -900,50 +900,32 @@ What would you like to know?</p>
                 }
 
                 /* ============================================================
-                   CATEGORIES — constellation of category orbs (spec view 3).
-                   Node size = volume of entries. Grey glass; selected node
-                   solidifies (glass-circle-solidifies-on-hover logic applied
-                   to selection). Empty categories = dashed empty-slot orbs
-                   (orb language §2.5) that invite an entry.
+                   CATEGORIES — canonical category-page language (analytics
+                   pad + .aa-mini-tiles). No new components: the tile IS the
+                   platform mini-tile; selection uses the LOCKED multi-select
+                   language (white band + green #61C553 check); category
+                   colors are the ftl type colors the Timeline dots already
+                   carry. Empty categories read at the canonical 0.33.
                    ============================================================ */
-                .ls-cats-stage { position: relative; width: 540px; height: 470px; }
-                .ls-cat-node { position: absolute; transform: translate(-50%, -50%); cursor: pointer; }
-                .ls-cat-orb { position: relative; border-radius: 50%; margin: 0 auto;
-                    transition: box-shadow 0.2s ease-out; }
-                .ls-cat-node .lsu-orb { position: relative; left: auto; top: auto; display: block; margin: 0 auto; }
-                .ls-cat-label {
-                    margin-top: 8px; text-align: center;
-                    font: normal normal 400 12px/15px 'Inter', sans-serif;
-                    color: rgba(255,255,255,0.8); white-space: nowrap;
-                    transition: font-weight 0.2s ease-out;
+                .ls-cats-analytics { margin-bottom: 20px; }
+                .ls-cat-tile { cursor: pointer; }
+                /* long category names must not run under the corner arrow */
+                .ls-cat-tile .aa-mini-tile-label { padding-right: 34px; }
+                .ls-cat-tile .ls-cat-check { display: none; }
+                .ls-cat-tile.is-selected { background: #FFFFFF; }
+                .ls-cat-tile.is-selected .aa-mini-tile-arrow { display: none; }
+                .ls-cat-tile.is-selected .ls-cat-check {
+                    display: flex; align-items: center; justify-content: center;
                 }
-                .ls-cat-count {
-                    display: block; text-align: center;
-                    font: normal normal 400 10px/13px 'Inter', sans-serif;
-                    color: rgba(255,255,255,0.5);
-                }
-                .ls-cat-node.is-selected .lsu-orb {
-                    box-shadow:
-                        inset 0px 1px 1px rgba(255,255,255,0.6),
-                        0px 1px 3px rgba(2,11,102,0.25),
-                        0px 0px 16px rgba(255,255,255,0.95),
-                        0 0 0 1px #FFFFFF;
-                }
-                .ls-cat-node.is-selected .ls-cat-label { font-weight: 600; color: #FFFFFF; }
-                .ls-cat-node.is-empty .ls-cat-empty-orb {
-                    border-radius: 50%; border: 1px dashed rgba(255,255,255,0.6);
-                    margin: 0 auto; display: flex; align-items: center; justify-content: center;
-                    transition: border-color 0.2s ease-out, background 0.3s ease-out;
-                }
-                .ls-cat-node.is-empty .ls-cat-empty-orb svg { display: block; }
-                .ls-cat-node.is-empty:hover .ls-cat-empty-orb { border-color: #FFFFFF; background: rgba(255,255,255,0.08); }
-                .ls-cat-node.is-empty .ls-cat-label { color: rgba(255,255,255,0.5); }
+                .ls-cat-tile.is-empty .aa-mini-tile-icon,
+                .ls-cat-tile.is-empty .aa-mini-tile-trend,
+                .ls-cat-tile.is-empty .aa-mini-tile-label { opacity: 0.33; }
                 .ls-cats-hint {
-                    margin-top: 6px;
+                    margin-top: 10px;
                     font: normal normal 400 12px/18px 'Inter', sans-serif;
-                    color: rgba(255,255,255,0.6);
+                    color: rgba(0,0,0,0.5);
                 }
-                .ls-cats-hint a { color: rgba(255,255,255,0.8); cursor: pointer; text-decoration: underline; }
+                .ls-cats-hint a { color: #000; cursor: pointer; text-decoration: underline; }
 
                 /* ============================================================
                    ADD TO LIFE STORY — canonical popup pad (.unsaved-popup
@@ -1112,18 +1094,24 @@ What would you like to know?</p>
                     </div>
                 </div>
 
-                <!-- ══ VIEW 3: CATEGORIES — constellation, filters the rest ══ -->
+                <!-- ══ VIEW 3: CATEGORIES — canonical category-page language:
+                     analytics pad (glow bar + counts, ftl type colors — the
+                     same colors the Timeline card dots carry) + mini-tile
+                     grid that filters Timeline and The Path. Selection =
+                     locked multi-select language (white + green check). ══ -->
                 <div class="ls-pane" data-ls-pane="categories">
-                    <div class="ls-night-card">
-                        <div class="ls-night-scroll" style="height:auto;min-height:0;overflow:visible;">
-                            <div class="ls-night-inner" style="padding-bottom:30px;">
-                                <h2 class="ls-night-head">Categories</h2>
-                                <p class="ls-night-sub">Every category is a small constellation — the fuller it is, the brighter it grows. Select one or more to filter the Timeline and the Path. Empty ones are waiting for their first entry.</p>
-                                <div class="ls-cats-stage" id="lsCatsStage"></div>
-                                <div class="ls-cats-hint" id="lsCatsHint">No filter — showing the whole story. <a onclick="lsClearCats()" style="display:none;" id="lsCatsClear">Clear selection</a></div>
-                            </div>
+                    <div class="vault-header ls-cats-analytics">
+                        <div class="vault-headline">
+                            <span class="vault-headline-metric" id="lsCatMetric">0</span>
+                            <span class="vault-headline-trend" id="lsCatTrend"></span>
                         </div>
+                        <div class="vault-bar multi" id="lsCatBar"></div>
+                        <div class="vault-cats" id="lsCatRows"></div>
+                        <div class="vault-prompts" id="lsCatPrompts"></div>
                     </div>
+                    <h2 class="aa-pane-title">Browse by Category</h2>
+                    <div class="aa-mini-tiles" id="lsCatTiles"></div>
+                    <div class="ls-cats-hint" id="lsCatsHint">No filter — showing the whole story. <a onclick="lsClearCats()" style="display:none;" id="lsCatsClear">Clear selection</a></div>
                 </div>
             </main>
 
@@ -1344,7 +1332,14 @@ What would you like to know?</p>
             if (ev.type === 'custom' || ev.type === 'memory') return 'mem';
             return 'fact';
         }
-        var CAT_OF_TYPE = { birth: 'beginnings', marriage: 'relationships', death: 'losses',
+        /* Category buckets = the REAL data families of the timeline events,
+           colored by the locked ftl type→color canon (the same colors the
+           Timeline card dots carry). */
+        var CAT_OF_TYPE = { birth: 'beginnings',
+                            marriage: 'relationships', engagement: 'relationships',
+                            relationship: 'relationships', divorce: 'relationships',
+                            separation: 'relationships', pet: 'relationships',
+                            death: 'losses',
                             future: 'dreams', dream: 'dreams' };
         function catOf(ev) { return ev.cat || CAT_OF_TYPE[ev.type] || 'milestones'; }
         function matches(ev) {
@@ -1643,113 +1638,89 @@ What would you like to know?</p>
         };
 
         /* ================================================================
-           VIEW 3 — CATEGORIES (constellation; node size = volume;
-           empty categories = dashed empty-slot orbs inviting an entry)
+           VIEW 3 — CATEGORIES (canonical analytics pad + mini-tile grid;
+           tile click = filter, selection = white + green check)
            ================================================================ */
+        /* label = full name (analytics rows) · short = tile label (tile canon
+           carries short labels; long ones run under the corner arrow) */
         var CATS = [
-            { key: 'beginnings',    label: 'Beginnings',            x: 120, y:  90 },
-            { key: 'education',     label: 'Education',             x: 300, y:  60 },
-            { key: 'career',        label: 'Career',                x: 452, y: 110 },
-            { key: 'relationships', label: 'Family & Relationships',x: 200, y: 200 },
-            { key: 'travel',        label: 'Travel',                x: 420, y: 250 },
-            { key: 'health',        label: 'Health',                x:  90, y: 300 },
-            { key: 'milestones',    label: 'Milestones & Memories', x: 280, y: 330 },
-            { key: 'losses',        label: 'Losses',                x: 120, y: 415 },
-            { key: 'dreams',        label: 'Dreams & Aspirations',  x: 400, y: 400 }
+            { key: 'beginnings',    label: 'Beginnings',             short: 'Beginnings',    color: '#61C553' },
+            { key: 'relationships', label: 'Family & Relationships', short: 'Relationships', color: '#BC8D53' },
+            { key: 'milestones',    label: 'Milestones & Memories',  short: 'Milestones',    color: '#667EEA' },
+            { key: 'losses',        label: 'Losses',                 short: 'Losses',        color: '#FF2C55' },
+            { key: 'dreams',        label: 'Dreams & Aspirations',   short: 'Dreams',        color: '#9CA3AF' }
         ];
-        var CAT_LINKS = [['beginnings','education'],['education','career'],['career','travel'],
-                         ['beginnings','relationships'],['relationships','milestones'],
-                         ['relationships','health'],['milestones','dreams'],['milestones','losses'],
-                         ['travel','dreams']];
+        function hexGlow(hex) {
+            var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+            return 'rgba(' + r + ',' + g + ',' + b + ',0.5)';
+        }
 
         function buildCats() {
-            var stage = document.getElementById('lsCatsStage');
-            if (!stage) return;
-            stage.innerHTML = '';
-            var counts = {};
+            var counts = {}, total = 0;
             lsEvents().forEach(function (ev) {
                 var c = catOf(ev);
                 counts[c] = (counts[c] || 0) + 1;
+                total++;
             });
-            var pos = {};
-            CATS.forEach(function (c) { pos[c.key] = c; });
+            var filled = CATS.filter(function (c) { return counts[c.key]; });
 
-            /* constellation threads between related categories */
-            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('width', 540); svg.setAttribute('height', 470);
-            svg.setAttribute('viewBox', '0 0 540 470');
-            CAT_LINKS.forEach(function (lnk, i) {
-                var a = pos[lnk[0]], b = pos[lnk[1]];
-                var th = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                th.setAttribute('class', 'lsu-thread');
-                th.setAttribute('d', 'M ' + a.x + ' ' + a.y + ' L ' + b.x + ' ' + b.y);
-                th.setAttribute('pathLength', '100');
-                th.style.setProperty('--td', (-i * 1.4) + 's');
-                svg.appendChild(th);
-            });
-            stage.appendChild(svg);
+            /* headline */
+            document.getElementById('lsCatMetric').textContent = total;
+            document.getElementById('lsCatTrend').textContent =
+                (total === 1 ? 'entry' : 'entries') + ' \u00b7 ' + filled.length + ' of ' + CATS.length + ' categories';
 
-            /* ambient dust behind the constellation */
-            var field = document.createElement('div');
-            field.className = 'lsu-field';
-            for (var k = 0; k < 130; k++) {
-                var p = document.createElement('i');
-                var d = 2 + rnd(k + 43) * 2.5;
-                p.style.left = Math.round(rnd(k) * 540) + 'px';
-                p.style.top = Math.round(rnd(k + 500) * 470) + 'px';
-                p.style.width = d.toFixed(1) + 'px'; p.style.height = d.toFixed(1) + 'px';
-                p.style.setProperty('--dx', Math.round((rnd(k + 1500) - 0.5) * 40) + 'px');
-                p.style.setProperty('--dy', Math.round(-8 - rnd(k + 2000) * 22) + 'px');
-                p.style.setProperty('--t', (8 + rnd(k + 1000) * 8).toFixed(1) + 's');
-                p.style.setProperty('--tt', (2.4 + rnd(k + 600) * 3).toFixed(1) + 's');
-                p.style.setProperty('--ph', (-rnd(k + 700) * 12).toFixed(1) + 's');
-                p.style.setProperty('--ph2', (-rnd(k + 800) * 5).toFixed(1) + 's');
-                p.style.setProperty('--op', (0.3 + rnd(k + 900) * 0.35).toFixed(2));
-                field.appendChild(p);
-            }
-            stage.appendChild(field);
+            /* glow bar — one segment per filled category, ftl type colors */
+            var barEl = document.getElementById('lsCatBar');
+            barEl.innerHTML = filled.map(function (c) {
+                return '<div class="vault-bar-seg" style="flex:' + counts[c.key] + ';background:' + c.color + ';--seg-glow:' + hexGlow(c.color) + '"></div>';
+            }).join('');
 
-            CATS.forEach(function (c, ci) {
+            /* category rows — dot / name / count (same dots as the Timeline cards) */
+            var rowsEl = document.getElementById('lsCatRows');
+            rowsEl.setAttribute('data-rows', Math.ceil(CATS.length / 2));
+            rowsEl.innerHTML = CATS.map(function (c) {
+                return '<div class="vault-cat-row"><span class="vault-cat-dot" style="background:' + c.color + '"></span>' +
+                       '<span class="vault-cat-name">' + c.label + '</span>' +
+                       '<span class="vault-cat-count">' + (counts[c.key] || 0) + '</span></div>';
+            }).join('');
+
+            /* prompts — calm, factual */
+            var biggest = filled.slice().sort(function (a, b) { return counts[b.key] - counts[a.key]; })[0];
+            var prompts = ['Your Life Story holds <strong>' + total + ' entries</strong> across ' + filled.length + ' categories.'];
+            if (biggest) prompts.push('<strong>' + biggest.label + '</strong> carries most of the story (' + counts[biggest.key] + ' entries).');
+            prompts.push(counts.dreams
+                ? (counts.dreams === 1 ? 'One dream waits' : counts.dreams + ' dreams wait') + ' past today on the Path.'
+                : 'Add a <strong>dream</strong> \u2014 the story continues past today.');
+            var promptsEl = document.getElementById('lsCatPrompts');
+            promptsEl.classList.add('has-cats-above');
+            promptsEl.innerHTML = '<ul>' + prompts.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>';
+
+            /* mini-tiles — canonical .aa-mini-tile; click = filter toggle */
+            var tilesEl = document.getElementById('lsCatTiles');
+            tilesEl.innerHTML = '';
+            CATS.forEach(function (c) {
                 var n = counts[c.key] || 0;
-                var node = document.createElement('div');
-                node.className = 'ls-cat-node' + (n ? '' : ' is-empty') + (catFilter[c.key] ? ' is-selected' : '');
-                node.style.left = c.x + 'px'; node.style.top = c.y + 'px';
-                var dia = n ? 30 + Math.min(n, 8) * 6 : 30;
-                if (n) {
-                    var orb = document.createElement('div');
-                    orb.className = 'lsu-orb';
-                    orb.style.width = dia + 'px'; orb.style.height = dia + 'px';
-                    orb.style.setProperty('--gt', (2.8 + rnd(ci * 7) * 2).toFixed(1) + 's');
-                    orb.style.setProperty('--gd', (-rnd(ci * 13) * 4).toFixed(1) + 's');
-                    node.appendChild(orb);
-                } else {
-                    var empty = document.createElement('div');
-                    empty.className = 'ls-cat-empty-orb';
-                    empty.style.width = dia + 'px'; empty.style.height = dia + 'px';
-                    empty.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="1" stroke-linecap="round"><line x1="6" y1="1" x2="6" y2="11"/><line x1="1" y1="6" x2="11" y2="6"/></svg>';
-                    node.appendChild(empty);
-                }
-                var lbl = document.createElement('div');
-                lbl.className = 'ls-cat-label';
-                lbl.textContent = c.label;
-                var cnt = document.createElement('span');
-                cnt.className = 'ls-cat-count';
-                cnt.textContent = n ? (n + (n === 1 ? ' entry' : ' entries')) : 'No entries yet';
-                node.appendChild(lbl);
-                node.appendChild(cnt);
-                node.onclick = function () {
+                var tile = document.createElement('div');
+                tile.className = 'aa-mini-tile ls-cat-tile' + (n ? '' : ' is-empty') + (catFilter[c.key] ? ' is-selected' : '');
+                tile.innerHTML =
+                    '<div class="aa-mini-tile-icon"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4" fill="' + c.color + '"/></svg></div>' +
+                    '<span class="aa-mini-tile-trend">' + (n ? n + (n === 1 ? ' entry' : ' entries') : 'No entries yet') + '</span>' +
+                    '<span class="aa-mini-tile-label">' + (c.short || c.label) + '</span>' +
+                    '<span class="aa-mini-tile-arrow"><svg viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="9.25"/><line x1="6" y1="10" x2="13" y2="10"/><polyline points="11,7.5 13,10 11,12.5"/></svg></span>' +
+                    '<span class="aa-mini-tile-arrow ls-cat-check"><svg viewBox="0 0 20 20" fill="none" stroke="#61C553" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="9.25"/><polyline points="6,10.5 9,13.5 14,7"/></svg></span>';
+                tile.onclick = function () {
                     if (!n) { window.lsOpenAdd(c.key); return; }
                     catFilter[c.key] = !catFilter[c.key];
-                    node.classList.toggle('is-selected', !!catFilter[c.key]);
+                    tile.classList.toggle('is-selected', !!catFilter[c.key]);
                     applyFilters();
                 };
-                stage.appendChild(node);
+                tilesEl.appendChild(tile);
             });
             catsBuilt = true;
         }
         window.lsClearCats = function () {
             catFilter = {};
-            document.querySelectorAll('.ls-cat-node.is-selected').forEach(function (n) { n.classList.remove('is-selected'); });
+            document.querySelectorAll('.ls-cat-tile.is-selected').forEach(function (n) { n.classList.remove('is-selected'); });
             applyFilters();
         };
 
