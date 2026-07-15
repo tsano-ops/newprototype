@@ -870,6 +870,58 @@ What would you like to know?</p>
                     25%  { opacity: 0.85; }
                     100% { transform: translate(0, 0) scale(0.2); opacity: 0; }
                 }
+                /* Molecule bonds — glass tubes between the atoms (reference
+                   2026-07-15: ball-and-stick glass structure) */
+                .lsu-bond {
+                    position: absolute; left: 0; top: 0;
+                    transform-origin: 0 50%;
+                    border-radius: 5px; pointer-events: none;
+                    background: linear-gradient(180deg,
+                        rgba(255,255,255,0.75) 0%,
+                        rgba(255,255,255,0.18) 45%,
+                        rgba(148,156,168,0.35) 100%);
+                    box-shadow: 0px 1px 2px rgba(40,50,70,0.18);
+                    will-change: transform, opacity;
+                }
+                .lsu-orb { will-change: transform, opacity; }
+                /* Molecule atoms — the 44-52px spheres carry a richer glass
+                   body than the small-dust recipe (reference presence:
+                   bigger specular, defined rim, weighted bottom light) */
+                .ls-night-card .lsu-orb:not(.lsu-sat) {
+                    background:
+                        radial-gradient(circle at 32% 26%,
+                            #FFFFFF 0%, rgba(255,255,255,0.95) 14%, rgba(255,255,255,0) 36%),
+                        radial-gradient(circle at 68% 82%,
+                            rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 40%),
+                        radial-gradient(circle at 50% 50%,
+                            rgba(255,255,255,0.22) 38%,
+                            var(--tint-mid, rgba(198,212,255,0.42)) 64%,
+                            var(--tint-rim, rgba(150,172,255,0.55)) 84%,
+                            rgba(255,255,255,1) 98%);
+                    box-shadow:
+                        inset 0px 2px 2px rgba(255,255,255,0.65),
+                        inset 0px -6px 12px rgba(40,50,70,0.22),
+                        0px 2px 6px rgba(2,11,102,0.28),
+                        0px 0px 6px rgba(255,255,255,0.45);
+                }
+                /* micro-bubbles sealed inside the glass */
+                .lsu-orb b {
+                    position: absolute; border-radius: 50%; display: block;
+                    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.25) 70%);
+                    opacity: 0.55; pointer-events: none;
+                }
+                /* THE RISE — the upward current of time behind the molecule */
+                @keyframes lsuRise {
+                    0%   { transform: translate(0, 40px); opacity: 0; }
+                    12%  { opacity: var(--op, 0.4); }
+                    88%  { opacity: var(--op, 0.4); }
+                    100% { transform: translate(var(--sw, 8px), -60px); opacity: 0; }
+                }
+                .lsu-field i.rise {
+                    animation: lsuRise calc(var(--t, 14s) * var(--mspd, 1)) linear infinite,
+                               lsuTw calc(var(--tt, 3s) * var(--mspd, 1)) ease-in-out infinite alternate;
+                    animation-delay: var(--ph, 0s), var(--ph2, 0s);
+                }
                 .lsu-year {
                     position: absolute; left: 0;
                     font: normal normal 500 14px/20px 'Source Serif 4', serif;
@@ -1082,11 +1134,11 @@ What would you like to know?</p>
                         <div class="ls-night-scroll" id="lsPathScroll">
                             <div class="ls-night-inner">
                                 <h2 class="ls-night-head">The Path</h2>
-                                <p class="ls-night-sub">A life is the clear line through the field of unwritten days. Where days gathered into something worth keeping, a moment glows on the path — and at today, the path flows on to the ones who carry it.</p>
+                                <p class="ls-night-sub">A life, built moment by moment — glass atoms bonded into one structure, slowly turning. Rest on a moment and time holds its breath; let go and it turns on. Past today, the story flows to the ones who carry it.</p>
                                 <div class="ls-legend">
-                                    <span><i style="width:12px;height:12px;"></i>A moment</span>
+                                    <span><i style="width:12px;height:12px;"></i>A moment — rest on it to pause</span>
+                                    <span><i style="width:9px;height:9px;"></i>A person, bonded to it</span>
                                     <span><i style="width:7px;height:7px;"></i>The current of time</span>
-                                    <span><i style="width:9px;height:9px;"></i>A person it touched</span>
                                 </div>
                                 <div class="lsu-stage" id="lsPathStage"></div>
                             </div>
@@ -1416,15 +1468,32 @@ What would you like to know?</p>
         }
 
         /* ================================================================
-           VIEW 2 — THE PATH (ported from the approved concept demo,
-           geometry adapted to the 540px night-card column)
+           VIEW 2 — THE PATH (v3 — THE MOLECULE, Violetka reference
+           2026-07-15: glass ball-and-stick structure that turns slowly
+           like a video; cursor on a sphere eases the motion to rest,
+           leaving lets it turn again).
+           Moments = glass atoms bonded into a chain (birth → today);
+           people = small atoms bonded to their moment. Depth mapping
+           per the orb canon: scale 0.55–1, opacity 0.33–1. One rAF
+           loop, DOM + CSS transforms — no WebGL (orb doc §7).
            ================================================================ */
-        var W = 540, CX = 270, PITCH = 112, TOP = 70, AMP = 132;
+        var W = 540, CX = 270, PITCH = 118, TOP = 90, R = 150, STEP = 1.05;
+        var lsRaf = null, lsSpeed = 1, lsSpeedTarget = 1, lsPaceMul = 1, lsResumeTimer = null;
+
+        function lsHoverPause() {
+            if (lsResumeTimer) { clearTimeout(lsResumeTimer); lsResumeTimer = null; }
+            lsSpeedTarget = 0;
+        }
+        function lsHoverResume() {
+            if (lsResumeTimer) clearTimeout(lsResumeTimer);
+            lsResumeTimer = setTimeout(function () { lsSpeedTarget = 1; }, 1000);
+        }
 
         function buildPath() {
             if (pathBuilt) return;
             var stage = document.getElementById('lsPathStage');
             if (!stage) return;
+            if (lsRaf) { cancelAnimationFrame(lsRaf); lsRaf = null; }
             stage.innerHTML = '';
             var rows = lsEvents().filter(matches);
             if (!rows.length) {
@@ -1433,90 +1502,35 @@ What would you like to know?</p>
                 pathBuilt = true;
                 return;
             }
-            var pts = rows.map(function (row, i) {
-                return { x: CX + AMP * Math.sin(i * 1.05 + 0.7), y: TOP + i * PITCH, row: row, i: i };
-            });
+
             var lastPastIdx = -1;
             rows.forEach(function (r, i) { if (kindOf(r) !== 'future') lastPastIdx = i; });
-            var lastY = pts[pts.length - 1].y;
-            var tailY = lastY + 100;
-            var infCY = tailY + 130, infA = 96, infB = 56;
+            var lastY = TOP + (rows.length - 1) * PITCH;
+            var todayY = (lastPastIdx >= 0 && lastPastIdx < rows.length - 1)
+                ? TOP + (lastPastIdx + 0.5) * PITCH
+                : lastY + 90;
+            var infCY = lastY + 220, infA = 96, infB = 56;
+            var H = infCY + infB + 90;
+            stage.style.height = H + 'px';
 
-            function buildRoadD() {
-                var d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y;
-                for (var i = 1; i < pts.length; i++) {
-                    var a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
-                    d += ' C ' + a.x.toFixed(1) + ' ' + my.toFixed(1) +
-                         ' ' + b.x.toFixed(1) + ' ' + my.toFixed(1) +
-                         ' ' + b.x.toFixed(1) + ' ' + b.y;
-                }
-                var last = pts[pts.length - 1];
-                d += ' C ' + last.x.toFixed(1) + ' ' + (last.y + 70).toFixed(1) +
-                     ' ' + CX + ' ' + (tailY + 10).toFixed(1) +
-                     ' ' + CX + ' ' + infCY;
-                return d;
-            }
+            /* infinity — the story past today, its current never ends */
             function buildInfD() {
                 var seg = [];
-                for (var s = 0; s <= 72; s++) {
-                    var t = -Math.PI / 2 + (s / 72) * Math.PI * 2;
+                for (var sg = 0; sg <= 72; sg++) {
+                    var t = -Math.PI / 2 + (sg / 72) * Math.PI * 2;
                     var den = 1 + Math.sin(t) * Math.sin(t);
                     var x = CX + infA * Math.cos(t) / den;
                     var y = infCY + infB * Math.sin(t) * Math.cos(t) / den;
-                    seg.push((s === 0 ? 'M ' : 'L ') + x.toFixed(1) + ' ' + y.toFixed(1));
+                    seg.push((sg === 0 ? 'M ' : 'L ') + x.toFixed(1) + ' ' + y.toFixed(1));
                 }
                 return seg.join(' ') + ' Z';
             }
-
-            var H = infCY + infB + 90;
-            stage.style.height = H + 'px';
-            var roadD = buildRoadD(), infD = buildInfD();
-
+            var infD = buildInfD();
             var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.setAttribute('width', W); svg.setAttribute('height', H);
             svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-            svg.innerHTML = '<path class="lsu-road" d="' + roadD + '"/>' +
-                            '<path class="lsu-inf" d="' + infD + '"/>';
+            svg.innerHTML = '<path class="lsu-inf" d="' + infD + '"/>';
             stage.appendChild(svg);
-
-            /* ambient dust — the unwritten days (3 size tiers + bokeh) */
-            var field = document.createElement('div');
-            field.className = 'lsu-field';
-            var dustCount = Math.min(500, 120 + rows.length * 26);
-            for (var k = 0; k < dustCount; k++) {
-                var p = document.createElement('i');
-                var tier = rnd(k + 3000), d;
-                if (tier > 0.95) { d = 8 + rnd(k + 41) * 5; p.style.setProperty('--blur', (0.4 + rnd(k + 47) * 0.6).toFixed(2) + 'px'); }
-                else if (tier > 0.7) { d = 4.5 + rnd(k + 42) * 2.5; }
-                else { d = 2 + rnd(k + 43) * 2; }
-                p.style.left = Math.round(rnd(k) * W) + 'px';
-                p.style.top = Math.round(rnd(k + 500) * H) + 'px';
-                p.style.width = d.toFixed(1) + 'px'; p.style.height = d.toFixed(1) + 'px';
-                p.style.setProperty('--dx', Math.round((rnd(k + 1500) - 0.5) * 56) + 'px');
-                p.style.setProperty('--dy', Math.round(-10 - rnd(k + 2000) * 30) + 'px');
-                p.style.setProperty('--t', (7 + rnd(k + 1000) * 9).toFixed(1) + 's');
-                p.style.setProperty('--tt', (2.2 + rnd(k + 600) * 3).toFixed(1) + 's');
-                p.style.setProperty('--ph', (-rnd(k + 700) * 12).toFixed(1) + 's');
-                p.style.setProperty('--ph2', (-rnd(k + 800) * 5).toFixed(1) + 's');
-                p.style.setProperty('--op', (tier > 0.95 ? 0.3 + rnd(k + 900) * 0.25 : 0.35 + rnd(k + 900) * 0.4).toFixed(2));
-                field.appendChild(p);
-            }
-            stage.appendChild(field);
-
-            /* THE CURRENT — particles flowing along the whole life path */
-            for (var f = 0; f < 40; f++) {
-                var fl = document.createElement('span');
-                fl.className = 'lsu-flow';
-                var med = rnd(f + 31) > 0.6;
-                var sz = med ? 4.5 + rnd(f + 47) * 2.5 : 2 + rnd(f + 47) * 1.8;
-                fl.style.width = sz.toFixed(1) + 'px'; fl.style.height = sz.toFixed(1) + 'px';
-                fl.style.offsetPath = "path('" + roadD + "')";
-                fl.style.setProperty('--t', (med ? 26 + rnd(f + 63) * 14 : 16 + rnd(f + 63) * 10).toFixed(1) + 's');
-                fl.style.setProperty('--ph', (-rnd(f + 79) * 40).toFixed(1) + 's');
-                fl.style.setProperty('--op', (0.5 + rnd(f + 95) * 0.4).toFixed(2));
-                stage.appendChild(fl);
-            }
-            /* around infinity, the current never ends */
             for (var g = 0; g < 14; g++) {
                 var il = document.createElement('span');
                 il.className = 'lsu-flow';
@@ -1530,83 +1544,119 @@ What would you like to know?</p>
                 stage.appendChild(il);
             }
 
-            /* ENTRIES on the path + years + gathering dust + threads */
+            /* ambient field — unwritten days; almost half of them RISE
+               (the upward current of time, Violetka's Rise rule) */
+            var field = document.createElement('div');
+            field.className = 'lsu-field';
+            var dustCount = Math.min(460, 120 + rows.length * 24);
+            for (var k = 0; k < dustCount; k++) {
+                var p = document.createElement('i');
+                var tier = rnd(k + 3000), d;
+                if (tier > 0.95) { d = 8 + rnd(k + 41) * 5; p.style.setProperty('--blur', (0.4 + rnd(k + 47) * 0.6).toFixed(2) + 'px'); }
+                else if (tier > 0.7) { d = 4.5 + rnd(k + 42) * 2.5; }
+                else { d = 2 + rnd(k + 43) * 2; }
+                p.style.left = Math.round(rnd(k) * W) + 'px';
+                p.style.top = Math.round(rnd(k + 500) * H) + 'px';
+                p.style.width = d.toFixed(1) + 'px'; p.style.height = d.toFixed(1) + 'px';
+                if (rnd(k + 77) > 0.55 && tier <= 0.95) {
+                    p.className = 'rise';
+                    p.style.setProperty('--sw', Math.round((rnd(k + 88) - 0.5) * 26) + 'px');
+                    p.style.setProperty('--t', (9 + rnd(k + 1000) * 10).toFixed(1) + 's');
+                } else {
+                    p.style.setProperty('--dx', Math.round((rnd(k + 1500) - 0.5) * 56) + 'px');
+                    p.style.setProperty('--dy', Math.round(-10 - rnd(k + 2000) * 30) + 'px');
+                    p.style.setProperty('--t', (7 + rnd(k + 1000) * 9).toFixed(1) + 's');
+                }
+                p.style.setProperty('--tt', (2.2 + rnd(k + 600) * 3).toFixed(1) + 's');
+                p.style.setProperty('--ph', (-rnd(k + 700) * 12).toFixed(1) + 's');
+                p.style.setProperty('--ph2', (-rnd(k + 800) * 5).toFixed(1) + 's');
+                p.style.setProperty('--op', (tier > 0.95 ? 0.3 + rnd(k + 900) * 0.25 : 0.35 + rnd(k + 900) * 0.4).toFixed(2));
+                field.appendChild(p);
+            }
+            stage.appendChild(field);
+
+            /* THE MOLECULE — atoms (moments), small atoms (people), bonds */
+            var nodes = [], bonds = [];
+            function mkBond(A, B) {
+                var b = document.createElement('i');
+                b.className = 'lsu-bond';
+                stage.appendChild(b);
+                bonds.push({ el: b, A: A, B: B });
+            }
             var lastYear = null;
-            pts.forEach(function (pt) {
-                var row = pt.row;
+            rows.forEach(function (row, i) {
                 var kind = kindOf(row);
+                var size = kind === 'mem' ? 52 : 44;
+                var o = document.createElement('div');
+                o.className = 'lsu-orb ' + kind;
+                o.style.width = size + 'px'; o.style.height = size + 'px';
+                o.style.left = '0px'; o.style.top = '0px';
+                o.style.setProperty('--gt', (2.6 + rnd(i * 7) * 2.2).toFixed(1) + 's');
+                o.style.setProperty('--gd', (-rnd(i * 13) * 4).toFixed(1) + 's');
+                o.innerHTML = '<span class="lsu-label">' + row.title + ' · ' + (row.year || '') + '</span>' +
+                    '<b style="left:30%;top:24%;width:5px;height:5px;"></b>' +
+                    '<b style="left:58%;top:62%;width:3px;height:3px;"></b>' +
+                    '<b style="left:44%;top:42%;width:2.5px;height:2.5px;"></b>';
+                for (var m = 0; m < 6; m++) {
+                    var em = document.createElement('em');
+                    var ga = rnd(i * 40 + m) * Math.PI * 2;
+                    var gr = 18 + rnd(i * 40 + m + 17) * 24;
+                    em.style.setProperty('--gx', Math.round(Math.cos(ga) * gr) + 'px');
+                    em.style.setProperty('--gy', Math.round(Math.sin(ga) * gr) + 'px');
+                    em.style.setProperty('--gd2', (2 + rnd(i * 40 + m + 34) * 2.2).toFixed(1) + 'px');
+                    em.style.setProperty('--gt2', (2.8 + rnd(i * 40 + m + 51) * 2.6).toFixed(1) + 's');
+                    em.style.setProperty('--gph', (-rnd(i * 40 + m + 68) * 6).toFixed(1) + 's');
+                    o.appendChild(em);
+                }
+                o.onclick = function () { lsOpenDetail(row); };
+                o.addEventListener('mouseenter', lsHoverPause);
+                o.addEventListener('mouseleave', lsHoverResume);
+                stage.appendChild(o);
+                var node = { el: o, a: i * STEP, y: TOP + i * PITCH, size: size };
+                nodes.push(node);
+                if (i > 0) mkBond(nodes.filter(function (n) { return !n.sat; })[i - 1], node);
+
                 if (row.year && row.year !== lastYear) {
                     var yr = document.createElement('div');
                     yr.className = 'lsu-year';
                     yr.textContent = row.year;
-                    yr.style.left = '8px'; yr.style.top = pt.y + 'px';
+                    yr.style.left = '8px'; yr.style.top = node.y + 'px';
                     stage.appendChild(yr);
                     lastYear = row.year;
                 }
-                var size = kind === 'mem' ? 30 : 24;
-                var o = document.createElement('div');
-                o.className = 'lsu-orb ' + kind;
-                o.style.width = size + 'px'; o.style.height = size + 'px';
-                o.style.left = (pt.x - size / 2) + 'px';
-                o.style.top = (pt.y - size / 2) + 'px';
-                o.style.setProperty('--gt', (2.6 + rnd(pt.i * 7) * 2.2).toFixed(1) + 's');
-                o.style.setProperty('--gd', (-rnd(pt.i * 13) * 4).toFixed(1) + 's');
-                o.innerHTML = '<span class="lsu-label">' + row.title + '</span>';
-                o.onclick = function () { lsOpenDetail(row); };
-                for (var m = 0; m < 7; m++) {
-                    var em = document.createElement('em');
-                    var ga = rnd(pt.i * 40 + m) * Math.PI * 2;
-                    var gr = 16 + rnd(pt.i * 40 + m + 17) * 22;
-                    em.style.setProperty('--gx', Math.round(Math.cos(ga) * gr) + 'px');
-                    em.style.setProperty('--gy', Math.round(Math.sin(ga) * gr) + 'px');
-                    em.style.setProperty('--gd2', (2 + rnd(pt.i * 40 + m + 34) * 2.2).toFixed(1) + 'px');
-                    em.style.setProperty('--gt2', (2.8 + rnd(pt.i * 40 + m + 51) * 2.6).toFixed(1) + 's');
-                    em.style.setProperty('--gph', (-rnd(pt.i * 40 + m + 68) * 6).toFixed(1) + 's');
-                    o.appendChild(em);
-                }
-                stage.appendChild(o);
 
-                /* constellation threads to the people the moment touched */
+                /* people — small atoms bonded to the moment */
                 var others = (row.peopleIds || []).filter(function (id) { return id !== PERSON; })
                     .map(personName).filter(Boolean).slice(0, 2);
-                if (others.length) {
-                    var side = pt.x > CX ? 1 : -1;
-                    others.forEach(function (name, ni) {
-                        var nx = pt.x + side * (72 + ni * 30);
-                        var ny = pt.y - 26 - ni * 26;
-                        var th = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                        th.setAttribute('class', 'lsu-thread');
-                        th.setAttribute('d', 'M ' + pt.x.toFixed(1) + ' ' + pt.y + ' L ' + nx.toFixed(1) + ' ' + ny);
-                        th.setAttribute('pathLength', '100');
-                        th.style.setProperty('--td', (-rnd(pt.i * 90 + ni) * 7).toFixed(1) + 's');
-                        svg.appendChild(th);
-                        var pn = document.createElement('div');
-                        pn.className = 'lsu-person';
-                        pn.style.left = nx + 'px'; pn.style.top = ny + 'px';
-                        pn.style.setProperty('--gd', (-rnd(pt.i * 91 + ni) * 4).toFixed(1) + 's');
-                        pn.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
-                        stage.appendChild(pn);
-                    });
-                }
+                others.forEach(function (name, ni) {
+                    var st = document.createElement('div');
+                    st.className = 'lsu-orb lsu-sat';
+                    var d2 = 18;
+                    st.style.width = d2 + 'px'; st.style.height = d2 + 'px';
+                    st.style.left = '0px'; st.style.top = '0px';
+                    st.style.setProperty('--gt', (3 + rnd(i * 90 + ni) * 2).toFixed(1) + 's');
+                    st.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
+                    st.addEventListener('mouseenter', lsHoverPause);
+                    st.addEventListener('mouseleave', lsHoverResume);
+                    stage.appendChild(st);
+                    var sat = { el: st, parent: node, size: d2, sat: true,
+                                dx: (ni ? -1 : 1) * 64, dy: -32 - ni * 24, dz: 26 + ni * 14 };
+                    nodes.push(sat);
+                    mkBond(node, sat);
+                });
             });
 
-            /* Today marker — between the last past entry and what comes after */
-            var todayY = lastPastIdx >= 0 && lastPastIdx < pts.length - 1
-                ? (pts[lastPastIdx].y + pts[lastPastIdx + 1].y) / 2
-                : tailY + 2;
+            /* Today + legacy on the infinity loop */
             var today = document.createElement('div');
             today.className = 'lsu-today';
             today.style.left = CX + 'px'; today.style.top = todayY + 'px';
+            today.style.zIndex = 400;
             today.textContent = 'Today — the story flows on';
             stage.appendChild(today);
-
-            /* Legacy — the people who carry it, glowing on the infinity loop */
             var legacy = [];
             rows.forEach(function (r) {
                 (r.peopleIds || []).forEach(function (id) {
                     if (id === PERSON) return;
-                    /* the infinity loop carries PEOPLE — pets keep their
-                       constellation thread on the moment itself */
                     var store = Array.isArray(window.peopleStore) ? window.peopleStore : [];
                     for (var i = 0; i < store.length; i++) {
                         if (store[i] && store[i].id === id && store[i].species) return;
@@ -1628,13 +1678,64 @@ What would you like to know?</p>
                 pn.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
                 stage.appendChild(pn);
             });
+
+            /* projection: point on the turning structure → 2D + depth */
+            function project(node, t) {
+                if (node.sat) {
+                    var P = project(node.parent, t);
+                    var th = node.parent.a + t;
+                    var ox = node.dx * Math.cos(th) + node.dz * Math.sin(th);
+                    var oz = (-node.dx * Math.sin(th) + node.dz * Math.cos(th)) / R;
+                    return { x: P.x + ox, y: node.parent.y + node.dy,
+                             z: Math.max(-1, Math.min(1, P.z + oz)) };
+                }
+                var th2 = node.a + t;
+                return { x: CX + R * Math.sin(th2), y: node.y, z: Math.cos(th2) };
+            }
+
+            var t0 = performance.now(), T = 0.4;
+            var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            function frame(now) {
+                var dt = Math.min(50, now - t0); t0 = now;
+                /* hover eases the turn to rest (0.3s), release lets it breathe again */
+                lsSpeed += (lsSpeedTarget - lsSpeed) * Math.min(1, dt / 300);
+                T += dt / 1000 * (Math.PI * 2 / 60) * lsSpeed * lsPaceMul;   /* one turn per minute — ceremonial */
+                nodes.forEach(function (n) {
+                    var p = project(n, T);
+                    var sc = 0.55 + 0.45 * (p.z + 1) / 2;
+                    n.el.style.transform = 'translate3d(' + (p.x - n.size / 2).toFixed(1) + 'px,' +
+                        (p.y - n.size / 2).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+                    n.el.style.opacity = (0.33 + 0.67 * (p.z + 1) / 2).toFixed(3);
+                    n.el.style.zIndex = 200 + Math.round(p.z * 100);
+                    n.__p = p;
+                });
+                bonds.forEach(function (bd) {
+                    var a = bd.A.__p, b = bd.B.__p;
+                    if (!a || !b) return;
+                    var dx = b.x - a.x, dy = b.y - a.y;
+                    var len = Math.sqrt(dx * dx + dy * dy);
+                    var zav = (a.z + b.z) / 2, sc = 0.55 + 0.45 * (zav + 1) / 2;
+                    bd.el.style.width = len.toFixed(1) + 'px';
+                    bd.el.style.height = (7 * sc).toFixed(2) + 'px';
+                    bd.el.style.borderRadius = (3.5 * sc).toFixed(2) + 'px';
+                    bd.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' +
+                        (a.y - 3.5 * sc).toFixed(1) + 'px,0) rotate(' + Math.atan2(dy, dx).toFixed(4) + 'rad)';
+                    bd.el.style.opacity = (0.25 + 0.5 * (zav + 1) / 2).toFixed(3);
+                    bd.el.style.zIndex = 199 + Math.round(zav * 100);
+                });
+                if (!reduced) lsRaf = requestAnimationFrame(frame);
+            }
+            if (reduced) frame(performance.now());
+            else lsRaf = requestAnimationFrame(frame);
             pathBuilt = true;
         }
 
         window.lsSetPace = function (btn) {
             document.querySelectorAll('.ls-pace-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
             var card = btn.closest('.ls-night-card');
-            if (card) card.style.setProperty('--mspd', MOTION[btn.getAttribute('data-pace')] || 1);
+            var key = btn.getAttribute('data-pace');
+            if (card) card.style.setProperty('--mspd', MOTION[key] || 1);
+            lsPaceMul = 1 / (MOTION[key] || 1);   /* rotation speed follows the pace switch */
         };
 
         /* ================================================================
@@ -1821,6 +1922,7 @@ What would you like to know?</p>
             future: 'Dream or Aspiration · syncs with Goals & Aspirations'
         };
         window.lsOpenDetail = function (row) {
+            lsHoverPause();   /* the molecule rests while the entry is open */
             var kind = kindOf(row);
             document.getElementById('lsDetailKind').textContent = LS_KIND_COPY[kind];
             document.getElementById('lsDetailTitle').textContent = row.title;
@@ -1838,6 +1940,7 @@ What would you like to know?</p>
         };
         window.lsCloseDetail = function () {
             document.getElementById('lsDetailOverlay').classList.remove('open');
+            lsHoverResume();
         };
         ['lsAddOverlay', 'lsDetailOverlay'].forEach(function (id) {
             document.getElementById(id).addEventListener('click', function (e) {
