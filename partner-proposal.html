@@ -1079,6 +1079,14 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         </div>
 
         <div class="f-group">
+            <div class="f-label">Client link flow</div>
+            <div class="perk-row on" id="deckFirstToggle">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Open with the presentation</div><div class="perk-note">The client sees the story first; closing it lands on the proposal</div></div>
+            </div>
+        </div>
+
+        <div class="f-group">
             <div class="f-label">Presentation feel</div>
             <div class="perk-row on" id="motionToggle">
                 <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -1163,7 +1171,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
             </div>
             <div class="hero-watch" onclick="openDeck(0)">
                 <span class="play"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#000"/></svg></span>
-                Watch the presentation — 2 minutes
+                Watch the presentation — 3 minutes
             </div>
         </div>
     </section>
@@ -1272,6 +1280,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                     <div class="pillar-d">Guides people through planning in plain language, so plans actually get finished — not abandoned.</div>
                 </div>
             </div>
+            <p class="quote-text serif" style="color:#000; margin-top:34px; font-size:22px; line-height:32px; max-width:none; text-align:center; font-style:italic;">Shape, secure and transfer your legacy. Live a fuller life today. Protect and empower your loved ones.</p>
         </div>
     </section>
 
@@ -1335,6 +1344,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                 <div class="sec-kicker" id="indKicker">Built for banks</div>
                 <h2 class="sec-h2" id="indH2" style="font-size:30px; line-height:38px;">Turn the hardest moment into your strongest relationship.</h2>
                 <div id="indArgs"></div>
+                <p class="sec-lead" style="margin-top:26px; font-size:14px; line-height:21px;">Strategic partnership is one of PlanAfter’s eight founding principles — partners are part of the product, not a distribution channel.</p>
             </div>
         </div>
     </section>
@@ -1470,6 +1480,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                     <div class="t">eID death verification</div><div class="d">Plan activation is verified against official death registries via eID — not guesswork or inactivity signals. Every view and release is audit-logged.</div>
                 </div>
             </div>
+            <p class="sec-lead" style="margin-top:24px;"><b>The eID difference:</b> no other platform verifies death through official registries. Activation is fact-based — not guesswork, not inactivity signals.</p>
         </div>
     </section>
 
@@ -1601,7 +1612,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
             </div>
             <div class="quote-inner">
                 <div class="quote-mark">&ldquo;</div>
-                <div class="quote-text">People do not remember discounts. They remember who stood beside their family through life’s hardest transitions.</div>
+                <div class="quote-text">People do not remember discounts. They remember who stood beside their family through life’s most challenging transitions.</div>
                 <div class="quote-sub">That is the brand moment this partnership buys — for every account below.</div>
                 <div class="quote-sub" style="margin-top:10px; font-style:italic;">Read this proposal as an executive. Then read it once more as someone's child.</div>
             </div>
@@ -1767,13 +1778,13 @@ var CONTENT = {
         label: 'Bank',
         heroImg: 'img/partners/scene-planning.png',
         indImg: 'img/partners/people/family-autumn.jpg',
-        headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'Care for your people through life’s transitions — including the hardest.', both: 'One benefit your clients and your people will never forget.' },
+        headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'Care for your people through life’s transitions — including the most challenging.', both: 'One benefit your clients and your people will never forget.' },
         kicker: 'Built for banks',
         indH2: 'Nine in ten heirs walk away. Yours don\u2019t have to.',
         args: [
             { t: 'The moment banks lose families', d: '90% of heirs who inherit substantial wealth ultimately switch financial institutions (Empathy, financial-institutions research). The relationship your bank spent decades building ends at the exact moment the money moves — unless the family already lives inside your ecosystem.' },
             { t: 'And it is happening now, not someday', d: '€114 trillion changes hands by 2048 ($124T) — but 60% of families expect their transfer within a decade, the average timeline is just 7 years, and 1 in 5 transfers is already in motion (Cerulli; Empathy Wealth Transfer research).' },
-            { t: 'Assets the registries cannot see', d: 'Property and cars sit in registries — foreign accounts, crypto, digital assets and private claims do not. Unclaimed digital assets are projected to reach €0.9 trillion by 2025 ($1T), and 2.3–3.8 million bitcoins are already lost forever (McAfee; Chainalysis). Undocumented wealth never reaches the heirs — and never passes through your bank.' },
+            { t: 'Assets the registries cannot see', d: 'Property and cars sit in registries — foreign accounts, crypto, digital assets and private claims do not. Unclaimed digital assets are estimated at ≈ €0.9 trillion ($1T, 2025), and 2.3–3.8 million bitcoins are already lost forever (McAfee; Chainalysis). Undocumented wealth never reaches the heirs — and never passes through your bank.' },
             { t: 'The whitespace is enormous', d: 'Only ~30% of EU citizens have planned their estate (Eurobarometer 2024); in Bulgaria, fewer than 3 in 100 deaths leave a registered will (Нотариална камара). Whoever offers planning first owns the category.' },
             { t: 'A reason for relationship managers to call', d: 'An annual planning review is a natural, welcome touchpoint — not a sales call. Adoption reporting tells your RMs exactly who is ready for that conversation.' }
         ]
@@ -1782,7 +1793,7 @@ var CONTENT = {
         label: 'Insurance company',
         heroImg: 'img/partners/scene-care.png',
         indImg: 'img/partners/scene-health.png',
-        headline: { clients: 'Be there for your policyholders before the claim.', employees: 'Care for your people through life’s transitions — including the hardest.', both: 'One benefit your policyholders and your people will never forget.' },
+        headline: { clients: 'Be there for your policyholders before the claim.', employees: 'Care for your people through life’s transitions — including the most challenging.', both: 'One benefit your policyholders and your people will never forget.' },
         kicker: 'Built for insurers',
         indH2: 'A policy nobody can find protects nobody.',
         args: [
@@ -1811,7 +1822,7 @@ var CONTENT = {
         label: 'Wealth management',
         heroImg: 'img/partners/people/family-sunset-field.jpg',
         indImg: 'img/partners/scene-finance.png',
-        headline: { clients: 'Complete the plan behind every portfolio.', employees: 'Care for your people through life’s transitions — including the hardest.', both: 'One benefit your clients and your people will never forget.' },
+        headline: { clients: 'Complete the plan behind every portfolio.', employees: 'Care for your people through life’s transitions — including the most challenging.', both: 'One benefit your clients and your people will never forget.' },
         kicker: 'Built for wealth managers',
         indH2: 'The transfer window is 7 years. The plan takes 7 hours.',
         args: [
@@ -1827,14 +1838,14 @@ var CONTENT = {
         label: 'Partner',
         heroImg: 'img/partners/scene-planning.png',
         indImg: 'img/partners/scene-planning.png',
-        headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'Care for your people through life’s transitions — including the hardest.', both: 'One benefit your clients and your people will never forget.' },
+        headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'Care for your people through life’s transitions — including the most challenging.', both: 'One benefit your clients and your people will never forget.' },
         kicker: 'Built for your organization',
         indH2: 'Order before. Guidance after. Loyalty always.',
         args: [
             { t: 'A benefit with real weight', d: 'Life and estate planning touches what people care about most. Offering it says more about your organization than any discount ever could.' },
             { t: 'Ready out of the box', d: 'Web and mobile, guided onboarding, AI assistance. You distribute activation links; we take care of everything else.' },
             { t: 'Measurable engagement', d: 'Monthly adoption reporting shows activations, completed plans and engagement — you always know what the benefit delivers.' },
-            { t: 'Loyalty that compounds', d: 'People do not remember discounts. They remember who stood beside their family through life’s hardest transitions — and they stay, and they tell others.' }
+            { t: 'Loyalty that compounds', d: 'People do not remember discounts. They remember who stood beside their family through life’s most challenging transitions — and they stay, and they tell others.' }
         ]
     }
 };
@@ -1897,6 +1908,7 @@ var S = {
     showMonthly: true,
     benefits: ['Quarterly business review with adoption insights', 'Launch webinar for your people, hosted by us'],
     motion: true,
+    deckFirst: true,
     valid: '2026-08-31',
     ref: 'PA-B2B-2026-014',
     by: 'Violetka Alexieva',
@@ -1923,18 +1935,25 @@ function render() {
     var total = perSeat * S.seats;
     var savings = (perSeatList * S.seats) - total;
 
-    /* Hero */
+    /* Hero — BG dynamic strings are composed at source (fragment dict keys can't
+       match full text nodes), and the headline is translated BEFORE the <em> wrap */
+    var bg = S.lang === 'bg';
+    var LOC = bg ? 'bg-BG' : 'en-GB';
+    var AUD_BG = { clients: 'клиенти', employees: 'служители', both: 'клиенти и служители' };
     document.getElementById('heroImg').src = c.heroImg;
-    var hl = c.headline[S.audience];
-    ['never forget','unclear times','including the hardest','before the claim','everything else fails','every portfolio'].forEach(function (p) {
+    var hlSrc = c.headline[S.audience];
+    var hl = (bg && BG[hlSrc]) ? BG[hlSrc] : hlSrc;
+    [['never forget','никога няма да забравят'],['unclear times','неясните времена'],['including the most challenging','включително най-трудните'],['before the claim','още преди претенцията'],['everything else fails','всичко останало се проваля'],['every portfolio','всяко портфолио']].forEach(function (pair) {
+        var p = bg ? pair[1] : pair[0];
         if (hl.indexOf(p) !== -1) hl = hl.replace(p, '<em>' + p + '</em>');
     });
     document.getElementById('hHeadline').innerHTML = hl;
     document.getElementById('hCompany').textContent = S.company || '—';
-    document.getElementById('hAudLine').textContent = a.line + (S.segment ? ' — ' + S.segment : '');
-    document.getElementById('hSeats').textContent = S.seats.toLocaleString('en-US') + ' accounts';
-    document.getElementById('hDisc').textContent = '−' + totalDisc + '% vs list';
-    document.getElementById('hValid').textContent = S.valid ? new Date(S.valid + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+    var audLine = bg ? ({ clients: ' и неговите клиенти', employees: ' и неговите служители', both: ', неговите клиенти и служители' })[S.audience] : a.line;
+    document.getElementById('hAudLine').textContent = audLine + (S.segment ? ' — ' + S.segment : '');
+    document.getElementById('hSeats').textContent = S.seats.toLocaleString('en-US') + (bg ? ' акаунта' : ' accounts');
+    document.getElementById('hDisc').textContent = '−' + totalDisc + (bg ? '% спрямо каталога' : '% vs list');
+    document.getElementById('hValid').textContent = S.valid ? new Date(S.valid + 'T00:00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
     document.getElementById('hBy').textContent = S.by;
     document.getElementById('hRef').textContent = S.ref;
 
@@ -1964,10 +1983,10 @@ function render() {
         var feats = p.feats.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('');
         cardsHtml += '<div class="plan-card' + (key === S.plan ? ' sel' : '') + '" data-plan="' + key + '">' +
             '<div class="plan-check"><svg width="13" height="11" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
-            '<div class="plan-strip ' + (key === 'premium' ? 'pp' : key === 'family' ? 'pf' : 'pi') + '"><span>' + p.name + '</span><span style="opacity:0.85;">' + fmt(p.price) + ' / yr</span></div>' +
+            '<div class="plan-strip ' + (key === 'premium' ? 'pp' : key === 'family' ? 'pf' : 'pi') + '"><span>' + p.name + '</span><span style="opacity:0.85;">' + fmt(p.price) + (bg ? ' / год.' : ' / yr') + '</span></div>' +
             '<div class="plan-tag">' + p.tag + (p.note ? ' · ' + p.note : '') + '</div>' +
-            '<div class="plan-price-row"><span class="plan-list">' + fmt(p.price) + '</span><span class="plan-price">' + fmt(ps) + '</span><span class="plan-per">/ account / yr</span></div>' +
-            (S.showMonthly ? '<div style="font-size:12px; line-height:16px; opacity:0.5; margin-top:4px;">≈ €' + (ps / 12).toFixed(2) + ' / month · annual billing · excl. VAT</div>' : '') +
+            '<div class="plan-price-row"><span class="plan-list">' + fmt(p.price) + '</span><span class="plan-price">' + fmt(ps) + '</span><span class="plan-per">' + (bg ? '/ акаунт / год.' : '/ account / yr') + '</span></div>' +
+            (S.showMonthly ? '<div style="font-size:12px; line-height:16px; opacity:0.5; margin-top:4px;">≈ €' + (ps / 12).toFixed(2) + (bg ? ' / месец · годишно фактуриране · без ДДС' : ' / month · annual billing · excl. VAT') + '</div>' : '') +
             '<ul class="plan-feats" style="--plan-dot:' + p.color + ';">' + feats + '</ul></div>';
     });
     document.getElementById('planCards').innerHTML = cardsHtml;
@@ -1977,7 +1996,7 @@ function render() {
 
     /* Discount meter */
     document.getElementById('mPct').textContent = '−' + tier.d + '%';
-    document.getElementById('mSeats').textContent = '  ·  ' + S.seats.toLocaleString('en-US') + ' accounts';
+    document.getElementById('mSeats').textContent = '  ·  ' + S.seats.toLocaleString('en-US') + (bg ? ' акаунта' : ' accounts');
     var pos = 0;
     for (var t = 0; t < TICKS.length; t++) { if (S.seats >= TICKS[t]) pos = t + 1; }
     if (pos < TICKS.length) {
@@ -1990,23 +2009,27 @@ function render() {
     document.getElementById('mFill').style.width = Math.min(100, Math.max(4, pct)) + '%';
     var nt = nextTier(S.seats);
     document.getElementById('mHint').textContent = nt
-        ? 'Add ' + (nt.min - S.seats).toLocaleString('en-US') + ' accounts to reach −' + nt.d + '%. Your partner offer of −' + S.promo + '% applies on top at any volume.'
-        : 'You are at our highest volume tier. Your partner offer of −' + S.promo + '% applies on top.';
+        ? (bg ? 'Добавете ' + (nt.min - S.seats).toLocaleString('en-US') + ' акаунта, за да достигнете −' + nt.d + '%. Вашата партньорска оферта от −' + S.promo + '% се прилага допълнително при всякакъв обем.'
+              : 'Add ' + (nt.min - S.seats).toLocaleString('en-US') + ' accounts to reach −' + nt.d + '%. Your partner offer of −' + S.promo + '% applies on top at any volume.')
+        : (bg ? 'Намирате се на най-високото ни обемно ниво. Вашата партньорска оферта от −' + S.promo + '% се прилага допълнително.'
+              : 'You are at our highest volume tier. Your partner offer of −' + S.promo + '% applies on top.');
 
     /* Totals */
     document.getElementById('stSeats').value = S.seats;
     document.getElementById('tPlan').textContent = plan.name;
     document.getElementById('tList').textContent = fmt(perSeatList);
-    document.getElementById('tVolLbl').textContent = 'Volume discount −' + tier.d + '%';
+    document.getElementById('tVolLbl').textContent = (bg ? 'Обемна отстъпка −' : 'Volume discount −') + tier.d + '%';
     document.getElementById('tVol').textContent = '−' + fmt(volCut);
     document.getElementById('rowPromo').style.display = S.promo > 0 ? 'flex' : 'none';
-    document.getElementById('tPromoLbl').textContent = 'Partner offer −' + S.promo + '%';
+    document.getElementById('tPromoLbl').textContent = (bg ? 'Партньорска оферта −' : 'Partner offer −') + S.promo + '%';
     document.getElementById('tPromo').textContent = '−' + fmt(promoCut);
     document.getElementById('tSeat').textContent = fmt(perSeat);
     document.getElementById('tTotal').textContent = fmt(total);
-    document.getElementById('tSave').textContent = 'You save ' + fmt(savings) + ' per year against list price';
+    document.getElementById('tSave').textContent = bg
+        ? 'Спестявате ' + fmt(savings) + ' годишно спрямо каталожната цена'
+        : 'You save ' + fmt(savings) + ' per year against list price';
     var tM = document.getElementById('tMonthly');
-    if (tM) tM.textContent = S.showMonthly ? ' · ≈ ' + fmt(total / 12) + ' / month' : '';
+    if (tM) tM.textContent = S.showMonthly ? ' · ≈ ' + fmt(total / 12) + (bg ? ' / месец' : ' / month') : '';
 
     /* Perks */
     var perksHtml = '';
@@ -2026,12 +2049,12 @@ function render() {
     /* Accept summary */
     var sm = [
         ['Organization', S.company],
-        ['Audience', a.short + (S.segment ? ' · ' + S.segment : '')],
+        ['Audience', (bg ? AUD_BG[S.audience] : a.short) + (S.segment ? ' · ' + S.segment : '')],
         ['Plan', plan.name],
         ['Accounts', S.seats.toLocaleString('en-US')],
-        ['Price per account', fmt(perSeat) + ' / yr  (list ' + fmt(perSeatList) + ')'],
+        ['Price per account', fmt(perSeat) + (bg ? ' / год.  (по каталог ' : ' / yr  (list ') + fmt(perSeatList) + ')'],
         ['Total per year', fmt(total)],
-        ['Offer valid until', S.valid ? new Date(S.valid + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'],
+        ['Offer valid until', S.valid ? new Date(S.valid + 'T00:00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }) : '—'],
         ['Reference', S.ref]
     ];
     document.getElementById('acceptSummary').innerHTML = sm.map(function (r) {
@@ -2060,7 +2083,7 @@ function render() {
     document.getElementById('fBy').textContent = S.by;
     document.getElementById('fMail').textContent = S.mail;
     document.getElementById('fRef').textContent = S.ref;
-    document.getElementById('hDate').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('hDate').textContent = new Date().toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /* ---------- Studio bindings ---------- */
@@ -2154,6 +2177,10 @@ document.getElementById('monthlyToggle').addEventListener('click', function () {
 document.getElementById('motionToggle').addEventListener('click', function () {
     S.motion = !S.motion;
     applyMotion();
+});
+document.getElementById('deckFirstToggle').addEventListener('click', function () {
+    S.deckFirst = !S.deckFirst;
+    this.classList.toggle('on', S.deckFirst);
 });
 
 /* Presets */
@@ -2253,10 +2280,13 @@ document.getElementById('btnAccept').addEventListener('click', function () {
         var body = 'ACCEPTED — ' + S.ref + '%0D%0ACompany: ' + encodeURIComponent(S.company) + '%0D%0ABy: ' + encodeURIComponent(rec.name + ' (' + rec.role + '), ' + rec.email) + '%0D%0APlan: ' + S.plan + ' x ' + S.seats + '%0D%0AAt: ' + rec.at;
         window.open('mailto:' + S.mail + '?subject=' + encodeURIComponent('ACCEPTED: ' + S.ref + ' — ' + S.company) + '&body=' + body, '_blank');
     } catch (e) {}
-    document.getElementById('acceptDoneTxt').textContent =
-        'Thank you, ' + rec.name.split(' ')[0] + '. Your pool of ' + S.seats.toLocaleString('en-US') +
-        ' accounts and your pricing are reserved under reference ' + S.ref +
-        '. Our team will contact you at ' + rec.email + ' within one business day.';
+    document.getElementById('acceptDoneTxt').textContent = S.lang === 'bg'
+        ? 'Благодарим ви, ' + rec.name.split(' ')[0] + '. Вашият пул от ' + S.seats.toLocaleString('en-US') +
+          ' акаунта и вашите цени са запазени под референция ' + S.ref +
+          '. Екипът ни ще се свърже с вас на ' + rec.email + ' до един работен ден.'
+        : 'Thank you, ' + rec.name.split(' ')[0] + '. Your pool of ' + S.seats.toLocaleString('en-US') +
+          ' accounts and your pricing are reserved under reference ' + S.ref +
+          '. Our team will contact you at ' + rec.email + ' within one business day.';
 });
 document.getElementById('btnAskChange').addEventListener('click', function () {
     location.href = 'mailto:' + S.mail + '?subject=' + encodeURIComponent('Proposal ' + S.ref + ' — change request');
@@ -2270,7 +2300,7 @@ document.getElementById('btnAskChange').addEventListener('click', function () {
 var BG = {
 "Corporate Partnership Proposal":"Предложение за корпоративно партньорство",
 "Prepared for":"Изготвено за","Accounts":"Акаунти","Your price advantage":"Вашето ценово предимство",
-"Valid until":"Валидно до","Prepared by":"Изготвил","Watch the presentation — 2 minutes":"Вижте презентацията — 2 минути",
+"Valid until":"Валидно до","Prepared by":"Изготвил","Watch the presentation — 3 minutes":"Вижте презентацията — 3 минути",
 "Why this matters":"Защо това има значение",
 "Loss is the moment people remember who stood beside them.":"Загубата е моментът, в който хората запомнят кой е бил до тях.",
 "How many of the people you serve will face a loss this year? More than one in three (MetLife, 2024). Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.":"Колко от хората, на които служите, ще преживеят загуба тази година? Повече от един на трима (MetLife, 2024). Повечето я посрещат неподготвени. Организациите, които помагат преди и след този момент, печелят лоялност, която никоя кампания не може да купи.",
@@ -2307,7 +2337,7 @@ var BG = {
 "You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research). You would be first in your market, and that is the only part no one can buy later.":"Няма да сте първите, заложили на тази категория — €23 млрд днес, €41 млрд до 2030 г. (Grand View Research). Ще сте първите на вашия пазар — а точно това никой не може да купи по-късно.",
 "How much of your team’s time will this take? One meeting and one e-mail — we carry the rest.":"Колко време на екипа ви ще отнеме това? Една среща и един имейл — останалото носим ние.",
 "Nothing is charged today. The 90-day pilot comes first — and this pricing stays locked either way.":"Днес не се дължи нищо. Първо идва 90-дневният пилот — а тези цени остават запазени при всички случаи.",
-"One day a family will move through its hardest transition with order instead of chaos — because you said yes today.":"Един ден нечие семейство ще премине през най-тежкия си преход с ред вместо хаос — защото вие сте казали „да“ днес.",
+"One day a family will move through its most challenging transition with clarity, care and dignity instead of chaos — because you said yes today.":"Един ден нечие семейство ще премине през най-трудния си преход с яснота, грижа и достойнство вместо хаос — защото вие сте казали „да“ днес.",
 "Volume discount":"Обемна отстъпка","Plan":"План","List price per account":"Каталожна цена на акаунт",
 "Your price per account":"Вашата цена на акаунт","Total per year":"Общо за година",
 "The complete plan":"Пълният план","For complex estates and high privacy":"За по-сложни наследства и висока поверителност","One plan per household":"Един план за цялото домакинство",
@@ -2332,14 +2362,19 @@ var BG = {
 "I am authorized to accept this proposal on behalf of my organization, and I agree to be contacted about the partnership agreement.":"Упълномощен съм да приема това предложение от името на организацията и съм съгласен да бъда потърсен във връзка с партньорския договор.",
 "Accept proposal":"Приемам предложението","Download as PDF":"Изтегляне като PDF","Request changes":"Заявка за промени",
 "Partnerships, PlanAfter":"Партньорства, PlanAfter",
-"People do not remember discounts. They remember who stood beside their family through life’s hardest transitions.":"Хората не помнят отстъпки. Помнят кой е бил до семейството им в най-тежките преходи на живота.",
+"People do not remember discounts. They remember who stood beside their family through life’s most challenging transitions.":"Хората не помнят отстъпки. Помнят кой е бил до семейството им в най-трудните преходи на живота.",
+"Shape, secure and transfer your legacy. Live a fuller life today. Protect and empower your loved ones.":"Оформете, защитете и предайте наследството си. Живейте по-пълно днес. Защитете и дайте сила на любимите си хора.",
+"The eID difference:":"Разликата eID:",
+"no other platform verifies death through official registries. Activation is fact-based — not guesswork, not inactivity signals.":"никоя друга платформа не потвърждава смърт през официалните регистри. Активирането стъпва на факти — не на догадки или сигнали за неактивност.",
+"Strategic partnership is one of PlanAfter’s eight founding principles — partners are part of the product, not a distribution channel.":"Стратегическото партньорство е един от осемте основополагащи принципа на PlanAfter — партньорите са част от продукта, не дистрибуционен канал.",
+"<b>eID death verification</b> — plans activate on confirmation from official registries; no other platform does this":"<b>eID потвърждение на смърт</b> — плановете се активират при потвърждение от официалните регистри; никоя друга платформа не прави това",
 "That is the brand moment this partnership buys — for every account below.":"Точно този момент за вашата марка купува това партньорство — с всеки акаунт по-долу.",
 "Save PDF":"Запази PDF","Review & accept":"Преглед и приемане","Presentation":"Презентация","Proposal PDF":"PDF на офертата","Presentation PDF":"PDF на презентацията"
 };
 
 var BG_EXTRA = {
 "Give your clients the clear line through unclear times.": "Дайте на клиентите си ясната линия през неясните времена.",
-"Care for your people through life’s transitions — including the hardest.": "Погрижете се за хората си във всички преходи на живота — включително най-тежките.",
+"Care for your people through life’s transitions — including the most challenging.": "Погрижете се за хората си във всички преходи на живота — включително най-трудните.",
 "One benefit your clients and your people will never forget.": "Едно предимство, което клиентите и хората ви никога няма да забравят.",
 "Be there for your policyholders before the claim.": "Бъдете до притежателите на полици още преди претенцията.",
 "One benefit your policyholders and your people will never forget.": "Едно предимство, което притежателите на полици и хората ви никога няма да забравят.",
@@ -2362,7 +2397,7 @@ var BG_EXTRA = {
 "And it is happening now, not someday": "И това се случва сега, не някой ден",
 "€114 trillion changes hands by 2048 ($124T) — but 60% of families expect their transfer within a decade, the average timeline is just 7 years, and 1 in 5 transfers is already in motion (Cerulli; Empathy Wealth Transfer research).": "€114 трилиона сменят собственика си до 2048 г. (124 трлн долара) — но 60% от семействата очакват своя трансфер до десетилетие, средният срок е едва 7 години, а всеки пети трансфер вече е в ход (Cerulli; Empathy, изследване за трансфера на богатство).",
 "Assets the registries cannot see": "Активите, които регистрите не виждат",
-"Property and cars sit in registries — foreign accounts, crypto, digital assets and private claims do not. Unclaimed digital assets are projected to reach €0.9 trillion by 2025 ($1T), and 2.3–3.8 million bitcoins are already lost forever (McAfee; Chainalysis). Undocumented wealth never reaches the heirs — and never passes through your bank.": "Имотите и колите стоят в регистри — чуждестранните сметки, криптоактивите, дигиталните активи и частните вземания не. Непотърсените дигитални активи се очаква да достигнат €0.9 трлн до 2025 г. (1 трлн долара), а 2,3–3,8 милиона биткойна вече са изгубени завинаги (McAfee; Chainalysis). Недокументираното богатство никога не стига до наследниците — и никога не минава през вашата банка.",
+"Property and cars sit in registries — foreign accounts, crypto, digital assets and private claims do not. Unclaimed digital assets are estimated at ≈ €0.9 trillion ($1T, 2025), and 2.3–3.8 million bitcoins are already lost forever (McAfee; Chainalysis). Undocumented wealth never reaches the heirs — and never passes through your bank.": "Имотите и колите стоят в регистри — чуждестранните сметки, криптоактивите, дигиталните активи и частните вземания не. Непотърсените дигитални активи се оценяват на ≈ €0.9 трлн (1 трлн долара, 2025 г.), а 2,3–3,8 милиона биткойна вече са изгубени завинаги (McAfee; Chainalysis). Недокументираното богатство никога не стига до наследниците — и никога не минава през вашата банка.",
 "The whitespace is enormous": "Незаетото поле е огромно",
 "Only ~30% of EU citizens have planned their estate (Eurobarometer 2024); in Bulgaria, fewer than 3 in 100 deaths leave a registered will (Нотариална камара). Whoever offers planning first owns the category.": "Едва около 30% от гражданите на ЕС са подредили плана за наследството си (Eurobarometer 2024); в България при по-малко от 3 от 100 смъртни случая има регистрирано завещание (Нотариална камара). Който пръв предложи планиране, притежава категорията.",
 "A reason for relationship managers to call": "Повод личните банкери да се обадят",
@@ -2402,7 +2437,7 @@ var BG_EXTRA = {
 "Measurable engagement": "Измерима ангажираност",
 "Monthly adoption reporting shows activations, completed plans and engagement — you always know what the benefit delivers.": "Месечният отчет за използването показва активации, завършени планове и ангажираност — винаги знаете какво носи придобивката.",
 "Loyalty that compounds": "Лоялност, която се натрупва",
-"People do not remember discounts. They remember who stood beside their family through life’s hardest transitions — and they stay, and they tell others.": "Хората не помнят отстъпки. Помнят кой е бил до семейството им в най-тежките преходи на живота — и остават, и разказват на други.",
+"People do not remember discounts. They remember who stood beside their family through life’s most challenging transitions — and they stay, and they tell others.": "Хората не помнят отстъпки. Помнят кой е бил до семейството им в най-трудните преходи на живота — и остават, и разказват на други.",
 "Two full plans, one payment": "Два пълни плана, едно плащане",
 "Covers 2 PlanOwner accounts — the second at half price": "Покрива 2 акаунта PlanOwner — вторият на половин цена",
 "All five plan pillars — Assets & Liabilities, Emotional Legacy, Body & Health, Goals, Will & Legal": "Петте стълба на плана — Активи и задължения, Емоционално наследство, Тяло и здраве, Цели, Завещание и право",
@@ -3046,7 +3081,8 @@ function deckSlides() {
               '<b>Encryption at rest and in transit</b> — credentials sealed until release conditions are met',
               '<b>Single-author model</b> — only the plan owner edits; others receive exactly what they are given',
               '<b>Audited access</b> — every view and release is logged',
-              '<b>GDPR-native, EU jurisdiction</b> — consent, portability and erasure honoured end to end'
+              '<b>GDPR-native, EU jurisdiction</b> — consent, portability and erasure honoured end to end',
+              '<b>eID death verification</b> — plans activate on confirmation from official registries; no other platform does this'
           ] },
 
         { type: 'photo', img: c.indImg,
@@ -3066,22 +3102,27 @@ function deckSlides() {
         { type: 'cta', img: c.heroImg,
           kicker: 'Your offer',
           h: 'Now — the numbers.',
-          sub: S.seats.toLocaleString('en-US') + ' accounts for your ' + a.short + ', at up to −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% against list price, with pilot, co-branding and support included.' }
+          sub: S.lang === 'bg'
+            ? S.seats.toLocaleString('en-US') + ' акаунта за вашите ' + ({ clients: 'клиенти', employees: 'служители', both: 'клиенти и служители' })[S.audience] + ', с до −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% спрямо каталожната цена — с включени пилот, ко-брандиране и поддръжка.'
+            : S.seats.toLocaleString('en-US') + ' accounts for your ' + a.short + ', at up to −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% against list price, with pilot, co-branding and support included.' }
     ]);
 }
 
 /* Pride finale — the deck's last sentence ends on pride, not fear */
-var PRIDE_LINE = 'One day a family will move through its hardest transition with order instead of chaos — because you said yes today.';
+var PRIDE_LINE = 'One day a family will move through its most challenging transition with clarity, care and dignity instead of chaos — because you said yes today.';
 
 var deckIdx = 0, deckBuilt = false;
 function buildDeck() {
     var slides = deckSlides();
     var host = document.getElementById('deckSlides');
+    var pLogoImg = document.querySelector('#pLogo img');
+    var coverLogo = pLogoImg ? '<div style="margin-bottom:22px;"><img src="' + pLogoImg.src + '" alt="" style="max-height:44px; max-width:200px; display:block; background:rgba(255,255,255,0.92); padding:8px 14px; border-radius:14px;"></div>' : '';
     host.innerHTML = slides.map(function (sl, i) {
         if (sl.type === 'cover' || sl.type === 'cta') {
             return '<div class="slide navy-slide" data-i="' + i + '">' +
                 '<div class="slide-photo-full"><img src="' + sl.img + '" alt=""><div class="slide-veil-navy"></div></div>' +
                 '<div class="slide-inner"><div class="slide-copy" style="max-width:640px; flex-basis:auto;">' +
+                (sl.type === 'cover' ? coverLogo : '') +
                 '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
                 '<div class="slide-h cover-h">' + esc(sl.h) + '</div>' +
                 '<div class="slide-sub" style="font-size:19px; line-height:30px;">' + esc(sl.sub) + '</div>' +
@@ -3215,7 +3256,9 @@ function buildDeckPrint() {
     host.innerHTML = slides.map(function (sl, i) {
         var foot = '<div class="pfoot"><span>PlanAfter — Corporate Partnership · ' + esc(S.company) + '</span><span>' + esc(S.ref) + ' · ' + (i + 1) + ' / ' + slides.length + '</span></div>';
         if (sl.type === 'cover' || sl.type === 'cta') {
+            var pl = document.querySelector('#pLogo img');
             return '<div class="pslide cover"><div class="pcopy">' +
+                (sl.type === 'cover' && pl ? '<div style="margin-bottom:18px;"><img src="' + pl.src + '" alt="" style="max-height:40px; max-width:180px;"></div>' : '') +
                 '<div class="pk">' + esc(sl.kicker) + '</div>' +
                 '<div class="ph2" style="font-size:46px; line-height:54px;">' + esc(sl.h) + '</div>' +
                 '<div class="psub" style="font-size:17px; line-height:27px;">' + esc(sl.sub) + '</div>' +
@@ -3300,6 +3343,10 @@ window.addEventListener('resize', sizeScreens);
     }
     /* fail-safe: never leave sections invisible if the observer misfires */
     setTimeout(revealAll, 1200);
+    /* client link opens with the presentation — the story first, the numbers after */
+    if (document.body.classList.contains('client-mode') && S.deckFirst !== false && location.search.indexOf('pdf=') === -1) {
+        setTimeout(function () { openDeck(0); }, 700);
+    }
     /* restore accepted state for this ref */
     try {
         if (localStorage.getItem('pa-proposal-accepted-' + S.ref) && document.body.classList.contains('client-mode')) {
