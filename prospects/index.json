@@ -1,0 +1,14 @@
+[
+  {
+    "id": "allianz-bg",
+    "name": "Allianz Bulgaria (bank + insurance)",
+    "preset": {
+      "industry": "bank",
+      "audience": "both",
+      "market": "bg",
+      "seats": 1000,
+      "promo": 10,
+      "plan": "premium"
+    }
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "company": "Allianz Bulgaria (Allianz Bulgaria Holding: Allianz Bulgaria insurance + Allianz Bulgaria Life + Allianz Bank Bulgaria + Allianz pension company + leasing)",
+  "recommendedSegment": "Affluent family clients across the group: \"Моят Живот\" (My Life) and Allianz Life Invest life-insurance policyholders plus Allianz Bank premium clients (Mastercard Platinum package holders), cross-sold from the holding's 1.3M individual and business customer base via its 90+ offices",
+  "recommendedGoal": "differentiation",
+  "goalWhy": "Allianz Bulgaria Life sits third in Bulgarian life insurance (~21.2% of premiums mid-2024) behind DZI-Zhivotozastrahovane (30.8%, KBC group, cross-sold via OBB) and Bulstrad Life VIG (27.4%) — and all three, like every Bulgarian premium-banking program, compete on interchangeable perks (lounges, discounts, personal bankers). Verified: no Bulgarian bank or insurer offers estate/legacy planning as a client benefit — it exists only as law-firm and independent-consultant advisory. PlanAfter gives Allianz a category-of-one benefit that its unique 5-sector bank+insurer+pension structure can monetize end-to-end, directly attacking the life-insurance share gap.",
+  "args": [
+    {
+      "t": "The only five-sector group that can own \"the after\"",
+      "d": "Allianz Bulgaria is the first financial group in Bulgaria offering comprehensive services across five sectors — general insurance, life insurance, pension provision, banking and leasing — serving 1.3 million customers through 90+ offices. A life policy only settles the money after death; PlanAfter organizes everything else (assets, documents, instructions, family roles). Only Allianz can close the full chain in-house: plan (PlanAfter) → protect (Allianz Life policy) → transfer (Allianz Bank accounts + pension payout)."
+    },
+    {
+      "t": "A concrete weapon to leapfrog DZI and Bulstrad in life insurance",
+      "d": "Allianz Bulgaria Life holds ~21.2% of the life market vs DZI's 30.8% and Bulstrad Life VIG's 27.4% (KFN data, mid-2024) — both rivals backed by their own bancassurance channels (OBB/KBC, VIG). Neither offers anything beyond standard riders and price. Bundling PlanAfter with \"Моят Живот\" (10–30-year term) and Life Invest gives every Allianz agent a tangible, emotional differentiator in the sales conversation that competitors cannot match this year."
+    },
+    {
+      "t": "Bancassurance synergy competitors can only imitate halfway",
+      "d": "OBB cross-sells KBC-owned DZI, DSK cross-sells partner Groupama, and UniCredit Bulbank merely distributes Allianz's own unit-linked product — but only Allianz owns the bank, the insurer AND the pension company in one holding. PlanAfter's vault maps a family's assets across all three, and its executor/beneficiary flows route insurance payouts and inherited balances into Allianz Bank instead of leaking to heirs' other banks — heir retention as a built-in second-order win."
+    },
+    {
+      "t": "Plugs straight into the stated \"Simple. Digital. Scalable.\" strategy",
+      "d": "Allianz's published strategy pillars are Outperform, Transform (\"simple, digital and scalable\" — automation, data, more time with customers) and Rebalance, under a Renewal Agenda of \"True Customer Centricity\" and \"Digital by Default\"; the Bulgarian holding has publicly directed investment into digitalization of processes and products. PlanAfter is a ready SaaS layer that delivers a visible digital-experience win for the affluent segment without core-system integration."
+    },
+    {
+      "t": "Converts Bulgaria's #1 trust ranking into monthly engagement and cross-sell signal",
+      "d": "Allianz ranks first in Bulgaria's customer-trust ranking for P&C insurance and its purpose is \"We secure your future\" — yet a life policy generates one or two client touchpoints a year. PlanAfter's vault, tasks and annual review give policyholders a reason to return monthly, and the asset map surfaces cross-sell leads across the group (new property in the vault → home insurance; new child → \"Allianz Childhood\" savings account; unmapped retirement gap → voluntary pension fund)."
+    }
+  ],
+  "benefits": [
+    "Free PlanAfter Premium plan (€200/yr list value) as a rider on \"Моят Живот\" and Life Invest policies — a benefit no Bulgarian insurer offers",
+    "PlanAfter Family plan for Allianz Bank Mastercard Platinum package clients, giving spouse and heirs their own seats and tying the whole household to the group",
+    "Guided executor/beneficiary flows at claim time that pre-organize documents and route payouts and inherited assets into Allianz Bank and pension products (heir onboarding built in)",
+    "A structured \"life audit\" tool for agents and personal bankers: the client's PlanAfter asset map surfaces uninsured property, protection gaps and pension gaps as warm cross-sell leads across all five group sectors",
+    "Post-loss support module that delivers the \"We secure your future\" promise at the moment of truth — families find policies, documents and contacts pre-organized, cutting claims friction and call-center load"
+  ],
+  "competitorNotes": [
+    "DSK Bank (OTP): Premium plan — 40+ Premium zones and dedicated Premium Banking Centers in Sofia/Plovdiv/Varna/Burgas, LoungeKey airport lounges, AirRefund delayed-flight compensation, rewards program up to €300/yr, 2-months-free promo until 30.06.2026. Travel/lifestyle perks only — no estate or legacy planning.",
+    "UniCredit Bulbank: awarded Best Bank for Private Banking in Bulgaria (and best private banking in UniCredit group); \"Prime\" premium tier with personal banker; privileges are fee waivers, Priority Pass for client +2 companions, travel insurance up to 200,000 BGN. Distributes Allianz's own unit-linked life insurance via bancassurance. No estate planning offering.",
+    "OBB (KBC): Premium Banking with 24/7 personal relationship manager, dedicated Premium Center (Millennium Center, Sofia), certified investment consultations and cross-sold DZI insurance solutions; entry gated by balance/income criteria. No legacy/estate planning.",
+    "Fibank: Private Banking for entrepreneurs, executives, doctors, lawyers, IT specialists and public figures; its Private Banking director publicly states tax and inheritance planning gets minimal uptake and clients delegate it to external accountants and lawyers — i.e., at most ad-hoc advisory, no productized offering. Postbank private banking likewise lists inheritance/tax consultation as advisory only.",
+    "Insurers — DZI (KBC, life leader at 30.8%, 800k+ clients), Bulstrad Life VIG (27.4%), UNIQA, Groupama (DSK's bancassurance partner; 10% online loyalty discount): client benefits are discounts, group health packages and assistance services. Verified: none offers estate/legacy planning; in Bulgaria \"наследствено планиране\" is sold only by law firms and independent financial consultants (e.g., Infinite Trust, aplaw.bg) — no bank or insurer has productized it."
+  ]
+}

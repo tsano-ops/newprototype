@@ -939,6 +939,11 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <div class="studio-body">
 
         <div class="f-group">
+            <div class="f-label">Prospect profile (researched)</div>
+            <select class="f-select" id="cProspect"><option value="">— none —</option></select>
+        </div>
+
+        <div class="f-group">
             <div class="f-label">Quick presets</div>
             <div class="chips">
                 <div class="chip" data-preset="allianz">Allianz BG</div>
@@ -2803,6 +2808,41 @@ function renderBenefits() {
     }).join('');
     renderBenChips();
 }
+
+/* ---------- Prospect profiles (researched, from prospects/*.json) ---------- */
+(function () {
+    var sel = document.getElementById('cProspect');
+    fetch('prospects/index.json').then(function (r) { return r.json(); }).then(function (list) {
+        list.forEach(function (p) {
+            var o = document.createElement('option');
+            o.value = p.id; o.textContent = p.name;
+            o.__preset = p.preset;
+            sel.appendChild(o);
+        });
+    }).catch(function () { sel.parentElement.style.display = 'none'; });
+    sel.addEventListener('change', function () {
+        var opt = sel.options[sel.selectedIndex];
+        if (!opt.value) return;
+        fetch('prospects/' + opt.value + '.json').then(function (r) { return r.json(); }).then(function (prof) {
+            var p = opt.__preset || {};
+            Object.keys(p).forEach(function (k) { S[k] = p[k]; });
+            S.company = prof.company || S.company;
+            S.segment = prof.recommendedSegment || S.segment;
+            if (prof.benefits) { S.benefits = prof.benefits.slice(0, 5); }
+            if (prof.args && prof.args.length) {
+                var c = CONTENT[S.industry] || CONTENT.other;
+                c.args = prof.args;
+            }
+            document.getElementById('cCompany').value = S.company;
+            document.getElementById('cIndustry').value = S.industry;
+            document.getElementById('cSegment').value = S.segment;
+            if (S.market) document.getElementById('cMarket').value = S.market;
+            render();
+            renderBenefits();
+            showToast('Profile applied: ' + prof.company);
+        }).catch(function () { showToast('Profile file missing'); });
+    });
+})();
 
 /* ---------- Hero slideshow (video feel) ---------- */
 var HERO_REEL = ['img/partners/people/mother-child-sky.jpg','img/partners/people/family-field-walk.jpg','img/partners/people/grandpa-granddaughter.jpg'];
