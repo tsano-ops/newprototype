@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Proposal Studio — PlanAfter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PlanAfter — Partner Proposal Studio
+   Standalone page. Design tokens mirror the platform:
+   glass 0.45 / blur 10 / r30 / shadow 0 10 30 #00000029,
+   ink black on white glass, green #61C553, Source Serif 4 + Inter.
+   ============================================================ */
+:root {
+    /* PlanAfter Brand Book 2026 — core palette */
+    --sand:#EADCC8; --blush:#F6DADD; --lavender:#E9E3F6; --cloud:#EDF1F4; --sage:#DDE6DA;
+    --charcoal:#111111;
+    /* dark gamut of the brand hues (тъмни подложки) */
+    --sand-deep:#5C4F3B; --lavender-deep:#4A4460; --sage-deep:#465142;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family:'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color:#000; min-height:100vh;
+    background:#EDEFF5;
+}
+.bg-layer {
+    position:fixed; inset:0; z-index:-1;
+    background:url('img/Background image.png') center / cover no-repeat;
+}
+.serif { font-family:'Source Serif 4', serif; }
+
+/* ---------- Glass atoms ---------- */
+.glass {
+    background:rgba(255,255,255,0.45);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-radius:30px;
+    box-shadow:0px 10px 30px #00000029;
+}
+.navy-card {
+    background:rgba(255,255,255,0.55); border-radius:30px; color:#000;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid #FFFFFF;
+    box-shadow:0px 10px 30px #00000029;
+}
+
+/* ---------- Layout ---------- */
+.studio {
+    position:fixed; top:20px; left:20px; bottom:20px; width:380px; z-index:50;
+    background:rgba(255,255,255,0.45);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid #FFFFFF; border-radius:30px;
+    box-shadow:0px 10px 30px #00000029;
+    display:flex; flex-direction:column; overflow:hidden;
+    transition:transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+body.client-mode .studio { display:none; }
+.studio-head { padding:30px 30px 15px; }
+.studio-title { font-family:'Source Serif 4', serif; font-weight:600; font-size:24px; line-height:30px; }
+.studio-sub { font-size:12px; line-height:16px; opacity:0.5; margin-top:5px; }
+.studio-body { flex:1; overflow-y:auto; padding:5px 30px 20px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,0.8) transparent; }
+.studio-body::-webkit-scrollbar { width:6px; }
+.studio-body::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.8); border-radius:3px; }
+.studio-foot { padding:15px 30px 25px; display:flex; flex-direction:column; gap:10px; }
+
+.doc {
+    margin-left:440px; padding:20px 40px 80px;
+    max-width:1180px;
+}
+body.client-mode .doc { margin:0 auto; max-width:1080px; padding:20px 20px 80px; }
+
+/* ---------- Studio controls ---------- */
+.f-group { margin-top:18px; }
+.f-label { font-size:12px; line-height:15px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; opacity:0.5; margin-bottom:8px; }
+.f-input, .f-select {
+    width:100%; height:50px; border-radius:25px;
+    background:rgba(255,255,255,0.6); border:1px solid #FFFFFF;
+    padding:0 20px; font-family:'Inter',sans-serif; font-size:15px; color:#000;
+    outline:none; transition:background 0.2s ease-out;
+    appearance:none; -webkit-appearance:none;
+}
+.f-input:focus, .f-select:focus { background:rgba(255,255,255,0.85); }
+.f-input::placeholder { color:rgba(0,0,0,0.28); }
+.f-select {
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='4' viewBox='0 0 8 4'><path d='M0 0 L4 4 L8 0' fill='none' stroke='black' stroke-width='1'/></svg>");
+    background-repeat:no-repeat; background-position:right 20px center;
+    cursor:pointer;
+}
+.f-row2 { display:flex; gap:10px; }
+.f-row2 > * { flex:1; min-width:0; }
+
+/* Segmented pills (audience) */
+.seg {
+    display:flex; background:rgba(255,255,255,0.4); border:1px solid #fff;
+    border-radius:25px; padding:4px; gap:4px;
+}
+.seg-opt {
+    flex:1; text-align:center; padding:9px 4px; font-size:13px; line-height:16px;
+    border-radius:21px; cursor:pointer; user-select:none;
+    transition:background 0.2s ease-out, font-weight 0.2s ease-out;
+    white-space:nowrap;
+}
+.seg-opt.on { background:#FFFFFF; font-weight:600; box-shadow:0 4px 10px #00000014; }
+
+/* Language segmented */
+Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (el) {
+    el.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (o) { o.classList.remove('on'); });
+        el.classList.add('on');
+        S.lang = el.getAttribute('data-v');
+        render();
+        applyLang();
+    });
+});
+
+/* Perk toggles */
+.perk-row {
+    display:flex; align-items:center; gap:12px; padding:10px 4px; cursor:pointer; user-select:none;
+    border-radius:15px; transition:background 0.2s ease-out;
+}
+.perk-row:hover { background:rgba(255,255,255,0.35); }
+.perk-check {
+    width:24px; height:24px; min-width:24px; border-radius:50%;
+    background:rgba(255,255,255,0.7); border:1px solid #fff;
+    display:flex; align-items:center; justify-content:center;
+    transition:background 0.2s ease-out;
+}
+.perk-check svg { opacity:0; transition:opacity 0.2s ease-out; }
+.perk-row.on .perk-check { background:#61C553; border-color:#61C553; }
+.perk-row.on .perk-check svg { opacity:1; }
+.perk-name { font-size:14px; line-height:18px; }
+.perk-note { font-size:11px; line-height:14px; opacity:0.45; }
+
+/* Seats slider */
+.seats-wrap { display:flex; align-items:center; gap:14px; }
+.seats-num {
+    width:110px; height:50px; border-radius:25px; text-align:center;
+    background:rgba(255,255,255,0.6); border:1px solid #fff;
+    font-family:'Inter',sans-serif; font-size:18px; font-weight:600; outline:none;
+}
+input[type=range] {
+    flex:1; appearance:none; -webkit-appearance:none; height:4px; border-radius:4px;
+    background:rgba(0,0,0,0.08); outline:none;
+}
+input[type=range]::-webkit-slider-thumb {
+    appearance:none; -webkit-appearance:none; width:22px; height:22px; border-radius:50%;
+    background:#FFFFFF; border:1px solid rgba(0,0,0,0.08);
+    box-shadow:0 4px 10px #00000029; cursor:pointer;
+}
+
+/* Buttons */
+.btn-black {
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    height:60px; border-radius:30px; background:#000; color:#fff;
+    font-family:'Inter',sans-serif; font-size:16px; font-weight:600;
+    border:none; cursor:pointer; width:100%;
+    transition:opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+.btn-black:hover { opacity:0.85; }
+.btn-black:active { transform:scale(0.985); }
+.btn-ghost {
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    height:50px; border-radius:25px; background:rgba(255,255,255,0.5); color:#000;
+    border:1px solid #fff; font-family:'Inter',sans-serif; font-size:14px; font-weight:500; letter-spacing:0.2px;
+    cursor:pointer; width:100%; transition:background 0.2s ease-out;
+}
+.btn-ghost:hover { background:#FFFFFF; }
+
+/* Preset chips */
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip {
+    padding:8px 16px; border-radius:20px; font-size:12px; font-weight:600;
+    background:rgba(255,255,255,0.5); border:1px solid #fff; cursor:pointer;
+    transition:background 0.2s ease-out; user-select:none;
+}
+.chip:hover { background:#fff; }
+.chip.on { background:#000; color:#fff; border-color:#000; }
+
+/* ============================================================
+   PROPOSAL DOCUMENT
+   ============================================================ */
+.sec { margin-top:20px; opacity:0; transform:translateY(24px); transition:opacity 0.6s ease-out, transform 0.6s ease-out; }
+.sec.vis { opacity:1; transform:none; }
+
+/* ---------- Hero ---------- */
+.hero {
+    position:relative; border-radius:30px; overflow:hidden; min-height:560px;
+    box-shadow:0px 10px 30px #00000029;
+    display:flex; flex-direction:column; justify-content:flex-end;
+}
+.hero-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; }
+.hero-veil {
+    position:absolute; inset:0;
+    background:linear-gradient(115deg, rgba(0,0,0,0.66) 0%, rgba(0,0,0,0.44) 45%, rgba(0,0,0,0.12) 100%);
+}
+.hero-top { position:absolute; top:30px; left:30px; right:30px; display:flex; justify-content:space-between; align-items:center; }
+.hero-logo-pill {
+    height:60px; padding:0 30px; border-radius:30px;
+    background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.4);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    display:flex; align-items:center;
+}
+.hero-ref { font-size:12px; line-height:16px; color:rgba(255,255,255,0.65); text-align:right; }
+.hero-body { position:relative; padding:120px 60px 50px; color:#fff; max-width:760px; }
+.hero-kicker { font-size:13px; line-height:16px; letter-spacing:0.22em; text-transform:uppercase; color:rgba(255,255,255,0.7); margin-bottom:18px; }
+.hero-h1 { font-family:'Source Serif 4',serif; font-weight:600; font-size:56px; line-height:64px; }
+.hero-h1 em, .sec-h2 em, .quote-text em { font-style:italic; font-weight:600; }
+.hero-for { margin-top:22px; font-size:18px; line-height:26px; color:rgba(255,255,255,0.85); }
+.hero-for b { font-weight:700; color:#fff; }
+.hero-meta { margin-top:26px; display:flex; gap:30px; flex-wrap:wrap; max-width:520px; }
+.hero-meta-item { font-size:13px; line-height:18px; color:rgba(255,255,255,0.65); }
+.hero-meta-item b { display:block; font-size:15px; color:#fff; font-weight:600; }
+
+/* ---------- Section headers ---------- */
+.sec-pad { padding:50px 60px; }
+.sec-kicker { font-size:12px; letter-spacing:0.2em; text-transform:uppercase; opacity:0.45; margin-bottom:12px; font-weight:600; }
+.sec-h2 { font-family:'Source Serif 4',serif; font-weight:600; font-size:36px; line-height:44px; }
+.sec-lead { margin-top:14px; font-size:17px; line-height:27px; opacity:0.75; max-width:640px; }
+
+/* ---------- Stats band ---------- */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:36px; }
+.stat { padding:0 26px; border-left:1px solid rgba(0,0,0,0.08); }
+.stat:first-child { border-left:none; padding-left:0; }
+.stat-num { font-family:'Source Serif 4',serif; font-weight:600; font-size:42px; line-height:50px; color:#000; }
+.stat-lbl { margin-top:8px; font-size:13px; line-height:19px; color:rgba(0,0,0,0.55); }
+.stats-src { margin-top:30px; font-size:11px; line-height:15px; color:rgba(0,0,0,0.35); }
+
+/* ---------- Pillars ---------- */
+.pillars { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:34px; }
+.pillar {
+    background:rgba(255,255,255,0.45); border-radius:30px; padding:28px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0px 10px 30px #00000014;
+    transition:transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.pillar:hover { transform:translateY(-3px); box-shadow:0px 14px 34px #00000022; }
+.pillar-ic {
+    width:60px; height:60px; border-radius:50%;
+    background:rgba(255,255,255,0.6); border:1px solid #fff;
+    display:flex; align-items:center; justify-content:center; margin-bottom:18px;
+    box-shadow:0 6px 14px rgba(0,0,0,0.06);
+}
+/* Brand Book pastel chip rotation — gentle, colourful */
+.pillars .pillar:nth-child(6n+1) .pillar-ic { background:var(--sand); }
+.pillars .pillar:nth-child(6n+2) .pillar-ic { background:var(--blush); }
+.pillars .pillar:nth-child(6n+3) .pillar-ic { background:var(--lavender); }
+.pillars .pillar:nth-child(6n+4) .pillar-ic { background:var(--sage); }
+.pillars .pillar:nth-child(6n+5) .pillar-ic { background:var(--cloud); }
+.pillars .pillar:nth-child(6n+6) .pillar-ic { background:var(--sand); }
+.sec-item:nth-child(4n+1) svg { background:var(--sage); }
+.sec-strip .sec-item::before { display:none; }
+.sec-item svg { border-radius:50%; padding:14px; width:54px; height:54px; box-sizing:border-box; }
+.sec-strip .sec-item:nth-child(4n+1) svg { background:var(--sage); }
+.sec-strip .sec-item:nth-child(4n+2) svg { background:var(--lavender); }
+.sec-strip .sec-item:nth-child(4n+3) svg { background:var(--blush); }
+.sec-strip .sec-item:nth-child(4n+4) svg { background:var(--sand); }
+.sec.dark-pad .sec-strip .sec-item svg { background:rgba(255,255,255,0.14); }
+/* journey steps: pastel number chips */
+.j-num { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; opacity:1 !important; font-size:13px; }
+.journey .j-step:nth-child(3n+1) .j-num { background:var(--sage); }
+.journey .j-step:nth-child(3n+2) .j-num { background:var(--lavender); }
+.journey .j-step:nth-child(3n+3) .j-num { background:var(--sand); }
+/* impact band bodies: gentle tints */
+.sec[data-sec="imp1"] .ibody { background:var(--cloud); }
+.sec[data-sec="imp2"] .ibody { background:var(--blush); }
+.sec[data-sec="imp3"] .ibody { background:var(--sand); }
+/* perk list -> pastel callout cards (Brand Book 'Callout cards') */
+.perk-item { border-radius:20px; padding:16px 18px; }
+.perklist .perk-item:nth-child(4n+1) { background:var(--sage); }
+.perklist .perk-item:nth-child(4n+2) { background:var(--blush); }
+.perklist .perk-item:nth-child(4n+3) { background:var(--sand); }
+.perklist .perk-item:nth-child(4n+4) { background:var(--lavender); }
+.perk-dot { background:#fff !important; box-shadow:0 4px 10px rgba(0,0,0,0.08); }
+.pillar-ic svg { width:22px; height:22px; stroke:#000; stroke-width:1.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.pillar-t { font-family:'Source Serif 4',serif; font-weight:600; font-size:20px; line-height:26px; }
+.pillar-d { margin-top:8px; font-size:14px; line-height:21px; opacity:0.65; }
+
+/* ---------- Industry split ---------- */
+.split { display:grid; grid-template-columns:1fr 1fr; gap:0; overflow:hidden; border-radius:30px; }
+.split-photo { position:relative; min-height:480px; }
+.split-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.split-body { padding:50px; }
+.arg { display:flex; gap:18px; margin-top:26px; }
+.arg-n {
+    min-width:44px; height:44px; border-radius:50%;
+    background:#000; color:#fff; display:flex; align-items:center; justify-content:center;
+    font-family:'Source Serif 4',serif; font-size:18px; font-weight:600;
+}
+.arg-t { font-weight:600; font-size:16px; line-height:22px; }
+.arg-d { margin-top:5px; font-size:14px; line-height:21px; opacity:0.65; }
+
+/* ---------- Journey ---------- */
+.journey { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:34px; }
+.j-step { text-align:left; padding:28px; background:rgba(255,255,255,0.45); border-radius:30px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0px 10px 30px #00000014; }
+.j-num { font-family:'Source Serif 4',serif; font-size:15px; opacity:0.4; }
+.j-t { font-family:'Source Serif 4',serif; font-weight:600; font-size:20px; line-height:26px; margin-top:8px; }
+.j-d { margin-top:8px; font-size:14px; line-height:21px; opacity:0.65; }
+.faces { display:flex; margin-top:26px; align-items:center; }
+.faces img {
+    width:44px; height:44px; border-radius:50%; border:2px solid #fff; object-fit:cover;
+    margin-left:-10px; box-shadow:0 4px 10px #00000022;
+}
+.faces img:first-child { margin-left:0; }
+.faces-note { margin-left:14px; font-size:12px; line-height:16px; opacity:0.5; }
+
+/* ---------- Pricing ---------- */
+.plan-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:34px; }
+.plan-card {
+    position:relative; padding:30px; border-radius:30px; cursor:pointer;
+    background:rgba(255,255,255,0.45); border:2px solid transparent;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0px 10px 30px #00000014;
+    transition:border-color 0.2s ease-out, transform 0.2s ease-out;
+}
+.plan-card:hover { transform:translateY(-3px); }
+.plan-card.sel { border-color:#FFFFFF; background:rgba(255,255,255,0.65); }
+.plan-check {
+    position:absolute; top:22px; right:22px; width:28px; height:28px; border-radius:50%;
+    background:rgba(255,255,255,0.7); border:1px solid #fff;
+    display:flex; align-items:center; justify-content:center;
+    transition:background 0.2s ease-out;
+}
+.plan-check svg { opacity:0; transition:opacity 0.2s ease-out; }
+.plan-card.sel .plan-check { background:#61C553; border-color:#61C553; }
+.plan-card.sel .plan-check svg { opacity:1; }
+.plan-strip {
+    /* canonical plan strip treatment: plan colour at 85% + inset top highlight */
+    display:inline-flex; align-items:center; height:40px; padding:0 22px; border-radius:20px;
+    color:#fff; font-weight:600; font-size:15px; line-height:19px;
+    box-shadow:inset 0 2px 0 #FFFFFF47, 0 3px 6px #00000029;
+}
+.plan-tag { font-size:12px; line-height:16px; opacity:0.5; margin-top:10px; }
+.plan-price-row { margin-top:20px; display:flex; align-items:baseline; gap:8px; }
+.plan-list { font-size:14px; text-decoration:line-through; opacity:0.4; }
+.plan-price { font-family:'Source Serif 4',serif; font-weight:600; font-size:34px; line-height:40px; }
+.plan-per { font-size:12px; opacity:0.5; }
+.plan-feats { margin-top:18px; list-style:none; }
+.plan-feats li { font-size:13px; line-height:19px; opacity:0.7; padding:5px 0 5px 22px; position:relative; }
+.plan-feats li::before {
+    content:''; position:absolute; left:0; top:11px; width:8px; height:8px; border-radius:50%;
+    background:var(--plan-dot, #61C553);
+}
+
+/* Discount meter — Glow Bar pattern */
+.meter-card { margin-top:20px; padding:30px 40px; }
+.meter-row { display:flex; justify-content:space-between; align-items:baseline; }
+.meter-title { font-weight:600; font-size:15px; }
+.meter-pct { font-family:'Source Serif 4',serif; font-weight:600; font-size:26px; color:#61C553; }
+.glowbar { margin-top:14px; height:4px; border-radius:4px; background:rgba(0,0,0,0.08); position:relative; }
+.glowbar-fill {
+    position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:#61C553;
+    box-shadow:inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px #61C55380;
+    transition:width 0.4s ease-out;
+}
+.meter-ticks { display:flex; justify-content:space-between; margin-top:10px; font-size:11px; opacity:0.45; }
+.meter-hint { margin-top:12px; font-size:13px; line-height:18px; opacity:0.6; }
+
+/* Totals table */
+.totals { margin-top:20px; padding:40px 50px; }
+.tot-row { display:flex; justify-content:space-between; align-items:baseline; padding:13px 0; border-bottom:1px solid rgba(0,0,0,0.06); font-size:15px; }
+.tot-row .lbl { opacity:0.65; }
+.tot-row .val { font-weight:600; }
+.tot-row.green .val, .tot-row.green .lbl { color:#61C553; opacity:1; }
+.tot-row.grand { border-bottom:none; padding-top:22px; }
+.tot-row.grand .lbl { font-weight:600; opacity:1; font-size:17px; }
+.tot-row.grand .val { font-family:'Source Serif 4',serif; font-weight:600; font-size:36px; }
+.tot-save { margin-top:6px; text-align:right; font-size:13px; color:#61C553; font-weight:600; }
+.seats-inline { display:flex; align-items:center; gap:14px; }
+.stepper { display:flex; align-items:center; gap:0; background:rgba(255,255,255,0.6); border:1px solid #fff; border-radius:25px; height:50px; }
+.stepper button {
+    width:50px; height:50px; border:none; background:none; font-size:20px; cursor:pointer;
+    color:#000; opacity:0.5; transition:opacity 0.2s ease-out;
+}
+.stepper button:hover { opacity:1; }
+.stepper input { width:90px; text-align:center; border:none; background:none; font-family:'Inter',sans-serif; font-size:18px; font-weight:600; outline:none; }
+
+/* Included perks */
+.perklist { margin-top:30px; display:grid; grid-template-columns:1fr 1fr; gap:14px 30px; }
+.perk-item { display:flex; gap:14px; align-items:flex-start; }
+.perk-dot { min-width:28px; height:28px; border-radius:50%; background:#61C55330; display:flex; align-items:center; justify-content:center; margin-top:2px; }
+.perk-item .t { font-weight:600; font-size:14px; line-height:20px; }
+.perk-item .d { font-size:13px; line-height:18px; opacity:0.6; margin-top:2px; }
+.perk-item .value-tag { display:inline-block; margin-left:8px; font-size:11px; font-weight:600; color:#61C553; }
+
+/* Timeline */
+.tl { display:flex; margin-top:40px; position:relative; }
+.tl-step { flex:1; position:relative; padding:0 20px 0 0; }
+.tl-dot {
+    width:56px; height:56px; border-radius:50%; position:relative; z-index:1;
+    background:#61C5532E; backdrop-filter:blur(10px);
+    box-shadow:0px 10px 20px rgba(0,0,0,0.08);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Source Serif 4',serif; font-weight:600; font-size:18px; color:#61C553;
+}
+.tl-line { position:absolute; top:28px; left:76px; right:20px; height:1px; background:rgba(0,0,0,0.12); }
+.tl-step:last-child .tl-line { display:none; }
+.tl-t { margin-top:18px; font-weight:600; font-size:16px; line-height:22px; }
+.tl-w { font-size:12px; opacity:0.45; margin-top:2px; }
+.tl-d { margin-top:8px; font-size:13px; line-height:19px; opacity:0.65; max-width:250px; }
+
+/* Security strip */
+.sec-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:34px; }
+.sec-item { text-align:center; padding:26px 18px; background:rgba(255,255,255,0.45); border-radius:30px; backdrop-filter:blur(10px); box-shadow:0px 10px 30px #00000014; }
+.sec-item svg { width:26px; height:26px; stroke:#000; stroke-width:1.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.sec-item .t { margin-top:12px; font-weight:600; font-size:14px; line-height:19px; }
+.sec-item .d { margin-top:5px; font-size:12px; line-height:17px; opacity:0.55; }
+
+/* ---------- Acceptance ---------- */
+.accept-grid { display:grid; grid-template-columns:1fr 1fr; gap:50px; margin-top:30px; align-items:start; }
+.accept-summary { font-size:14px; line-height:22px; }
+.accept-summary .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.08); }
+.accept-summary .row .l { color:rgba(0,0,0,0.5); }
+.accept-summary .row .v { font-weight:600; color:#000; text-align:right; }
+.a-input {
+    width:100%; height:56px; border-radius:28px; margin-top:12px;
+    background:rgba(255,255,255,0.6); border:1px solid #FFFFFF;
+    padding:0 22px; font-family:'Inter',sans-serif; font-size:15px; color:#000; outline:none;
+    transition:background 0.2s ease-out;
+}
+.a-input::placeholder { color:rgba(0,0,0,0.28); }
+.a-input:focus { background:rgba(255,255,255,0.9); }
+.a-agree { display:flex; gap:12px; align-items:flex-start; margin-top:20px; cursor:pointer; user-select:none; }
+.a-agree .box {
+    min-width:24px; height:24px; border-radius:50%; margin-top:1px;
+    background:rgba(255,255,255,0.7); border:1px solid #FFFFFF;
+    display:flex; align-items:center; justify-content:center; transition:background 0.2s ease-out;
+}
+.a-agree .box svg { opacity:0; transition:opacity 0.2s ease-out; }
+.a-agree.on .box { background:#61C553; border-color:#61C553; }
+.a-agree.on .box svg { opacity:1; }
+.a-agree .txt { font-size:13px; line-height:19px; color:rgba(0,0,0,0.55); }
+.btn-accept {
+    margin-top:26px; height:64px; border-radius:32px; width:100%;
+    background:#000; color:#fff; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif; font-size:17px; font-weight:700;
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+    transition:opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+.btn-accept:hover { opacity:0.9; }
+.btn-accept:active { transform:scale(0.985); }
+.btn-accept:disabled { background:rgba(0,0,0,0.12); color:rgba(0,0,0,0.35); box-shadow:none; cursor:not-allowed; }
+.accepted-box { text-align:center; padding:40px 20px; }
+.accepted-ic {
+    width:80px; height:80px; border-radius:50%; margin:0 auto;
+    background:#61C5532E; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 30px #61C55350;
+}
+.accepted-t { font-family:'Source Serif 4',serif; font-weight:600; font-size:28px; line-height:36px; margin-top:24px; color:#000; }
+.accepted-d { margin-top:12px; font-size:15px; line-height:23px; color:rgba(0,0,0,0.6); max-width:420px; margin-left:auto; margin-right:auto; }
+
+/* Footer / contact */
+.contact { display:flex; align-items:center; gap:24px; }
+.contact img { width:80px; height:80px; border-radius:50%; object-fit:cover; object-position:center 15%; border:2px solid #fff; box-shadow:0 6px 16px #00000022; }
+.contact .who .n { font-family:'Source Serif 4',serif; font-weight:600; font-size:20px; line-height:26px; }
+.contact .who .r { font-size:13px; opacity:0.55; margin-top:3px; }
+.contact .who .e { font-size:14px; font-weight:600; margin-top:6px; }
+.doc-foot { margin-top:26px; text-align:center; font-size:11px; line-height:16px; opacity:0.4; padding:0 40px; }
+
+/* Client-mode floating bar */
+.client-bar {
+    display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:60;
+    background:rgba(255,255,255,0.5); border:1px solid #fff; border-radius:25px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0px 10px 20px #00000014;
+    padding:10px 14px; align-items:center; gap:10px;
+}
+body.client-mode .client-bar { display:flex; }
+.client-bar button {
+    border:none; cursor:pointer; height:44px; padding:0 22px; border-radius:22px;
+    font-family:'Inter',sans-serif; font-size:14px; font-weight:600;
+    transition:opacity 0.2s ease-out;
+}
+.client-bar .b1 { background:#000; color:#fff; }
+.client-bar .b2 { background:rgba(255,255,255,0.7); color:#000; }
+.client-bar button:hover { opacity:0.8; }
+
+/* ============================================================
+   PRESENTATION DECK
+   ============================================================ */
+.deck {
+    position:fixed; inset:0; z-index:200; display:none;
+    background:#EDEFF5;
+}
+.deck.open { display:block; }
+.deck .deck-bg { position:absolute; inset:0; background:url('img/Background image.png') center / cover no-repeat; }
+.slide {
+    position:absolute; inset:0; display:none; overflow:hidden;
+}
+.slide.on { display:block; }
+.slide-inner {
+    position:relative; height:100%; display:flex; align-items:center;
+    padding:0 7vw; gap:5vw;
+}
+.slide-copy { flex:0 0 34%; max-width:520px; opacity:0; transform:translateY(26px); transition:opacity 0.6s ease-out 0.15s, transform 0.6s ease-out 0.15s; }
+.slide.on .slide-copy { opacity:1; transform:none; }
+.slide-kicker { font-size:12px; letter-spacing:0.22em; text-transform:uppercase; opacity:0.45; font-weight:600; margin-bottom:16px; }
+.slide-h { font-family:'Source Serif 4',serif; font-weight:600; font-size:44px; line-height:52px; }
+.slide-sub { margin-top:16px; font-size:16px; line-height:25px; opacity:0.7; }
+.slide-bullets { margin-top:26px; list-style:none; }
+.slide-bullets li { position:relative; padding:9px 0 9px 30px; font-size:15px; line-height:22px; }
+.slide-bullets li b { font-weight:600; }
+.slide-bullets li::before {
+    content:''; position:absolute; left:0; top:16px; width:10px; height:10px; border-radius:50%;
+    background:#61C553; box-shadow:inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px #61C55380;
+}
+.slide-stat-callout {
+    margin-top:26px; padding:22px 26px; border-radius:25px;
+    background:rgba(255,255,255,0.5); border:1px solid #fff;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0px 10px 20px #00000014;
+}
+.slide-stat-callout .n { font-family:'Source Serif 4',serif; font-weight:600; font-size:34px; line-height:40px; color:#000; }
+.slide-stat-callout .d { font-size:13px; line-height:19px; opacity:0.6; margin-top:4px; }
+
+/* Screen frame (live product iframe) */
+.slide-screen { flex:1; min-width:0; opacity:0; transform:translateY(34px) scale(0.98); transition:opacity 0.7s ease-out 0.3s, transform 0.7s ease-out 0.3s; }
+.slide.on .slide-screen { opacity:1; transform:none; }
+.browser-frame {
+    border-radius:30px; overflow:hidden;
+    background:rgba(255,255,255,0.45); border:1px solid #fff;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0px 30px 60px #00000038;
+}
+.browser-chrome { height:44px; display:flex; align-items:center; gap:8px; padding:0 20px; border-bottom:1px solid rgba(255,255,255,0.6); }
+.browser-chrome .cdot { width:10px; height:10px; border-radius:50%; background:rgba(0,0,0,0.12); }
+.browser-chrome .curl {
+    margin-left:14px; flex:0 1 340px; height:26px; border-radius:13px;
+    background:rgba(255,255,255,0.6); font-size:11px; line-height:26px;
+    padding:0 14px; opacity:0.6; white-space:nowrap; overflow:hidden;
+}
+.screen-clip { position:relative; overflow:hidden; }
+.screen-clip iframe {
+    width:1920px; height:1080px; border:none; transform-origin:0 0;
+    pointer-events:none; background:#EDEFF5;
+}
+.screen-loading {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:13px; opacity:0.4;
+}
+
+/* Photo slides */
+.slide-photo-full { position:absolute; inset:0; }
+.slide-photo-full img { width:100%; height:100%; object-fit:cover; }
+.slide-photo-side { flex:1; min-width:0; height:66vh; border-radius:30px; overflow:hidden; box-shadow:0px 30px 60px #00000038; position:relative; }
+.slide-photo-side img { width:100%; height:100%; object-fit:cover; }
+.slide-veil-navy { position:absolute; inset:0; background:linear-gradient(115deg, rgba(0,0,0,0.64) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0.08) 100%); }
+.slide.navy-slide { color:#fff; }
+.slide.navy-slide .slide-kicker { color:rgba(255,255,255,0.55); opacity:1; }
+.slide.navy-slide .slide-sub { color:rgba(255,255,255,0.75); opacity:1; }
+.cover-h { font-size:64px; line-height:72px; }
+
+/* Deck chrome */
+.deck-top { position:absolute; top:26px; left:34px; right:34px; display:flex; justify-content:space-between; align-items:center; z-index:10; }
+.deck-close {
+    width:50px; height:50px; border-radius:50%; border:1px solid #fff; cursor:pointer;
+    background:rgba(255,255,255,0.5); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+    transition:background 0.2s ease-out;
+}
+.deck-close:hover { background:#fff; }
+.deck-nav {
+    position:absolute; bottom:30px; left:50%; transform:translateX(-50%); z-index:10;
+    display:flex; align-items:center; gap:18px;
+    background:rgba(255,255,255,0.5); border:1px solid #fff; border-radius:25px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0px 10px 20px #00000014; padding:10px 18px;
+}
+.deck-arrow {
+    width:40px; height:40px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,0.7); font-size:16px; color:#000;
+    transition:background 0.2s ease-out;
+}
+.deck-arrow:hover { background:#fff; }
+.deck-dots { display:flex; gap:8px; }
+.deck-dot { width:8px; height:8px; border-radius:50%; background:rgba(0,0,0,0.15); cursor:pointer; transition:background 0.2s ease-out, transform 0.2s ease-out; }
+.deck-dot.on { background:#000; transform:scale(1.3); }
+.deck-count { font-size:12px; opacity:0.5; min-width:44px; text-align:center; }
+.btn-deck-cta {
+    margin-top:30px; height:60px; padding:0 40px; border-radius:30px; border:none; cursor:pointer;
+    background:#FFFFFF; color:#000; font-family:'Inter',sans-serif; font-size:16px; font-weight:700;
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+    transition:opacity 0.2s ease-out;
+}
+.btn-deck-cta:hover { opacity:0.9; }
+.hero-watch {
+    position:relative; display:inline-flex; align-items:center; gap:12px; margin-top:30px;
+    height:56px; padding:0 28px 0 10px; border-radius:28px; cursor:pointer; border:1px solid rgba(255,255,255,0.4);
+    background:rgba(255,255,255,0.14); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    color:#fff; font-size:15px; font-weight:600;
+    transition:background 0.2s ease-out;
+}
+.hero-watch:hover { background:rgba(255,255,255,0.28); }
+.hero-watch .play {
+    width:38px; height:38px; border-radius:50%; background:#fff;
+    display:flex; align-items:center; justify-content:center;
+}
+.hero-watch .play svg { margin-left:2px; }
+
+/* ---------- Cinematic motion (Ken Burns) — toggleable ---------- */
+@keyframes kb-a { 0% { transform:scale(1) translate(0,0); } 100% { transform:scale(1.09) translate(-1.6%,-1.2%); } }
+@keyframes kb-b { 0% { transform:scale(1.08) translate(1.4%,0.8%); } 100% { transform:scale(1) translate(0,0); } }
+@keyframes kb-c { 0% { transform:scale(1) translate(0,0); } 100% { transform:scale(1.1) translate(1.4%,-1%); } }
+body.motion .hero-img { animation:kb-a 22s ease-in-out infinite alternate; }
+body.motion .split-photo img { animation:kb-b 20s ease-in-out infinite alternate; }
+body.motion .mosaic .ph:nth-child(3n+1) img { animation:kb-a 19s ease-in-out infinite alternate; }
+body.motion .mosaic .ph:nth-child(3n+2) img { animation:kb-c 23s ease-in-out infinite alternate; }
+body.motion .mosaic .ph:nth-child(3n) img { animation:kb-b 21s ease-in-out infinite alternate; }
+body.motion .j-photo img { animation:kb-c 24s ease-in-out infinite alternate; }
+body.motion .quote-band > img { animation:kb-a 26s ease-in-out infinite alternate; }
+body.motion .slide-photo-full img, body.motion .slide-photo-side img { animation:kb-b 18s ease-in-out infinite alternate; }
+body.motion .mosaic .ph:hover img { animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce) {
+    body.motion .hero-img, body.motion .split-photo img, body.motion .mosaic .ph img,
+    body.motion .j-photo img, body.motion .quote-band > img,
+    body.motion .slide-photo-full img, body.motion .slide-photo-side img { animation:none; }
+}
+
+/* Journey step photos */
+.j-photo { height:140px; border-radius:20px; overflow:hidden; margin-bottom:20px; position:relative; }
+.j-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+
+/* Quote band */
+.quote-band {
+    position:relative; border-radius:30px; overflow:hidden; min-height:380px;
+    display:flex; align-items:center; box-shadow:0px 10px 30px #00000029;
+}
+.quote-band > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.quote-veil { position:absolute; inset:0; background:linear-gradient(100deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.36) 60%, rgba(0,0,0,0.08) 100%); }
+.quote-inner { position:relative; padding:70px 60px; max-width:640px; color:#fff; }
+.quote-mark { font-family:'Source Serif 4',serif; font-size:80px; line-height:0.6; opacity:0.35; }
+.quote-text { margin-top:20px; font-family:'Source Serif 4',serif; font-weight:600; font-size:30px; line-height:42px; }
+.quote-sub { margin-top:18px; font-size:14px; line-height:21px; color:rgba(255,255,255,0.65); }
+
+/* Accordion (Drop Arrow pattern: 8x4 PNG asset swap, never rotate) */
+.acc-row { border-top:1px solid rgba(0,0,0,0.07); }
+.acc-row:first-child { border-top:none; }
+.acc-head { display:flex; align-items:center; gap:16px; min-height:72px; cursor:pointer; user-select:none; padding:10px 4px; }
+.acc-num { font-family:'Source Serif 4',serif; font-size:15px; opacity:0.35; min-width:24px; }
+.acc-title { font-weight:600; font-size:17px; line-height:23px; }
+.acc-hint { font-size:12px; line-height:16px; opacity:0.45; margin-top:2px; }
+.acc-chev {
+    margin-left:auto; width:8px; height:4px; flex:0 0 8px;
+    background-image:-webkit-image-set(url('img/drop-arrow.png') 1x, url('img/drop-arrow@2x.png') 2x);
+    background-image:image-set(url('img/drop-arrow.png') 1x, url('img/drop-arrow@2x.png') 2x);
+    background-repeat:no-repeat; background-size:8px 4px;
+    transition:background-image 0.3s ease-out;
+}
+.acc-row.open .acc-chev {
+    background-image:-webkit-image-set(url('img/drop-arrow-active.png') 1x, url('img/drop-arrow-active@2x.png') 2x);
+    background-image:image-set(url('img/drop-arrow-active.png') 1x, url('img/drop-arrow-active@2x.png') 2x);
+}
+.acc-body { max-height:0; overflow:hidden; transition:max-height 0.3s ease-out; }
+.acc-row.open .acc-body { max-height:900px; }
+.acc-inner { padding:2px 4px 26px 40px; font-size:14px; line-height:22px; opacity:0.8; max-width:760px; }
+.acc-inner ul { list-style:none; margin-top:10px; }
+.acc-inner li { position:relative; padding:5px 0 5px 22px; }
+.acc-inner li::before { content:''; position:absolute; left:0; top:13px; width:7px; height:7px; border-radius:50%; background:rgba(0,0,0,0.25); }
+.acc-inner b { font-weight:600; }
+
+/* Market data row in the navy band */
+.market-row { margin-top:40px; padding-top:30px; border-top:1px solid rgba(0,0,0,0.08); }
+.market-kicker { font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:rgba(0,0,0,0.45); font-weight:600; margin-bottom:20px; }
+.market-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:26px; }
+.market-stat .n { font-family:'Source Serif 4',serif; font-weight:600; font-size:30px; line-height:36px; color:#000; }
+.market-stat .d { margin-top:6px; font-size:12px; line-height:18px; color:rgba(0,0,0,0.55); }
+.market-stat .s { margin-top:6px; font-size:10px; line-height:14px; color:rgba(0,0,0,0.35); }
+@media (max-width:1000px) { .market-grid { grid-template-columns:1fr 1fr; } }
+
+/* Deck data slide */
+.data-stats { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
+.data-stat { padding:16px 20px; border-radius:20px; background:rgba(255,255,255,0.5); border:1px solid #fff; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.data-stat .n { font-family:'Source Serif 4',serif; font-weight:600; font-size:26px; line-height:32px; color:#000; }
+.data-stat .d { margin-top:4px; font-size:12px; line-height:17px; opacity:0.7; }
+.data-stat .s { margin-top:5px; font-size:10px; line-height:13px; opacity:0.4; }
+
+/* ---------- Section style variants (Brand Book surfaces) ---------- */
+.sec[data-style] > .glass, .sec[data-style] > .navy-card { transition:background 0.3s ease-out, color 0.3s ease-out; }
+.sec[data-style="sand"] > div, .sec[data-style="sand"].navy-card { background:var(--sand) !important; border-color:rgba(255,255,255,0.6); }
+.sec[data-style="blush"] > div, .sec[data-style="blush"].navy-card { background:var(--blush) !important; }
+.sec[data-style="lavender"] > div, .sec[data-style="lavender"].navy-card { background:var(--lavender) !important; }
+.sec[data-style="sage"] > div, .sec[data-style="sage"].navy-card { background:var(--sage) !important; }
+.sec[data-style="cloud"] > div, .sec[data-style="cloud"].navy-card { background:var(--cloud) !important; }
+.sec.dark-pad > div, .sec.dark-pad.navy-card { color:#fff !important; border-color:transparent; }
+.sec[data-style="charcoal"] > div, .sec[data-style="charcoal"].navy-card { background:var(--charcoal) !important; }
+.sec[data-style="sage-deep"] > div, .sec[data-style="sage-deep"].navy-card { background:var(--sage-deep) !important; }
+.sec[data-style="lavender-deep"] > div, .sec[data-style="lavender-deep"].navy-card { background:var(--lavender-deep) !important; }
+.sec[data-style="sand-deep"] > div, .sec[data-style="sand-deep"].navy-card { background:var(--sand-deep) !important; }
+.sec.dark-pad .sec-kicker, .sec.dark-pad .sec-lead, .sec.dark-pad .stat-lbl, .sec.dark-pad .stats-src,
+.sec.dark-pad .market-kicker, .sec.dark-pad .market-stat .d, .sec.dark-pad .market-stat .s,
+.sec.dark-pad .pillar-d, .sec.dark-pad .j-d, .sec.dark-pad .j-num, .sec.dark-pad .arg-d,
+.sec.dark-pad .acc-hint, .sec.dark-pad .acc-inner, .sec.dark-pad .tl-d, .sec.dark-pad .tl-w,
+.sec.dark-pad .sec-item .d, .sec.dark-pad .accept-summary .row .l, .sec.dark-pad .a-agree .txt,
+.sec.dark-pad .faces-note, .sec.dark-pad .plan-tag, .sec.dark-pad .meter-hint, .sec.dark-pad .accepted-d { color:rgba(255,255,255,0.65) !important; }
+.sec.dark-pad .sec-h2, .sec.dark-pad .stat-num, .sec.dark-pad .market-stat .n, .sec.dark-pad .pillar-t,
+.sec.dark-pad .j-t, .sec.dark-pad .arg-t, .sec.dark-pad .acc-title, .sec.dark-pad .tl-t,
+.sec.dark-pad .sec-item .t, .sec.dark-pad .accept-summary .row .v, .sec.dark-pad .accepted-t { color:#fff !important; }
+.sec.dark-pad .stat { border-left-color:rgba(255,255,255,0.14); }
+.sec.dark-pad .market-row { border-top-color:rgba(255,255,255,0.14); }
+.sec.dark-pad .acc-row { border-top-color:rgba(255,255,255,0.12); }
+.sec.dark-pad .acc-chev { filter:invert(1); }
+.sec.dark-pad .pillar, .sec.dark-pad .j-step, .sec.dark-pad .sec-item, .sec.dark-pad .data-stat,
+.sec.dark-pad .meter-card, .sec.dark-pad .totals, .sec.dark-pad .plan-card { background:rgba(255,255,255,0.08) !important; border-color:rgba(255,255,255,0.14); }
+.sec.dark-pad .pillar-ic { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); }
+.sec.dark-pad .pillar-ic svg { stroke:#fff; }
+.sec.dark-pad .sec-item svg { stroke:#fff; }
+.sec.dark-pad .btn-accept { background:#fff; color:#000; }
+.sec.dark-pad .a-input { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.25); color:#fff; }
+.sec.dark-pad .a-input::placeholder { color:rgba(255,255,255,0.4); }
+.sec.dark-pad .tot-row { border-bottom-color:rgba(255,255,255,0.1); }
+.sec.dark-pad .tot-row .lbl { color:rgba(255,255,255,0.6); }
+.sec.dark-pad .tot-row .val, .sec.dark-pad .plan-name, .sec.dark-pad .plan-price { color:#fff; }
+
+/* Studio: section manager */
+.secman-row { display:flex; align-items:center; gap:8px; padding:6px 0; }
+.secman-row .nm { flex:1; font-size:12px; line-height:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.secman-row select {
+    width:120px; height:32px; border-radius:16px; border:1px solid #fff;
+    background:rgba(255,255,255,0.6); font-family:'Inter',sans-serif; font-size:11px; padding:0 10px;
+    appearance:none; -webkit-appearance:none; cursor:pointer; outline:none;
+}
+.secman-row .del { width:26px; height:26px; border-radius:50%; border:none; background:rgba(255,255,255,0.5); cursor:pointer; font-size:11px; opacity:0.6; }
+.secman-row .del:hover { opacity:1; background:#fff; }
+
+/* Editable mode */
+body.editing .doc [contenteditable="true"]:hover { outline:1.5px dashed rgba(0,0,0,0.3); outline-offset:4px; border-radius:4px; }
+.edit-hint { display:none; position:fixed; top:24px; right:24px; z-index:90; background:var(--charcoal); color:#fff; font-size:12px; font-weight:600; padding:10px 18px; border-radius:20px; }
+body.editing .edit-hint { display:block; }
+
+/* Device composite band (Brand Book product application style) */
+.devices-band { position:relative; padding:60px 40px 0; overflow:hidden; text-align:center; }
+.devices-inner { position:relative; display:flex; justify-content:center; align-items:flex-end; gap:0; max-width:900px; margin:30px auto 0; }
+.dev-laptop { position:relative; z-index:1; width:72%; }
+.dev-laptop .screen { border:10px solid #2b2b2e; border-bottom:none; border-radius:16px 16px 0 0; overflow:hidden; background:#000; }
+.dev-laptop .screen img { width:100%; display:block; }
+.dev-laptop .base { height:16px; background:linear-gradient(180deg,#d7d7db,#9d9da3); border-radius:0 0 14px 14px; }
+.dev-phone { position:relative; z-index:2; width:15%; min-width:110px; margin-left:-7%; margin-bottom:8px; }
+.dev-phone .screen { border:6px solid #1c1c1f; border-radius:22px; overflow:hidden; background:#000; box-shadow:0 24px 50px rgba(0,0,0,0.35); }
+.dev-phone .screen img { width:100%; display:block; }
+
+/* Impact bands — photo + one big number, expandable depth */
+.impact { display:grid; grid-template-columns:1fr 1fr; border-radius:30px; overflow:hidden; box-shadow:0px 10px 30px #00000029; background:rgba(255,255,255,0.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.impact .iph { position:relative; min-height:340px; }
+.impact .iph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.impact .ibody { padding:50px 54px; display:flex; flex-direction:column; justify-content:center; }
+.impact.flip .iph { order:2; }
+.impact .inum { font-family:'Source Serif 4',serif; font-weight:600; font-size:64px; line-height:70px; }
+.impact .inum small { font-size:22px; opacity:0.5; font-weight:600; }
+.impact .iline { margin-top:12px; font-size:17px; line-height:26px; opacity:0.8; max-width:420px; }
+.impact .isrc { margin-top:8px; font-size:11px; line-height:15px; opacity:0.4; }
+.impact .imore-t {
+    margin-top:22px; display:inline-flex; align-items:center; gap:10px; cursor:pointer; user-select:none;
+    font-size:13px; font-weight:600; width:fit-content;
+}
+.impact .imore-t .acc-chev { margin-left:0; }
+.impact .imore { max-height:0; overflow:hidden; transition:max-height 0.3s ease-out; }
+.impact.open .imore { max-height:420px; }
+.impact .imore-in { padding-top:16px; }
+.impact .mrow { display:flex; gap:14px; padding:8px 0; border-top:1px solid rgba(0,0,0,0.06); font-size:13px; line-height:19px; }
+.impact .mrow b { font-family:'Source Serif 4',serif; font-size:17px; min-width:86px; font-weight:600; }
+.impact .mrow span { opacity:0.65; }
+@media (max-width:1000px) { .impact { grid-template-columns:1fr; } .impact .iph { min-height:220px; order:0 !important; } .impact .inum { font-size:44px; line-height:50px; } .impact .ibody { padding:30px 26px; } }
+
+/* Floating product-UI card over photos (documentary photo + calm product structure) */
+.ui-float {
+    position:absolute; z-index:2; background:#FFFFFF; border-radius:20px; color:#000;
+    box-shadow:0px 14px 34px rgba(0,0,0,0.28); padding:16px 20px; min-width:230px;
+}
+.ui-float .t { font-size:12px; line-height:16px; font-weight:600; }
+.ui-float .m { font-family:'Source Serif 4',serif; font-weight:600; font-size:22px; line-height:28px; margin-top:2px; }
+.ui-float .glowbar { margin-top:10px; }
+.ui-float .sub { margin-top:8px; font-size:10px; line-height:14px; opacity:0.5; }
+.ui-float .live { display:flex; align-items:center; gap:7px; font-size:11px; line-height:15px; margin-top:8px; }
+.ui-float .live .dot { width:8px; height:8px; border-radius:50%; background:#61C553; box-shadow:0 0 6px #61C55380; }
+
+/* Photo mosaic band in proposal */
+.mosaic { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:20px; margin-top:20px; }
+.mosaic .ph.wide { grid-column:span 2; }
+.mosaic .ph { border-radius:30px; overflow:hidden; position:relative; min-height:300px; box-shadow:0px 10px 30px #00000029; }
+.mosaic .ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 0.4s ease-out; }
+.mosaic .ph:hover img { transform:scale(1.04); }
+.mosaic .ph .cap {
+    position:absolute; left:0; right:0; bottom:0; padding:40px 24px 18px; color:#fff;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.66) 100%);
+    font-size:14px; line-height:20px; font-weight:600;
+}
+@media (max-width:1000px) {
+    .slide-inner { flex-direction:column; justify-content:center; padding:70px 24px 90px; gap:24px; }
+    .slide-copy { flex:none; max-width:none; }
+    .slide-h { font-size:30px; line-height:38px; }
+    .cover-h { font-size:38px; line-height:46px; }
+    .slide-screen { width:100%; }
+    .mosaic { grid-template-columns:1fr; }
+    .mosaic .ph { min-height:200px; }
+}
+@media print { .deck { display:none; } }
+
+/* White kant — canonical 1px white edge on every card, incl. pastel */
+.pillar, .j-step, .sec-item, .plan-card, .data-stat, .meter-card, .totals,
+.perklist .perk-item, .impact, .tl-dot, .browser-frame, .ui-float { border:1px solid #FFFFFF; }
+.plan-card.sel { border:2px solid #FFFFFF; }
+.sec.dark-pad .pillar, .sec.dark-pad .j-step, .sec.dark-pad .sec-item,
+.sec.dark-pad .plan-card, .sec.dark-pad .data-stat { border-color:rgba(255,255,255,0.25); }
+
+/* Hero video-feel: slow crossfade slideshow (Empathy-style motion) */
+.hero-img.fadeout { opacity:0; }
+.hero-img { transition:opacity 1.8s ease-in-out; }
+
+/* Photo picker */
+body.photoedit .doc img:hover { outline:3px solid #61C553; outline-offset:3px; cursor:pointer; }
+.ppick { position:fixed; inset:0; z-index:300; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); }
+.ppick.open { display:flex; }
+.ppick-card { width:min(760px, 92vw); max-height:82vh; overflow:auto; background:rgba(255,255,255,0.92); backdrop-filter:blur(10px); border:1px solid #fff; border-radius:30px; box-shadow:0 30px 60px rgba(0,0,0,0.3); padding:30px; }
+.ppick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; }
+.ppick-grid img { width:100%; height:110px; object-fit:cover; border-radius:14px; cursor:pointer; transition:transform 0.2s ease-out; }
+.ppick-grid img:hover { transform:scale(1.05); box-shadow:0 8px 18px rgba(0,0,0,0.25); }
+.hero-plogo { height:60px; padding:0 24px; border-radius:30px; margin-left:12px; display:inline-flex; align-items:center; gap:10px;
+    background:rgba(255,255,255,0.14); border:1px dashed rgba(255,255,255,0.5); color:rgba(255,255,255,0.75); font-size:13px; font-weight:600; cursor:pointer; }
+.hero-plogo img { max-height:36px; max-width:150px; }
+.hero-plogo.filled { border-style:solid; background:rgba(255,255,255,0.92); color:#000; }
+body.client-mode .hero-plogo:not(.filled) { display:none; }
+
+/* Toast */
+.toast {
+    position:fixed; top:28px; left:50%; transform:translateX(-50%) translateY(-80px); z-index:100;
+    background:#000; color:#fff; font-size:14px; font-weight:600;
+    padding:14px 28px; border-radius:25px; box-shadow:0px 10px 20px #00000030;
+    transition:transform 0.3s ease-out; pointer-events:none;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ---------- Responsive ---------- */
+@media (max-width:1200px) {
+    .studio { width:340px; }
+    .doc { margin-left:380px; }
+}
+@media (max-width:1000px) {
+    .studio { position:static; width:auto; margin:20px; height:auto; max-height:none; }
+    .studio-body { max-height:420px; }
+    .doc { margin:0; padding:0 20px 60px; }
+    .stats-grid, .pillars, .journey, .plan-cards, .sec-strip { grid-template-columns:1fr 1fr; }
+    .split { grid-template-columns:1fr; }
+    .split-photo { min-height:280px; }
+    .accept-grid { grid-template-columns:1fr; gap:30px; }
+    .hero-h1 { font-size:38px; line-height:46px; }
+    .hero-body { padding:100px 30px 40px; }
+    .sec-pad { padding:34px 26px; }
+    .perklist { grid-template-columns:1fr; }
+    .tl { flex-direction:column; gap:26px; }
+    .tl-line { display:none; }
+}
+@media (max-width:1000px) { .hero .ui-float { display:none; } }
+@media (max-width:640px) {
+    .ui-float { display:none; }
+    .stats-grid, .pillars, .journey, .plan-cards, .sec-strip { grid-template-columns:1fr; }
+    .stat { border-left:none; padding:0; margin-top:20px; }
+    .stat:first-child { margin-top:0; }
+}
+
+/* ---------- Print ---------- */
+@media print {
+    * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    .studio, .client-bar, .toast, .bg-layer, .hero-watch, .deck { display:none; }
+    body { background:#fff; }
+    .doc { margin:0; padding:0; max-width:none; }
+    .sec { opacity:1 !important; transform:none !important; margin-top:14px; page-break-inside:avoid; }
+    .glass, .pillar, .j-step, .plan-card, .sec-item, .meter-card, .totals { box-shadow:none; background:#fff; border:1px solid #eee; backdrop-filter:none; -webkit-backdrop-filter:none; }
+    .hero { min-height:420px; }
+    .mosaic .ph { min-height:220px; }
+
+    /* Presentation-as-PDF mode: show ONLY the print deck */
+    body.print-deck .doc { display:none; }
+    body.print-deck #deckPrint { display:block; }
+}
+/* Print deck (hidden on screen, one landscape page per slide) */
+#deckPrint { display:none; }
+.pslide {
+    page-break-after:always; height:96vh; overflow:hidden; position:relative;
+    display:flex; align-items:center; gap:4%; padding:4% 5%;
+    border-radius:0;
+}
+.pslide.cover { background:#fff; color:#000; }
+.pslide.cover .pcopy { max-width:70%; }
+.pslide .pcopy { flex:0 0 36%; }
+.pslide .pvis { flex:1; min-width:0; text-align:center; }
+.pslide .pvis img { max-width:100%; max-height:82vh; border-radius:20px; box-shadow:0 6px 24px rgba(0,0,0,0.18); object-fit:cover; }
+.pslide .pk { font-size:11px; letter-spacing:0.2em; text-transform:uppercase; opacity:0.5; font-weight:600; margin-bottom:12px; }
+.pslide .ph2 { font-family:'Source Serif 4',serif; font-weight:600; font-size:34px; line-height:42px; }
+.pslide .psub { margin-top:12px; font-size:14px; line-height:22px; opacity:0.75; }
+.pslide ul { margin-top:18px; list-style:none; padding:0; }
+.pslide li { position:relative; padding:6px 0 6px 24px; font-size:13px; line-height:19px; }
+.pslide li::before { content:''; position:absolute; left:0; top:12px; width:8px; height:8px; border-radius:50%; background:#61C553; }
+.pslide.cover li::before { background:#fff; }
+.pslide .pstat { margin-top:18px; padding:14px 18px; border:1px solid #eee; border-radius:16px; }
+.pslide .pstat .n { font-family:'Source Serif 4',serif; font-weight:600; font-size:26px; color:#000; }
+.pslide .pstat .d { font-size:11px; line-height:16px; opacity:0.6; margin-top:3px; }
+.pslide .pfoot { position:absolute; left:5%; right:5%; bottom:2.5%; display:flex; justify-content:space-between; font-size:10px; opacity:0.45; }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+
+<!-- ============================================================
+     STUDIO — configurator (hidden in client mode)
+     ============================================================ -->
+<aside class="studio" id="studio">
+    <div class="studio-head">
+        <div class="studio-title">Proposal Studio</div>
+        <div class="studio-sub">Configure a corporate offer. The document on the right updates live.</div>
+    </div>
+    <div class="studio-body">
+
+        <div class="f-group">
+            <div class="f-label">Quick presets</div>
+            <div class="chips">
+                <div class="chip" data-preset="bank">Bank</div>
+                <div class="chip" data-preset="insurer">Insurer</div>
+                <div class="chip" data-preset="employer">Employer</div>
+                <div class="chip" data-preset="wealth">Wealth</div>
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Company</div>
+            <input class="f-input" id="cCompany" placeholder="Company name" value="Bulgarian-American Credit Bank">
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Industry</div>
+            <select class="f-select" id="cIndustry">
+                <option value="bank">Bank</option>
+                <option value="insurer">Insurance company</option>
+                <option value="employer">Employer / Corporate HR</option>
+                <option value="wealth">Wealth &amp; asset management</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Market data (statistics shown)</div>
+            <select class="f-select" id="cMarket">
+                <option value="bg">Bulgaria — НСИ / Eurostat</option>
+                <option value="eu" selected>European Union — Eurostat</option>
+                <option value="uk">United Kingdom — Canada Life / MaPS</option>
+                <option value="us">United States — Caring.com / Cerulli</option>
+                <option value="global">Global — mixed institutions</option>
+            </select>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Who receives PlanAfter</div>
+            <div class="seg" id="cAudience">
+                <div class="seg-opt" data-v="clients">Clients</div>
+                <div class="seg-opt" data-v="employees">Employees</div>
+                <div class="seg-opt on" data-v="both">Both</div>
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Segment label (shown in the offer)</div>
+            <input class="f-input" id="cSegment" placeholder="e.g. Premium Banking clients" value="Premium Banking clients">
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Number of accounts</div>
+            <div class="seats-wrap">
+                <input type="range" id="cSeatsRange" min="25" max="5000" step="25" value="500">
+                <input class="seats-num" id="cSeats" type="number" min="25" value="500">
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Extra partner discount (on top of volume)</div>
+            <div class="seats-wrap">
+                <input type="range" id="cPromoRange" min="0" max="20" step="1" value="5">
+                <input class="seats-num" id="cPromo" type="number" min="0" max="20" value="5">
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Included at no cost</div>
+            <div class="perk-row on" data-perk="legacy">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Legacy Mode for beneficiaries</div><div class="perk-note">€12/yr per person, waived</div></div>
+            </div>
+            <div class="perk-row on" data-perk="pilot">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">90-day pilot, 25 accounts</div><div class="perk-note">Before any commitment</div></div>
+            </div>
+            <div class="perk-row on" data-perk="cobrand">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Co-branded activation</div><div class="perk-note">Your logo on the welcome flow</div></div>
+            </div>
+            <div class="perk-row on" data-perk="csm">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Dedicated success manager</div><div class="perk-note">One named contact</div></div>
+            </div>
+            <div class="perk-row" data-perk="webinar">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Quarterly planning webinars</div><div class="perk-note">Live sessions for your audience</div></div>
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Language</div>
+            <div class="seg" id="cLang">
+                <div class="seg-opt on" data-v="en">English</div>
+                <div class="seg-opt" data-v="bg">Български</div>
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Sections — style, order, add</div>
+            <div id="secMan"></div>
+            <div class="chips" style="margin-top:10px;">
+                <div class="chip" onclick="addSection('text')">+ Text</div>
+                <div class="chip" onclick="addSection('quote')">+ Quote</div>
+                <div class="chip" onclick="addSection('photo')">+ Photo</div>
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Photos</div>
+            <div class="perk-row" id="photoToggle">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Change photos on the page</div><div class="perk-note">Click any photo — pick from the library or upload your own (your portrait too)</div></div>
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Text editing</div>
+            <div class="perk-row" id="editToggle">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Edit text on the page</div><div class="perk-note">Click any text in the document and type; edits print into the PDF</div></div>
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Presentation feel</div>
+            <div class="perk-row on" id="motionToggle">
+                <div class="perk-check"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div><div class="perk-name">Cinematic motion on photos</div><div class="perk-note">Slow, gentle zoom — carries into the client link</div></div>
+            </div>
+        </div>
+
+        <div class="f-group f-row2">
+            <div>
+                <div class="f-label">Valid until</div>
+                <input class="f-input" id="cValid" type="date" value="2026-08-31">
+            </div>
+            <div>
+                <div class="f-label">Reference</div>
+                <input class="f-input" id="cRef" value="PA-B2B-2026-014">
+            </div>
+        </div>
+
+        <div class="f-group">
+            <div class="f-label">Prepared by</div>
+            <input class="f-input" id="cBy" value="Violetka Alexieva">
+        </div>
+        <div class="f-group">
+            <div class="f-label">Contact e-mail</div>
+            <input class="f-input" id="cMail" value="partners@planafter.co">
+        </div>
+
+    </div>
+    <div class="studio-foot">
+        <button class="btn-black" id="btnShare">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+            Copy client link
+        </button>
+        <button class="btn-ghost" id="btnClientView">Preview as client</button>
+        <button class="btn-ghost" onclick="if(confirm('Reset the proposal to defaults?')){location.hash='';location.reload();}">Reset to defaults</button>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-ghost" onclick="window.print()">Proposal PDF</button>
+            <button class="btn-ghost" onclick="printDeck()">Deck PDF</button>
+        </div>
+    </div>
+</aside>
+
+<!-- ============================================================
+     PROPOSAL DOCUMENT
+     ============================================================ -->
+<main class="doc" id="doc">
+
+    <!-- HERO -->
+    <section class="sec hero" id="secHero">
+        <img class="hero-img" id="heroImg" src="img/partners/scene-planning.png" alt="">
+        <div class="hero-veil"></div>
+        <div class="hero-top">
+            <div class="hero-logo-pill">
+                <svg width="129" height="17" viewBox="0 0 155 20" fill="#fff" xmlns="http://www.w3.org/2000/svg"><path id="pa-logo-path" d="M-556.741-472.732a8.936,8.936,0,0,1-1.918-2.587l1.134-1.564a7.587,7.587,0,0,0,1.905,1.648,5.108,5.108,0,0,0,2.581.65,3.914,3.914,0,0,0,2.255-.674,4.737,4.737,0,0,0,1.616-1.925,6.788,6.788,0,0,0,.6-2.936,6.44,6.44,0,0,0-.543-2.744,4.5,4.5,0,0,0-1.5-1.817,3.829,3.829,0,0,0-2.2-.65,3.7,3.7,0,0,0-2.316.866,10.8,10.8,0,0,0-2.171,2.443c-.482.71-.989,1.5-1.5,2.347l-1.061,1.769a36.988,36.988,0,0,1-2.2,3.321,10.694,10.694,0,0,1-2.762,2.635,6.147,6.147,0,0,1-3.389.951,5.7,5.7,0,0,1-3.57-1.191,7.644,7.644,0,0,1-2.4-3.309,13.046,13.046,0,0,1-.844-4.886,12.674,12.674,0,0,1,.82-4.8,7.33,7.33,0,0,1,2.316-3.177,5.46,5.46,0,0,1,3.389-1.143,5.918,5.918,0,0,1,4.052,1.769,8.942,8.942,0,0,1,1.918,2.7l-1.085,1.5a8.009,8.009,0,0,0-1.978-1.733,5.107,5.107,0,0,0-2.581-.65,3.947,3.947,0,0,0-2.231.674,4.6,4.6,0,0,0-1.628,1.925,6.793,6.793,0,0,0-.6,2.936,6.476,6.476,0,0,0,.543,2.744,4.4,4.4,0,0,0,1.5,1.817,3.775,3.775,0,0,0,2.195.65,3.585,3.585,0,0,0,2.34-.891,12.358,12.358,0,0,0,2.171-2.443c.495-.71,1-1.516,1.508-2.359l1-1.661.109-.181c.711-1.155,1.435-2.226,2.147-3.189a10.615,10.615,0,0,1,2.762-2.66,6.081,6.081,0,0,1,3.377-.951,5.629,5.629,0,0,1,3.546,1.191,7.8,7.8,0,0,1,2.376,3.309v.012a13.04,13.04,0,0,1,.844,4.885,12.846,12.846,0,0,1-.82,4.826,7.241,7.241,0,0,1-2.292,3.177A5.457,5.457,0,0,1-552.677-471,5.94,5.94,0,0,1-556.741-472.732Zm45.4.289a3.1,3.1,0,0,1-1.013-2.491,3.389,3.389,0,0,1,.422-1.709,3.806,3.806,0,0,1,1.435-1.348,10.567,10.567,0,0,1,2.714-1.035c.482-.132.965-.265,1.423-.385s.941-.241,1.4-.373a1.253,1.253,0,0,0,.2-.048v-.83a4.709,4.709,0,0,0-.277-1.781,1.624,1.624,0,0,0-.82-.915,3.245,3.245,0,0,0-1.411-.265,6.476,6.476,0,0,0-1.194.108.354.354,0,0,0-.1.024l-.181,1.36a2.243,2.243,0,0,1-.543,1.492,1.538,1.538,0,0,1-1.134.457,1.534,1.534,0,0,1-1.073-.349,1.688,1.688,0,0,1-.507-.89,3.818,3.818,0,0,1,1.773-2.635,7.053,7.053,0,0,1,3.883-.963,6.428,6.428,0,0,1,2.605.457,3.307,3.307,0,0,1,1.616,1.468,5.4,5.4,0,0,1,.555,2.647v5.716a1.42,1.42,0,0,0,.229.9.826.826,0,0,0,.675.289,1.308,1.308,0,0,0,.531-.108h-.012a1.641,1.641,0,0,0,.446-.253l.458.927a3.172,3.172,0,0,1-1.085.987,3.117,3.117,0,0,1-1.568.373,2.736,2.736,0,0,1-1.99-.71,2.858,2.858,0,0,1-.76-1.588h-.3a14.025,14.025,0,0,1-1,1.167,3.867,3.867,0,0,1-1.194.855,3.911,3.911,0,0,1-1.688.325A3.7,3.7,0,0,1-511.345-472.444Zm6.054-6.077c-.579.18-1.146.361-1.713.53a4.106,4.106,0,0,0-1.363.626,2.07,2.07,0,0,0-.687.818,2.4,2.4,0,0,0-.193.987,1.794,1.794,0,0,0,.555,1.408,2.131,2.131,0,0,0,1.483.505,2.481,2.481,0,0,0,.977-.192,5.965,5.965,0,0,0,.977-.554c.157-.108.326-.229.494-.361v-3.935C-504.941-478.629-505.11-478.581-505.291-478.521Zm63.51,6.113a5.444,5.444,0,0,1-2.255-2.262,7.428,7.428,0,0,1-.784-3.526,7.612,7.612,0,0,1,.808-3.6,5.853,5.853,0,0,1,2.255-2.395,6.38,6.38,0,0,1,3.28-.854,6.063,6.063,0,0,1,2.882.65,4.589,4.589,0,0,1,1.893,1.817,5.5,5.5,0,0,1,.676,2.768,7.619,7.619,0,0,1-.048.939c-.036.277-.085.529-.133.758h-8.261a5.76,5.76,0,0,0,.507,2.214,3.776,3.776,0,0,0,1.447,1.637,3.9,3.9,0,0,0,2.1.554,4.521,4.521,0,0,0,2.1-.433v-.024a5.129,5.129,0,0,0,1.483-1.179l.929.746a7.577,7.577,0,0,1-1.278,1.552,5.064,5.064,0,0,1-1.737,1.059,6.84,6.84,0,0,1-2.4.373A7.172,7.172,0,0,1-441.781-472.408Zm1.761-10.71a3.521,3.521,0,0,0-1.073,1.625,7.419,7.419,0,0,0-.374,2.106h4.571a1.178,1.178,0,0,0,.687-.553,2.173,2.173,0,0,0,.169-.915,3.535,3.535,0,0,0-.3-1.516,2.209,2.209,0,0,0-.844-.939,2.5,2.5,0,0,0-1.315-.325A2.468,2.468,0,0,0-440.02-483.118ZM-451.948-472.5a3.444,3.444,0,0,1-.965-2.708c0-.361,0-.722.012-1.059s.012-.722.012-1.131v-5.56h-5.005v5.463c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853v.289l2.267.2v1.36h-7.429v-1.36l1.869-.181v-.3c.012-.614.012-1.24.012-1.853v-7.28h-1.966v-1.42l2.062-.265a11.2,11.2,0,0,1,.386-2.106,6.316,6.316,0,0,1,.736-1.625,6.421,6.421,0,0,1,1.049-1.227,4.628,4.628,0,0,1,1.737-1.071,6.311,6.311,0,0,1,2.074-.349,4.276,4.276,0,0,1,1.954.4,1.978,1.978,0,0,1,1.049,1.251,1.513,1.513,0,0,1-.446,1.047,1.711,1.711,0,0,1-1.23.421,1.959,1.959,0,0,1-1.158-.337,4.832,4.832,0,0,1-1-.951l-.675-.782a1.678,1.678,0,0,0-.386.457,4.4,4.4,0,0,0-.482.915,5.435,5.435,0,0,0-.314,1.167,9.512,9.512,0,0,0-.145,1.564v1.24h5.5l1.013-3.634h1.906l-.217,3.634h3.28v1.673h-3.22v7.521a1.984,1.984,0,0,0,.4,1.372,1.483,1.483,0,0,0,1.122.421,2.527,2.527,0,0,0,.808-.132l.012-.012a3.86,3.86,0,0,0,.712-.337l.591,1.059a2.683,2.683,0,0,1-.736.674,4.491,4.491,0,0,1-1.134.517,5.08,5.08,0,0,1-1.483.2A3.8,3.8,0,0,1-451.948-472.5Zm20.961.578v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.966-.132v-1.24l4-1.42.772.132.289,3.43.181.024v.072h.133a7.863,7.863,0,0,1,.941-2.046,4.465,4.465,0,0,1,1.23-1.276,2.685,2.685,0,0,1,1.5-.433,2.192,2.192,0,0,1,1.387.433l-.024.024a2.035,2.035,0,0,1,.736,1.107,2.545,2.545,0,0,1-.531,1.468,1.594,1.594,0,0,1-1.327.59,2.117,2.117,0,0,1-1.049-.253,3.155,3.155,0,0,1-.808-.7l-.072-.072a5.541,5.541,0,0,0-1.158,1.035,7.7,7.7,0,0,0-.965,1.564v4.164c0,.674.012,1.324.012,1.961v.168l2.364.193v1.36Zm-58.746,0v-1.36l1.7-.168v-.193c0-.638.012-1.288.012-1.949s.012-1.276.012-1.865v-2.575a3.207,3.207,0,0,0-.482-2,1.838,1.838,0,0,0-1.508-.578,3.868,3.868,0,0,0-1.194.192,5.618,5.618,0,0,0-1.23.566,7.873,7.873,0,0,0-.7.469v3.923c0,.566,0,1.179.012,1.853s.012,1.324.012,1.961v.2l1.628.156v1.36h-6.73v-1.36l1.821-.168v-.193c.012-.638.012-1.288.012-1.961v-4.416c0-.361-.012-.7-.012-1.035s-.012-.674-.012-1.023l-1.93-.132v-1.24l3.944-1.42.772.132.314,2.419h.229a7.924,7.924,0,0,1,1.254-1.408,5.622,5.622,0,0,1,1.5-.951,4.419,4.419,0,0,1,1.761-.349,3.492,3.492,0,0,1,2.8,1.119,5.05,5.05,0,0,1,.965,3.357v3.069c0,.578.012,1.2.012,1.865s.012,1.312.012,1.949l.012.024v.193l1.749.168v1.36Zm17.4-.024v-1.492l2.376-.132-1.182-3.526h-6.006l-1.158,3.49,2.279.169v1.492h-6.018v-1.492l2.05-.156,5.439-15.523h2.738l5.524,15.572,1.93.108v1.492Zm.675-6.667-2.653-7.954-.531,2.551-1.8,5.4Zm-65.6,6.667v-1.492l2.316-.132V-487.4l-2.316-.144v-1.492h7.357a12.046,12.046,0,0,1,4.161.614h.024a5.14,5.14,0,0,1,2.436,1.769,4.716,4.716,0,0,1,.8,2.744,5.065,5.065,0,0,1-.784,2.756,5.243,5.243,0,0,1-2.5,1.925,11.911,11.911,0,0,1-4.318.686v-1.468a5.538,5.538,0,0,0,2.3-.457,2.8,2.8,0,0,0,1.351-1.336,4.711,4.711,0,0,0,.422-2.058,3.6,3.6,0,0,0-.977-2.744,4.49,4.49,0,0,0-3.148-.914h-1.266c-.012.361-.012.722-.012,1.083-.012.878-.012,1.745-.012,2.623v6.751c0,.818.012,1.661.012,2.515.012.325.012.638.012.963l2.6.144v1.492Zm16.209-.012v-1.36l1.869-.168v-.313c.012-.614.012-1.24.012-1.853V-488.22l-2.014-.385v-1.155l4.487-.951.8.132-.048,3.393v9.7c0,.6.012,1.215.012,1.829s.012,1.24.012,1.853l.012-.012v.325l1.882.168v1.36Z" transform="translate(575 491)"/></svg>
+            </div>
+            <div class="hero-plogo" id="pLogo" onclick="document.getElementById('pLogoFile').click()">+ Your logo</div>
+            <input type="file" id="pLogoFile" accept="image/*" style="display:none;">
+            <div class="hero-ref">
+                <span id="hRef">PA-B2B-2026-014</span><br>
+                <span id="hDate"></span>
+            </div>
+        </div>
+        <div class="hero-body">
+            <div class="hero-kicker">Corporate Partnership Proposal</div>
+            <h1 class="hero-h1" id="hHeadline">Give your clients the clear line through unclear times.</h1>
+            <div class="hero-for">Prepared for <b id="hCompany">—</b><span id="hAudLine"></span></div>
+            <div class="hero-meta">
+                <div class="hero-meta-item">Accounts<b id="hSeats">—</b></div>
+                <div class="hero-meta-item">Your price advantage<b id="hDisc">—</b></div>
+                <div class="hero-meta-item">Valid until<b id="hValid">—</b></div>
+                <div class="hero-meta-item">Prepared by<b id="hBy">—</b></div>
+            </div>
+            <div class="ui-float" style="right:34px; bottom:34px; left:auto; position:absolute;">
+                <div class="t" style="opacity:0.55;">Your PlanAfter Progress</div>
+                <div class="m">12 <span style="font-size:13px; opacity:0.5;">of 35 steps</span></div>
+                <div class="glowbar"><div class="glowbar-fill" style="width:34%;"></div></div>
+                <div class="sub">Assets · Family · Will · Vault · Letters</div>
+            </div>
+            <div class="hero-watch" onclick="openDeck(0)">
+                <span class="play"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 L12 7 L0 14 Z" fill="#000"/></svg></span>
+                Watch the presentation — 2 minutes
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY THIS MATTERS -->
+    <section class="sec navy-card sec-pad" id="secWhy" data-sec="why">
+        <div class="sec-kicker">Why this matters</div>
+        <h2 class="sec-h2" id="whyH2">Loss is the moment people remember who stood beside them.</h2>
+        <p class="sec-lead" id="whyLead">Every year, loss quietly reaches a large share of the people you serve. Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.</p>
+        <div class="stats-src" style="margin-top:16px;">Every figure below is sourced from the institution named beside it.</div>
+    </section>
+
+    <!-- IMPACT BANDS: photo + one number, expand for more -->
+    <section class="sec" data-sec="imp1">
+        <div class="impact">
+            <div class="iph"><img src="img/partners/people/mother-child-sky.jpg" alt="" style="object-position:center 30%;"></div>
+            <div class="ibody">
+                <div class="inum">2 of 3</div>
+                <div class="iline">adults have no will or estate plan. Unprepared is the default — in every market.</div>
+                <div class="isrc">National surveys incl. Caring.com, Canada Life</div>
+                <div class="imore-t" onclick="this.closest('.impact').classList.toggle('open')">See your market <span class="acc-chev"></span></div>
+                <div class="imore"><div class="imore-in" id="impactMarket"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sec" data-sec="imp2">
+        <div class="impact flip">
+            <div class="iph"><img src="img/partners/people/father-child-beach.jpg" alt="" style="object-position:center 40%;"></div>
+            <div class="ibody">
+                <div class="inum">79<small>%</small></div>
+                <div class="iline">of bereaved employees considered quitting their job over loss-related challenges.</div>
+                <div class="isrc">Empathy, The Grief Tax 2025</div>
+                <div class="imore-t" onclick="this.closest('.impact').classList.toggle('open')">See what loss does at work <span class="acc-chev"></span></div>
+                <div class="imore"><div class="imore-in">
+                    <div class="mrow"><b>37%</b><span>of employees are impacted by a loss each year — only 22% felt supported at work (MetLife EBTS, 2024)</span></div>
+                    <div class="mrow"><b>100 days</b><span>average duration of work impacts for someone navigating loss (Empathy, Grief Tax 2025)</span></div>
+                    <div class="mrow"><b>~90%</b><span>carry anxiety alongside the administrative burden (Empathy, Grief Tax 2025)</span></div>
+                </div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sec" data-sec="imp3">
+        <div class="impact">
+            <div class="iph"><img src="img/partners/people/elderly-hands.jpg" alt=""></div>
+            <div class="ibody">
+                <div class="inum">420 <small>hrs</small></div>
+                <div class="iline">of administration, over 13 months, to settle the average estate. A plan turns most of it into a checklist.</div>
+                <div class="isrc">Empathy, The Cost of Dying</div>
+                <div class="imore-t" onclick="this.closest('.impact').classList.toggle('open')">See what families carry <span class="acc-chev"></span></div>
+                <div class="imore"><div class="imore-in">
+                    <div class="mrow"><b>$12,616</b><span>average out-of-pocket family spend on a loved one’s passing (Cost of Dying 2024)</span></div>
+                    <div class="mrow"><b>220+ calls</b><span>to institutions over the 13-month process (Cost of Dying 2022)</span></div>
+                    <div class="mrow"><b>5.6 days</b><span>average bereavement leave — against a recommended minimum of 20 (Cost of Dying 2024)</span></div>
+                </div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT PLANAFTER IS -->
+    <section class="sec" data-sec="platform">
+        <div class="sec-pad glass">
+            <div class="sec-kicker">The platform</div>
+            <h2 class="sec-h2">One secure place for everything that matters.</h2>
+            <p class="sec-lead">PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Before loss it brings order. After loss it brings a steady hand.</p>
+            <div class="pillars">
+                <div class="pillar">
+                    <div class="pillar-ic"><svg viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                    <div class="pillar-t">A complete plan</div>
+                    <div class="pillar-d">Assets, liabilities, insurance, property, accounts — mapped in one structured place, with clear progress.</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-ic"><svg viewBox="0 0 24 24"><path d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg></div>
+                    <div class="pillar-t">A private vault</div>
+                    <div class="pillar-d">Documents, credentials and instructions, encrypted and released only to the right people at the right moment.</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-ic"><svg viewBox="0 0 24 24"><path d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg></div>
+                    <div class="pillar-t">Family &amp; trusted people</div>
+                    <div class="pillar-d">Executors, beneficiaries and contributors — each with a defined role and controlled access. Nothing is shared by accident.</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-ic"><svg viewBox="0 0 24 24"><path d="M21.75 9v.906a2.25 2.25 0 01-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 001.183 1.981l6.478 3.488m8.839 2.51l-4.66-2.51m0 0l-1.023-.55a2.25 2.25 0 00-2.134 0l-1.022.55m0 0l-4.661 2.51m16.5 1.615a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75a2.25 2.25 0 012.25-2.25h15a2.25 2.25 0 012.25 2.25v11.865z"/></svg></div>
+                    <div class="pillar-t">Legacy letters</div>
+                    <div class="pillar-d">Messages, wishes and instructions delivered to loved ones at the moment they are meant to arrive.</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-ic"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+                    <div class="pillar-t">Post-loss support</div>
+                    <div class="pillar-d">A calm, step-by-step companion for families after a death — practical tasks, documents, memorial tools.</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-ic"><svg viewBox="0 0 24 24"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg></div>
+                    <div class="pillar-t">AI assistant</div>
+                    <div class="pillar-d">Guides people through planning in plain language, so plans actually get finished — not abandoned.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY PLANAFTER (competitive frame) -->
+    <section class="sec" data-sec="whyus">
+        <div class="glass sec-pad">
+            <div class="sec-kicker">Why PlanAfter</div>
+            <h2 class="sec-h2">Elsewhere, this is four products. Here, it is one.</h2>
+            <p class="sec-lead">The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual.</p>
+            <div class="pillars" style="grid-template-columns:repeat(4,1fr); margin-top:26px;">
+                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Life &amp; document vault</div><div class="pillar-d">What standalone vault apps charge $10–40/month for — included, with credentials and bulk export.</div></div>
+                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Estate documents</div><div class="pillar-d">Will, POA, guardianship, directives — guided templates with versioning, where US tools stop at $199–599 one-offs.</div></div>
+                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Post-loss care</div><div class="pillar-d">The structured after-loss support the category leader distributes only through US insurers — built in for every family.</div></div>
+                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Memorial &amp; legacy</div><div class="pillar-d">Memorial pages, life stories, letters with future delivery — permanent, ad-free, part of the plan.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEVICE COMPOSITE (Brand Book product application) -->
+    <section class="sec" data-sec="devices">
+        <div class="glass devices-band" data-style-target>
+            <div class="sec-kicker">The product</div>
+            <h2 class="sec-h2">One platform. Every screen.</h2>
+            <div class="devices-inner">
+                <div class="dev-laptop">
+                    <div class="screen"><img src="img/partners/screens/index.png" alt=""></div>
+                    <div class="base"></div>
+                </div>
+                <div class="dev-phone">
+                    <div class="screen"><img src="img/ai-image.png" alt=""></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHOTO MOSAIC -->
+    <section class="sec" data-sec="gallery">
+        <div class="sec-pad glass" style="padding-bottom:30px;">
+            <div class="sec-kicker">Who this is for</div>
+            <h2 class="sec-h2">Every family is different. The need is the same.</h2>
+            <p class="sec-lead">Young or grown, close or scattered, simple or complicated — every family below has something worth protecting, and someone who would be lost without a plan.</p>
+        </div>
+        <div class="mosaic" style="margin-top:20px;">
+            <div class="ph"><img src="img/partners/people/family-autumn.jpg" alt=""><div class="cap">A modern family — four people, two generations, one plan.</div></div>
+            <div class="ph"><img src="img/partners/people/grandpa-granddaughter.jpg" alt=""><div class="cap">Grandparents — the first stories worth saving.</div></div>
+            <div class="ph"><img src="img/partners/people/mother-child-sky.jpg" alt=""><div class="cap">A single parent — one signature protects everything.</div></div>
+            <div class="ph wide"><img src="img/partners/people/father-child-beach.jpg" alt="" style="object-position:center 40%;"><div class="cap">What they own matters less than who they leave behind.</div></div>
+            <div class="ph"><img src="img/partners/people/grandma-hug.jpg" alt=""><div class="cap">Three generations in one embrace — and one shared history.</div></div>
+            <div class="ph"><img src="img/partners/people/family-field-walk.jpg" alt=""><div class="cap">A young family — the best time to plan is before it is urgent.</div></div>
+            <div class="ph"><img src="img/partners/people/elderly-hands.jpg" alt=""><div class="cap">Sixty years of shared life, finally documented.</div></div>
+            <div class="ph"><img src="img/partners/people/mother-daughter-autumn.jpg" alt=""><div class="cap">Guardianship, wishes, memories — settled while life is calm.</div></div>
+        </div>
+    </section>
+
+    <!-- INDUSTRY ARGUMENT -->
+    <section class="sec" data-sec="industry">
+        <div class="split glass">
+            <div class="split-photo"><img id="indImg" src="img/partners/scene-finance.png" alt=""></div>
+            <div class="split-body">
+                <div class="sec-kicker" id="indKicker">Built for banks</div>
+                <h2 class="sec-h2" id="indH2" style="font-size:30px; line-height:38px;">Turn the hardest moment into your strongest relationship.</h2>
+                <div id="indArgs"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section class="sec" data-sec="journey">
+        <div class="sec-pad glass">
+            <div class="sec-kicker">The experience</div>
+            <h2 class="sec-h2" id="jH2">How your people will use it</h2>
+            <div class="journey">
+                <div class="j-step">
+                    <div class="j-photo"><img src="img/partners/advisor.png" alt="" style="object-position:center 20%;"></div>
+                    <div class="j-num">1</div>
+                    <div class="j-t">Activate</div>
+                    <div class="j-d" id="j1d">Each person receives a personal activation link under your brand. Sign-up takes minutes, on web or mobile.</div>
+                </div>
+                <div class="j-step">
+                    <div class="j-photo"><img src="img/partners/scene-planning.png" alt=""></div>
+                    <div class="j-num">2</div>
+                    <div class="j-t">Build the plan</div>
+                    <div class="j-d">Guided by the AI assistant, they map assets, documents, family and wishes — at their own pace, with clear progress.</div>
+                </div>
+                <div class="j-step">
+                    <div class="j-photo"><img src="img/golden-tree.png" alt="" style="object-position:center 35%;"></div>
+                    <div class="j-num">3</div>
+                    <div class="j-t">Share &amp; protect</div>
+                    <div class="j-d">They assign executors and beneficiaries with controlled access. When life changes, the plan is ready — and so are you.</div>
+                </div>
+            </div>
+            <div class="faces">
+                <img src="img/partners/face-1.png" alt=""><img src="img/partners/face-2.png" alt=""><img src="img/partners/face-3.png" alt=""><img src="img/partners/face-4.png" alt="">
+                <div class="faces-note" id="facesNote">Every account covers a whole circle of trusted people — executors and beneficiaries join at no extra cost.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="sec" data-sec="pricing">
+        <div class="sec-pad glass">
+            <div class="sec-kicker">Your offer</div>
+            <h2 class="sec-h2">Choose the plan for your <span id="prAud">clients</span>.</h2>
+            <p class="sec-lead">List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.</p>
+            <p class="sec-lead" id="audAngle" style="margin-top:8px; font-weight:600; opacity:0.85;"></p>
+
+            <div class="plan-cards" id="planCards"></div>
+
+            <div class="meter-card glass" style="background:rgba(255,255,255,0.55);">
+                <div class="meter-row">
+                    <div class="meter-title">Volume discount<span style="opacity:0.5; font-weight:400;" id="mSeats"></span></div>
+                    <div class="meter-pct" id="mPct">−25%</div>
+                </div>
+                <div class="glowbar"><div class="glowbar-fill" id="mFill" style="width:60%"></div></div>
+                <div class="meter-ticks"><span>50 · 10%</span><span>100 · 15%</span><span>250 · 20%</span><span>500 · 25%</span><span>1000 · 30%</span><span>2500 · 35%</span></div>
+                <div class="meter-hint" id="mHint"></div>
+            </div>
+
+            <div class="totals glass" style="background:rgba(255,255,255,0.55);">
+                <div class="tot-row">
+                    <span class="lbl">Accounts</span>
+                    <span class="val seats-inline">
+                        <span class="stepper">
+                            <button id="stMinus" aria-label="Fewer">−</button>
+                            <input id="stSeats" type="number" min="25" value="500">
+                            <button id="stPlus" aria-label="More">+</button>
+                        </span>
+                    </span>
+                </div>
+                <div class="tot-row"><span class="lbl">Plan</span><span class="val" id="tPlan">Premium</span></div>
+                <div class="tot-row"><span class="lbl">List price per account</span><span class="val" id="tList">€200</span></div>
+                <div class="tot-row green"><span class="lbl" id="tVolLbl">Volume discount −25%</span><span class="val" id="tVol">−€50</span></div>
+                <div class="tot-row green" id="rowPromo"><span class="lbl" id="tPromoLbl">Partner offer −5%</span><span class="val" id="tPromo">−€10</span></div>
+                <div class="tot-row"><span class="lbl">Your price per account</span><span class="val" id="tSeat">€140</span></div>
+                <div class="tot-row grand"><span class="lbl">Total per year</span><span class="val" id="tTotal">€70,000</span></div>
+                <div class="tot-save" id="tSave">You save €30,000 per year against list price</div>
+            </div>
+
+            <div class="perklist" id="perkList"></div>
+        </div>
+    </section>
+
+    <!-- IMPLEMENTATION -->
+    <section class="sec" data-sec="impl">
+        <div class="sec-pad glass">
+            <div class="sec-kicker">Implementation</div>
+            <h2 class="sec-h2">Live in four weeks.</h2>
+            <div class="tl">
+                <div class="tl-step">
+                    <div class="tl-dot">1</div><div class="tl-line"></div>
+                    <div class="tl-t">Agreement &amp; setup</div><div class="tl-w">Week 1</div>
+                    <div class="tl-d">Contract, data processing agreement, account pool provisioned, co-branded activation page prepared.</div>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-dot">2</div><div class="tl-line"></div>
+                    <div class="tl-t">Pilot group</div><div class="tl-w">Weeks 2–3</div>
+                    <div class="tl-d">First 25 accounts activated. Feedback loop with your team; onboarding materials refined for your audience.</div>
+                </div>
+                <div class="tl-step">
+                    <div class="tl-dot">3</div>
+                    <div class="tl-t">Full rollout</div><div class="tl-w">Week 4</div>
+                    <div class="tl-d">Activation links distributed to the full group. Monthly adoption reporting to your team begins.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="sec" data-sec="security">
+        <div class="sec-pad glass">
+            <div class="sec-kicker">Trust &amp; compliance</div>
+            <h2 class="sec-h2">Built for the most sensitive data people have.</h2>
+            <div class="sec-strip">
+                <div class="sec-item">
+                    <svg viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                    <div class="t">GDPR-native</div><div class="d">EU jurisdiction, explicit consent, right to erasure honoured end to end.</div>
+                </div>
+                <div class="sec-item">
+                    <svg viewBox="0 0 24 24"><path d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                    <div class="t">Encrypted vault</div><div class="d">Encryption at rest and in transit. Credentials sealed until release conditions are met.</div>
+                </div>
+                <div class="sec-item">
+                    <svg viewBox="0 0 24 24"><path d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+                    <div class="t">Controlled distribution</div><div class="d">Single-author model. Only the plan owner edits; others receive exactly what they are given.</div>
+                </div>
+                <div class="sec-item">
+                    <svg viewBox="0 0 24 24"><path d="M12 9v3.75m0 3h.008v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div class="t">Audited access</div><div class="d">Every view and release is logged. Your compliance team can always answer “who saw what, when”.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DETAILS / ACCORDIONS -->
+    <section class="sec" data-sec="faq">
+        <div class="sec-pad glass">
+            <div class="sec-kicker">The fine print, in plain words</div>
+            <h2 class="sec-h2">Everything you may want to ask.</h2>
+            <p class="sec-lead">Open any row. If a question is not answered here, it belongs in our first call — use Request changes below and we will add it in writing.</p>
+            <div style="margin-top:24px;">
+
+                <div class="acc-row">
+                    <div class="acc-head" onclick="accToggle(this)">
+                        <span class="acc-num">01</span>
+                        <span><span class="acc-title">What exactly is included in each plan</span><div class="acc-hint">Feature by feature, plan by plan</div></span>
+                        <span class="acc-chev"></span>
+                    </div>
+                    <div class="acc-body"><div class="acc-inner">
+                        Every account is a full personal PlanAfter workspace — not a stripped corporate edition.
+                        <ul>
+                            <li><b>Individual Essential</b> — the complete life &amp; estate plan: assets and liabilities, document vault, family records and trusted people, emergency card.</li>
+                            <li><b>Individual Premium</b> — everything in Essential plus legacy letters with timed delivery, the AI planning assistant, post-loss support for the family, and priority care.</li>
+                            <li><b>Family Essential</b> — one plan per household: two seats included, every additional household seat at €50/yr, shared family tree and records with per-member private vaults.</li>
+                            <li><b>In this offer</b> — Legacy Mode for executors and beneficiaries (€12/yr per person) is waived for every account.</li>
+                        </ul>
+                    </div></div>
+                </div>
+
+                <div class="acc-row">
+                    <div class="acc-head" onclick="accToggle(this)">
+                        <span class="acc-num">02</span>
+                        <span><span class="acc-title">How the rollout works, step by step</span><div class="acc-hint">Four weeks, clearly divided</div></span>
+                        <span class="acc-chev"></span>
+                    </div>
+                    <div class="acc-body"><div class="acc-inner">
+                        You never build anything. We provision, brand and operate; your team distributes one link.
+                        <ul>
+                            <li><b>Week 1</b> — agreement and data processing agreement signed; account pool provisioned; co-branded activation page prepared and approved by your brand team.</li>
+                            <li><b>Weeks 2–3</b> — pilot group of 25 activates; we refine onboarding wording for your audience together with your team.</li>
+                            <li><b>Week 4</b> — full distribution of personal activation links through your channel of choice (HR portal, RM e-mail, client app).</li>
+                            <li><b>Every month after</b> — adoption report to your team: activations, completed plans, engagement. No personal content, ever.</li>
+                        </ul>
+                    </div></div>
+                </div>
+
+                <div class="acc-row">
+                    <div class="acc-head" onclick="accToggle(this)">
+                        <span class="acc-num">03</span>
+                        <span><span class="acc-title">Security, compliance and what you can — and cannot — see</span><div class="acc-hint">GDPR, encryption, and a hard privacy line</div></span>
+                        <span class="acc-chev"></span>
+                    </div>
+                    <div class="acc-body"><div class="acc-inner">
+                        The plans belong to the people, not to the sponsor. That line is technical, not just contractual.
+                        <ul>
+                            <li><b>Encryption</b> at rest and in transit; vault credentials stay sealed until release conditions are met.</li>
+                            <li><b>Single-author model</b> — only the plan owner edits; every other person receives exactly what they were given, nothing more.</li>
+                            <li><b>Audited access</b> — every view and every release is logged and reportable.</li>
+                            <li><b>GDPR-native</b> — EU jurisdiction, DPA signed at contract, right to erasure honoured end to end; plan data is never used for marketing or profiling.</li>
+                            <li><b>Your visibility</b> — aggregate adoption metrics only. You never see what any person stores or plans.</li>
+                        </ul>
+                    </div></div>
+                </div>
+
+                <div class="acc-row">
+                    <div class="acc-head" onclick="accToggle(this)">
+                        <span class="acc-num">04</span>
+                        <span><span class="acc-title">Billing, seats and renewals</span><div class="acc-hint">Annual invoice, flexible seat pool</div></span>
+                        <span class="acc-chev"></span>
+                    </div>
+                    <div class="acc-body"><div class="acc-inner">
+                        One annual invoice for the pool. The pool is yours to manage.
+                        <ul>
+                            <li><b>Seat reassignment</b> — when an employee leaves or a client offboards, the freed seat can be assigned to a new person at no extra cost. The departing person keeps a private export of their plan.</li>
+                            <li><b>Price lock</b> — the per-account price in this offer is fixed for the contract term.</li>
+                            <li><b>Renewal</b> — renewing at the same volume keeps your discount tier; growing moves you up a tier, never down mid-term.</li>
+                            <li><b>Unused seats</b> — roll into the next contract year on renewal.</li>
+                            <li><b>If sponsorship ever ends</b> — people keep their content and get a personal take-over option with a grace period. Nobody's plan is deleted because a contract lapsed.</li>
+                        </ul>
+                    </div></div>
+                </div>
+
+                <div class="acc-row">
+                    <div class="acc-head" onclick="accToggle(this)">
+                        <span class="acc-num">05</span>
+                        <span><span class="acc-title">What your people see on day one</span><div class="acc-hint">The first ten minutes</div></span>
+                        <span class="acc-chev"></span>
+                    </div>
+                    <div class="acc-body"><div class="acc-inner">
+                        A personal activation link opens a co-branded welcome page — your logo beside ours, so the benefit is clearly yours.
+                        <ul>
+                            <li>Sign-up in minutes, on web or mobile, in plain language — no legal vocabulary anywhere.</li>
+                            <li>The AI assistant proposes the first three steps based on their situation — most people finish their first section the same day.</li>
+                            <li>Progress is visible from the first minute, which is why plans get finished instead of abandoned.</li>
+                        </ul>
+                    </div></div>
+                </div>
+
+                <div class="acc-row">
+                    <div class="acc-head" onclick="accToggle(this)">
+                        <span class="acc-num">06</span>
+                        <span><span class="acc-title">What happens when a loss occurs</span><div class="acc-hint">The moment the plan exists for</div></span>
+                        <span class="acc-chev"></span>
+                    </div>
+                    <div class="acc-body"><div class="acc-inner">
+                        This is where PlanAfter is different from a folder of documents.
+                        <ul>
+                            <li><b>Verified activation</b> — the executor confirms the event; nothing is released before that.</li>
+                            <li><b>Delivery without disclosure</b> — each beneficiary receives exactly what was assigned to them, and only that.</li>
+                            <li><b>Post-loss support opens for the family</b> — a step-by-step plan for the first days: documents, notifications, memorial, grief resources.</li>
+                            <li><b>Legacy Mode</b> keeps executors and beneficiaries connected to what they received — included in this offer at no cost.</li>
+                        </ul>
+                    </div></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- QUOTE BAND -->
+    <section class="sec">
+        <div class="quote-band">
+            <img src="img/partners/people/father-child-beach.jpg" alt="" style="object-position:center 45%;">
+            <div class="quote-veil"></div>
+            <div class="ui-float" style="right:50px; bottom:44px;">
+                <div class="t" style="opacity:0.55;">Post-Loss Support</div>
+                <div class="live"><span class="dot"></span><span style="font-weight:600;">Active care plan</span></div>
+                <div class="m" style="font-size:18px; line-height:24px;">3 <span style="font-size:12px; opacity:0.5;">of 24 steps done</span></div>
+                <div class="glowbar"><div class="glowbar-fill" style="width:12%;"></div></div>
+            </div>
+            <div class="quote-inner">
+                <div class="quote-mark">&ldquo;</div>
+                <div class="quote-text">People do not remember discounts. They remember who stood beside their family in the hardest week of their lives.</div>
+                <div class="quote-sub">That is the brand moment this partnership buys — for every account below.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACCEPT -->
+    <section class="sec navy-card sec-pad" id="secAccept" data-sec="accept">
+        <div id="acceptLive">
+            <div class="sec-kicker">Acceptance</div>
+            <h2 class="sec-h2">Ready when you are.</h2>
+            <p class="sec-lead">Accepting reserves your account pool and your pricing — nothing is charged today. Our team follows up with the agreement within one business day, and your first families can be onboarded within the month.</p>
+            <div class="accept-grid">
+                <div class="accept-summary" id="acceptSummary"></div>
+                <div>
+                    <input class="a-input" id="aName" placeholder="Full name">
+                    <input class="a-input" id="aRole" placeholder="Role / title">
+                    <input class="a-input" id="aEmail" placeholder="Work e-mail" type="email">
+                    <div class="a-agree" id="aAgree">
+                        <div class="box"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                        <div class="txt">I am authorized to accept this proposal on behalf of my organization, and I agree to be contacted about the partnership agreement.</div>
+                    </div>
+                    <button class="btn-accept" id="btnAccept" disabled>Accept proposal</button>
+                </div>
+            </div>
+        </div>
+        <div id="acceptDone" style="display:none;">
+            <div class="accepted-box">
+                <div class="accepted-ic"><svg width="34" height="28" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#61C553" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="accepted-t">Proposal accepted</div>
+                <div class="accepted-d" id="acceptDoneTxt">Thank you. Your account pool and pricing are reserved. Our team will contact you within one business day with the agreement.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="sec">
+        <div class="sec-pad glass" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:26px;">
+            <div class="contact">
+                <img src="img/partners/advisor.png" alt="">
+                <div class="who">
+                    <div class="n" id="fBy">Violetka Alexieva</div>
+                    <div class="r">Partnerships, PlanAfter</div>
+                    <div class="e" id="fMail">partners@planafter.co</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button class="btn-ghost" style="width:auto; padding:0 28px;" onclick="window.print()">Download as PDF</button>
+                <button class="btn-ghost" style="width:auto; padding:0 28px;" id="btnAskChange">Request changes</button>
+            </div>
+        </div>
+        <div class="doc-foot">
+            PlanAfter is the clear line through unclear times. Prices exclude VAT. Pricing in this document is reserved until the validity date shown above.<br>
+            This proposal is confidential and intended only for the organization it is addressed to. · <span id="fRef"></span>
+        </div>
+    </section>
+
+</main>
+
+<!-- Client-mode floating bar -->
+<div class="client-bar" id="clientBar">
+    <button class="b2" onclick="openDeck(0)">Presentation</button>
+    <button class="b2" onclick="printDeck()">Presentation PDF</button>
+    <button class="b2" onclick="window.print()">Proposal PDF</button>
+    <button class="b1" onclick="document.getElementById('secAccept').scrollIntoView({behavior:'smooth'})">Review &amp; accept</button>
+</div>
+
+<!-- ============================================================
+     PRESENTATION DECK (full-screen overlay)
+     ============================================================ -->
+<div class="deck" id="deck" role="dialog" aria-label="PlanAfter presentation">
+    <div class="deck-bg"></div>
+    <div id="deckSlides"></div>
+    <div class="deck-top">
+        <div class="hero-logo-pill" style="background:rgba(255,255,255,0.5); border-color:#fff;">
+            <svg width="110" height="15" viewBox="0 0 155 20" fill="#000" xmlns="http://www.w3.org/2000/svg"><use href="#pa-logo-path"/></svg>
+        </div>
+        <button class="deck-close" onclick="closeDeck()" aria-label="Close">✕</button>
+    </div>
+    <div class="deck-nav">
+        <button class="deck-arrow" onclick="deckGo(-1)" aria-label="Previous">←</button>
+        <div class="deck-dots" id="deckDots"></div>
+        <span class="deck-count" id="deckCount">1 / 10</span>
+        <button class="deck-arrow" onclick="deckGo(1)" aria-label="Next">→</button>
+        <button class="deck-arrow" onclick="printDeck()" aria-label="Save as PDF" title="Save presentation as PDF" style="width:auto; padding:0 18px; font-size:12px; font-weight:600;">PDF</button>
+    </div>
+</div>
+
+<div class="ppick" id="ppick">
+    <div class="ppick-card">
+        <div class="studio-title" style="font-size:20px;">Choose a photo</div>
+        <div class="studio-sub">Or upload your own — a portrait, your office, your team. It prints into the PDF.</div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="btn-ghost" style="width:auto; padding:0 22px;" onclick="document.getElementById('pupFile').click()">Upload your own…</button>
+            <button class="btn-ghost" style="width:auto; padding:0 22px;" onclick="closePicker()">Cancel</button>
+            <input type="file" id="pupFile" accept="image/*" style="display:none;">
+        </div>
+        <div class="ppick-grid" id="ppickGrid"></div>
+    </div>
+</div>
+<div class="edit-hint">Editing on — click any text in the document</div>
+<div class="toast" id="toast">Link copied</div>
+
+<script>
+/* ============================================================
+   Partner Proposal Studio — state, content, pricing engine
+   ============================================================ */
+
+var TIERS = [
+    { min: 2500, d: 35 },
+    { min: 1000, d: 30 },
+    { min: 500,  d: 25 },
+    { min: 250,  d: 20 },
+    { min: 100,  d: 15 },
+    { min: 50,   d: 10 },
+    { min: 0,    d: 0  }
+];
+var TICKS = [50, 100, 250, 500, 1000, 2500];
+
+/* Plan colours follow the platform logic: Individual = #61C553,
+   Family = #FF9500, Premium = the same hue at -20%. */
+var PLANS = {
+    basic: { name: 'Basic', tag: 'The complete plan', price: 100, color: '#61C553',
+        feats: ['All five plan pillars — Assets & Liabilities, Emotional Legacy, Body & Health, Goals, Will & Legal',
+                'Encrypted Vault — every document and credential, AES-256 at rest',
+                'Smart Task Engine and guided onboarding — plans get finished',
+                'Family records, Family Tree, Life Story and Album for every person',
+                'In-Case-of-Emergency card, ready to print or carry on mobile',
+                'Executors, contributors and beneficiaries join free'] },
+    premium: { name: 'Premium', tag: 'For complex estates and high privacy', price: 200, color: '#4E9E42',
+        feats: ['Everything in Basic',
+                'Zero-Knowledge Vault option — client-side encryption; not even PlanAfter staff can read it',
+                'Extended AI guidance with proactive planning suggestions',
+                'Legacy letters and messages with scheduled future delivery',
+                'Extended storage and priority support',
+                'Post-loss support for the whole family'] },
+    family: { name: 'Family', tag: 'Two full plans, one payment', price: 150, color: '#FF9500', note: 'Covers 2 PlanOwner accounts — the second at half price',
+        feats: ['Two complete, independent PlanOwner accounts',
+                'Shared Family Tree and person records, synchronized between both',
+                'Private by default — assets, will and letters stay personal',
+                'Either account can take over payment or separate later',
+                'Family Premium available at €300/yr with Zero-Knowledge Vault',
+                'The benefit that covers a household, not a login'] }
+};
+var AUD_FEAT = {
+    employees: 'HR angle: the ICE card and post-loss checklist are the two features employees mention first',
+    clients: 'Advisory angle: mapped assets and the will module surface every planning gap your RMs can act on',
+    both: 'Works identically as an employee benefit and a client privilege — one pool, your allocation'
+};
+
+var PERKS = {
+    legacy:  { t: 'Legacy Mode for beneficiaries', d: 'Executors and beneficiaries keep access after activation.', v: '€12/yr per person, waived' },
+    pilot:   { t: '90-day pilot, 25 accounts',     d: 'Test with a real group before any commitment.', v: 'Free' },
+    cobrand: { t: 'Co-branded activation',         d: 'Welcome flow and activation page carry your brand next to ours.', v: 'Included' },
+    csm:     { t: 'Dedicated success manager',     d: 'One named contact for rollout, reporting and renewals.', v: 'Included' },
+    webinar: { t: 'Quarterly planning webinars',   d: 'Live guided sessions that turn sign-ups into finished plans.', v: 'Included' }
+};
+
+var CONTENT = {
+    bank: {
+        label: 'Bank',
+        heroImg: 'img/partners/scene-planning.png',
+        indImg: 'img/partners/people/family-autumn.jpg',
+        headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'Care for your people through life’s hardest moments.', both: 'One benefit your clients and your people will never forget.' },
+        kicker: 'Built for banks',
+        indH2: 'When wealth transfers without a plan, it usually leaves the bank.',
+        args: [
+            { t: 'Keep assets through generational transfer', d: 'Inheritance is the single largest moment of asset flight. A client whose family is guided through the transfer inside your ecosystem stays — and so does the next generation.' },
+            { t: 'Differentiate premium banking with substance', d: 'Every competitor offers a lounge and a card. Almost none helps a client put their whole estate in order. This is a benefit clients mention to their friends.' },
+            { t: 'Meet the next of kin before you need to', d: 'Beneficiaries join the platform as trusted people long before a claim or transfer. They meet your brand as the one that stood beside their family.' },
+            { t: 'A reason for relationship managers to call', d: 'An annual planning review is a natural, welcome touchpoint — not a sales call. Adoption reporting tells your RMs exactly who is ready for that conversation.' }
+        ]
+    },
+    insurer: {
+        label: 'Insurance company',
+        heroImg: 'img/partners/scene-care.png',
+        indImg: 'img/partners/scene-health.png',
+        headline: { clients: 'Be there for your policyholders before the claim.', employees: 'Care for your people through life’s hardest moments.', both: 'One benefit your policyholders and your people will never forget.' },
+        kicker: 'Built for insurers',
+        indH2: 'A policy nobody can find protects nobody.',
+        args: [
+            { t: 'Every policy, findable at the moment of need', d: 'Policies stored in the PlanAfter vault reach beneficiaries automatically. Fewer unclaimed policies, faster claims, and a claims experience families speak well of.' },
+            { t: 'Attach life products to a living plan', d: 'A person who maps their assets and family sees their coverage gaps by themselves. Planning is the most natural moment to buy protection ever designed.' },
+            { t: 'Stay in the relationship between renewals', d: 'Insurance is invisible until something goes wrong. A planning platform under your brand gives people a reason to return all year.' },
+            { t: 'Lower cost of every claim you pay', d: 'Families arrive with documents complete and beneficiaries informed. Claim handling gets shorter, disputes get rarer, and your payout becomes a moment of gratitude instead of friction.' },
+            { t: 'The 98% you never meet', d: 'Across the industry, 98% of beneficiaries are never converted into policyholders. Carriers that added beneficiary care report 3X more high-intent leads (Empathy, carrier data). Planning is the same mechanism — one step earlier.' }
+        ]
+    },
+    employer: {
+        label: 'Employer',
+        heroImg: 'img/partners/scene-care.png',
+        indImg: 'img/partners/scene-care.png',
+        headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'The benefit that shows up when everything else fails.', both: 'One benefit your people and their families will never forget.' },
+        kicker: 'Built for employers',
+        indH2: 'Grief walks into the office every single week.',
+        args: [
+            { t: 'Recover the hidden cost of loss', d: 'A bereaved employee’s work is impacted for 100 business days on average — nearly 90% carry anxiety alongside the paperwork (Empathy, The Grief Tax 2025). Structured support measurably shortens both.' },
+            { t: 'A benefit people actually feel', d: 'Wellness stipends blur together. Helping someone protect their family — and guiding them after a loss — is remembered for a lifetime, and told to colleagues.' },
+            { t: 'Support managers, not just employees', d: 'When loss hits a team, managers improvise. PlanAfter gives the family structure and the company a clear, humane playbook.' },
+            { t: 'ROI you can put in a board deck', d: 'The category leader reports a 25% reduction in grief-related productivity loss and ~$190K saved per 100 engaged employees (Empathy, program metrics). Prevention — a finished plan — starts even earlier.' }
+        ]
+    },
+    wealth: {
+        label: 'Wealth management',
+        heroImg: 'img/partners/people/family-sunset-field.jpg',
+        indImg: 'img/partners/scene-finance.png',
+        headline: { clients: 'Complete the plan behind every portfolio.', employees: 'Care for your people through life’s hardest moments.', both: 'One benefit your clients and your people will never forget.' },
+        kicker: 'Built for wealth managers',
+        indH2: 'A portfolio is not an estate plan.',
+        args: [
+            { t: 'Close the estate-readiness gap', d: 'Two of three clients have no structured plan for what they own. Giving them one deepens the advisory relationship far beyond the portfolio.' },
+            { t: 'Retain the heirs, not just the assets', d: 'Most heirs change advisors after inheriting. When the transfer happens inside your branded experience, the next generation starts the relationship with you.' },
+            { t: 'See the whole client, with consent', d: 'A client who maps every asset in one place understands their own position better — and consents to share the full picture with their advisor.' },
+            { t: 'The estate conversation, started for you', d: 'The platform surfaces what is missing — no will, no executor, unassigned assets — so your advisors open the hardest conversation with facts, not guesses.' }
+        ]
+    },
+    other: {
+        label: 'Partner',
+        heroImg: 'img/partners/scene-planning.png',
+        indImg: 'img/partners/scene-planning.png',
+        headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'Care for your people through life’s hardest moments.', both: 'One benefit your clients and your people will never forget.' },
+        kicker: 'Built for your organization',
+        indH2: 'Order before. Guidance after. Loyalty always.',
+        args: [
+            { t: 'A benefit with real weight', d: 'Life and estate planning touches what people care about most. Offering it says more about your organization than any discount ever could.' },
+            { t: 'Ready out of the box', d: 'Web and mobile, guided onboarding, AI assistance. You distribute activation links; we take care of everything else.' },
+            { t: 'Measurable engagement', d: 'Monthly adoption reporting shows activations, completed plans and engagement — you always know what the benefit delivers.' },
+            { t: 'Loyalty that compounds', d: 'People do not remember discounts. They remember who stood beside their family in the hardest week of their lives — and they stay, and they tell others.' }
+        ]
+    }
+};
+
+/* Market statistics — every figure carries its institution and year. */
+var MARKETS = {
+    bg: { name: 'Bulgaria', stats: [
+        { n: '100,736', d: 'deaths in Bulgaria in 2024 — about 276 families begin estate administration every day', s: 'НСИ (National Statistical Institute), 2024' },
+        { n: '15.6‰', d: 'crude mortality rate — the highest in the European Union', s: 'НСИ 2024 / Eurostat' },
+        { n: '1 in 4', d: 'Bulgarians is aged 65 or over — planning is today’s task, not tomorrow’s', s: 'НСИ / Eurostat, 2024' },
+        { n: '60.7%', d: 'of deaths come from circulatory disease — often sudden, rarely planned for', s: 'НСИ, 2024' }
+    ]},
+    eu: { name: 'European Union', stats: [
+        { n: '4.84M', d: 'deaths of EU residents in a single year — each one starting an estate process for a family', s: 'Eurostat, 2023' },
+        { n: '85%', d: 'of EU deaths occur at age 65+ — foreseeable, plannable transfers', s: 'Eurostat, 2023' },
+        { n: '27', d: 'different succession regimes; Regulation (EU) 650/2012 decides whose law applies across borders', s: 'EUR-Lex' },
+        { n: '420 hrs', d: 'of administration for a family settling affairs after a death', s: 'Empathy, The Cost of Dying' }
+    ]},
+    uk: { name: 'United Kingdom', stats: [
+        { n: '56%', d: 'of UK adults do not have a will', s: 'Canada Life / MaPS, 2024–25' },
+        { n: '£5.5T', d: 'expected to pass between UK generations by 2047', s: 'Kings Court Trust estimate' },
+        { n: '6,000+', d: 'unclaimed estates currently sit with the Crown because no heir could be found', s: 'UK Bona Vacantia register' },
+        { n: '420 hrs', d: 'of estate administration per family after a death', s: 'Empathy, The Cost of Dying' }
+    ]},
+    us: { name: 'United States', stats: [
+        { n: '24%', d: 'of US adults report having a will — a record low', s: 'Caring.com, 2025 (cited in Empathy, Grief Tax)' },
+        { n: '$84T', d: 'passing to heirs and charities by 2045 — the largest wealth transfer in history', s: 'Cerulli Associates' },
+        { n: '5.6 days', d: 'of bereavement leave offered on average — against a recommended minimum of 20', s: 'Empathy, The Cost of Dying 2024' },
+        { n: '$12,616', d: 'average family out-of-pocket spend on a loved one’s passing', s: 'Empathy, The Cost of Dying 2024' }
+    ]},
+    global: { name: 'Global', stats: [
+        { n: '2 of 3', d: 'adults have no will or estate plan in place', s: 'National surveys incl. Caring.com, Canada Life' },
+        { n: '79%', d: 'of bereaved employees considered quitting their job over loss-related challenges', s: 'Empathy, The Grief Tax 2025' },
+        { n: '$84T', d: 'moving between generations by 2045 in the US alone', s: 'Cerulli Associates' },
+        { n: '13 mo', d: 'and 420 hours of administration to settle the average estate', s: 'Empathy, The Cost of Dying' }
+    ]}
+};
+
+var AUD = {
+    clients:   { short: 'clients',   line: ' and its clients',                 j: 'clients' },
+    employees: { short: 'employees', line: ' and its employees',               j: 'employees' },
+    both:      { short: 'clients and employees', line: ', its clients and its employees', j: 'people' }
+};
+
+/* ---------- State ---------- */
+var S = {
+    company: 'Bulgarian-American Credit Bank',
+    industry: 'bank',
+    audience: 'both',
+    segment: 'Premium Banking clients',
+    seats: 500,
+    promo: 5,
+    plan: 'premium',
+    perks: { legacy: true, pilot: true, cobrand: true, csm: true, webinar: false },
+    market: 'eu',
+    lang: 'en',
+    secStyles: { why: 'charcoal', gallery: '', journey: 'lavender', whyus: 'sage', devices: 'cloud', faq: 'cloud', impl: 'blush', security: 'sage-deep' },
+    extraSections: [],
+    motion: true,
+    valid: '2026-08-31',
+    ref: 'PA-B2B-2026-014',
+    by: 'Violetka Alexieva',
+    mail: 'partners@planafter.co'
+};
+
+/* ---------- Helpers ---------- */
+function fmt(n) { return '€' + Math.round(n).toLocaleString('en-US'); }
+function tierFor(seats) { for (var i = 0; i < TIERS.length; i++) { if (seats >= TIERS[i].min) return TIERS[i]; } return TIERS[TIERS.length - 1]; }
+function nextTier(seats) { for (var i = TIERS.length - 1; i >= 0; i--) { if (TIERS[i].min > seats) return TIERS[i]; } return null; }
+function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+/* ---------- Render ---------- */
+function render() {
+    var c = CONTENT[S.industry] || CONTENT.other;
+    var a = AUD[S.audience];
+    var tier = tierFor(S.seats);
+    var totalDisc = Math.min(tier.d + S.promo, 60);
+    var plan = PLANS[S.plan];
+    var perSeatList = plan.price;
+    var volCut = perSeatList * tier.d / 100;
+    var promoCut = perSeatList * S.promo / 100;
+    var perSeat = perSeatList - volCut - promoCut;
+    var total = perSeat * S.seats;
+    var savings = (perSeatList * S.seats) - total;
+
+    /* Hero */
+    document.getElementById('heroImg').src = c.heroImg;
+    var hl = c.headline[S.audience];
+    ['never forget','unclear times','hardest moments','before the claim','everything else fails','every portfolio'].forEach(function (p) {
+        if (hl.indexOf(p) !== -1) hl = hl.replace(p, '<em>' + p + '</em>');
+    });
+    document.getElementById('hHeadline').innerHTML = hl;
+    document.getElementById('hCompany').textContent = S.company || '—';
+    document.getElementById('hAudLine').textContent = a.line + (S.segment ? ' — ' + S.segment : '');
+    document.getElementById('hSeats').textContent = S.seats.toLocaleString('en-US') + ' accounts';
+    document.getElementById('hDisc').textContent = '−' + totalDisc + '% vs list';
+    document.getElementById('hValid').textContent = S.valid ? new Date(S.valid + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+    document.getElementById('hBy').textContent = S.by;
+    document.getElementById('hRef').textContent = S.ref;
+
+    /* Industry block */
+    document.getElementById('indKicker').textContent = c.kicker;
+    document.getElementById('indH2').textContent = c.indH2;
+    document.getElementById('indImg').src = c.indImg;
+    var argsHtml = '';
+    for (var i = 0; i < c.args.length; i++) {
+        argsHtml += '<div class="arg"><div class="arg-n">' + (i + 1) + '</div><div><div class="arg-t">' + esc(c.args[i].t) + '</div><div class="arg-d">' + esc(c.args[i].d) + '</div></div></div>';
+    }
+    document.getElementById('indArgs').innerHTML = argsHtml;
+
+    /* Journey */
+    document.getElementById('jH2').textContent = 'How your ' + a.j + ' will use it';
+    document.getElementById('j1d').textContent = 'Each of your ' + a.j + ' receives a personal activation link under your brand. Sign-up takes minutes, on web or mobile.';
+
+    /* Pricing — plan cards */
+    document.getElementById('prAud').textContent = a.short;
+    var cardsHtml = '';
+    Object.keys(PLANS).forEach(function (key) {
+        var p = PLANS[key];
+        var ps = p.price * (1 - totalDisc / 100);
+        var feats = p.feats.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('');
+        cardsHtml += '<div class="plan-card' + (key === S.plan ? ' sel' : '') + '" data-plan="' + key + '">' +
+            '<div class="plan-check"><svg width="13" height="11" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+            '<div class="plan-strip" style="background:' + p.color + 'D9;">' + p.name + '</div>' +
+            '<div class="plan-tag">' + p.tag + (p.note ? ' · ' + p.note : '') + '</div>' +
+            '<div class="plan-price-row"><span class="plan-list">' + fmt(p.price) + '</span><span class="plan-price">' + fmt(ps) + '</span><span class="plan-per">/ account / yr</span></div>' +
+            '<ul class="plan-feats" style="--plan-dot:' + p.color + ';">' + feats + '</ul></div>';
+    });
+    document.getElementById('planCards').innerHTML = cardsHtml;
+    Array.prototype.forEach.call(document.querySelectorAll('.plan-card'), function (el) {
+        el.addEventListener('click', function () { S.plan = el.getAttribute('data-plan'); render(); });
+    });
+
+    /* Discount meter */
+    document.getElementById('mPct').textContent = '−' + tier.d + '%';
+    document.getElementById('mSeats').textContent = '  ·  ' + S.seats.toLocaleString('en-US') + ' accounts';
+    var pos = 0;
+    for (var t = 0; t < TICKS.length; t++) { if (S.seats >= TICKS[t]) pos = t + 1; }
+    if (pos < TICKS.length) {
+        var lo = pos === 0 ? 0 : TICKS[pos - 1];
+        var hi = TICKS[pos];
+        pos += Math.min(1, Math.max(0, (S.seats - lo) / (hi - lo)));
+        pos -= 1;
+    }
+    var pct = Math.min(100, (pos / TICKS.length) * 100 + (S.seats >= TICKS[TICKS.length - 1] ? 100 : 16.6));
+    document.getElementById('mFill').style.width = Math.min(100, Math.max(4, pct)) + '%';
+    var nt = nextTier(S.seats);
+    document.getElementById('mHint').textContent = nt
+        ? 'Add ' + (nt.min - S.seats).toLocaleString('en-US') + ' accounts to reach −' + nt.d + '%. Your partner offer of −' + S.promo + '% applies on top at any volume.'
+        : 'You are at our highest volume tier. Your partner offer of −' + S.promo + '% applies on top.';
+
+    /* Totals */
+    document.getElementById('stSeats').value = S.seats;
+    document.getElementById('tPlan').textContent = plan.name;
+    document.getElementById('tList').textContent = fmt(perSeatList);
+    document.getElementById('tVolLbl').textContent = 'Volume discount −' + tier.d + '%';
+    document.getElementById('tVol').textContent = '−' + fmt(volCut);
+    document.getElementById('rowPromo').style.display = S.promo > 0 ? 'flex' : 'none';
+    document.getElementById('tPromoLbl').textContent = 'Partner offer −' + S.promo + '%';
+    document.getElementById('tPromo').textContent = '−' + fmt(promoCut);
+    document.getElementById('tSeat').textContent = fmt(perSeat);
+    document.getElementById('tTotal').textContent = fmt(total);
+    document.getElementById('tSave').textContent = 'You save ' + fmt(savings) + ' per year against list price';
+
+    /* Perks */
+    var perksHtml = '';
+    Object.keys(PERKS).forEach(function (key) {
+        if (!S.perks[key]) return;
+        var p = PERKS[key];
+        perksHtml += '<div class="perk-item"><div class="perk-dot"><svg width="12" height="10" viewBox="0 0 12 10"><path d="M1 5l3.5 3.5L11 1" stroke="#61C553" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+            '<div><span class="t">' + p.t + '<span class="value-tag">' + p.v + '</span></span><div class="d">' + p.d + '</div></div></div>';
+    });
+    document.getElementById('perkList').innerHTML = perksHtml;
+
+    /* Faces note */
+    document.getElementById('facesNote').textContent = S.perks.legacy
+        ? 'Every account covers a whole circle of trusted people — Legacy Mode for executors and beneficiaries is included in this offer at no extra cost.'
+        : 'Every account covers a whole circle of trusted people — executors and beneficiaries join with controlled access.';
+
+    /* Accept summary */
+    var sm = [
+        ['Organization', S.company],
+        ['Audience', a.short + (S.segment ? ' · ' + S.segment : '')],
+        ['Plan', plan.name],
+        ['Accounts', S.seats.toLocaleString('en-US')],
+        ['Price per account', fmt(perSeat) + ' / yr  (list ' + fmt(perSeatList) + ')'],
+        ['Total per year', fmt(total)],
+        ['Offer valid until', S.valid ? new Date(S.valid + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'],
+        ['Reference', S.ref]
+    ];
+    document.getElementById('acceptSummary').innerHTML = sm.map(function (r) {
+        return '<div class="row"><span class="l">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span></div>';
+    }).join('');
+
+    var audAngle = document.getElementById('audAngle');
+    if (audAngle) audAngle.textContent = AUD_FEAT[S.audience] || '';
+
+    /* Market data row */
+    var mk = MARKETS[S.market] || MARKETS.global;
+    var mkName = document.getElementById('marketName');
+    if (mkName) mkName.textContent = mk.name;
+    var impMk = document.getElementById('impactMarket');
+    if (impMk) impMk.innerHTML = mk.stats.map(function (st) {
+        return '<div class="mrow"><b>' + esc(st.n) + '</b><span>' + esc(st.d) + ' (' + esc(st.s) + ')</span></div>';
+    }).join('');
+    var mkGrid = document.getElementById('marketGrid');
+    if (mkGrid) mkGrid.innerHTML = mk.stats.map(function (st) {
+        return '<div class="market-stat"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(st.d) + '</div><div class="s">' + esc(st.s) + '</div></div>';
+    }).join('');
+
+    /* Footer */
+    if (S.lang === 'bg') setTimeout(applyLang, 0);
+    document.getElementById('fBy').textContent = S.by;
+    document.getElementById('fMail').textContent = S.mail;
+    document.getElementById('fRef').textContent = S.ref;
+    document.getElementById('hDate').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ---------- Studio bindings ---------- */
+function bind(id, key, ev) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener(ev || 'input', function () { S[key] = el.value; render(); });
+}
+bind('cCompany', 'company');
+bind('cSegment', 'segment');
+bind('cValid', 'valid', 'change');
+bind('cRef', 'ref');
+bind('cBy', 'by');
+bind('cMail', 'mail');
+document.getElementById('cIndustry').addEventListener('change', function () { S.industry = this.value; render(); });
+document.getElementById('cMarket').addEventListener('change', function () { S.market = this.value; render(); });
+
+function setSeats(v) {
+    v = Math.max(25, Math.min(50000, parseInt(v, 10) || 25));
+    S.seats = v;
+    document.getElementById('cSeats').value = v;
+    document.getElementById('cSeatsRange').value = Math.min(v, 5000);
+    render();
+}
+document.getElementById('cSeats').addEventListener('input', function () { setSeats(this.value); });
+document.getElementById('cSeatsRange').addEventListener('input', function () { setSeats(this.value); });
+document.getElementById('stSeats').addEventListener('change', function () { setSeats(this.value); });
+document.getElementById('stMinus').addEventListener('click', function () { setSeats(S.seats - 25); });
+document.getElementById('stPlus').addEventListener('click', function () { setSeats(S.seats + 25); });
+
+function setPromo(v) {
+    v = Math.max(0, Math.min(20, parseInt(v, 10) || 0));
+    S.promo = v;
+    document.getElementById('cPromo').value = v;
+    document.getElementById('cPromoRange').value = v;
+    render();
+}
+document.getElementById('cPromo').addEventListener('input', function () { setPromo(this.value); });
+document.getElementById('cPromoRange').addEventListener('input', function () { setPromo(this.value); });
+
+/* Audience segmented */
+Array.prototype.forEach.call(document.querySelectorAll('#cAudience .seg-opt'), function (el) {
+    el.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('#cAudience .seg-opt'), function (o) { o.classList.remove('on'); });
+        el.classList.add('on');
+        S.audience = el.getAttribute('data-v');
+        render();
+    });
+});
+
+/* Language segmented */
+Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (el) {
+    el.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (o) { o.classList.remove('on'); });
+        el.classList.add('on');
+        S.lang = el.getAttribute('data-v');
+        render();
+        applyLang();
+    });
+});
+
+/* Perk toggles */
+Array.prototype.forEach.call(document.querySelectorAll('.perk-row[data-perk]'), function (el) {
+    el.addEventListener('click', function () {
+        var k = el.getAttribute('data-perk');
+        S.perks[k] = !S.perks[k];
+        el.classList.toggle('on', S.perks[k]);
+        render();
+    });
+});
+
+/* Accordions — one open at a time */
+function accToggle(head) {
+    var row = head.parentElement;
+    var wasOpen = row.classList.contains('open');
+    Array.prototype.forEach.call(row.parentElement.querySelectorAll('.acc-row.open'), function (r) { r.classList.remove('open'); });
+    if (!wasOpen) row.classList.add('open');
+}
+
+/* Cinematic motion toggle */
+function applyMotion() {
+    document.body.classList.toggle('motion', !!S.motion);
+    var t = document.getElementById('motionToggle');
+    if (t) t.classList.toggle('on', !!S.motion);
+}
+document.getElementById('motionToggle').addEventListener('click', function () {
+    S.motion = !S.motion;
+    applyMotion();
+});
+
+/* Presets */
+var PRESETS = {
+    bank:     { industry: 'bank',     audience: 'clients',   company: 'Bulgarian-American Credit Bank', segment: 'Premium Banking clients', seats: 500,  promo: 5,  plan: 'premium', market: 'bg' },
+    insurer:  { industry: 'insurer',  audience: 'clients',   company: 'Bulstrad Life',                  segment: 'Life insurance policyholders', seats: 1000, promo: 5, plan: 'basic', market: 'bg' },
+    employer: { industry: 'employer', audience: 'employees', company: 'Telerik Academy',                segment: 'All full-time employees', seats: 250,  promo: 10, plan: 'premium', market: 'bg' },
+    wealth:   { industry: 'wealth',   audience: 'clients',   company: 'Karoll Capital',                 segment: 'Private clients', seats: 100,  promo: 0,  plan: 'family', market: 'bg' }
+};
+Array.prototype.forEach.call(document.querySelectorAll('.chip[data-preset]'), function (el) {
+    el.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) { c.classList.remove('on'); });
+        el.classList.add('on');
+        var p = PRESETS[el.getAttribute('data-preset')];
+        Object.keys(p).forEach(function (k) { S[k] = p[k]; });
+        document.getElementById('cCompany').value = S.company;
+        document.getElementById('cIndustry').value = S.industry;
+        document.getElementById('cSegment').value = S.segment;
+        document.getElementById('cSeats').value = S.seats;
+        document.getElementById('cSeatsRange').value = Math.min(S.seats, 5000);
+        document.getElementById('cPromo').value = S.promo;
+        document.getElementById('cPromoRange').value = S.promo;
+        if (S.market) document.getElementById('cMarket').value = S.market;
+        Array.prototype.forEach.call(document.querySelectorAll('#cAudience .seg-opt'), function (o) {
+            o.classList.toggle('on', o.getAttribute('data-v') === S.audience);
+        });
+        render();
+    });
+});
+
+/* ---------- Share / client mode ---------- */
+function encodeState() {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+}
+function decodeState(str) {
+    try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch (e) { return null; }
+}
+document.getElementById('btnShare').addEventListener('click', function () {
+    var url = location.origin + location.pathname + '#p=' + encodeState();
+    navigator.clipboard.writeText(url).then(function () { showToast('Client link copied'); });
+});
+document.getElementById('btnClientView').addEventListener('click', function () {
+    location.hash = '#p=' + encodeState();
+    enterClientMode();
+});
+function enterClientMode() {
+    document.body.classList.add('client-mode');
+    window.scrollTo({ top: 0 });
+    revealAll();
+}
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 2200);
+}
+
+/* ---------- Accept flow ---------- */
+var agree = document.getElementById('aAgree');
+agree.addEventListener('click', function () {
+    agree.classList.toggle('on');
+    checkAccept();
+});
+['aName', 'aRole', 'aEmail'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', checkAccept);
+});
+function checkAccept() {
+    var ok = agree.classList.contains('on') &&
+        document.getElementById('aName').value.trim().length > 1 &&
+        document.getElementById('aEmail').value.indexOf('@') > 0;
+    document.getElementById('btnAccept').disabled = !ok;
+}
+document.getElementById('btnAccept').addEventListener('click', function () {
+    var rec = {
+        ref: S.ref, company: S.company, plan: S.plan, seats: S.seats,
+        name: document.getElementById('aName').value.trim(),
+        role: document.getElementById('aRole').value.trim(),
+        email: document.getElementById('aEmail').value.trim(),
+        at: new Date().toISOString()
+    };
+    try { localStorage.setItem('pa-proposal-accepted-' + S.ref, JSON.stringify(rec)); } catch (e) {}
+    document.getElementById('acceptLive').style.display = 'none';
+    document.getElementById('acceptDone').style.display = 'block';
+    document.getElementById('acceptDoneTxt').textContent =
+        'Thank you, ' + rec.name.split(' ')[0] + '. Your pool of ' + S.seats.toLocaleString('en-US') +
+        ' accounts and your pricing are reserved under reference ' + S.ref +
+        '. Our team will contact you at ' + rec.email + ' within one business day.';
+});
+document.getElementById('btnAskChange').addEventListener('click', function () {
+    location.href = 'mailto:' + S.mail + '?subject=' + encodeURIComponent('Proposal ' + S.ref + ' — change request');
+});
+
+
+/* ============================================================
+   LANGUAGE — professional Bulgarian translation (Brand voice:
+   sentence case, plain words, calm, no exclamation marks)
+   ============================================================ */
+var BG = {
+"Corporate Partnership Proposal":"Предложение за корпоративно партньорство",
+"Prepared for":"Изготвено за","Accounts":"Акаунти","Your price advantage":"Вашето ценово предимство",
+"Valid until":"Валидно до","Prepared by":"Изготвил","Watch the presentation — 2 minutes":"Гледайте презентацията — 2 минути",
+"Why this matters":"Защо това е важно",
+"Loss is the moment people remember who stood beside them.":"Загубата е моментът, в който хората запомнят кой е застанал до тях.",
+"Every year, loss quietly reaches a large share of the people you serve. Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.":"Всяка година загубата тихо достига до голяма част от хората, на които служите. Повечето я посрещат неподготвени. Организациите, които помагат преди и след този момент, печелят лоялност, която никоя кампания не може да купи.",
+"adults have no will or estate plan in place":"възрастни нямат завещание или наследствен план",
+"of employees are impacted by a loss each year — and only 22% of them felt supported at work":"от служителите са засегнати от загуба всяка година — и само 22% са се почувствали подкрепени на работа",
+"of bereaved employees considered quitting their job over loss-related challenges":"от скърбящите служители са обмисляли напускане заради предизвикателствата на загубата",
+"of administration, over 13 months, to settle the average estate":"часа администрация, в рамките на 13 месеца, за уреждане на средно наследство",
+"Your market":"Вашият пазар","The platform":"Платформата",
+"One secure place for everything that matters.":"Едно сигурно място за всичко, което има значение.",
+"PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Before loss it brings order. After loss it brings a steady hand.":"PlanAfter е платформа за житейско и наследствено планиране. Хората организират активите, документите, семейната информация и последните си желания — и решават точно кой какво получава и кога. Преди загубата тя носи ред. След загубата — насока.",
+"A complete plan":"Завършен план","A private vault":"Личен трезор","Family & trusted people":"Семейство и доверени хора",
+"Legacy letters":"Писма-завет","Post-loss support":"Подкрепа след загуба","AI assistant":"AI асистент",
+"Assets, liabilities, insurance, property, accounts — mapped in one structured place, with clear progress.":"Активи, задължения, застраховки, имоти, сметки — картографирани на едно структурирано място, с ясен напредък.",
+"Documents, credentials and instructions, encrypted and released only to the right people at the right moment.":"Документи, достъпи и инструкции — криптирани и предавани само на правилните хора в правилния момент.",
+"Executors, beneficiaries and contributors — each with a defined role and controlled access. Nothing is shared by accident.":"Изпълнители, наследници и сътрудници — всеки с ясна роля и контролиран достъп. Нищо не се споделя случайно.",
+"Messages, wishes and instructions delivered to loved ones at the moment they are meant to arrive.":"Послания, желания и инструкции, предадени на близките в момента, за който са предназначени.",
+"A calm, step-by-step companion for families after a death — practical tasks, documents, memorial tools.":"Спокоен спътник стъпка по стъпка за семействата след смърт — практически задачи, документи, възпоменание.",
+"Guides people through planning in plain language, so plans actually get finished — not abandoned.":"Води хората през планирането на прост език, така че плановете наистина се завършват — не се изоставят.",
+"The product":"Продуктът","One platform. Every screen.":"Една платформа. Всеки екран.",
+"Who this is for":"За кого е това",
+"Every family is different. The need is the same.":"Всяко семейство е различно. Нуждата е една.",
+"Young or grown, close or scattered, simple or complicated — every family below has something worth protecting, and someone who would be lost without a plan.":"Млади или зрели, близо или разпръснати, прости или сложни — всяко семейство по-долу има какво да защити и някого, който би се изгубил без план.",
+"The experience":"Преживяването","Step 1":"Стъпка 1","Step 2":"Стъпка 2","Step 3":"Стъпка 3",
+"Activate":"Активиране","Build the plan":"Изграждане на плана","Share & protect":"Споделяне и защита",
+"Guided by the AI assistant, they map assets, documents, family and wishes — at their own pace, with clear progress.":"Водени от AI асистента, те картографират активи, документи, семейство и желания — със свое темпо и ясен напредък.",
+"They assign executors and beneficiaries with controlled access. When life changes, the plan is ready — and so are you.":"Определят изпълнители и наследници с контролиран достъп. Когато животът се промени, планът е готов — и вие също.",
+"Your offer":"Вашата оферта","List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.":"Каталожните цени са на акаунт годишно. Обемната отстъпка и партньорската оферта са вече приложени по-долу. Изберете план и коригирайте броя акаунти — сумата се обновява на живо.",
+"Volume discount":"Обемна отстъпка","Plan":"План","List price per account":"Каталожна цена на акаунт",
+"Your price per account":"Вашата цена на акаунт","Total per year":"Общо на година",
+"The essential plan":"Основният план","The complete experience":"Пълното преживяване","One plan per household":"Един план на домакинство",
+"Implementation":"Внедряване","Live in four weeks.":"На живо за четири седмици.",
+"Agreement & setup":"Договор и настройка","Pilot group":"Пилотна група","Full rollout":"Пълно разгръщане",
+"Week 1":"Седмица 1","Weeks 2–3":"Седмици 2–3","Week 4":"Седмица 4",
+"Contract, data processing agreement, account pool provisioned, co-branded activation page prepared.":"Договор, споразумение за обработка на данни, осигурен пул от акаунти, подготвена ко-брандирана страница за активация.",
+"First 25 accounts activated. Feedback loop with your team; onboarding materials refined for your audience.":"Първите 25 акаунта активирани. Обратна връзка с вашия екип; онбординг материалите прецизирани за вашата аудитория.",
+"Activation links distributed to the full group. Monthly adoption reporting to your team begins.":"Линковете за активация са раздадени на цялата група. Започва месечно отчитане на приемането пред вашия екип.",
+"Trust & compliance":"Доверие и съответствие",
+"Built for the most sensitive data people have.":"Създадено за най-чувствителните данни, които хората имат.",
+"GDPR-native":"GDPR по рождение","Encrypted vault":"Криптиран трезор","Controlled distribution":"Контролирано разпределение","Audited access":"Одитиран достъп",
+"EU jurisdiction, explicit consent, right to erasure honoured end to end.":"Юрисдикция в ЕС, изрично съгласие, правото на изтриване — спазено от край до край.",
+"Encryption at rest and in transit. Credentials sealed until release conditions are met.":"Криптиране в покой и при пренос. Достъпите остават запечатани до изпълнение на условията за предаване.",
+"Single-author model. Only the plan owner edits; others receive exactly what they are given.":"Модел с един автор. Само собственикът на плана редактира; останалите получават точно това, което им е дадено.",
+"Every view and release is logged. Your compliance team can always answer “who saw what, when”.":"Всеки преглед и предаване се записва. Вашият комплайънс екип винаги може да отговори „кой какво е видял и кога“.",
+"The fine print, in plain words":"Дребният шрифт, с прости думи",
+"Everything you may want to ask.":"Всичко, което може да попитате.",
+"Open any row. If a question is not answered here, it belongs in our first call — use Request changes below and we will add it in writing.":"Отворете който и да е ред. Ако въпросът няма отговор тук, мястото му е в първия ни разговор — използвайте „Заявете промени“ по-долу и ще го добавим писмено.",
+"What exactly is included in each plan":"Какво точно включва всеки план",
+"How the rollout works, step by step":"Как протича внедряването, стъпка по стъпка",
+"Security, compliance and what you can — and cannot — see":"Сигурност, съответствие и какво можете — и какво не можете — да виждате",
+"Billing, seats and renewals":"Фактуриране, места и подновяване",
+"What your people see on day one":"Какво виждат хората ви в първия ден",
+"What happens when a loss occurs":"Какво се случва при загуба",
+"Acceptance":"Приемане","Ready when you are.":"Готови сме, когато и вие сте.",
+"Accepting reserves your account pool and your pricing — nothing is charged today. Our team follows up with the agreement within one business day, and your first families can be onboarded within the month.":"Приемането на това предложение запазва вашия пул от акаунти и цените. Това не е плащане — екипът ни ще се свърже с договора и детайлите по фактуриране до един работен ден.",
+"Organization":"Организация","Audience":"Аудитория","Price per account":"Цена на акаунт","Offer valid until":"Офертата е валидна до","Reference":"Референция",
+"Full name":"Пълно име","Role / title":"Роля / позиция","Work e-mail":"Служебен имейл",
+"I am authorized to accept this proposal on behalf of my organization, and I agree to be contacted about the partnership agreement.":"Упълномощен съм да приема това предложение от името на организацията си и съм съгласен да бъда потърсен относно партньорския договор.",
+"Accept proposal":"Приемане на предложението","Download as PDF":"Изтеглете като PDF","Request changes":"Заявете промени",
+"Partnerships, PlanAfter":"Партньорства, PlanAfter",
+"People do not remember discounts. They remember who stood beside their family in the hardest week of their lives.":"Хората не помнят отстъпките. Помнят кой е застанал до семейството им в най-тежката седмица от живота им.",
+"That is the brand moment this partnership buys — for every account below.":"Това е брандовият момент, който това партньорство купува — за всеки акаунт по-долу.",
+"Save PDF":"Запазете PDF","Review & accept":"Преглед и приемане","Presentation":"Презентация","Proposal PDF":"PDF на офертата","Presentation PDF":"PDF на презентацията"
+};
+
+var LANG_STASH = new WeakMap();
+function applyLang() {
+    var toBg = S.lang === 'bg';
+    var walker = document.createTreeWalker(document.getElementById('doc'), NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = walker.nextNode())) {
+        var raw = n.nodeValue, key = raw.trim();
+        if (!key) continue;
+        if (!LANG_STASH.has(n)) LANG_STASH.set(n, raw);
+        var en = LANG_STASH.get(n).trim();
+        if (toBg && BG[en]) n.nodeValue = raw.replace(key, BG[en]);
+        else if (!toBg) n.nodeValue = LANG_STASH.get(n);
+    }
+    var bar = document.getElementById('clientBar');
+    Array.prototype.forEach.call(bar.querySelectorAll('button'), function (b) {
+        var en = b.getAttribute('data-en') || b.textContent.trim();
+        b.setAttribute('data-en', en);
+        b.textContent = toBg && BG[en] ? BG[en] : en;
+    });
+}
+
+/* ============================================================
+   SECTIONS — style variants, custom sections, manager
+   ============================================================ */
+var SEC_NAMES = { why:'Why this matters', whyus:'Why PlanAfter (vs market)', imp1:'Impact — no plan', imp2:'Impact — at work', imp3:'Impact — families', platform:'The platform', devices:'Product screens', gallery:'Families gallery', industry:'Industry case', journey:'The experience', pricing:'Pricing', impl:'Implementation', security:'Trust & compliance', faq:'Accordions', accept:'Acceptance' };
+var SEC_STYLES = [['','Light glass'],['sand','Sand beige'],['blush','Blush pink'],['lavender','Soft lavender'],['sage','Sage green'],['cloud','Cloud gray'],['charcoal','Charcoal — dark'],['sage-deep','Deep sage — dark'],['lavender-deep','Deep lavender — dark'],['sand-deep','Deep sand — dark']];
+var DARK_SET = { 'charcoal':1, 'sage-deep':1, 'lavender-deep':1, 'sand-deep':1 };
+
+function applySecStyles() {
+    Object.keys(S.secStyles || {}).forEach(function (k) { applyOneStyle(k, S.secStyles[k]); });
+}
+function applyOneStyle(key, style) {
+    var el = document.querySelector('.sec[data-sec="' + key + '"]');
+    if (!el) return;
+    if (style) el.setAttribute('data-style', style); else el.removeAttribute('data-style');
+    el.classList.toggle('dark-pad', !!DARK_SET[style]);
+}
+function buildSecMan() {
+    var host = document.getElementById('secMan');
+    var rows = '';
+    Array.prototype.forEach.call(document.querySelectorAll('.doc .sec[data-sec]'), function (el) {
+        var k = el.getAttribute('data-sec');
+        var cur = (S.secStyles || {})[k] || '';
+        var opts = SEC_STYLES.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+        var del = k.indexOf('x') === 0 ? '<button class="del" onclick="removeSection(\'' + k + '\')">✕</button>' : '';
+        rows += '<div class="secman-row"><span class="nm">' + (SEC_NAMES[k] || 'Custom section') + '</span><select onchange="setSecStyle(\'' + k + '\', this.value)">' + opts + '</select>' + del + '</div>';
+    });
+    host.innerHTML = rows;
+}
+function setSecStyle(key, style) {
+    S.secStyles = S.secStyles || {};
+    if (style) S.secStyles[key] = style; else delete S.secStyles[key];
+    applyOneStyle(key, style);
+}
+var XSEC_TPL = {
+    text:  { kicker: 'About this partnership', h: 'A section of your own.', body: 'Write anything here — turn on “Edit text on the page” in the studio and click this paragraph. It prints into the PDF exactly as you leave it.' },
+    quote: { q: 'Add the sentence your board needs to hear.', sub: 'Attribution or context goes here.' },
+    photo: { img: 'img/partners/people/family-sunset-field.jpg', cap: 'A caption for this moment.' }
+};
+function addSection(type) {
+    S.extraSections = S.extraSections || [];
+    var id = 'x' + (S.extraSections.length + 1) + Date.now().toString(36).slice(-3);
+    S.extraSections.push({ id: id, type: type });
+    renderExtraSections();
+    buildSecMan();
+}
+function removeSection(id) {
+    S.extraSections = (S.extraSections || []).filter(function (x) { return x.id !== id; });
+    S.secStyles && delete S.secStyles[id];
+    renderExtraSections();
+    buildSecMan();
+}
+function renderExtraSections() {
+    Array.prototype.forEach.call(document.querySelectorAll('.sec[data-extra]'), function (el) { el.remove(); });
+    var anchor = document.querySelector('.sec[data-sec="faq"]');
+    (S.extraSections || []).forEach(function (xs) {
+        var t = XSEC_TPL[xs.type] || XSEC_TPL.text;
+        var el = document.createElement('section');
+        el.className = 'sec vis';
+        el.setAttribute('data-sec', xs.id);
+        el.setAttribute('data-extra', '1');
+        if (xs.type === 'quote') {
+            el.innerHTML = '<div class="glass sec-pad" style="text-align:center;"><div class="quote-mark" style="opacity:0.2;">&ldquo;</div><div class="quote-text" style="color:#000; margin:10px auto 0; max-width:700px;">' + t.q + '</div><div class="sec-lead" style="max-width:none; text-align:center;">' + t.sub + '</div></div>';
+        } else if (xs.type === 'photo') {
+            el.innerHTML = '<div class="quote-band" style="min-height:340px;"><img src="' + t.img + '" alt=""><div class="quote-veil" style="background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%);"></div><div class="quote-inner" style="align-self:flex-end; padding:0 40px 30px;"><div class="quote-text" style="font-size:20px; line-height:28px;">' + t.cap + '</div></div></div>';
+        } else {
+            el.innerHTML = '<div class="glass sec-pad"><div class="sec-kicker">' + t.kicker + '</div><h2 class="sec-h2">' + t.h + '</h2><p class="sec-lead">' + t.body + '</p></div>';
+        }
+        anchor.parentElement.insertBefore(el, anchor);
+        applyOneStyle(xs.id, (S.secStyles || {})[xs.id]);
+    });
+}
+
+/* ============================================================
+   TEXT EDITING — click-to-edit, prints into the PDF
+   ============================================================ */
+document.getElementById('editToggle').addEventListener('click', function () {
+    var on = !document.body.classList.contains('editing');
+    document.body.classList.toggle('editing', on);
+    this.classList.toggle('on', on);
+    Array.prototype.forEach.call(document.querySelectorAll('.doc .sec-h2, .doc .sec-lead, .doc .sec-kicker, .doc .hero-h1, .doc .hero-for, .doc .quote-text, .doc .quote-sub, .doc .pillar-t, .doc .pillar-d, .doc .arg-t, .doc .arg-d, .doc .j-t, .doc .j-d, .doc .acc-title, .doc .acc-inner, .doc .stat-lbl, .doc .tl-t, .doc .tl-d, .doc .cap'), function (el) {
+        if (on) el.setAttribute('contenteditable', 'true'); else el.removeAttribute('contenteditable');
+    });
+});
+
+/* ---------- Hero slideshow (video feel) ---------- */
+var HERO_REEL = ['img/partners/people/mother-child-sky.jpg','img/partners/people/family-field-walk.jpg','img/partners/people/grandpa-granddaughter.jpg'];
+var heroReelIdx = -1;
+setInterval(function () {
+    if (!S.motion || document.body.classList.contains('photoedit')) return;
+    var img = document.getElementById('heroImg');
+    if (!img) return;
+    if (heroReelIdx === -1) { heroReelIdx = 0; return; } /* first cycle keeps the industry photo */
+    var next = HERO_REEL[heroReelIdx % HERO_REEL.length];
+    heroReelIdx++;
+    img.classList.add('fadeout');
+    setTimeout(function () { img.src = next; img.onload = function(){ img.classList.remove('fadeout'); }; setTimeout(function(){ img.classList.remove('fadeout'); }, 300); }, 1800);
+}, 7000);
+
+/* ---------- Photo swapping & uploads ---------- */
+var PHOTO_LIB = ['img/partners/people/family-autumn.jpg','img/partners/people/grandpa-granddaughter.jpg','img/partners/people/mother-child-sky.jpg','img/partners/people/father-child-beach.jpg','img/partners/people/family-field-walk.jpg','img/partners/people/grandma-hug.jpg','img/partners/people/elderly-hands.jpg','img/partners/people/mother-daughter-autumn.jpg','img/partners/people/family-sunset-field.jpg','img/partners/people/mother-kids-sofa.jpg','img/partners/scene-planning.png','img/partners/scene-care.png','img/partners/scene-finance.png','img/partners/scene-health.png','img/partners/advisor.png','img/golden-tree.png'];
+var pickTarget = null;
+document.getElementById('photoToggle').addEventListener('click', function () {
+    var on = !document.body.classList.contains('photoedit');
+    document.body.classList.toggle('photoedit', on);
+    this.classList.toggle('on', on);
+});
+document.getElementById('doc').addEventListener('click', function (e) {
+    if (!document.body.classList.contains('photoedit')) return;
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault(); e.stopPropagation();
+        pickTarget = e.target;
+        var g = document.getElementById('ppickGrid');
+        g.innerHTML = PHOTO_LIB.map(function (p) { return '<img src="' + p + '" data-p="' + p + '">'; }).join('');
+        Array.prototype.forEach.call(g.querySelectorAll('img'), function (im) {
+            im.addEventListener('click', function () { pickPhoto(im.getAttribute('data-p')); });
+        });
+        document.getElementById('ppick').classList.add('open');
+    }
+}, true);
+function pickPhoto(src) { if (pickTarget) pickTarget.src = src; closePicker(); }
+function closePicker() { document.getElementById('ppick').classList.remove('open'); }
+document.getElementById('pupFile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { if (pickTarget) pickTarget.src = r.result; closePicker(); };
+    r.readAsDataURL(f);
+});
+document.getElementById('pLogoFile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+        var el = document.getElementById('pLogo');
+        el.innerHTML = '<img src="' + r.result + '" alt="">';
+        el.classList.add('filled');
+    };
+    r.readAsDataURL(f);
+});
+
+/* ---------- Scroll reveal ---------- */
+var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } });
+}, { threshold: 0.08 });
+Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (el) { io.observe(el); });
+function revealAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (el) { el.classList.add('vis'); });
+}
+
+/* ============================================================
+   PRESENTATION DECK — slides, live product screens, navigation
+   ============================================================ */
+function deckSlides() {
+    var c = CONTENT[S.industry] || CONTENT.other;
+    var a = AUD[S.audience];
+    return [
+        { type: 'cover', img: c.heroImg,
+          kicker: 'PlanAfter · Prepared for ' + S.company,
+          h: 'The Family Operating System.',
+          sub: 'One secure place where a family’s life, wealth and wishes stay organized — before, during and after life’s hardest moments.' },
+
+        { type: 'photo', img: 'img/partners/people/mother-child-sky.jpg',
+          kicker: 'The reality',
+          h: 'Unprepared is the default.',
+          sub: 'When someone dies, their family inherits not just assets — but chaos. Passwords nobody knows. Policies nobody finds. Wishes nobody heard.',
+          bullets: [
+              '<b>2 of 3 adults</b> have no will or estate plan',
+              '<b>37% of employees</b> are impacted by a loss each year — only 22% felt supported at work (MetLife, 2024)',
+              '<b>79%</b> considered quitting their job over loss-related challenges (Empathy, The Grief Tax 2025)',
+              '<b>420 hours over 13 months</b> — the administration of an average estate (Empathy, The Cost of Dying)'
+          ] },
+
+        { type: 'data',
+          kicker: 'What the numbers say · ' + (MARKETS[S.market] || MARKETS.global).name,
+          h: 'The need is measured, not imagined.',
+          sub: 'Independent institutions, same conclusion: families face the largest wealth transfer in history — largely unprepared.',
+          img: 'img/partners/people/family-autumn.jpg',
+          stats: (MARKETS[S.market] || MARKETS.global).stats },
+
+        { type: 'screen', src: 'index.html', url: 'planafter.co/dashboard',
+          kicker: 'Family Operating System',
+          h: 'Everything that matters. One click away.',
+          bullets: [
+              '<b>Every important document</b> — IDs, deeds, policies, credentials — organized and instantly findable',
+              '<b>A living record of every family member</b> — health, education, employment, beliefs',
+              '<b>Clear progress</b> — the plan shows what is done and what still needs attention',
+              '<b>An AI assistant</b> that guides people in plain language, so plans get finished'
+          ] },
+
+        { type: 'screen', src: 'family-tree.html', url: 'planafter.co/family-tree',
+          kicker: 'Family Operating System',
+          h: 'Every branch. Every story.',
+          bullets: [
+              '<b>The family tree builds itself</b> from the records people already keep',
+              '<b>A life story for every person</b> — the dates, the places, the moments',
+              '<b>Memories, photos and letters</b> preserved for the next generation',
+              'The history of a family stops being something that dies with its keeper'
+          ] },
+
+        { type: 'screen', src: 'assets.html', url: 'planafter.co/my-plan/assets',
+          kicker: 'My Plan',
+          h: 'Inheritance, organized while it is easy.',
+          bullets: [
+              '<b>Assets & liabilities mapped</b> — property, accounts, vehicles, valuables, debts',
+              '<b>Who gets what</b> — beneficiaries assigned per asset, with controlled access',
+              '<b>Executors, contributors, beneficiaries</b> — every role defined, nothing shared by accident',
+              '<b>Tasks & reminders</b> keep the plan current as life changes'
+          ] },
+
+        { type: 'screen', src: 'will.html', url: 'planafter.co/my-plan/will',
+          kicker: 'My Plan',
+          h: 'A will people actually finish.',
+          bullets: [
+              '<b>Guided will preparation</b> — step by step, in plain words',
+              '<b>Legacy letters</b> — messages delivered to loved ones at the right moment',
+              '<b>Last wishes documented</b> — funeral preferences, guardianship, instructions',
+              'Printable, lawyer-ready documents from the data already in the plan'
+          ] },
+
+        { type: 'screen', src: 'post-loss.html', url: 'planafter.co/post-loss-support',
+          kicker: 'Post-Loss Support',
+          h: 'When loss comes, no one is lost.',
+          bullets: [
+              '<b>A step-by-step plan for the first days</b> — what to do, in what order, with what documents',
+              '<b>Notifications handled</b> — banks, institutions, subscriptions, one checklist',
+              '<b>Memorials and obituaries</b> — created together, kept forever',
+              '<b>Grief support</b> — calm guidance and resources for every member of the family'
+          ],
+          stat: { n: '420 hours', d: 'of administration an average family spends settling affairs after a death (Empathy, The Cost of Dying). PlanAfter turns most of it into a guided checklist.' } },
+
+        { type: 'screen', src: 'vault.html', url: 'planafter.co/vault',
+          kicker: 'Security & Trust',
+          h: 'Bank-grade privacy for what matters most.',
+          bullets: [
+              '<b>Encryption at rest and in transit</b> — credentials sealed until release conditions are met',
+              '<b>Single-author model</b> — only the plan owner edits; others receive exactly what they are given',
+              '<b>Audited access</b> — every view and release is logged',
+              '<b>GDPR-native, EU jurisdiction</b> — consent, portability and erasure honoured end to end'
+          ] },
+
+        { type: 'photo', img: c.indImg,
+          kicker: c.kicker,
+          h: c.indH2,
+          sub: 'Why this partnership works for ' + S.company + ':',
+          bullets: c.args.map(function (x) { return '<b>' + x.t + '.</b> ' + x.d; }) },
+
+        { type: 'cta', img: c.heroImg,
+          kicker: 'Your offer',
+          h: 'Now — the numbers.',
+          sub: S.seats.toLocaleString('en-US') + ' accounts for your ' + a.short + ', at up to −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% against list price, with pilot, co-branding and support included.' }
+    ];
+}
+
+var deckIdx = 0, deckBuilt = false;
+function buildDeck() {
+    var slides = deckSlides();
+    var host = document.getElementById('deckSlides');
+    host.innerHTML = slides.map(function (sl, i) {
+        if (sl.type === 'cover' || sl.type === 'cta') {
+            return '<div class="slide navy-slide" data-i="' + i + '">' +
+                '<div class="slide-photo-full"><img src="' + sl.img + '" alt=""><div class="slide-veil-navy"></div></div>' +
+                '<div class="slide-inner"><div class="slide-copy" style="max-width:640px; flex-basis:auto;">' +
+                '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
+                '<div class="slide-h cover-h">' + esc(sl.h) + '</div>' +
+                '<div class="slide-sub" style="font-size:19px; line-height:30px;">' + esc(sl.sub) + '</div>' +
+                (sl.type === 'cta' ? '<button class="btn-deck-cta" onclick="deckToOffer()">See your offer</button>' : '') +
+                '</div></div></div>';
+        }
+        var bullets = sl.bullets ? '<ul class="slide-bullets">' + sl.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '';
+        var stat = sl.stat ? '<div class="slide-stat-callout"><div class="n">' + sl.stat.n + '</div><div class="d">' + esc(sl.stat.d) + '</div></div>' : '';
+        if (sl.type === 'data') {
+            var ds = sl.stats.map(function (st) {
+                return '<div class="data-stat"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(st.d) + '</div><div class="s">' + esc(st.s) + '</div></div>';
+            }).join('');
+            return '<div class="slide" data-i="' + i + '"><div class="slide-inner">' +
+                '<div class="slide-copy" style="flex-basis:46%; max-width:640px;">' +
+                '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
+                '<div class="slide-h">' + esc(sl.h) + '</div>' +
+                '<div class="slide-sub">' + esc(sl.sub) + '</div>' +
+                '<div class="data-stats">' + ds + '</div>' +
+                '</div>' +
+                '<div class="slide-photo-side"><img src="' + sl.img + '" alt=""></div>' +
+                '</div></div>';
+        }
+        var right;
+        if (sl.type === 'screen') {
+            right = '<div class="slide-screen"><div class="browser-frame">' +
+                '<div class="browser-chrome"><span class="cdot"></span><span class="cdot"></span><span class="cdot"></span><span class="curl">' + esc(sl.url) + '</span></div>' +
+                '<div class="screen-clip" data-src="' + sl.src + '"><div class="screen-loading">Loading the live product…</div></div>' +
+                '</div></div>';
+        } else {
+            right = '<div class="slide-photo-side"><img src="' + sl.img + '" alt=""></div>';
+        }
+        return '<div class="slide" data-i="' + i + '"><div class="slide-inner">' +
+            '<div class="slide-copy">' +
+            '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
+            '<div class="slide-h">' + esc(sl.h) + '</div>' +
+            (sl.sub ? '<div class="slide-sub">' + esc(sl.sub) + '</div>' : '') +
+            bullets + stat +
+            '</div>' + right + '</div></div>';
+    }).join('');
+
+    document.getElementById('deckDots').innerHTML = slides.map(function (_, i) {
+        return '<span class="deck-dot" onclick="deckShow(' + i + ')"></span>';
+    }).join('');
+    deckBuilt = true;
+}
+
+function sizeScreens() {
+    Array.prototype.forEach.call(document.querySelectorAll('.slide.on .screen-clip'), function (clip) {
+        var w = clip.getBoundingClientRect().width;
+        if (!w) return;
+        var scale = w / 1920;
+        var h = Math.min(window.innerHeight * 0.66, 1080 * scale);
+        clip.style.height = h + 'px';
+        var f = clip.querySelector('iframe');
+        if (f) f.style.transform = 'scale(' + scale + ')';
+    });
+}
+
+function deckShow(i) {
+    var slides = document.querySelectorAll('#deckSlides .slide');
+    if (!slides.length) return;
+    deckIdx = Math.max(0, Math.min(slides.length - 1, i));
+    Array.prototype.forEach.call(slides, function (el, k) { el.classList.toggle('on', k === deckIdx); });
+    Array.prototype.forEach.call(document.querySelectorAll('.deck-dot'), function (el, k) { el.classList.toggle('on', k === deckIdx); });
+    document.getElementById('deckCount').textContent = (deckIdx + 1) + ' / ' + slides.length;
+    /* keep ONLY the current slide's live screen alive — several live app
+       pages at once overwhelm the renderer (each runs the full platform JS) */
+    Array.prototype.forEach.call(slides, function (el, k) {
+        if (k === deckIdx) return;
+        var c = el.querySelector('.screen-clip iframe');
+        if (c) {
+            c.remove();
+            var l = el.querySelector('.screen-loading');
+            if (l) l.style.display = 'flex';
+        }
+    });
+    /* lazy-load the live screen for this slide */
+    var clip = slides[deckIdx].querySelector('.screen-clip');
+    if (clip && !clip.querySelector('iframe')) {
+        var f = document.createElement('iframe');
+        f.src = clip.getAttribute('data-src');
+        f.setAttribute('tabindex', '-1');
+        f.setAttribute('scrolling', 'no');
+        clip.appendChild(f);
+        f.addEventListener('load', function () {
+            var l = clip.querySelector('.screen-loading');
+            if (l) l.style.display = 'none';
+        });
+    }
+    requestAnimationFrame(sizeScreens);
+}
+function deckGo(d) { deckShow(deckIdx + d); }
+function openDeck(i) {
+    buildDeck(); /* rebuild so company/industry/seats are always current */
+    document.getElementById('deck').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    deckShow(i || 0);
+}
+function closeDeck() {
+    document.getElementById('deck').classList.remove('open');
+    document.body.style.overflow = '';
+    /* release every live screen so the proposal page stays fast */
+    Array.prototype.forEach.call(document.querySelectorAll('#deckSlides .screen-clip iframe'), function (f) { f.remove(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#deckSlides .screen-loading'), function (l) { l.style.display = 'flex'; });
+}
+function deckToOffer() {
+    closeDeck();
+    var t = document.getElementById('planCards');
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+/* ---------- Presentation as PDF ---------- */
+var SCREEN_SHOTS = {
+    'index.html': 'img/partners/screens/index.png',
+    'family-tree.html': 'img/partners/screens/family-tree.png',
+    'assets.html': 'img/partners/screens/assets.png',
+    'will.html': 'img/partners/screens/will.png',
+    'post-loss.html': 'img/partners/screens/post-loss.png',
+    'vault.html': 'img/partners/screens/vault.png'
+};
+function buildDeckPrint() {
+    var slides = deckSlides();
+    var host = document.getElementById('deckPrint');
+    if (!host) {
+        host = document.createElement('div');
+        host.id = 'deckPrint';
+        document.body.appendChild(host);
+    }
+    host.innerHTML = slides.map(function (sl, i) {
+        var foot = '<div class="pfoot"><span>PlanAfter — Corporate Partnership · ' + esc(S.company) + '</span><span>' + esc(S.ref) + ' · ' + (i + 1) + ' / ' + slides.length + '</span></div>';
+        if (sl.type === 'cover' || sl.type === 'cta') {
+            return '<div class="pslide cover"><div class="pcopy">' +
+                '<div class="pk">' + esc(sl.kicker) + '</div>' +
+                '<div class="ph2" style="font-size:46px; line-height:54px;">' + esc(sl.h) + '</div>' +
+                '<div class="psub" style="font-size:17px; line-height:27px;">' + esc(sl.sub) + '</div>' +
+                '</div>' + foot + '</div>';
+        }
+        var bullets = sl.bullets ? '<ul>' + sl.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '';
+        var stat = sl.stat ? '<div class="pstat"><div class="n">' + sl.stat.n + '</div><div class="d">' + esc(sl.stat.d) + '</div></div>' : '';
+        if (sl.type === 'data') {
+            var pds = sl.stats.map(function (st) {
+                return '<div class="pstat" style="margin-top:10px;"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(st.d) + ' <em style="opacity:0.55;">— ' + esc(st.s) + '</em></div></div>';
+            }).join('');
+            return '<div class="pslide"><div class="pcopy" style="flex-basis:52%;">' +
+                '<div class="pk">' + esc(sl.kicker) + '</div>' +
+                '<div class="ph2">' + esc(sl.h) + '</div>' +
+                '<div class="psub">' + esc(sl.sub) + '</div>' + pds +
+                '</div><div class="pvis"><img src="' + sl.img + '" alt=""></div>' + foot + '</div>';
+        }
+        var visSrc = sl.type === 'screen' ? (SCREEN_SHOTS[sl.src] || sl.img) : sl.img;
+        return '<div class="pslide"><div class="pcopy">' +
+            '<div class="pk">' + esc(sl.kicker) + '</div>' +
+            '<div class="ph2">' + esc(sl.h) + '</div>' +
+            (sl.sub ? '<div class="psub">' + esc(sl.sub) + '</div>' : '') +
+            bullets + stat +
+            '</div><div class="pvis"><img src="' + visSrc + '" alt=""></div>' + foot + '</div>';
+    }).join('');
+}
+function printDeck() {
+    buildDeckPrint();
+    var o = document.createElement('style');
+    o.id = 'deckPageOrient';
+    o.textContent = '@page { size: A4 landscape; margin: 0; }';
+    document.head.appendChild(o);
+    document.body.classList.add('print-deck');
+    /* give the static screens a moment to decode before the dialog */
+    setTimeout(function () { window.print(); }, 400);
+}
+window.addEventListener('afterprint', function () {
+    document.body.classList.remove('print-deck');
+    var o = document.getElementById('deckPageOrient');
+    if (o) o.remove();
+});
+
+document.addEventListener('keydown', function (e) {
+    if (!document.getElementById('deck').classList.contains('open')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); deckGo(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); deckGo(-1); }
+    if (e.key === 'Escape') closeDeck();
+});
+window.addEventListener('resize', sizeScreens);
+
+/* ---------- Boot ---------- */
+(function () {
+    /* ?pdf=deck — render the print deck immediately (for headless PDF export) */
+    if (location.search.indexOf('pdf=deck') !== -1) {
+        document.addEventListener('DOMContentLoaded', function () {
+            buildDeckPrint();
+            var o = document.createElement('style');
+            o.textContent = '@page { size: A4 landscape; margin: 0; }';
+            document.head.appendChild(o);
+            document.body.classList.add('print-deck');
+        });
+    }
+    var h = location.hash;
+    if (h.indexOf('#p=') === 0) {
+        var loaded = decodeState(h.slice(3));
+        if (loaded) {
+            Object.keys(S).forEach(function (k) { if (loaded[k] !== undefined) S[k] = loaded[k]; });
+            enterClientMode();
+        }
+    }
+    render();
+    applyMotion();
+    renderExtraSections();
+    applySecStyles();
+    buildSecMan();
+    if (S.lang === 'bg') {
+        Array.prototype.forEach.call(document.querySelectorAll('#cLang .seg-opt'), function (o) { o.classList.toggle('on', o.getAttribute('data-v') === 'bg'); });
+        applyLang();
+    }
+    /* fail-safe: never leave sections invisible if the observer misfires */
+    setTimeout(revealAll, 1200);
+    /* restore accepted state for this ref */
+    try {
+        if (localStorage.getItem('pa-proposal-accepted-' + S.ref) && document.body.classList.contains('client-mode')) {
+            var rec = JSON.parse(localStorage.getItem('pa-proposal-accepted-' + S.ref));
+            document.getElementById('acceptLive').style.display = 'none';
+            document.getElementById('acceptDone').style.display = 'block';
+            document.getElementById('acceptDoneTxt').textContent =
+                'This proposal was accepted by ' + rec.name + ' on ' + new Date(rec.at).toLocaleDateString('en-GB') + '. Reference ' + S.ref + '.';
+        }
+    } catch (e) {}
+})();
+</script>
+</body>
+</html>
