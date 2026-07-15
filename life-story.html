@@ -1477,7 +1477,7 @@ What would you like to know?</p>
            per the orb canon: scale 0.55–1, opacity 0.33–1. One rAF
            loop, DOM + CSS transforms — no WebGL (orb doc §7).
            ================================================================ */
-        var W = 540, CX = 270, PITCH = 118, TOP = 90, R = 150, STEP = 1.05;
+        var W = 540, CX = 270, PITCH = 118, TOP = 90, R = 150, STEP = 0.58;
         var lsRaf = null, lsSpeed = 1, lsSpeedTarget = 1, lsPaceMul = 1, lsResumeTimer = null;
 
         function lsHoverPause() {
@@ -1609,10 +1609,11 @@ What would you like to know?</p>
                     o.appendChild(em);
                 }
                 o.onclick = function () { lsOpenDetail(row); };
-                o.addEventListener('mouseenter', lsHoverPause);
-                o.addEventListener('mouseleave', lsHoverResume);
                 stage.appendChild(o);
-                var node = { el: o, a: i * STEP, y: TOP + i * PITCH, size: size };
+                var node = { el: o, a: i * STEP, y: TOP + i * PITCH, size: size,
+                             label: o.querySelector('.lsu-label') };
+                o.addEventListener('mouseenter', function () { node.hot = true; lsHoverPause(); });
+                o.addEventListener('mouseleave', function () { node.hot = false; lsHoverResume(); });
                 nodes.push(node);
                 if (i > 0) mkBond(nodes.filter(function (n) { return !n.sat; })[i - 1], node);
 
@@ -1636,11 +1637,12 @@ What would you like to know?</p>
                     st.style.left = '0px'; st.style.top = '0px';
                     st.style.setProperty('--gt', (3 + rnd(i * 90 + ni) * 2).toFixed(1) + 's');
                     st.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
-                    st.addEventListener('mouseenter', lsHoverPause);
-                    st.addEventListener('mouseleave', lsHoverResume);
                     stage.appendChild(st);
                     var sat = { el: st, parent: node, size: d2, sat: true,
-                                dx: (ni ? -1 : 1) * 64, dy: -32 - ni * 24, dz: 26 + ni * 14 };
+                                dx: (ni ? -1 : 1) * 64, dy: -32 - ni * 24, dz: 26 + ni * 14,
+                                label: st.querySelector('.lsu-person-name') };
+                    st.addEventListener('mouseenter', function () { sat.hot = true; lsHoverPause(); });
+                    st.addEventListener('mouseleave', function () { sat.hot = false; lsHoverResume(); });
                     nodes.push(sat);
                     mkBond(node, sat);
                 });
@@ -1707,6 +1709,11 @@ What would you like to know?</p>
                         (p.y - n.size / 2).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
                     n.el.style.opacity = (0.33 + 0.67 * (p.z + 1) / 2).toFixed(3);
                     n.el.style.zIndex = 200 + Math.round(p.z * 100);
+                    /* the moment turning to the front introduces itself */
+                    if (n.label) {
+                        var lo = n.hot ? 1 : Math.max(0, Math.min(1, (p.z - 0.35) / 0.5));
+                        n.label.style.opacity = lo.toFixed(2);
+                    }
                     n.__p = p;
                 });
                 bonds.forEach(function (bd) {
