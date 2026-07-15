@@ -1122,6 +1122,10 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
             Copy client link
         </button>
         <button class="btn-ghost" id="btnClientView">Preview as client</button>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-ghost" onclick="saveDraft()">Save draft</button>
+            <button class="btn-ghost" onclick="loadDraft()">Load draft</button>
+        </div>
         <button class="btn-ghost" onclick="if(confirm('Reset the proposal to defaults?')){location.hash='';location.reload();}">Reset to defaults</button>
         <div style="display:flex; gap:10px;">
             <button class="btn-ghost" onclick="window.print()">Proposal PDF</button>
@@ -2248,6 +2252,11 @@ document.getElementById('btnAccept').addEventListener('click', function () {
     try { localStorage.setItem('pa-proposal-accepted-' + S.ref, JSON.stringify(rec)); } catch (e) {}
     document.getElementById('acceptLive').style.display = 'none';
     document.getElementById('acceptDone').style.display = 'block';
+    /* notify the proposal owner */
+    try {
+        var body = 'ACCEPTED — ' + S.ref + '%0D%0ACompany: ' + encodeURIComponent(S.company) + '%0D%0ABy: ' + encodeURIComponent(rec.name + ' (' + rec.role + '), ' + rec.email) + '%0D%0APlan: ' + S.plan + ' x ' + S.seats + '%0D%0AAt: ' + rec.at;
+        window.open('mailto:' + S.mail + '?subject=' + encodeURIComponent('ACCEPTED: ' + S.ref + ' — ' + S.company) + '&body=' + body, '_blank');
+    } catch (e) {}
     document.getElementById('acceptDoneTxt').textContent =
         'Thank you, ' + rec.name.split(' ')[0] + '. Your pool of ' + S.seats.toLocaleString('en-US') +
         ' accounts and your pricing are reserved under reference ' + S.ref +
@@ -2807,6 +2816,31 @@ function renderBenefits() {
             '<button class="del" style="border:none; background:rgba(255,255,255,0.7); border-radius:50%; width:24px; height:24px; cursor:pointer;" onclick="S.benefits.splice(' + i + ',1); renderBenefits();">✕</button></div>';
     }).join('');
     renderBenChips();
+}
+
+/* ---------- Drafts: save/load full studio state locally ---------- */
+function saveDraft() {
+    try {
+        var all = JSON.parse(localStorage.getItem('pa-drafts') || '{}');
+        var key = S.company + ' · ' + S.ref;
+        all[key] = { at: new Date().toISOString().slice(0, 16).replace('T', ' '), state: S };
+        localStorage.setItem('pa-drafts', JSON.stringify(all));
+        showToast('Draft saved: ' + key);
+    } catch (e) { showToast('Could not save draft'); }
+}
+function loadDraft() {
+    try {
+        var all = JSON.parse(localStorage.getItem('pa-drafts') || '{}');
+        var keys = Object.keys(all);
+        if (!keys.length) { showToast('No saved drafts'); return; }
+        var msg = keys.map(function (k, i) { return (i + 1) + '. ' + k + '  (' + all[k].at + ')'; }).join('\n');
+        var pick = prompt('Load which draft? Enter a number:\n' + msg);
+        var k = keys[parseInt(pick, 10) - 1];
+        if (!k) return;
+        Object.keys(all[k].state).forEach(function (kk) { S[kk] = all[k].state[kk]; });
+        location.hash = '#p=' + encodeState();
+        location.reload();
+    } catch (e) { showToast('Could not load draft'); }
 }
 
 /* ---------- Prospect profiles (researched, from prospects/*.json) ---------- */
