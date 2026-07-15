@@ -942,6 +942,9 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
             <div class="f-label">Quick presets</div>
             <div class="chips">
                 <div class="chip" data-preset="allianz">Allianz BG</div>
+                <div class="chip" data-preset="pension">Pension</div>
+                <div class="chip" data-preset="law">Law firm</div>
+                <div class="chip" data-preset="crypto">Crypto</div>
                 <div class="chip" data-preset="fibank">Fibank</div>
                 <div class="chip" data-preset="bank">Bank</div>
                 <div class="chip" data-preset="insurer">Insurer</div>
@@ -1222,6 +1225,15 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         </div>
     </section>
 
+    <!-- BARRIERS -->
+    <section class="sec" data-sec="barriers">
+        <div class="glass sec-pad">
+            <div class="sec-kicker">Why nobody plans</div>
+            <h2 class="sec-h2">Everyone knows. Almost nobody acts.</h2>
+            <p class="sec-lead">People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. PlanAfter was designed against each one — guided, affordable, and complete in one place.</p>
+        </div>
+    </section>
+
     <!-- WHAT PLANAFTER IS -->
     <section class="sec" data-sec="platform">
         <div class="sec-pad glass">
@@ -1268,7 +1280,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="glass sec-pad">
             <div class="sec-kicker">Why PlanAfter</div>
             <h2 class="sec-h2">Elsewhere, this is four products. Here, it is one.</h2>
-            <p class="sec-lead">The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual.</p>
+            <p class="sec-lead">The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual. The category itself is proven: a $25B market growing to $45B by 2030 (Grand View Research), with $1B+ of venture capital in death-tech since 2020.</p>
             <div class="pillars" style="grid-template-columns:repeat(4,1fr); margin-top:26px;">
                 <div class="pillar"><div class="pillar-t" style="font-size:17px;">Life &amp; document vault</div><div class="pillar-d">What standalone vault apps charge $10–40/month for — included, with credentials and bulk export.</div></div>
                 <div class="pillar"><div class="pillar-t" style="font-size:17px;">Estate documents</div><div class="pillar-d">Will, POA, guardianship, directives — guided templates with versioning, where US tools stop at $199–599 one-offs.</div></div>
@@ -1802,6 +1814,7 @@ var CONTENT = {
             { t: 'The window is shorter than your plans assume', d: '60% of families expect the transfer within a decade; the average timeline is 7 years; 18% of transfers arrive unpredictably, triggered by a health crisis (Empathy Wealth Transfer research).' },
             { t: 'Close the estate-readiness gap', d: 'Only ~30% of EU citizens have planned their estate (Eurobarometer 2024). Giving every client a structured plan deepens the advisory relationship far beyond the portfolio.' },
             { t: 'See the whole client, with consent', d: 'A client who maps every asset in one place understands their own position better — and consents to share the full picture with their advisor.' },
+            { t: '73% of family businesses have no succession plan', d: 'PwC\u2019s Family Business Survey puts the number at 73% — operational continuity at risk in the very segment that holds your largest mandates. Business continuity planning is a pillar of every PlanAfter plan.' },
             { t: 'The estate conversation, started for you', d: 'The platform surfaces what is missing — no will, no executor, unassigned assets — so your advisors open the hardest conversation with facts, not guesses.' }
         ]
     },
@@ -2140,6 +2153,12 @@ document.getElementById('motionToggle').addEventListener('click', function () {
 
 /* Presets */
 var PRESETS = {
+    pension:  { industry: 'insurer', audience: 'clients', company: 'Pension Fund Partner', segment: 'Members approaching retirement — legacy readiness as a member benefit', seats: 1000, promo: 10, plan: 'basic', market: 'bg',
+                benefits: ['Member-lifecycle fit: planning at retirement age, support at loss', 'Quarterly business review with adoption insights'] },
+    law:      { industry: 'wealth',  audience: 'clients', company: 'Law Firm Partner', segment: 'Estate clients — digitized planning and executor workflows', seats: 250, promo: 5, plan: 'premium', market: 'bg',
+                benefits: ['Executor workflows digitized — fewer errors, stronger client trust', 'Jurisdiction-specific legal templates for your market'] },
+    crypto:   { industry: 'bank',    audience: 'clients', company: 'Crypto Platform Partner', segment: 'Custody clients — compliant crypto inheritance', seats: 2500, promo: 10, plan: 'premium', market: 'global',
+                benefits: ['Compliant crypto inheritance — assets survive their owner', 'Early access to the corporate dashboard'] },
     allianz:  { industry: 'bank',    audience: 'both',    company: 'Allianz Bank Bulgaria', segment: 'Private & Premium clients — bank and insurance, one group offer', seats: 1000, promo: 10, plan: 'premium', market: 'bg',
                 benefits: ['Group synergy — one rollout across Allianz Bank and Allianz insurance clients', 'Policy vault: every Allianz policy findable by beneficiaries at the moment of claim', 'Quarterly business review with adoption insights'] },
     fibank:   { industry: 'bank',    audience: 'clients', company: 'Fibank (First Investment Bank)', segment: 'Premium & affluent clients — the first Bulgarian bank to offer legacy planning', seats: 500, promo: 10, plan: 'premium', market: 'bg',
@@ -2632,6 +2651,7 @@ var BG_EXTRA = {
 "A caption for this moment.": "Надпис за този момент."
 };
 Object.assign(BG, BG_EXTRA);
+Object.assign(BG, {"Why nobody plans": "Защо никой не планира", "Everyone knows. Almost nobody acts.": "Всички знаят. Почти никой не действа.", "People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. PlanAfter was designed against each one — guided, affordable, and complete in one place.": "Хората месеци наред планират сватби и почивки — и не отделят нито ден за единственото сигурно събитие. Бариерите са известни: емоционално избягване, отлагане, цената и сложността на класическото наследствено планиране, митът, че скромното имущество не се нуждае от план, и разпокъсаните еднофункционални инструменти. PlanAfter е създаден срещу всяка от тях — с водеща ръка, достъпно и на едно място."});
 Object.assign(BG, {"When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.": "Когато човек си отиде неподготвен, семейството наследява хаос — и този хаос се разлива навън.", "<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.": "<b>Моментът.</b> Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул. Двама от трима възрастни нямат план.", "<b>→ For the family:</b> 420 hours and 13 months of administration, $12,616 out of pocket (Empathy, Cost of Dying)": "<b>→ За семейството:</b> 420 часа и 13 месеца администрация, 12 616 долара от джоба (Empathy, Cost of Dying)", "<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)": "<b>→ За работодателя:</b> 37% от служителите преживяват загуба всяка година, а само 22% усещат подкрепа (MetLife 2024); 79% обмислят напускане; 100 работни дни отражение (Grief Tax 2025)", "<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)": "<b>→ За институцията:</b> недокументираните активи никога не стигат до наследниците — а 90% от наследниците си тръгват (Empathy FI research)"});
 
 var LANG_STASH = new WeakMap();
@@ -2662,7 +2682,7 @@ function applyLang() {
 /* ============================================================
    SECTIONS — style variants, custom sections, manager
    ============================================================ */
-var SEC_NAMES = { why:'Why this matters', whyus:'Why PlanAfter (vs market)', imp1:'Impact — no plan', imp2:'Impact — at work', imp3:'Impact — families', platform:'The platform', devices:'Product screens', gallery:'Families gallery', industry:'Industry case', journey:'The experience', pricing:'Pricing', impl:'Implementation', security:'Trust & compliance', faq:'Accordions', accept:'Acceptance' };
+var SEC_NAMES = { why:'Why this matters', barriers:'Why nobody plans', whyus:'Why PlanAfter (vs market)', imp1:'Impact — no plan', imp2:'Impact — at work', imp3:'Impact — families', platform:'The platform', devices:'Product screens', gallery:'Families gallery', industry:'Industry case', journey:'The experience', pricing:'Pricing', impl:'Implementation', security:'Trust & compliance', faq:'Accordions', accept:'Acceptance' };
 var SEC_STYLES = [['','Light glass'],['sand','Sand beige'],['blush','Blush pink'],['lavender','Soft lavender'],['sage','Sage green'],['cloud','Cloud gray'],['charcoal','Charcoal — dark'],['sage-deep','Deep sage — dark'],['lavender-deep','Deep lavender — dark'],['sand-deep','Deep sand — dark']];
 var DARK_SET = { 'charcoal':1, 'sage-deep':1, 'lavender-deep':1, 'sand-deep':1 };
 
