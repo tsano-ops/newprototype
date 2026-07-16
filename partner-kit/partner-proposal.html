@@ -2912,7 +2912,7 @@ function loadDraft() {
 /* ---------- Prospect profiles (researched, from prospects/*.json) ---------- */
 (function () {
     var sel = document.getElementById('cProspect');
-    fetch('prospects/index.json').then(function (r) { return r.json(); }).then(function (list) {
+    fetch('prospects/index.json?_=' + Date.now()).then(function (r) { return r.json(); }).then(function (list) {
         list.forEach(function (p) {
             var o = document.createElement('option');
             o.value = p.id; o.textContent = p.name;
@@ -2923,7 +2923,7 @@ function loadDraft() {
     sel.addEventListener('change', function () {
         var opt = sel.options[sel.selectedIndex];
         if (!opt.value) return;
-        fetch('prospects/' + opt.value + '.json').then(function (r) { return r.json(); }).then(function (prof) {
+        fetch('prospects/' + opt.value + '.json?_=' + Date.now()).then(function (r) { return r.json(); }).then(function (prof) {
             var p = opt.__preset || {};
             Object.keys(p).forEach(function (k) { S[k] = p[k]; });
             S.company = prof.company || S.company;

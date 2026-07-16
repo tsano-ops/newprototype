@@ -1,6 +1,8 @@
 {
-  "company": "Allianz Bulgaria (Allianz Bulgaria Holding: Allianz Bulgaria insurance + Allianz Bulgaria Life + Allianz Bank Bulgaria + Allianz pension company + leasing)",
-  "recommendedSegment": "Affluent family clients across the group: \"Моят Живот\" (My Life) and Allianz Life Invest life-insurance policyholders plus Allianz Bank premium clients (Mastercard Platinum package holders), cross-sold from the holding's 1.3M individual and business customer base via its 90+ offices",
+  "company": "Allianz Bulgaria",
+  "companyFull": "Allianz Bulgaria Holding — general insurance + Allianz Bulgaria Life + Allianz Bank Bulgaria + pension company + leasing (research note, not shown in the offer)",
+  "recommendedSegment": "Affluent family clients across the group (life policyholders and premium banking clients)",
+  "segmentDetail": "\"Моят Живот\" (My Life) and Allianz Life Invest life-insurance policyholders plus Allianz Bank premium clients (Mastercard Platinum package holders), cross-sold from the holding's 1.3M individual and business customer base via its 90+ offices (research note — the detail lives in args/benefits)",
   "recommendedGoal": "differentiation",
   "goalWhy": "Allianz Bulgaria Life sits third in Bulgarian life insurance (~21.2% of premiums mid-2024) behind DZI-Zhivotozastrahovane (30.8%, KBC group, cross-sold via OBB) and Bulstrad Life VIG (27.4%) — and all three, like every Bulgarian premium-banking program, compete on interchangeable perks (lounges, discounts, personal bankers). Verified: no Bulgarian bank or insurer offers estate/legacy planning as a client benefit — it exists only as law-firm and independent-consultant advisory. PlanAfter gives Allianz a category-of-one benefit that its unique 5-sector bank+insurer+pension structure can monetize end-to-end, directly attacking the life-insurance share gap.",
   "args": [
