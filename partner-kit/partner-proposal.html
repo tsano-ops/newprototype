@@ -545,11 +545,15 @@ body.client-mode .client-bar { display:flex; }
 /* Photo slides */
 .slide-photo-full { position:absolute; inset:0; }
 .slide-photo-full img { width:100%; height:100%; object-fit:cover; }
-.slide-photo-side { flex:1; min-width:0; height:66vh; border-radius:30px; overflow:hidden; box-shadow:0px 30px 60px #00000038; position:relative; }
-/* compact portrait variant (founder slide): small photo, copy takes the width */
-.slide-photo-side.portrait { flex:0 0 320px; min-width:260px; height:54vh; max-height:480px; align-self:center; }
+/* Unified photo treatment on content slides: one compact card — same size,
+   same radius, same white kant — everywhere. Only cover & CTA stay full-bleed. */
+.slide-photo-side {
+    flex:0 0 340px; min-width:280px; height:56vh; max-height:500px; align-self:center;
+    border-radius:30px; overflow:hidden; position:relative;
+    border:1px solid #FFFFFF; box-shadow:0px 30px 60px #00000038;
+}
 .slide-sub b { font-weight:600; }
-@media (max-width:1000px) { .slide-photo-side.portrait { flex:none; width:100%; max-width:320px; margin:0 auto; height:40vh; } }
+@media (max-width:1000px) { .slide-photo-side { flex:none; width:100%; max-width:340px; margin:0 auto; height:38vh; } }
 .slide-photo-side img { width:100%; height:100%; object-fit:cover; }
 .slide-veil-navy { position:absolute; inset:0; background:linear-gradient(115deg, rgba(0,0,0,0.64) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0.08) 100%); }
 .slide.navy-slide { color:#fff; }
@@ -3166,7 +3170,7 @@ function buildDeck() {
                 return '<div class="data-stat"><div class="n">' + esc(st.n) + '</div><div class="d">' + esc(dd) + '</div><div class="s">' + esc(st.s) + '</div></div>';
             }).join('');
             return '<div class="slide" data-i="' + i + '"><div class="slide-inner">' +
-                '<div class="slide-copy" style="flex-basis:46%; max-width:640px;">' +
+                '<div class="slide-copy" style="flex:1 1 auto; max-width:700px;">' +
                 '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
                 '<div class="slide-h">' + esc(sl.h) + '</div>' +
                 '<div class="slide-sub">' + esc(sl.sub) + '</div>' +
@@ -3190,7 +3194,7 @@ function buildDeck() {
             subHtml = '<div class="slide-sub">' + (sl.rich ? ((S.lang === 'bg' && BG[sl.sub]) ? BG[sl.sub] : sl.sub) : esc(sl.sub)) + '</div>';
         }
         return '<div class="slide" data-i="' + i + '"><div class="slide-inner">' +
-            '<div class="slide-copy"' + (sl.photoStyle === 'portrait' ? ' style="flex:1 1 auto; max-width:700px;"' : '') + '>' +
+            '<div class="slide-copy"' + (sl.type === 'screen' ? '' : ' style="flex:1 1 auto; max-width:700px;"') + '>' +
             '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
             '<div class="slide-h">' + esc(sl.h) + '</div>' +
             subHtml +
