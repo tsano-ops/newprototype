@@ -729,9 +729,9 @@ What would you like to know?</p>
                 }
                 .ls-night-scroll { position: relative; height: 70vh; min-height: 520px; overflow-y: auto; }
                 .ls-night-scroll::-webkit-scrollbar { width: 0; }
-                .ls-night-inner { position: relative; width: 540px; margin: 0 auto; padding: 84px 0 80px; }   /* header starts below the two pill groups */
-                .ls-night-head { font: normal normal 600 20px/24px 'Source Serif 4', serif; color: #000; margin: 0 0 4px; }
-                .ls-night-sub { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin: 0 0 16px; }
+                .ls-night-inner { position: relative; width: 540px; margin: 0 auto; padding: 30px 0 80px; }
+                .ls-night-head { font: normal normal 600 20px/24px 'Source Serif 4', serif; color: #000; margin: 0 0 4px; padding-right: 150px; }
+                .ls-night-sub { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin: 0 0 16px; padding-right: 150px; }
                 .ls-legend { display: flex; gap: 22px; margin: 0 0 24px; flex-wrap: wrap; }
                 .ls-legend span { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px; }
                 .ls-legend i { border-radius: 50%; display: inline-block;
@@ -751,8 +751,7 @@ What would you like to know?</p>
                     transition: all 0.2s ease-out;
                 }
                 .ls-pace-btn.active { background: #FFFFFF; color: #000; }
-                .ls-frame { left: 20px; right: auto; }
-
+                
                 /* ============================================================
                    THE PATH — ported 1:1 from the approved concept demo
                    (life-story-universe.html, v2 2026-07-07), night values.
@@ -897,6 +896,75 @@ What would you like to know?</p>
                     will-change: transform;
                 }
                 /* micro-bubbles sealed inside the glass */
+                /* ── The story rows: sphere on one side, words on the other ── */
+                .ls-mrow { position: relative; }
+                .ls-orbwrap {
+                    position: absolute; will-change: transform;
+                    animation: lsuBob calc(var(--bt, 9s) * var(--mspd, 1)) ease-in-out infinite alternate;
+                    animation-delay: var(--bd, 0s);
+                }
+                .ls-orbwrap:hover { animation-play-state: paused; }
+                @keyframes lsuBob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+                .ls-orbwrap .lsu-orb { position: relative; left: auto; top: auto; display: block; }
+                .ls-orbwrap:hover .lsu-orb { box-shadow:
+                    inset 0px 1px 1px rgba(255,255,255,0.9),
+                    inset 0px -6px 12px rgba(96,114,138,0.22),
+                    0px 14px 26px rgba(70,86,108,0.24),
+                    0px 0px 0px 1px rgba(255,255,255,0.9); }
+                /* photo sealed inside the glass */
+                .lsu-orb.has-photo {
+                    background:
+                        radial-gradient(circle at 32% 24%,
+                            rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.75) 10%, rgba(255,255,255,0) 38%),
+                        radial-gradient(circle at 66% 86%,
+                            rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 34%),
+                        radial-gradient(circle at 50% 46%,
+                            rgba(255,255,255,0) 58%,
+                            rgba(207,217,229,0.35) 78%,
+                            rgba(158,175,196,0.5) 90%,
+                            rgba(255,255,255,0.9) 98%);
+                }
+                .orb-photo {
+                    position: absolute; inset: 5%; border-radius: 50%;
+                    background-size: cover; background-position: center;
+                    filter: saturate(0.85);
+                    z-index: -1;
+                }
+                .lsu-orb.has-photo { overflow: visible; }
+                /* the people in the moment — small glass satellites with initials */
+                .ls-msat {
+                    position: absolute; border-radius: 50%;
+                    width: 28px; height: 28px;
+                    background:
+                        radial-gradient(circle at 32% 26%, #FFFFFF 0%, rgba(255,255,255,0.9) 30%, rgba(255,255,255,0) 60%),
+                        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.5) 40%, rgba(196,208,222,0.7) 78%, rgba(255,255,255,0.95) 98%);
+                    box-shadow: inset 0px 1px 1px rgba(255,255,255,0.9), 0px 4px 8px rgba(70,86,108,0.2);
+                    display: flex; align-items: center; justify-content: center;
+                    font: normal normal 600 10px/1 'Source Serif 4', serif;
+                    color: rgba(0,0,0,0.45); letter-spacing: 0.05em; user-select: none;
+                    z-index: 3;
+                }
+                /* the words beside the sphere */
+                .ls-mtext { position: absolute; width: 240px; cursor: pointer; }
+                .ls-mtitle { font: normal normal 600 18px/24px 'Source Serif 4', serif; color: #000; }
+                .ls-mmeta { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 2px; }
+                .ls-mrow.is-right .ls-mtext { text-align: right; }
+                /* an unwritten gap — dashed sphere inviting a memory */
+                .ls-ghost {
+                    position: absolute; border-radius: 50%;
+                    border: 1px dashed rgba(0,0,0,0.25);
+                    display: flex; align-items: center; justify-content: center;
+                    cursor: pointer;
+                    transition: background 0.3s ease-out, border-color 0.2s ease-out;
+                }
+                .ls-ghost:hover { background: rgba(255,255,255,0.6); border-color: rgba(0,0,0,0.45); }
+                .ls-ghost svg { display: block; opacity: 0.45; }
+                .ls-ghost-label {
+                    position: absolute; left: 50%; top: 100%;
+                    transform: translate(-50%, 8px);
+                    font: normal normal 400 12px/15px 'Inter', sans-serif;
+                    color: rgba(0,0,0,0.45); white-space: nowrap;
+                }
                 .lsu-orb b {
                     position: absolute; border-radius: 50%; display: block;
                     background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(148,170,196,0.5) 70%);
@@ -1118,10 +1186,6 @@ What would you like to know?</p>
                 <!-- ══ VIEW 2: THE PATH — the universe, night card ══ -->
                 <div class="ls-pane" data-ls-pane="path">
                     <div class="ls-night-card">
-                        <div class="ls-pace ls-frame" role="group" aria-label="Framing">
-                            <button class="ls-pace-btn active" data-frame="photo" onclick="lsSetFrame(this)">Close-up</button>
-                            <button class="ls-pace-btn" data-frame="tidy" onclick="lsSetFrame(this)">Full view</button>
-                        </div>
                         <div class="ls-pace" role="group" aria-label="Motion pace">
                             <button class="ls-pace-btn" data-pace="calm" onclick="lsSetPace(this)">Calm</button>
                             <button class="ls-pace-btn active" data-pace="alive" onclick="lsSetPace(this)">Alive</button>
@@ -1130,11 +1194,11 @@ What would you like to know?</p>
                         <div class="ls-night-scroll" id="lsPathScroll">
                             <div class="ls-night-inner">
                                 <h2 class="ls-night-head">The Path</h2>
-                                <p class="ls-night-sub">A life, built moment by moment — glass atoms bonded into one structure, slowly turning. Rest on a moment and time holds its breath; let go and it turns on. Past today, the story flows to the ones who carry it.</p>
+                                <p class="ls-night-sub">Every kept moment is sealed in glass — the photo, the people, the year. The story reads down the line, moment bonded to moment. The empty spheres are years still waiting for a memory. Past today, it flows to the ones who carry it.</p>
                                 <div class="ls-legend">
-                                    <span><i style="width:12px;height:12px;"></i>A moment — rest on it to pause</span>
-                                    <span><i style="width:9px;height:9px;"></i>A person, bonded to it</span>
-                                    <span><i style="width:7px;height:7px;"></i>The current of time</span>
+                                    <span><i style="width:12px;height:12px;"></i>A moment, sealed in glass</span>
+                                    <span><i style="width:9px;height:9px;"></i>The people in it</span>
+                                    <span><i style="width:7px;height:7px;"></i>An unwritten gap — add to it</span>
                                 </div>
                                 <div class="lsu-stage" id="lsPathStage"></div>
                             </div>
@@ -1231,7 +1295,7 @@ What would you like to know?</p>
                 <div class="unsaved-popup">
                     <button class="unsaved-popup-close" onclick="lsCloseDetail()" aria-label="Close"></button>
                     <div style="position:relative;z-index:1;padding:30px;">
-                        <div style="font:normal normal 400 12px/15px 'Inter',sans-serif;color:rgba(0,0,0,0.5);margin-bottom:6px;" id="lsDetailKind"></div>
+                        <div style="font:normal normal 400 12px/15px 'Inter',sans-serif;color:rgba(0,0,0,0.5);margin-bottom:6px;" id="lsDetailKind"></div><div id="lsDetailPhoto" style="display:none;width:100px;height:100px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0px 10px 20px rgba(70,86,108,0.25), inset 0px 1px 1px rgba(255,255,255,0.8);margin:0 0 16px;"></div>
                         <div style="font:normal normal 600 24px/33px 'Source Serif 4',serif;color:#000;" id="lsDetailTitle"></div>
                         <div style="font:normal normal 400 14px/20px 'Inter',sans-serif;color:rgba(0,0,0,0.5);margin:2px 0 16px;" id="lsDetailYear"></div>
                         <div style="font:normal normal 400 14px/22px 'Inter',sans-serif;color:#000;" id="lsDetailBody"></div>
@@ -1464,41 +1528,43 @@ What would you like to know?</p>
         }
 
         /* ================================================================
-           VIEW 2 — THE MOLECULE (v4 — light photographic scene, Violetka
-           2026-07-16: light like the reference; hover SLOWS the turn,
-           click STOPS it and opens the moment; two framings — Close-up
-           (photographic: big spheres, edge crop, depth-of-field bokeh)
-           and Full view (whole structure visible)).
-           Moments = glass atoms bonded into one turning chain;
-           people = small atoms bonded to their moment.
-           DOM + CSS transforms, one rAF loop — no WebGL (orb doc §7).
+           VIEW 2 — THE STORY IN GLASS (v5, autonomous redesign 2026-07-16).
+           The moments READ like a story: big glass spheres with the actual
+           photo sealed inside, laid down a gentle zig-zag line, bonded
+           sphere to sphere; the words sit beside each moment. Spheres
+           breathe in place (hover holds them), gaps between distant years
+           become dashed invitation-spheres, dreams stay EMPTY glass —
+           moments not yet lived. Past today: the infinity loop and the
+           people who carry the story. Light photographic scene + bokeh.
+           No rotation carousel — motion serves the story, never replaces it.
            ================================================================ */
-        var W = 540, CX = 270, STEP = 0.58;
-        var lsRaf = null, lsSpeed = 1, lsSpeedTarget = 1, lsPaceMul = 1, lsResumeTimer = null;
-        var lsFrame = 'photo';   /* photo = Close-up (reference) · tidy = Full view */
+        var W = 540, CX = 270;
+        var lsPaceMul = 1;
 
-        function lsHoverSlow() {   /* cursor on a sphere — the turn eases DOWN */
-            if (lsResumeTimer) { clearTimeout(lsResumeTimer); lsResumeTimer = null; }
-            lsSpeedTarget = 0.22;
+        /* demo photos for memory-type moments (unsplash — same source the
+           prototype already uses on profile.html) */
+        function photoFor(row) {
+            var t = (row.title || '').toLowerCase();
+            if (row.type === 'future' || row.type === 'dream') return null;   /* dreams = empty glass */
+            if (t.indexOf('married') !== -1 || t.indexOf('wedding') !== -1)
+                return 'https://images.unsplash.com/photo-1519741497674-611481863552?w=500&q=80';
+            if (t.indexOf('enzo') !== -1 || t.indexOf('adopt') !== -1 || t.indexOf('pet') !== -1)
+                return 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=500&q=80';
+            if (t.indexOf('born') !== -1)
+                return 'https://images.unsplash.com/photo-1476703993599-0035a21b17a9?w=500&q=80';
+            if (row.type === 'custom' || row.type === 'memory')
+                return 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=500&q=80';
+            return null;
         }
-        function lsHold() {        /* click — the turn rests while you read */
-            if (lsResumeTimer) { clearTimeout(lsResumeTimer); lsResumeTimer = null; }
-            lsSpeedTarget = 0;
-        }
-        function lsHoverResume() {
-            if (lsResumeTimer) clearTimeout(lsResumeTimer);
-            lsResumeTimer = setTimeout(function () { lsSpeedTarget = 1; }, 900);
+        function initialsFor(name) {
+            return name ? name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase() : '';
         }
 
         function buildPath() {
             if (pathBuilt) return;
             var stage = document.getElementById('lsPathStage');
             if (!stage) return;
-            if (lsRaf) { cancelAnimationFrame(lsRaf); lsRaf = null; }
             stage.innerHTML = '';
-            var FR = lsFrame === 'photo'
-                ? { R: 265, mul: 1.9, pitch: 175, top: 160, blur: 5,   bond: 13, inf: 1.35 }
-                : { R: 150, mul: 1,   pitch: 118, top: 90,  blur: 1.5, bond: 7,  inf: 1 };
             var rows = lsEvents().filter(matches);
             if (!rows.length) {
                 stage.style.height = 'auto';
@@ -1507,17 +1573,34 @@ What would you like to know?</p>
                 return;
             }
 
-            var lastPastIdx = -1;
-            rows.forEach(function (r, i) { if (kindOf(r) !== 'future') lastPastIdx = i; });
-            var lastY = FR.top + (rows.length - 1) * FR.pitch;
-            var todayY = (lastPastIdx >= 0 && lastPastIdx < rows.length - 1)
-                ? FR.top + (lastPastIdx + 0.5) * FR.pitch
-                : lastY + 100;
-            var infA = 96 * FR.inf, infB = 56 * FR.inf;
-            var infCY = lastY + 200 + infB, H = infCY + infB + 90;
+            /* ---- layout pass: rows top-down, ghosts in the year gaps ---- */
+            var items = [], y = 40, prev = null;
+            rows.forEach(function (row, i) {
+                if (prev && row.year && prev.year && row.year - prev.year >= 8 &&
+                    kindOf(row) !== 'future' && kindOf(prev) !== 'future') {
+                    items.push({ ghost: true, from: prev.year + 1, to: row.year - 1, y: y + 40 });
+                    y += 128;
+                }
+                var kind = kindOf(row);
+                var photo = photoFor(row);   /* facts enhanced with media carry their photo too; dreams stay empty glass */
+                var size = photo ? 112 : 84;
+                var rowH = size + 58;
+                items.push({ row: row, kind: kind, photo: photo, size: size,
+                             side: items.filter(function (it) { return it.row; }).length % 2,
+                             y: y + rowH / 2, i: i });
+                y += rowH;
+                prev = row;
+            });
+            var todayY = null;
+            for (var k = 0; k < items.length; k++) {
+                if (items[k].row && kindOf(items[k].row) === 'future') { todayY = items[k].y - (items[k].size / 2) - 34; break; }
+            }
+            if (todayY === null) todayY = y + 24;
+            var infA = 96, infB = 56;
+            var infCY = y + 150 + infB, H = infCY + infB + 80;
             stage.style.height = H + 'px';
 
-            /* bokeh backdrop — big out-of-focus spheres, the photographic depth */
+            /* ---- bokeh backdrop ---- */
             for (var bk = 0; bk < 6; bk++) {
                 var bo = document.createElement('span');
                 bo.className = 'lsu-bokeh';
@@ -1533,15 +1616,35 @@ What would you like to know?</p>
                 stage.appendChild(bo);
             }
 
-            /* infinity — the story past today; its current never ends */
+            /* ---- bonds: sphere centre → next sphere centre (static glass) ---- */
+            var centers = items.map(function (it) {
+                if (it.ghost) return { x: CX, y: it.y + 32 };
+                return { x: it.side ? 388 : 152, y: it.y };
+            });
+            for (var c = 1; c < centers.length; c++) {
+                var A = centers[c - 1], B = centers[c];
+                var dx = B.x - A.x, dy = B.y - A.y;
+                var len = Math.sqrt(dx * dx + dy * dy);
+                var bond = document.createElement('i');
+                bond.className = 'lsu-bond';
+                bond.style.width = len.toFixed(1) + 'px';
+                bond.style.height = '9px';
+                bond.style.borderRadius = '4.5px';
+                bond.style.opacity = '0.65';
+                bond.style.transform = 'translate3d(' + A.x + 'px,' + (A.y - 4.5) + 'px,0) rotate(' + Math.atan2(dy, dx).toFixed(4) + 'rad)';
+                bond.style.zIndex = '1';
+                stage.appendChild(bond);
+            }
+
+            /* ---- infinity + its endless current ---- */
             function buildInfD() {
                 var seg = [];
                 for (var sg = 0; sg <= 72; sg++) {
                     var t = -Math.PI / 2 + (sg / 72) * Math.PI * 2;
                     var den = 1 + Math.sin(t) * Math.sin(t);
                     var x = CX + infA * Math.cos(t) / den;
-                    var y = infCY + infB * Math.sin(t) * Math.cos(t) / den;
-                    seg.push((sg === 0 ? 'M ' : 'L ') + x.toFixed(1) + ' ' + y.toFixed(1));
+                    var yy = infCY + infB * Math.sin(t) * Math.cos(t) / den;
+                    seg.push((sg === 0 ? 'M ' : 'L ') + x.toFixed(1) + ' ' + yy.toFixed(1));
                 }
                 return seg.join(' ') + ' Z';
             }
@@ -1554,7 +1657,7 @@ What would you like to know?</p>
             for (var g = 0; g < 14; g++) {
                 var il = document.createElement('span');
                 il.className = 'lsu-flow';
-                var sz2 = (2.2 + rnd(g + 21) * 3) * FR.inf;
+                var sz2 = 2.2 + rnd(g + 21) * 3;
                 il.style.width = sz2.toFixed(1) + 'px'; il.style.height = sz2.toFixed(1) + 'px';
                 il.style.offsetPath = "path('" + infD + "')";
                 il.style.animationName = 'lsuFlowLoop';
@@ -1564,93 +1667,93 @@ What would you like to know?</p>
                 stage.appendChild(il);
             }
 
-            /* THE MOLECULE — atoms (moments), small atoms (people), bonds */
-            var nodes = [], bonds = [], moments = [];
-            function mkBond(A, B) {
-                var b = document.createElement('i');
-                b.className = 'lsu-bond';
-                stage.appendChild(b);
-                bonds.push({ el: b, A: A, B: B });
-            }
+            /* ---- the moments ---- */
             var lastYear = null;
-            rows.forEach(function (row, i) {
-                var kind = kindOf(row);
-                var size = Math.round((kind === 'mem' ? 52 : 44) * FR.mul);
-                var o = document.createElement('div');
-                o.className = 'lsu-orb ' + kind;
-                o.style.width = size + 'px'; o.style.height = size + 'px';
-                o.style.left = '0px'; o.style.top = '0px';
-                o.innerHTML = '<span class="lsu-label">' + row.title + ' · ' + (row.year || '') + '</span>' +
-                    '<b style="left:30%;top:24%;width:9%;height:9%;"></b>' +
-                    '<b style="left:58%;top:62%;width:6%;height:6%;"></b>' +
-                    '<b style="left:44%;top:42%;width:5%;height:5%;"></b>' +
-                    '<b style="left:66%;top:34%;width:4%;height:4%;"></b>';
-                for (var m = 0; m < 6; m++) {
-                    var em = document.createElement('em');
-                    var ga = rnd(i * 40 + m) * Math.PI * 2;
-                    var gr = (18 + rnd(i * 40 + m + 17) * 24) * FR.mul;
-                    em.style.setProperty('--gx', Math.round(Math.cos(ga) * gr) + 'px');
-                    em.style.setProperty('--gy', Math.round(Math.sin(ga) * gr) + 'px');
-                    em.style.setProperty('--gd2', (2 + rnd(i * 40 + m + 34) * 2.2).toFixed(1) + 'px');
-                    em.style.setProperty('--gt2', (2.8 + rnd(i * 40 + m + 51) * 2.6).toFixed(1) + 's');
-                    em.style.setProperty('--gph', (-rnd(i * 40 + m + 68) * 6).toFixed(1) + 's');
-                    o.appendChild(em);
+            items.forEach(function (it) {
+                if (it.ghost) {
+                    var gh = document.createElement('div');
+                    gh.className = 'ls-ghost';
+                    gh.style.width = '64px'; gh.style.height = '64px';
+                    gh.style.left = (CX - 32) + 'px'; gh.style.top = it.y + 'px';
+                    gh.style.zIndex = '5';
+                    gh.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>' +
+                        '<span class="ls-ghost-label">' + it.from + '\u2013' + it.to + ' \u2014 add a memory from these years</span>';
+                    gh.onclick = function () { window.lsOpenAdd(null, Math.round((it.from + it.to) / 2)); };
+                    stage.appendChild(gh);
+                    return;
                 }
-                stage.appendChild(o);
-                var node = { el: o, a: i * STEP, y: FR.top + i * FR.pitch, size: size,
-                             label: o.querySelector('.lsu-label') };
-                o.addEventListener('mouseenter', function () { node.hot = true; lsHoverSlow(); });
-                o.addEventListener('mouseleave', function () { node.hot = false; lsHoverResume(); });
-                o.onclick = function () { lsHold(); lsOpenDetail(row); };
-                nodes.push(node); moments.push(node);
-                if (moments.length > 1) mkBond(moments[moments.length - 2], node);
+                var row = it.row, size = it.size, side = it.side;
+                var cx = side ? 388 : 152;
 
                 if (row.year && row.year !== lastYear) {
                     var yr = document.createElement('div');
                     yr.className = 'lsu-year';
                     yr.textContent = row.year;
-                    yr.style.left = '10px'; yr.style.top = node.y + 'px';
-                    yr.style.zIndex = 400;
+                    yr.style.left = '10px'; yr.style.top = (it.y - 10) + 'px';
+                    yr.style.zIndex = '6';
                     stage.appendChild(yr);
                     lastYear = row.year;
                 }
 
-                /* people — small atoms bonded to their moment */
+                var wrap = document.createElement('div');
+                wrap.className = 'ls-orbwrap';
+                wrap.style.left = (cx - size / 2) + 'px';
+                wrap.style.top = (it.y - size / 2) + 'px';
+                wrap.style.width = size + 'px'; wrap.style.height = size + 'px';
+                wrap.style.zIndex = '10';
+                wrap.style.setProperty('--bt', (7.5 + rnd(it.i * 7) * 4.5).toFixed(1) + 's');
+                wrap.style.setProperty('--bd', (-rnd(it.i * 13) * 6).toFixed(1) + 's');
+                var o = document.createElement('div');
+                o.className = 'lsu-orb ' + it.kind + (it.photo ? ' has-photo' : '');
+                o.style.width = size + 'px'; o.style.height = size + 'px';
+                o.innerHTML =
+                    (it.photo ? '<span class="orb-photo" style="background-image:url(' + it.photo + ')"></span>' : '') +
+                    '<b style="left:30%;top:24%;width:8%;height:8%;"></b>' +
+                    '<b style="left:60%;top:64%;width:5%;height:5%;"></b>' +
+                    '<b style="left:68%;top:32%;width:4%;height:4%;"></b>';
+                o.onclick = function () { lsOpenDetail(row); };
                 var others = (row.peopleIds || []).filter(function (id) { return id !== PERSON; })
                     .map(personName).filter(Boolean).slice(0, 2);
                 others.forEach(function (name, ni) {
-                    var st = document.createElement('div');
-                    st.className = 'lsu-orb lsu-sat';
-                    var d2 = Math.round(18 * FR.mul);
-                    st.style.width = d2 + 'px'; st.style.height = d2 + 'px';
-                    st.style.left = '0px'; st.style.top = '0px';
-                    st.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
-                    stage.appendChild(st);
-                    var sat = { el: st, parent: node, size: d2, sat: true,
-                                dx: (ni ? -1 : 1) * 64 * FR.mul, dy: (-32 - ni * 24) * FR.mul,
-                                dz: (26 + ni * 14) * FR.mul,
-                                label: st.querySelector('.lsu-person-name') };
-                    st.addEventListener('mouseenter', function () { sat.hot = true; lsHoverSlow(); });
-                    st.addEventListener('mouseleave', function () { sat.hot = false; lsHoverResume(); });
-                    nodes.push(sat);
-                    mkBond(node, sat);
+                    var st = document.createElement('span');
+                    st.className = 'ls-msat';
+                    st.title = name;
+                    st.textContent = initialsFor(name);
+                    if (ni === 0) { st.style.right = '-8px'; st.style.bottom = '2px'; }
+                    else { st.style.right = '-10px'; st.style.top = '4px'; }
+                    o.appendChild(st);
                 });
+                wrap.appendChild(o);
+                stage.appendChild(wrap);
+
+                var tx = document.createElement('div');
+                tx.className = 'ls-mrow' + (side ? '' : ' is-right');
+                tx.style.position = 'absolute';
+                tx.style.zIndex = '6';
+                var textX = side ? 60 : 290;
+                var meta = [row.year, row.subtitle].filter(Boolean).join(' \u00b7 ') +
+                    (others.length ? ((row.subtitle || row.year) ? ' \u00b7 ' : '') + 'With ' + others.join(' and ') : '');
+                tx.innerHTML = '<div class="ls-mtext" style="left:' + textX + 'px;top:' + (it.y - 24) + 'px;">' +
+                    '<div class="ls-mtitle">' + row.title + '</div>' +
+                    '<div class="ls-mmeta">' + meta + '</div></div>';
+                tx.querySelector('.ls-mtext').onclick = function () { lsOpenDetail(row); };
+                stage.appendChild(tx);
             });
 
-            /* Today + the people who carry the story, on the loop */
+            /* ---- today + the people who carry it ---- */
             var today = document.createElement('div');
             today.className = 'lsu-today';
             today.style.left = CX + 'px'; today.style.top = todayY + 'px';
-            today.style.zIndex = 400;
-            today.textContent = 'Today — the story flows on';
+            today.style.zIndex = '6';
+            today.textContent = 'Today \u2014 the story flows on';
             stage.appendChild(today);
             var legacy = [];
             rows.forEach(function (r) {
                 (r.peopleIds || []).forEach(function (id) {
                     if (id === PERSON) return;
                     var store = Array.isArray(window.peopleStore) ? window.peopleStore : [];
-                    for (var i = 0; i < store.length; i++) {
-                        if (store[i] && store[i].id === id && store[i].species) return;
+                    for (var i2 = 0; i2 < store.length; i2++) {
+                        if (store[i2] && store[i2].id === id && store[i2].species) return;
                     }
                     var n = personName(id);
                     if (n && legacy.indexOf(n) === -1) legacy.push(n);
@@ -1668,77 +1771,11 @@ What would you like to know?</p>
                 pn.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
                 stage.appendChild(pn);
             });
-
-            /* projection: the turning structure → 2D + depth */
-            function project(node, t) {
-                if (node.sat) {
-                    var P = project(node.parent, t);
-                    var th = node.parent.a + t;
-                    var ox = node.dx * Math.cos(th) + node.dz * Math.sin(th);
-                    var oz = (-node.dx * Math.sin(th) + node.dz * Math.cos(th)) / FR.R;
-                    return { x: P.x + ox, y: node.parent.y + node.dy,
-                             z: Math.max(-1, Math.min(1, P.z + oz)) };
-                }
-                var th2 = node.a + t;
-                return { x: CX + FR.R * Math.sin(th2), y: node.y, z: Math.cos(th2) };
-            }
-
-            var t0 = performance.now(), T = 0.4;
-            var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-            function frame(now) {
-                var dt = Math.min(50, now - t0); t0 = now;
-                lsSpeed += (lsSpeedTarget - lsSpeed) * Math.min(1, dt / 300);
-                T += dt / 1000 * (Math.PI * 2 / 60) * lsSpeed * lsPaceMul;   /* one turn per minute */
-                nodes.forEach(function (n) {
-                    var p = project(n, T);
-                    var d = (p.z + 1) / 2;                        /* 0 far … 1 near */
-                    var sc = 0.55 + 0.45 * d;
-                    n.el.style.transform = 'translate3d(' + (p.x - n.size / 2).toFixed(1) + 'px,' +
-                        (p.y - n.size / 2).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
-                    n.el.style.opacity = (0.45 + 0.55 * d).toFixed(3);
-                    n.el.style.zIndex = 200 + Math.round(p.z * 100);
-                    /* depth of field — far spheres soften into bokeh */
-                    var bl = FR.blur * (1 - d);
-                    n.el.style.filter = bl > 0.3 ? 'blur(' + bl.toFixed(1) + 'px)' : 'none';
-                    /* the moment turning to the front introduces itself */
-                    if (n.label) {
-                        var lo = n.hot ? 1 : Math.max(0, Math.min(1, (p.z - 0.35) / 0.5));
-                        n.label.style.opacity = lo.toFixed(2);
-                    }
-                    n.__p = p;
-                });
-                bonds.forEach(function (bd) {
-                    var a = bd.A.__p, b = bd.B.__p;
-                    if (!a || !b) return;
-                    var dx = b.x - a.x, dy = b.y - a.y;
-                    var len = Math.sqrt(dx * dx + dy * dy);
-                    var zav = (a.z + b.z) / 2, dd = (zav + 1) / 2;
-                    var th = FR.bond * (0.55 + 0.45 * dd);
-                    bd.el.style.width = len.toFixed(1) + 'px';
-                    bd.el.style.height = th.toFixed(2) + 'px';
-                    bd.el.style.borderRadius = (th / 2).toFixed(2) + 'px';
-                    bd.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' +
-                        (a.y - th / 2).toFixed(1) + 'px,0) rotate(' + Math.atan2(dy, dx).toFixed(4) + 'rad)';
-                    bd.el.style.opacity = (0.3 + 0.55 * dd).toFixed(3);
-                    var bbl = FR.blur * (1 - dd);
-                    bd.el.style.filter = bbl > 0.3 ? 'blur(' + bbl.toFixed(1) + 'px)' : 'none';
-                    bd.el.style.zIndex = 199 + Math.round(zav * 100);
-                });
-                if (!reduced) lsRaf = requestAnimationFrame(frame);
-            }
-            if (reduced) frame(performance.now());
-            else lsRaf = requestAnimationFrame(frame);
             pathBuilt = true;
         }
 
-        window.lsSetFrame = function (btn) {
-            document.querySelectorAll('.ls-frame .ls-pace-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
-            lsFrame = btn.getAttribute('data-frame');
-            pathBuilt = false;
-            buildPath();
-        };
         window.lsSetPace = function (btn) {
-            document.querySelectorAll('.ls-pace:not(.ls-frame) .ls-pace-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            document.querySelectorAll('.ls-pace .ls-pace-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
             var card = btn.closest('.ls-night-card');
             var key = btn.getAttribute('data-pace');
             if (card) card.style.setProperty('--mspd', MOTION[key] || 1);
@@ -1856,8 +1893,9 @@ What would you like to know?</p>
             document.getElementById('lsfTitle').placeholder = LSF_COPY[key].ph;
             document.getElementById('lsfRoleNote').textContent = LSF_COPY[key].note;
         };
-        window.lsOpenAdd = function (presetCat) {
+        window.lsOpenAdd = function (presetCat, presetYear) {
             lsfPresetCat = presetCat || null;
+            if (presetYear) document.getElementById('lsfYear').value = presetYear;
             var ov = document.getElementById('lsAddOverlay');
             ov.classList.add('open');
             /* people chips from the family store */
@@ -1929,8 +1967,13 @@ What would you like to know?</p>
             future: 'Dream or Aspiration · syncs with Goals & Aspirations'
         };
         window.lsOpenDetail = function (row) {
-            lsHold();   /* the molecule rests while the entry is open */
             var kind = kindOf(row);
+            var ph = (typeof photoFor === 'function') ? photoFor(row) : null;
+            var phEl = document.getElementById('lsDetailPhoto');
+            if (phEl) {
+                phEl.style.display = ph ? 'block' : 'none';
+                if (ph) phEl.style.backgroundImage = 'url(' + ph + ')';
+            }
             document.getElementById('lsDetailKind').textContent = LS_KIND_COPY[kind];
             document.getElementById('lsDetailTitle').textContent = row.title;
             document.getElementById('lsDetailYear').textContent = row.year || '';
@@ -1947,7 +1990,6 @@ What would you like to know?</p>
         };
         window.lsCloseDetail = function () {
             document.getElementById('lsDetailOverlay').classList.remove('open');
-            lsHoverResume();
         };
         ['lsAddOverlay', 'lsDetailOverlay'].forEach(function (id) {
             document.getElementById(id).addEventListener('click', function (e) {
