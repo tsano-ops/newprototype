@@ -3047,7 +3047,7 @@ function deckSlides() {
           img: 'img/partners/people/family-autumn.jpg',
           stats: (MARKETS[S.market] || MARKETS.global).stats },
 
-        { type: 'screen', src: 'index.html', url: 'planafter.co/dashboard',
+        { type: 'screen', src: '../index.html', url: 'planafter.co/dashboard',
           kicker: 'Family Operating System',
           h: 'Everything that matters. One click away.',
           bullets: [
@@ -3057,7 +3057,7 @@ function deckSlides() {
               '<b>An AI assistant</b> that guides people in plain language, so plans get finished'
           ] },
 
-        { type: 'screen', src: 'family-tree.html', url: 'planafter.co/family-tree',
+        { type: 'screen', src: '../family-tree.html', url: 'planafter.co/family-tree',
           kicker: 'Family Operating System',
           h: 'Every branch. Every story.',
           bullets: [
@@ -3067,7 +3067,7 @@ function deckSlides() {
               'The history of a family stops being something that dies with its keeper'
           ] },
 
-        { type: 'screen', src: 'assets.html', url: 'planafter.co/my-plan/assets',
+        { type: 'screen', src: '../assets.html', url: 'planafter.co/my-plan/assets',
           kicker: 'My Plan',
           h: 'Inheritance, organized while it is easy.',
           bullets: [
@@ -3077,7 +3077,7 @@ function deckSlides() {
               '<b>Tasks & reminders</b> keep the plan current as life changes'
           ] },
 
-        { type: 'screen', src: 'will.html', url: 'planafter.co/my-plan/will',
+        { type: 'screen', src: '../will.html', url: 'planafter.co/my-plan/will',
           kicker: 'My Plan',
           h: 'A will people actually finish.',
           bullets: [
@@ -3087,7 +3087,7 @@ function deckSlides() {
               'Printable, lawyer-ready documents from the data already in the plan'
           ] },
 
-        { type: 'screen', src: 'post-loss.html', url: 'planafter.co/post-loss-support',
+        { type: 'screen', src: '../post-loss.html', url: 'planafter.co/post-loss-support',
           kicker: 'Post-Loss Support',
           h: 'When loss comes, no one is lost.',
           bullets: [
@@ -3098,7 +3098,7 @@ function deckSlides() {
           ],
           stat: { n: '420 hours', d: 'of administration an average family spends settling affairs after a death (Empathy, The Cost of Dying). PlanAfter turns most of it into a guided checklist.' } },
 
-        { type: 'screen', src: 'vault.html', url: 'planafter.co/vault',
+        { type: 'screen', src: '../vault.html', url: 'planafter.co/vault',
           kicker: 'Security & Trust',
           h: 'Bank-grade privacy for what matters most.',
           bullets: [
@@ -3225,18 +3225,34 @@ function deckShow(i) {
             if (l) l.style.display = 'flex';
         }
     });
-    /* lazy-load the live screen for this slide */
+    /* lazy-load the live screen for this slide; the shared partner-kit folder
+       travels without the live app — fall back to the static screenshot */
     var clip = slides[deckIdx].querySelector('.screen-clip');
-    if (clip && !clip.querySelector('iframe')) {
-        var f = document.createElement('iframe');
-        f.src = clip.getAttribute('data-src');
-        f.setAttribute('tabindex', '-1');
-        f.setAttribute('scrolling', 'no');
-        clip.appendChild(f);
-        f.addEventListener('load', function () {
+    if (clip && !clip.querySelector('iframe') && !clip.querySelector('.screen-fallback')) {
+        var src = clip.getAttribute('data-src');
+        var hideLoading = function () {
             var l = clip.querySelector('.screen-loading');
             if (l) l.style.display = 'none';
-        });
+        };
+        var showShot = function () {
+            if (clip.querySelector('.screen-fallback')) return;
+            var im = document.createElement('img');
+            im.className = 'screen-fallback';
+            im.src = SCREEN_SHOTS[src] || '';
+            im.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top;';
+            clip.appendChild(im);
+            hideLoading();
+        };
+        fetch(src, { method: 'HEAD' }).then(function (r) {
+            if (!r.ok) { showShot(); return; }
+            var f = document.createElement('iframe');
+            f.src = src;
+            f.setAttribute('tabindex', '-1');
+            f.setAttribute('scrolling', 'no');
+            clip.appendChild(f);
+            f.addEventListener('load', hideLoading);
+            requestAnimationFrame(sizeScreens);
+        }).catch(showShot);
     }
     requestAnimationFrame(sizeScreens);
 }
@@ -3262,12 +3278,12 @@ function deckToOffer() {
 }
 /* ---------- Presentation as PDF ---------- */
 var SCREEN_SHOTS = {
-    'index.html': 'img/partners/screens/index.png',
-    'family-tree.html': 'img/partners/screens/family-tree.png',
-    'assets.html': 'img/partners/screens/assets.png',
-    'will.html': 'img/partners/screens/will.png',
-    'post-loss.html': 'img/partners/screens/post-loss.png',
-    'vault.html': 'img/partners/screens/vault.png'
+    '../index.html': 'img/partners/screens/index.png',
+    '../family-tree.html': 'img/partners/screens/family-tree.png',
+    '../assets.html': 'img/partners/screens/assets.png',
+    '../will.html': 'img/partners/screens/will.png',
+    '../post-loss.html': 'img/partners/screens/post-loss.png',
+    '../vault.html': 'img/partners/screens/vault.png'
 };
 function buildDeckPrint() {
     var slides = deckSlides();
