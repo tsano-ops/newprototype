@@ -546,6 +546,10 @@ body.client-mode .client-bar { display:flex; }
 .slide-photo-full { position:absolute; inset:0; }
 .slide-photo-full img { width:100%; height:100%; object-fit:cover; }
 .slide-photo-side { flex:1; min-width:0; height:66vh; border-radius:30px; overflow:hidden; box-shadow:0px 30px 60px #00000038; position:relative; }
+/* compact portrait variant (founder slide): small photo, copy takes the width */
+.slide-photo-side.portrait { flex:0 0 320px; min-width:260px; height:54vh; max-height:480px; align-self:center; }
+.slide-sub b { font-weight:600; }
+@media (max-width:1000px) { .slide-photo-side.portrait { flex:none; width:100%; max-width:320px; margin:0 auto; height:40vh; } }
 .slide-photo-side img { width:100%; height:100%; object-fit:cover; }
 .slide-veil-navy { position:absolute; inset:0; background:linear-gradient(115deg, rgba(0,0,0,0.64) 0%, rgba(0,0,0,0.4) 55%, rgba(0,0,0,0.08) 100%); }
 .slide.navy-slide { color:#fff; }
@@ -2319,10 +2323,10 @@ var BG = {
 "If something happened tonight, what would each of your people actually leave behind? PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Three sets of services in one platform: life organization & optimization, legacy planning, protection & transfer, and post-loss support. Order before. Guidance through. A steady hand after.":"Ако нещо се случи тази нощ, какво всъщност би оставил след себе си всеки от вашите хора? PlanAfter е операционната система на семейството: едно сигурно място, където човек подрежда какво притежава, какво желае и кои са важните му хора — и решава точно кой какво получава и кога. Три групи услуги в една платформа: организация и оптимизация на живота, планиране, защита и предаване на наследството, и подкрепа след загуба. Ред преди. Водеща ръка по пътя. Опора след това.",
 "From the founder":"От основателя",
 "Change how people think and act about life’s final transition.":"Да променим начина, по който хората мислят и действат за последния преход в живота.",
-"“The bold vision of PlanAfter is to change the way people think and act about life’s final transition — so that they can embrace life more fully, foster stronger connections, and create, secure and leave a legacy of love, care, and impact.” — Violetka Alexieva, CEO & Founder":"„Смелата визия на PlanAfter е да промени начина, по който хората мислят и действат за последния преход в живота — за да живеят по-пълно, да градят по-силни връзки и да създадат, защитят и оставят наследство от любов, грижа и смисъл.“ — Виолетка Алексиева, CEO и основател",
-"<b>Mission.</b> To empower individuals and families to securely plan, protect, and pass on their legal, financial, digital, and emotional legacy and navigate the complexities of life transitions with a greater sense of control, support, purpose, and peace of mind.":"<b>Мисия.</b> Да дадем на хората и семействата силата сигурно да планират, защитят и предадат своето правно, финансово, дигитално и емоционално наследство — и да преминават през сложността на житейските преходи с повече контрол, подкрепа, смисъл и спокойствие.",
-"<b>Vision.</b> To become the global standard for proactive end-of-life planning, legacy management and professional post-loss support — trusted by families, adopted by institutions, and recommended across generations.":"<b>Визия.</b> Да станем световният стандарт за проактивно планиране на края на живота, управление на наследството и професионална подкрепа след загуба — избран от семействата, възприет от институциите и препоръчван между поколенията.",
-"<b>Eight principles behind the platform.</b> Empathy, uncompromising security, holistic all-in-one planning, expertise, continuous innovation, partnership, integrity, and dedicated support through grief and loss.":"<b>Осем принципа зад платформата.</b> Емпатия, безкомпромисна сигурност, цялостно планиране на едно място, експертиза, непрестанно усъвършенстване, партньорство, почтеност и отдадена подкрепа в скръбта и загубата.",
+"“The bold vision of PlanAfter is to <b>change the way people think and act</b> about life’s final transition — so that they can <b>embrace life more fully</b>, foster <b>stronger connections</b>, and create, secure and leave a <b>legacy of love, care, and impact</b>.” — Violetka Alexieva, CEO & Founder":"„Смелата визия на PlanAfter е да <b>промени начина, по който хората мислят и действат</b> за последния преход в живота — за да <b>живеят по-пълно</b>, да градят <b>по-силни връзки</b> и да създадат, защитят и оставят <b>наследство от любов, грижа и смисъл</b>.“ — Виолетка Алексиева, CEO и основател",
+"<b>Mission.</b> To empower individuals and families to <b>securely plan, protect, and pass on</b> their <b>legal, financial, digital, and emotional legacy</b> and navigate the complexities of life transitions with a greater sense of <b>control, support, purpose, and peace of mind</b>.":"<b>Мисия.</b> Да дадем на хората и семействата силата <b>сигурно да планират, защитят и предадат</b> своето <b>правно, финансово, дигитално и емоционално наследство</b> — и да преминават през сложността на житейските преходи с повече <b>контрол, подкрепа, смисъл и спокойствие</b>.",
+"<b>Vision.</b> To become <b>the global standard</b> for proactive end-of-life planning, legacy management and professional post-loss support — <b>trusted by families, adopted by institutions, and recommended across generations</b>.":"<b>Визия.</b> Да станем <b>световният стандарт</b> за проактивно планиране на края на живота, управление на наследството и професионална подкрепа след загуба — <b>избран от семействата, възприет от институциите и препоръчван между поколенията</b>.",
+"<b>Eight principles behind the platform.</b> <b>Empathy</b>, <b>uncompromising security</b>, holistic <b>all-in-one planning</b>, expertise, continuous innovation, partnership, <b>integrity</b>, and <b>dedicated support through grief and loss</b>.":"<b>Осем принципа зад платформата.</b> <b>Емпатия</b>, <b>безкомпромисна сигурност</b>, цялостно <b>планиране на едно място</b>, експертиза, непрестанно усъвършенстване, партньорство, <b>почтеност</b> и <b>отдадена подкрепа в скръбта и загубата</b>.",
 "A complete plan":"Цялостен план","A private vault":"Личен трезор","Family & trusted people":"Семейство и доверени лица",
 "Legacy letters":"Писма до близките","Post-loss support":"Подкрепа след загуба","AI assistant":"AI асистент",
 "Assets, liabilities, insurance, property, accounts — mapped in one structured place, with clear progress.":"Активи, задължения, застраховки, имоти, сметки — подредени на едно място, с ясно видим напредък.",
@@ -3019,14 +3023,14 @@ function deckSlides() {
           h: 'The Family Operating System.',
           sub: 'One secure place where a family’s life, wealth and wishes stay organized — through every transition in life: life organization & optimization, legacy planning & transfer, and post-loss support.' },
 
-        { type: 'photo', img: 'img/partners/violetka.jpg',
+        { type: 'photo', img: 'img/partners/violetka.jpg', photoStyle: 'portrait', rich: true,
           kicker: 'From the founder',
           h: 'Change how people think and act about life’s final transition.',
-          sub: '“The bold vision of PlanAfter is to change the way people think and act about life’s final transition — so that they can embrace life more fully, foster stronger connections, and create, secure and leave a legacy of love, care, and impact.” — Violetka Alexieva, CEO & Founder',
+          sub: '“The bold vision of PlanAfter is to <b>change the way people think and act</b> about life’s final transition — so that they can <b>embrace life more fully</b>, foster <b>stronger connections</b>, and create, secure and leave a <b>legacy of love, care, and impact</b>.” — Violetka Alexieva, CEO & Founder',
           bullets: [
-              '<b>Mission.</b> To empower individuals and families to securely plan, protect, and pass on their legal, financial, digital, and emotional legacy and navigate the complexities of life transitions with a greater sense of control, support, purpose, and peace of mind.',
-              '<b>Vision.</b> To become the global standard for proactive end-of-life planning, legacy management and professional post-loss support — trusted by families, adopted by institutions, and recommended across generations.',
-              '<b>Eight principles behind the platform.</b> Empathy, uncompromising security, holistic all-in-one planning, expertise, continuous innovation, partnership, integrity, and dedicated support through grief and loss.'
+              '<b>Mission.</b> To empower individuals and families to <b>securely plan, protect, and pass on</b> their <b>legal, financial, digital, and emotional legacy</b> and navigate the complexities of life transitions with a greater sense of <b>control, support, purpose, and peace of mind</b>.',
+              '<b>Vision.</b> To become <b>the global standard</b> for proactive end-of-life planning, legacy management and professional post-loss support — <b>trusted by families, adopted by institutions, and recommended across generations</b>.',
+              '<b>Eight principles behind the platform.</b> <b>Empathy</b>, <b>uncompromising security</b>, holistic <b>all-in-one planning</b>, expertise, continuous innovation, partnership, <b>integrity</b>, and <b>dedicated support through grief and loss</b>.'
           ] },
 
         { type: 'photo', img: 'img/partners/people/mother-child-sky.jpg',
@@ -3178,13 +3182,18 @@ function buildDeck() {
                 '<div class="screen-clip" data-src="' + sl.src + '"><div class="screen-loading">Loading the live product…</div></div>' +
                 '</div></div>';
         } else {
-            right = '<div class="slide-photo-side"><img src="' + sl.img + '" alt=""></div>';
+            right = '<div class="slide-photo-side' + (sl.photoStyle === 'portrait' ? ' portrait' : '') + '"><img src="' + sl.img + '" alt=""></div>';
+        }
+        var subHtml = '';
+        if (sl.sub) {
+            /* rich subs carry <b> accents — translated like bullets, by the raw string */
+            subHtml = '<div class="slide-sub">' + (sl.rich ? ((S.lang === 'bg' && BG[sl.sub]) ? BG[sl.sub] : sl.sub) : esc(sl.sub)) + '</div>';
         }
         return '<div class="slide" data-i="' + i + '"><div class="slide-inner">' +
-            '<div class="slide-copy">' +
+            '<div class="slide-copy"' + (sl.photoStyle === 'portrait' ? ' style="flex:1 1 auto; max-width:700px;"' : '') + '>' +
             '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
             '<div class="slide-h">' + esc(sl.h) + '</div>' +
-            (sl.sub ? '<div class="slide-sub">' + esc(sl.sub) + '</div>' : '') +
+            subHtml +
             bullets + stat +
             '</div>' + right + '</div></div>';
     }).join('');
@@ -3305,7 +3314,7 @@ function buildDeckPrint() {
                 (sl.type === 'cta' ? '<div class="psub" style="font-style:italic;">' + esc(PRIDE_LINE) + '</div>' : '') +
                 '</div>' + foot + '</div>';
         }
-        var bullets = sl.bullets ? '<ul>' + sl.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '';
+        var bullets = sl.bullets ? '<ul>' + sl.bullets.map(function (b) { return '<li>' + ((S.lang === 'bg' && BG[b]) ? BG[b] : b) + '</li>'; }).join('') + '</ul>' : '';
         var stat = sl.stat ? '<div class="pstat"><div class="n">' + sl.stat.n + '</div><div class="d">' + esc(sl.stat.d) + '</div></div>' : '';
         if (sl.type === 'data') {
             var pds = sl.stats.map(function (st) {
@@ -3318,10 +3327,11 @@ function buildDeckPrint() {
                 '</div><div class="pvis"><img src="' + sl.img + '" alt=""></div>' + foot + '</div>';
         }
         var visSrc = sl.type === 'screen' ? (SCREEN_SHOTS[sl.src] || sl.img) : sl.img;
+        var psub = sl.sub ? '<div class="psub">' + (sl.rich ? ((S.lang === 'bg' && BG[sl.sub]) ? BG[sl.sub] : sl.sub) : esc(sl.sub)) + '</div>' : '';
         return '<div class="pslide"><div class="pcopy">' +
             '<div class="pk">' + esc(sl.kicker) + '</div>' +
             '<div class="ph2">' + esc(sl.h) + '</div>' +
-            (sl.sub ? '<div class="psub">' + esc(sl.sub) + '</div>' : '') +
+            psub +
             bullets + stat +
             '</div><div class="pvis"><img src="' + visSrc + '" alt=""></div>' + foot + '</div>';
     }).join('');
