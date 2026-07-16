@@ -208,6 +208,7 @@ input[type=range]::-webkit-slider-thumb {
 .sec-kicker { font-size:12px; letter-spacing:0.2em; text-transform:uppercase; opacity:0.45; margin-bottom:12px; font-weight:600; }
 .sec-h2 { font-family:'Source Serif 4',serif; font-weight:600; font-size:36px; line-height:44px; }
 .sec-lead { margin-top:14px; font-size:17px; line-height:27px; opacity:0.75; max-width:640px; }
+.sec-lead b { font-weight:600; }
 
 /* ---------- Stats band ---------- */
 .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:36px; }
@@ -1243,7 +1244,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="glass sec-pad">
             <div class="sec-kicker">Why nobody plans</div>
             <h2 class="sec-h2">Everyone knows. Almost nobody acts.</h2>
-            <p class="sec-lead">People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. For non-traditional families the gap is wider still — in many jurisdictions, unmarried partners are not recognized by default, and only clear directives protect them (ILGA-Europe). PlanAfter was designed against each one — guided, affordable, and complete in one place.</p>
+            <p class="sec-lead" id="barriersLead">People spend <b>months</b> planning weddings and vacations — and <b>no time at all</b> preparing for the <b>only certain event</b>. The barriers are known: <b>emotional avoidance</b>, <b>procrastination</b>, <b>cost and complexity</b> of traditional estate planning, <b>the myth</b> that a modest estate needs no plan, and <b>fragmented single-purpose tools</b>. For non-traditional families the gap is wider still — in many jurisdictions, unmarried partners are <b>not recognized by default</b>, and <b>only clear directives protect them</b> (ILGA-Europe). PlanAfter was designed against each one — <b>guided, affordable, and complete in one place</b>.</p>
         </div>
     </section>
 
@@ -2717,12 +2718,25 @@ var BG_EXTRA = {
 };
 Object.assign(BG, BG_EXTRA);
 Object.assign(BG, {"Read this proposal as an executive. Then read it once more as someone's child.": "Прочетете тази оферта като директор. После я прочетете още веднъж — като нечие дете.", "Loyalty no pricing can buy. Heirs you meet before your competitors do. A leadership position in a category with no incumbent.": "Лоялност, която никоя цена не може да купи. Наследници, които срещате преди конкурентите си. Лидерска позиция в категория без заето първо място."});
-Object.assign(BG, {"Why nobody plans": "Защо никой не планира", "Everyone knows. Almost nobody acts.": "Всички знаят. Почти никой не действа.", "People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. For non-traditional families the gap is wider still — in many jurisdictions, unmarried partners are not recognized by default, and only clear directives protect them (ILGA-Europe). PlanAfter was designed against each one — guided, affordable, and complete in one place.": "Хората месеци наред планират сватби и почивки — и не отделят нито ден за единственото сигурно събитие. Бариерите са известни: емоционално избягване, отлагане, цената и сложността на класическото наследствено планиране, митът, че скромното имущество не се нуждае от план, и разпокъсаните еднофункционални инструменти. За нетрадиционните семейства пропастта е още по-широка — в много юрисдикции партньорите без брак не се признават по подразбиране и само ясните разпореждания ги защитават (ILGA-Europe). PlanAfter е създаден срещу всяка от тях — с водеща ръка, достъпно и на едно място."});
+Object.assign(BG, {"Why nobody plans": "Защо никой не планира", "Everyone knows. Almost nobody acts.": "Всички знаят. Почти никой не действа."});
 Object.assign(BG, {"When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.": "Когато човек си отиде неподготвен, семейството наследява хаос — и този хаос се разлива навън.", "<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.": "<b>Моментът.</b> Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул. Двама от трима възрастни нямат план.", "<b>→ For the family:</b> 420 hours and 13 months of administration, ≈ €11,600 out of pocket ($12,616 — Empathy, Cost of Dying)": "<b>→ За семейството:</b> 420 часа и 13 месеца администрация, ≈ €11 600 от джоба (12 616 долара — Empathy, Cost of Dying)", "<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)": "<b>→ За работодателя:</b> 37% от служителите преживяват загуба всяка година, а само 22% усещат подкрепа (MetLife 2024); 79% обмислят напускане; 100 работни дни отражение (Grief Tax 2025)", "<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)": "<b>→ За институцията:</b> недокументираните активи никога не стигат до наследниците — а 90% от наследниците си тръгват (Empathy FI research)"});
+
+/* Paragraphs with inline <b> accents can't be translated node-by-node
+   (the tags split the text) — they swap whole innerHTML per language. */
+var HTML_I18N = {
+    barriersLead: {
+        en: 'People spend <b>months</b> planning weddings and vacations — and <b>no time at all</b> preparing for the <b>only certain event</b>. The barriers are known: <b>emotional avoidance</b>, <b>procrastination</b>, <b>cost and complexity</b> of traditional estate planning, <b>the myth</b> that a modest estate needs no plan, and <b>fragmented single-purpose tools</b>. For non-traditional families the gap is wider still — in many jurisdictions, unmarried partners are <b>not recognized by default</b>, and <b>only clear directives protect them</b> (ILGA-Europe). PlanAfter was designed against each one — <b>guided, affordable, and complete in one place</b>.',
+        bg: 'Хората <b>месеци наред</b> планират сватби и почивки — и <b>не отделят нито ден</b> за <b>единственото сигурно събитие</b>. Бариерите са известни: <b>емоционално избягване</b>, <b>отлагане</b>, <b>цената и сложността</b> на класическото наследствено планиране, <b>митът</b>, че скромното имущество не се нуждае от план, и <b>разпокъсаните еднофункционални инструменти</b>. За нетрадиционните семейства пропастта е още по-широка — в много юрисдикции партньорите без брак <b>не се признават по подразбиране</b> и <b>само ясните разпореждания ги защитават</b> (ILGA-Europe). PlanAfter е създаден срещу всяка от тях — <b>с водеща ръка, достъпно и на едно място</b>.'
+    }
+};
 
 var LANG_STASH = new WeakMap();
 function applyLang() {
     var toBg = S.lang === 'bg';
+    Object.keys(HTML_I18N).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = HTML_I18N[id][toBg ? 'bg' : 'en'];
+    });
     ['doc', 'deckSlides', 'deckPrint'].forEach(function (rootId) {
         var root = document.getElementById(rootId);
         if (!root) return;
