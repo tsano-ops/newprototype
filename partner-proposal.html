@@ -756,7 +756,7 @@ body.editing .edit-hint { display:block; }
 }
 .impact .imore-t .acc-chev { margin-left:0; }
 .impact .imore { max-height:0; overflow:hidden; transition:max-height 0.3s ease-out; }
-.impact.open .imore { max-height:420px; }
+.impact.open .imore { max-height:2000px; }
 .impact .imore-in { padding-top:16px; }
 .impact .mrow { display:flex; gap:14px; padding:8px 0; border-top:1px solid rgba(0,0,0,0.06); font-size:13px; line-height:19px; }
 .impact .mrow b { font-family:'Source Serif 4',serif; font-size:17px; min-width:86px; font-weight:600; }
@@ -1210,6 +1210,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                     <div class="mrow"><b>37%</b><span>of employees are impacted by a loss each year — only 22% felt supported at work (MetLife EBTS, 2024)</span></div>
                     <div class="mrow"><b>100 days</b><span>average duration of work impacts for someone navigating loss (Empathy, Grief Tax 2025)</span></div>
                     <div class="mrow"><b>~90%</b><span>carry anxiety alongside the administrative burden (Empathy, Grief Tax 2025)</span></div>
+                    <div class="mrow"><b>18–35%</b><span>of family members develop depression or anxiety when grief goes unsupported (NFDA; The Times)</span></div>
                 </div></div>
             </div>
         </div>
@@ -1228,6 +1229,10 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
                     <div class="mrow"><b>220+ calls</b><span>to institutions over the 13-month process (Cost of Dying 2022)</span></div>
                     <div class="mrow"><b>No registry</b><span>self-custody crypto, foreign accounts, digital assets and valuables appear in no public registry — undocumented, they are simply lost</span></div>
                     <div class="mrow"><b>€4.6B+</b><span>returned to owners by US unclaimed-property programs in FY2023 alone ($5B+) — assets whose link to their owners broke (NAUPA)</span></div>
+                    <div class="mrow"><b>≈ €6,400–11,000</b><span>typical funeral cost in the US ($7,000–12,000); a basic UK funeral averages ≈ €4,700 (£4,056) (NFDA)</span></div>
+                    <div class="mrow"><b>3–10%</b><span>of an estate’s value can be consumed by probate fees (LegalZoom)</span></div>
+                    <div class="mrow"><b>40%</b><span>of families face prolonged inheritance conflicts and costly legal battles (AARP; National Will Register)</span></div>
+                    <div class="mrow"><b>80%</b><span>of families experience conflict during the end-of-life phase — most of it from lack of planning (NFDA; The Times)</span></div>
                 </div></div>
             </div>
         </div>
@@ -1238,7 +1243,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="glass sec-pad">
             <div class="sec-kicker">Why nobody plans</div>
             <h2 class="sec-h2">Everyone knows. Almost nobody acts.</h2>
-            <p class="sec-lead">People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. PlanAfter was designed against each one — guided, affordable, and complete in one place.</p>
+            <p class="sec-lead">People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. For non-traditional families the gap is wider still — in many jurisdictions, unmarried partners are not recognized by default, and only clear directives protect them (ILGA-Europe). PlanAfter was designed against each one — guided, affordable, and complete in one place.</p>
         </div>
     </section>
 
@@ -1388,7 +1393,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
             <h2 class="sec-h2">Choose the plan for your <span id="prAud">clients</span>.</h2>
             <p class="sec-lead">What is one family that stays worth to you, per year? Hold that number while you read this one. List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.</p>
             <p class="sec-lead" id="audAngle" style="margin-top:8px; font-weight:600; opacity:0.85;"></p>
-            <p class="sec-lead" style="margin-top:8px;">You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research). You would be first in your market, and that is the only part no one can buy later.</p>
+            <p class="sec-lead" style="margin-top:8px;">You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research), and major banks, insurers and wealth managers are already investing in integrated legacy platforms (PwC; Deloitte). You would be first in your market, and that is the only part no one can buy later.</p>
 
             <div class="plan-cards" id="planCards"></div>
 
@@ -2334,7 +2339,12 @@ var BG = {
 "Guided by the AI assistant, they map assets, documents, family and wishes — at their own pace, with clear progress.":"Водени от AI асистента, хората подреждат активи, документи, семейство и желания — със собствено темпо и видим напредък.",
 "They assign executors and beneficiaries with controlled access. When life changes, the plan is ready — and so are you.":"Определят изпълнители и наследници с контролиран достъп. Когато животът се промени, планът е готов — и вие също.",
 "Your offer":"Вашата оферта","What is one family that stays worth to you, per year? Hold that number while you read this one. List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.":"Колко ви носи едно семейство, което остава — на година? Задръжте това число, докато четете следващото. Каталожните цени са за акаунт на година. Обемната отстъпка и партньорските условия са вече приложени. Изберете план и задайте броя акаунти — общата сума се изчислява веднага.",
-"You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research). You would be first in your market, and that is the only part no one can buy later.":"Няма да сте първите, заложили на тази категория — €23 млрд днес, €41 млрд до 2030 г. (Grand View Research). Ще сте първите на вашия пазар — а точно това никой не може да купи по-късно.",
+"You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research), and major banks, insurers and wealth managers are already investing in integrated legacy platforms (PwC; Deloitte). You would be first in your market, and that is the only part no one can buy later.":"Няма да сте първите, заложили на тази категория — €23 млрд днес, €41 млрд до 2030 г. (Grand View Research), а големите банки, застрахователи и управители на богатство вече инвестират в интегрирани платформи за наследствено планиране (PwC; Deloitte). Ще сте първите на вашия пазар — а точно това никой не може да купи по-късно.",
+"of family members develop depression or anxiety when grief goes unsupported (NFDA; The Times)":"от членовете на семейството развиват депресия или тревожност, когато скръбта остане без подкрепа (NFDA; The Times)",
+"typical funeral cost in the US ($7,000–12,000); a basic UK funeral averages ≈ €4,700 (£4,056) (NFDA)":"типична цена на погребение в САЩ (7 000–12 000 долара); базово погребение във Великобритания струва средно ≈ €4,700 (4 056 паунда) (NFDA)",
+"of an estate’s value can be consumed by probate fees (LegalZoom)":"от стойността на наследството може да бъде погълната от таксите по наследственото производство (LegalZoom)",
+"of families face prolonged inheritance conflicts and costly legal battles (AARP; National Will Register)":"от семействата преминават през продължителни наследствени конфликти и скъпи съдебни битки (AARP; National Will Register)",
+"of families experience conflict during the end-of-life phase — most of it from lack of planning (NFDA; The Times)":"от семействата преживяват конфликт във фазата на края на живота — в повечето случаи заради липса на планиране (NFDA; The Times)",
 "How much of your team’s time will this take? One meeting and one e-mail — we carry the rest.":"Колко време на екипа ви ще отнеме това? Една среща и един имейл — останалото носим ние.",
 "Nothing is charged today. The 90-day pilot comes first — and this pricing stays locked either way.":"Днес не се дължи нищо. Първо идва 90-дневният пилот — а тези цени остават запазени при всички случаи.",
 "One day a family will move through its most challenging transition with clarity, care and dignity instead of chaos — because you said yes today.":"Един ден нечие семейство ще премине през най-трудния си преход с яснота, грижа и достойнство вместо хаос — защото вие сте казали „да“ днес.",
@@ -2707,7 +2717,7 @@ var BG_EXTRA = {
 };
 Object.assign(BG, BG_EXTRA);
 Object.assign(BG, {"Read this proposal as an executive. Then read it once more as someone's child.": "Прочетете тази оферта като директор. После я прочетете още веднъж — като нечие дете.", "Loyalty no pricing can buy. Heirs you meet before your competitors do. A leadership position in a category with no incumbent.": "Лоялност, която никоя цена не може да купи. Наследници, които срещате преди конкурентите си. Лидерска позиция в категория без заето първо място."});
-Object.assign(BG, {"Why nobody plans": "Защо никой не планира", "Everyone knows. Almost nobody acts.": "Всички знаят. Почти никой не действа.", "People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. PlanAfter was designed against each one — guided, affordable, and complete in one place.": "Хората месеци наред планират сватби и почивки — и не отделят нито ден за единственото сигурно събитие. Бариерите са известни: емоционално избягване, отлагане, цената и сложността на класическото наследствено планиране, митът, че скромното имущество не се нуждае от план, и разпокъсаните еднофункционални инструменти. PlanAfter е създаден срещу всяка от тях — с водеща ръка, достъпно и на едно място."});
+Object.assign(BG, {"Why nobody plans": "Защо никой не планира", "Everyone knows. Almost nobody acts.": "Всички знаят. Почти никой не действа.", "People spend months planning weddings and vacations — and no time at all preparing for the only certain event. The barriers are known: emotional avoidance, procrastination, cost and complexity of traditional estate planning, the myth that a modest estate needs no plan, and fragmented single-purpose tools. For non-traditional families the gap is wider still — in many jurisdictions, unmarried partners are not recognized by default, and only clear directives protect them (ILGA-Europe). PlanAfter was designed against each one — guided, affordable, and complete in one place.": "Хората месеци наред планират сватби и почивки — и не отделят нито ден за единственото сигурно събитие. Бариерите са известни: емоционално избягване, отлагане, цената и сложността на класическото наследствено планиране, митът, че скромното имущество не се нуждае от план, и разпокъсаните еднофункционални инструменти. За нетрадиционните семейства пропастта е още по-широка — в много юрисдикции партньорите без брак не се признават по подразбиране и само ясните разпореждания ги защитават (ILGA-Europe). PlanAfter е създаден срещу всяка от тях — с водеща ръка, достъпно и на едно място."});
 Object.assign(BG, {"When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.": "Когато човек си отиде неподготвен, семейството наследява хаос — и този хаос се разлива навън.", "<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard. 2 of 3 adults have no plan.": "<b>Моментът.</b> Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул. Двама от трима възрастни нямат план.", "<b>→ For the family:</b> 420 hours and 13 months of administration, ≈ €11,600 out of pocket ($12,616 — Empathy, Cost of Dying)": "<b>→ За семейството:</b> 420 часа и 13 месеца администрация, ≈ €11 600 от джоба (12 616 долара — Empathy, Cost of Dying)", "<b>→ For the employer:</b> 37% of employees hit by loss each year, only 22% feel supported (MetLife 2024); 79% consider quitting; 100 working days of impact (Grief Tax 2025)": "<b>→ За работодателя:</b> 37% от служителите преживяват загуба всяка година, а само 22% усещат подкрепа (MetLife 2024); 79% обмислят напускане; 100 работни дни отражение (Grief Tax 2025)", "<b>→ For the institution:</b> undocumented assets never reach the heirs — and 90% of heirs walk away (Empathy FI research)": "<b>→ За институцията:</b> недокументираните активи никога не стигат до наследниците — а 90% от наследниците си тръгват (Empathy FI research)"});
 
 var LANG_STASH = new WeakMap();
