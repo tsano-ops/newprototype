@@ -725,15 +725,15 @@ What would you like to know?</p>
                     position: relative; border-radius: 30px; overflow: hidden;
                     border: 1px solid #FFFFFF;
                     box-shadow: 0px 10px 30px #00000029;
-                    background: linear-gradient(180deg, #33383F 0%, #23272D 100%);
+                    background: linear-gradient(180deg, #F7F9FC 0%, #DCE3EC 100%);
                 }
                 .ls-night-scroll { position: relative; height: 70vh; min-height: 520px; overflow-y: auto; }
                 .ls-night-scroll::-webkit-scrollbar { width: 0; }
-                .ls-night-inner { position: relative; width: 540px; margin: 0 auto; padding: 30px 0 80px; }
-                .ls-night-head { font: normal normal 600 20px/24px 'Source Serif 4', serif; color: #FFFFFF; margin: 0 0 4px; }
-                .ls-night-sub { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(255,255,255,0.6); margin: 0 0 16px; }
+                .ls-night-inner { position: relative; width: 540px; margin: 0 auto; padding: 84px 0 80px; }   /* header starts below the two pill groups */
+                .ls-night-head { font: normal normal 600 20px/24px 'Source Serif 4', serif; color: #000; margin: 0 0 4px; }
+                .ls-night-sub { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin: 0 0 16px; }
                 .ls-legend { display: flex; gap: 22px; margin: 0 0 24px; flex-wrap: wrap; }
-                .ls-legend span { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 8px; }
+                .ls-legend span { font: normal normal 400 12px/18px 'Inter', sans-serif; color: rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px; }
                 .ls-legend i { border-radius: 50%; display: inline-block;
                     background: radial-gradient(circle at 32% 26%, #FFF 0%, rgba(255,255,255,0.9) 40%, rgba(148,156,168,0.55) 100%);
                     box-shadow: 0 1px 2px rgba(40,50,70,0.25); }
@@ -741,16 +741,17 @@ What would you like to know?</p>
                 .ls-pace {
                     position: absolute; top: 20px; right: 20px; z-index: 20;
                     display: flex; gap: 6px; padding: 6px;
-                    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.33);
+                    background: rgba(255,255,255,0.5); border: 1px solid #FFFFFF;
                     border-radius: 22px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
                 }
                 .ls-pace-btn {
                     height: 32px; padding: 0 14px; border: none; border-radius: 16px;
                     cursor: pointer; background: transparent;
-                    font: normal normal 600 12px/16px 'Inter', sans-serif; color: rgba(255,255,255,0.7);
+                    font: normal normal 600 12px/16px 'Inter', sans-serif; color: rgba(0,0,0,0.6);
                     transition: all 0.2s ease-out;
                 }
                 .ls-pace-btn.active { background: #FFFFFF; color: #000; }
+                .ls-frame { left: 20px; right: auto; }
 
                 /* ============================================================
                    THE PATH — ported 1:1 from the approved concept demo
@@ -778,8 +779,8 @@ What would you like to know?</p>
                     100% { stroke-dashoffset: 100; opacity: 0; }
                 }
                 .lsu-inf {
-                    fill: none; stroke: rgba(255,255,255,0.5); stroke-width: 1.5;
-                    filter: drop-shadow(0px 0px 4px rgba(255,255,255,0.5));
+                    fill: none; stroke: rgba(110,126,148,0.5); stroke-width: 1.5;
+                    filter: drop-shadow(0px 1px 1px rgba(255,255,255,0.8));
                 }
                 .lsu-flow {
                     position: absolute; left: 0; top: 0;
@@ -817,41 +818,41 @@ What would you like to know?</p>
                 .lsu-orb {
                     position: absolute; border-radius: 50%; cursor: pointer;
                     background:
-                        radial-gradient(circle at 32% 26%,
-                            #FFFFFF 0%, rgba(255,255,255,0.95) 16%, rgba(255,255,255,0) 34%),
-                        radial-gradient(circle at 68% 80%,
-                            rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 42%),
-                        radial-gradient(circle at 50% 50%,
-                            rgba(255,255,255,0.18) 40%,
-                            var(--tint-mid, rgba(198,212,255,0.35)) 66%,
-                            var(--tint-rim, rgba(150,172,255,0.45)) 86%,
-                            rgba(255,255,255,0.95) 99%);
+                        radial-gradient(circle at 32% 24%,
+                            #FFFFFF 0%, rgba(255,255,255,0.95) 14%, rgba(255,255,255,0) 42%),
+                        radial-gradient(circle at 66% 86%,
+                            rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 36%),
+                        radial-gradient(circle at 50% 46%,
+                            rgba(255,255,255,0.4) 30%,
+                            var(--tint-mid, rgba(207,217,229,0.6)) 62%,
+                            var(--tint-rim, rgba(158,175,196,0.7)) 86%,
+                            rgba(255,255,255,0.95) 98%);
                     box-shadow:
-                        inset 0px 1px 1px rgba(255,255,255,0.6),
-                        0px 1px 3px rgba(2,11,102,0.25),
-                        0px 0px 3px rgba(255,255,255,0.5);
-                    animation: lsuGlow calc(var(--gt, 3.4s) * var(--mspd, 1)) ease-in-out infinite alternate;
-                    animation-delay: var(--gd, 0s);
+                        inset 0px 1px 1px rgba(255,255,255,0.85),
+                        inset 0px -6px 12px rgba(96,114,138,0.2),
+                        0px 10px 20px rgba(70,86,108,0.18),
+                        0px 2px 5px rgba(70,86,108,0.12);
                     transition: opacity 0.2s ease-out;
                 }
                 /* Type tints — existing palette only: green = fact/verified,
                    orange = future/waiting, neutral periwinkle glow = memory. */
-                .lsu-orb.fact   { --tint-mid: rgba(210,240,205,0.4);  --tint-rim: rgba(97,197,83,0.4); }
-                .lsu-orb.future { --tint-mid: rgba(255,226,178,0.38); --tint-rim: rgba(255,149,0,0.4); }
+                .lsu-orb.fact   { --tint-mid: rgba(205,232,200,0.55); --tint-rim: rgba(97,197,83,0.45); }
+                .lsu-orb.future { --tint-mid: rgba(250,224,186,0.55); --tint-rim: rgba(255,149,0,0.42); }
                 .lsu-orb.is-filtered-out { opacity: 0.15; pointer-events: none; }
                 @keyframes lsuGlow {
                     from { filter: drop-shadow(0px 0px 2px rgba(255,255,255,0.35)); }
                     to   { filter: drop-shadow(0px 0px 10px rgba(255,255,255,0.95)); }
                 }
                 .lsu-orb:hover { box-shadow:
-                    inset 0px 1px 1px rgba(255,255,255,0.6),
-                    0px 2px 6px rgba(2,11,102,0.3),
-                    0px 0px 14px rgba(255,255,255,0.95); }
+                    inset 0px 1px 1px rgba(255,255,255,0.9),
+                    inset 0px -6px 12px rgba(96,114,138,0.22),
+                    0px 14px 26px rgba(70,86,108,0.24),
+                    0px 0px 0px 1px rgba(255,255,255,0.9); }
                 .lsu-orb .lsu-label {
                     position: absolute; left: 50%; top: 100%;
                     transform: translate(-50%, 8px);
                     font: normal normal 400 12px/15px 'Inter', sans-serif;
-                    color: rgba(255,255,255,0.8); white-space: nowrap;
+                    color: rgba(0,0,0,0.65); white-space: nowrap;
                     opacity: 0; transition: opacity 0.2s ease-out; pointer-events: none;
                 }
                 .lsu-orb:hover .lsu-label { opacity: 1; }
@@ -877,38 +878,29 @@ What would you like to know?</p>
                     transform-origin: 0 50%;
                     border-radius: 5px; pointer-events: none;
                     background: linear-gradient(180deg,
-                        rgba(255,255,255,0.75) 0%,
-                        rgba(255,255,255,0.18) 45%,
-                        rgba(148,156,168,0.35) 100%);
-                    box-shadow: 0px 1px 2px rgba(40,50,70,0.18);
+                        rgba(255,255,255,0.95) 0%,
+                        rgba(233,238,244,0.7) 45%,
+                        rgba(168,182,199,0.75) 100%);
+                    box-shadow: 0px 4px 8px rgba(70,86,108,0.16), inset 0px 1px 1px rgba(255,255,255,0.9);
                     will-change: transform, opacity;
                 }
                 .lsu-orb { will-change: transform, opacity; }
-                /* Molecule atoms — the 44-52px spheres carry a richer glass
-                   body than the small-dust recipe (reference presence:
-                   bigger specular, defined rim, weighted bottom light) */
-                .ls-night-card .lsu-orb:not(.lsu-sat) {
+                /* Bokeh backdrop — large out-of-focus spheres, photographic depth */
+                .lsu-bokeh {
+                    position: absolute; border-radius: 50%; pointer-events: none;
                     background:
-                        radial-gradient(circle at 32% 26%,
-                            #FFFFFF 0%, rgba(255,255,255,0.95) 14%, rgba(255,255,255,0) 36%),
-                        radial-gradient(circle at 68% 82%,
-                            rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 40%),
-                        radial-gradient(circle at 50% 50%,
-                            rgba(255,255,255,0.22) 38%,
-                            var(--tint-mid, rgba(198,212,255,0.42)) 64%,
-                            var(--tint-rim, rgba(150,172,255,0.55)) 84%,
-                            rgba(255,255,255,1) 98%);
-                    box-shadow:
-                        inset 0px 2px 2px rgba(255,255,255,0.65),
-                        inset 0px -6px 12px rgba(40,50,70,0.22),
-                        0px 2px 6px rgba(2,11,102,0.28),
-                        0px 0px 6px rgba(255,255,255,0.45);
+                        radial-gradient(circle at 34% 28%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 34%, rgba(255,255,255,0) 60%),
+                        radial-gradient(circle at 50% 50%, rgba(226,233,241,0.7) 40%, rgba(178,192,209,0.55) 80%, rgba(255,255,255,0.6) 98%);
+                    filter: blur(var(--blur, 16px));
+                    opacity: var(--op, 0.3);
+                    animation: lsuDrift calc(var(--t, 20s) * var(--mspd, 1)) ease-in-out infinite alternate;
+                    will-change: transform;
                 }
                 /* micro-bubbles sealed inside the glass */
                 .lsu-orb b {
                     position: absolute; border-radius: 50%; display: block;
-                    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.25) 70%);
-                    opacity: 0.55; pointer-events: none;
+                    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(148,170,196,0.5) 70%);
+                    opacity: 0.5; pointer-events: none;
                 }
                 /* THE RISE — the upward current of time behind the molecule */
                 @keyframes lsuRise {
@@ -925,7 +917,7 @@ What would you like to know?</p>
                 .lsu-year {
                     position: absolute; left: 0;
                     font: normal normal 500 14px/20px 'Source Serif 4', serif;
-                    color: rgba(255,255,255,0.6); transform: translateY(-10px);
+                    color: rgba(0,0,0,0.45); transform: translateY(-10px);
                 }
                 .lsu-person {
                     position: absolute; width: 9px; height: 9px; border-radius: 50%;
@@ -939,16 +931,16 @@ What would you like to know?</p>
                     position: absolute; left: 50%; top: 100%;
                     transform: translate(-50%, 4px);
                     font: normal normal 400 10px/13px 'Inter', sans-serif;
-                    color: rgba(255,255,255,0.6); white-space: nowrap;
+                    color: rgba(0,0,0,0.55); white-space: nowrap;
                 }
                 .lsu-today {
                     position: absolute; transform: translate(-50%, 0);
                     font: normal normal 400 12px/16px 'Inter', sans-serif;
-                    color: rgba(255,255,255,0.6); text-align: center;
+                    color: rgba(0,0,0,0.5); text-align: center;
                 }
                 .lsu-empty {
                     font: normal normal 400 14px/22px 'Inter', sans-serif;
-                    color: rgba(255,255,255,0.6); padding: 40px 0;
+                    color: rgba(0,0,0,0.5); padding: 40px 0;
                 }
 
                 /* ============================================================
@@ -1126,6 +1118,10 @@ What would you like to know?</p>
                 <!-- ══ VIEW 2: THE PATH — the universe, night card ══ -->
                 <div class="ls-pane" data-ls-pane="path">
                     <div class="ls-night-card">
+                        <div class="ls-pace ls-frame" role="group" aria-label="Framing">
+                            <button class="ls-pace-btn active" data-frame="photo" onclick="lsSetFrame(this)">Close-up</button>
+                            <button class="ls-pace-btn" data-frame="tidy" onclick="lsSetFrame(this)">Full view</button>
+                        </div>
                         <div class="ls-pace" role="group" aria-label="Motion pace">
                             <button class="ls-pace-btn" data-pace="calm" onclick="lsSetPace(this)">Calm</button>
                             <button class="ls-pace-btn active" data-pace="alive" onclick="lsSetPace(this)">Alive</button>
@@ -1468,25 +1464,30 @@ What would you like to know?</p>
         }
 
         /* ================================================================
-           VIEW 2 — THE PATH (v3 — THE MOLECULE, Violetka reference
-           2026-07-15: glass ball-and-stick structure that turns slowly
-           like a video; cursor on a sphere eases the motion to rest,
-           leaving lets it turn again).
-           Moments = glass atoms bonded into a chain (birth → today);
-           people = small atoms bonded to their moment. Depth mapping
-           per the orb canon: scale 0.55–1, opacity 0.33–1. One rAF
-           loop, DOM + CSS transforms — no WebGL (orb doc §7).
+           VIEW 2 — THE MOLECULE (v4 — light photographic scene, Violetka
+           2026-07-16: light like the reference; hover SLOWS the turn,
+           click STOPS it and opens the moment; two framings — Close-up
+           (photographic: big spheres, edge crop, depth-of-field bokeh)
+           and Full view (whole structure visible)).
+           Moments = glass atoms bonded into one turning chain;
+           people = small atoms bonded to their moment.
+           DOM + CSS transforms, one rAF loop — no WebGL (orb doc §7).
            ================================================================ */
-        var W = 540, CX = 270, PITCH = 118, TOP = 90, R = 150, STEP = 0.58;
+        var W = 540, CX = 270, STEP = 0.58;
         var lsRaf = null, lsSpeed = 1, lsSpeedTarget = 1, lsPaceMul = 1, lsResumeTimer = null;
+        var lsFrame = 'photo';   /* photo = Close-up (reference) · tidy = Full view */
 
-        function lsHoverPause() {
+        function lsHoverSlow() {   /* cursor on a sphere — the turn eases DOWN */
+            if (lsResumeTimer) { clearTimeout(lsResumeTimer); lsResumeTimer = null; }
+            lsSpeedTarget = 0.22;
+        }
+        function lsHold() {        /* click — the turn rests while you read */
             if (lsResumeTimer) { clearTimeout(lsResumeTimer); lsResumeTimer = null; }
             lsSpeedTarget = 0;
         }
         function lsHoverResume() {
             if (lsResumeTimer) clearTimeout(lsResumeTimer);
-            lsResumeTimer = setTimeout(function () { lsSpeedTarget = 1; }, 1000);
+            lsResumeTimer = setTimeout(function () { lsSpeedTarget = 1; }, 900);
         }
 
         function buildPath() {
@@ -1495,6 +1496,9 @@ What would you like to know?</p>
             if (!stage) return;
             if (lsRaf) { cancelAnimationFrame(lsRaf); lsRaf = null; }
             stage.innerHTML = '';
+            var FR = lsFrame === 'photo'
+                ? { R: 265, mul: 1.9, pitch: 175, top: 160, blur: 5,   bond: 13, inf: 1.35 }
+                : { R: 150, mul: 1,   pitch: 118, top: 90,  blur: 1.5, bond: 7,  inf: 1 };
             var rows = lsEvents().filter(matches);
             if (!rows.length) {
                 stage.style.height = 'auto';
@@ -1505,15 +1509,31 @@ What would you like to know?</p>
 
             var lastPastIdx = -1;
             rows.forEach(function (r, i) { if (kindOf(r) !== 'future') lastPastIdx = i; });
-            var lastY = TOP + (rows.length - 1) * PITCH;
+            var lastY = FR.top + (rows.length - 1) * FR.pitch;
             var todayY = (lastPastIdx >= 0 && lastPastIdx < rows.length - 1)
-                ? TOP + (lastPastIdx + 0.5) * PITCH
-                : lastY + 90;
-            var infCY = lastY + 220, infA = 96, infB = 56;
-            var H = infCY + infB + 90;
+                ? FR.top + (lastPastIdx + 0.5) * FR.pitch
+                : lastY + 100;
+            var infA = 96 * FR.inf, infB = 56 * FR.inf;
+            var infCY = lastY + 200 + infB, H = infCY + infB + 90;
             stage.style.height = H + 'px';
 
-            /* infinity — the story past today, its current never ends */
+            /* bokeh backdrop — big out-of-focus spheres, the photographic depth */
+            for (var bk = 0; bk < 6; bk++) {
+                var bo = document.createElement('span');
+                bo.className = 'lsu-bokeh';
+                var bd2 = 130 + rnd(bk + 11) * 170;
+                bo.style.width = bo.style.height = bd2.toFixed(0) + 'px';
+                bo.style.left = Math.round(rnd(bk) * (W - 60) - 50) + 'px';
+                bo.style.top = Math.round(rnd(bk + 3) * (H - 260)) + 'px';
+                bo.style.setProperty('--blur', (12 + rnd(bk + 7) * 14).toFixed(0) + 'px');
+                bo.style.setProperty('--dx', Math.round((rnd(bk + 5) - 0.5) * 44) + 'px');
+                bo.style.setProperty('--dy', Math.round((rnd(bk + 9) - 0.5) * 34) + 'px');
+                bo.style.setProperty('--t', (16 + rnd(bk + 13) * 14).toFixed(1) + 's');
+                bo.style.setProperty('--op', (0.24 + rnd(bk + 15) * 0.18).toFixed(2));
+                stage.appendChild(bo);
+            }
+
+            /* infinity — the story past today; its current never ends */
             function buildInfD() {
                 var seg = [];
                 for (var sg = 0; sg <= 72; sg++) {
@@ -1534,7 +1554,7 @@ What would you like to know?</p>
             for (var g = 0; g < 14; g++) {
                 var il = document.createElement('span');
                 il.className = 'lsu-flow';
-                var sz2 = 2.2 + rnd(g + 21) * 3;
+                var sz2 = (2.2 + rnd(g + 21) * 3) * FR.inf;
                 il.style.width = sz2.toFixed(1) + 'px'; il.style.height = sz2.toFixed(1) + 'px';
                 il.style.offsetPath = "path('" + infD + "')";
                 il.style.animationName = 'lsuFlowLoop';
@@ -1544,39 +1564,8 @@ What would you like to know?</p>
                 stage.appendChild(il);
             }
 
-            /* ambient field — unwritten days; almost half of them RISE
-               (the upward current of time, Violetka's Rise rule) */
-            var field = document.createElement('div');
-            field.className = 'lsu-field';
-            var dustCount = Math.min(460, 120 + rows.length * 24);
-            for (var k = 0; k < dustCount; k++) {
-                var p = document.createElement('i');
-                var tier = rnd(k + 3000), d;
-                if (tier > 0.95) { d = 8 + rnd(k + 41) * 5; p.style.setProperty('--blur', (0.4 + rnd(k + 47) * 0.6).toFixed(2) + 'px'); }
-                else if (tier > 0.7) { d = 4.5 + rnd(k + 42) * 2.5; }
-                else { d = 2 + rnd(k + 43) * 2; }
-                p.style.left = Math.round(rnd(k) * W) + 'px';
-                p.style.top = Math.round(rnd(k + 500) * H) + 'px';
-                p.style.width = d.toFixed(1) + 'px'; p.style.height = d.toFixed(1) + 'px';
-                if (rnd(k + 77) > 0.55 && tier <= 0.95) {
-                    p.className = 'rise';
-                    p.style.setProperty('--sw', Math.round((rnd(k + 88) - 0.5) * 26) + 'px');
-                    p.style.setProperty('--t', (9 + rnd(k + 1000) * 10).toFixed(1) + 's');
-                } else {
-                    p.style.setProperty('--dx', Math.round((rnd(k + 1500) - 0.5) * 56) + 'px');
-                    p.style.setProperty('--dy', Math.round(-10 - rnd(k + 2000) * 30) + 'px');
-                    p.style.setProperty('--t', (7 + rnd(k + 1000) * 9).toFixed(1) + 's');
-                }
-                p.style.setProperty('--tt', (2.2 + rnd(k + 600) * 3).toFixed(1) + 's');
-                p.style.setProperty('--ph', (-rnd(k + 700) * 12).toFixed(1) + 's');
-                p.style.setProperty('--ph2', (-rnd(k + 800) * 5).toFixed(1) + 's');
-                p.style.setProperty('--op', (tier > 0.95 ? 0.3 + rnd(k + 900) * 0.25 : 0.35 + rnd(k + 900) * 0.4).toFixed(2));
-                field.appendChild(p);
-            }
-            stage.appendChild(field);
-
             /* THE MOLECULE — atoms (moments), small atoms (people), bonds */
-            var nodes = [], bonds = [];
+            var nodes = [], bonds = [], moments = [];
             function mkBond(A, B) {
                 var b = document.createElement('i');
                 b.className = 'lsu-bond';
@@ -1586,21 +1575,20 @@ What would you like to know?</p>
             var lastYear = null;
             rows.forEach(function (row, i) {
                 var kind = kindOf(row);
-                var size = kind === 'mem' ? 52 : 44;
+                var size = Math.round((kind === 'mem' ? 52 : 44) * FR.mul);
                 var o = document.createElement('div');
                 o.className = 'lsu-orb ' + kind;
                 o.style.width = size + 'px'; o.style.height = size + 'px';
                 o.style.left = '0px'; o.style.top = '0px';
-                o.style.setProperty('--gt', (2.6 + rnd(i * 7) * 2.2).toFixed(1) + 's');
-                o.style.setProperty('--gd', (-rnd(i * 13) * 4).toFixed(1) + 's');
                 o.innerHTML = '<span class="lsu-label">' + row.title + ' · ' + (row.year || '') + '</span>' +
-                    '<b style="left:30%;top:24%;width:5px;height:5px;"></b>' +
-                    '<b style="left:58%;top:62%;width:3px;height:3px;"></b>' +
-                    '<b style="left:44%;top:42%;width:2.5px;height:2.5px;"></b>';
+                    '<b style="left:30%;top:24%;width:9%;height:9%;"></b>' +
+                    '<b style="left:58%;top:62%;width:6%;height:6%;"></b>' +
+                    '<b style="left:44%;top:42%;width:5%;height:5%;"></b>' +
+                    '<b style="left:66%;top:34%;width:4%;height:4%;"></b>';
                 for (var m = 0; m < 6; m++) {
                     var em = document.createElement('em');
                     var ga = rnd(i * 40 + m) * Math.PI * 2;
-                    var gr = 18 + rnd(i * 40 + m + 17) * 24;
+                    var gr = (18 + rnd(i * 40 + m + 17) * 24) * FR.mul;
                     em.style.setProperty('--gx', Math.round(Math.cos(ga) * gr) + 'px');
                     em.style.setProperty('--gy', Math.round(Math.sin(ga) * gr) + 'px');
                     em.style.setProperty('--gd2', (2 + rnd(i * 40 + m + 34) * 2.2).toFixed(1) + 'px');
@@ -1608,47 +1596,48 @@ What would you like to know?</p>
                     em.style.setProperty('--gph', (-rnd(i * 40 + m + 68) * 6).toFixed(1) + 's');
                     o.appendChild(em);
                 }
-                o.onclick = function () { lsOpenDetail(row); };
                 stage.appendChild(o);
-                var node = { el: o, a: i * STEP, y: TOP + i * PITCH, size: size,
+                var node = { el: o, a: i * STEP, y: FR.top + i * FR.pitch, size: size,
                              label: o.querySelector('.lsu-label') };
-                o.addEventListener('mouseenter', function () { node.hot = true; lsHoverPause(); });
+                o.addEventListener('mouseenter', function () { node.hot = true; lsHoverSlow(); });
                 o.addEventListener('mouseleave', function () { node.hot = false; lsHoverResume(); });
-                nodes.push(node);
-                if (i > 0) mkBond(nodes.filter(function (n) { return !n.sat; })[i - 1], node);
+                o.onclick = function () { lsHold(); lsOpenDetail(row); };
+                nodes.push(node); moments.push(node);
+                if (moments.length > 1) mkBond(moments[moments.length - 2], node);
 
                 if (row.year && row.year !== lastYear) {
                     var yr = document.createElement('div');
                     yr.className = 'lsu-year';
                     yr.textContent = row.year;
-                    yr.style.left = '8px'; yr.style.top = node.y + 'px';
+                    yr.style.left = '10px'; yr.style.top = node.y + 'px';
+                    yr.style.zIndex = 400;
                     stage.appendChild(yr);
                     lastYear = row.year;
                 }
 
-                /* people — small atoms bonded to the moment */
+                /* people — small atoms bonded to their moment */
                 var others = (row.peopleIds || []).filter(function (id) { return id !== PERSON; })
                     .map(personName).filter(Boolean).slice(0, 2);
                 others.forEach(function (name, ni) {
                     var st = document.createElement('div');
                     st.className = 'lsu-orb lsu-sat';
-                    var d2 = 18;
+                    var d2 = Math.round(18 * FR.mul);
                     st.style.width = d2 + 'px'; st.style.height = d2 + 'px';
                     st.style.left = '0px'; st.style.top = '0px';
-                    st.style.setProperty('--gt', (3 + rnd(i * 90 + ni) * 2).toFixed(1) + 's');
                     st.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
                     stage.appendChild(st);
                     var sat = { el: st, parent: node, size: d2, sat: true,
-                                dx: (ni ? -1 : 1) * 64, dy: -32 - ni * 24, dz: 26 + ni * 14,
+                                dx: (ni ? -1 : 1) * 64 * FR.mul, dy: (-32 - ni * 24) * FR.mul,
+                                dz: (26 + ni * 14) * FR.mul,
                                 label: st.querySelector('.lsu-person-name') };
-                    st.addEventListener('mouseenter', function () { sat.hot = true; lsHoverPause(); });
+                    st.addEventListener('mouseenter', function () { sat.hot = true; lsHoverSlow(); });
                     st.addEventListener('mouseleave', function () { sat.hot = false; lsHoverResume(); });
                     nodes.push(sat);
                     mkBond(node, sat);
                 });
             });
 
-            /* Today + legacy on the infinity loop */
+            /* Today + the people who carry the story, on the loop */
             var today = document.createElement('div');
             today.className = 'lsu-today';
             today.style.left = CX + 'px'; today.style.top = todayY + 'px';
@@ -1676,39 +1665,41 @@ What would you like to know?</p>
                 var pn = document.createElement('div');
                 pn.className = 'lsu-person';
                 pn.style.left = nx.toFixed(0) + 'px'; pn.style.top = ny.toFixed(0) + 'px';
-                pn.style.setProperty('--gd', (-li * 1.3) + 's');
                 pn.innerHTML = '<span class="lsu-person-name">' + name + '</span>';
                 stage.appendChild(pn);
             });
 
-            /* projection: point on the turning structure → 2D + depth */
+            /* projection: the turning structure → 2D + depth */
             function project(node, t) {
                 if (node.sat) {
                     var P = project(node.parent, t);
                     var th = node.parent.a + t;
                     var ox = node.dx * Math.cos(th) + node.dz * Math.sin(th);
-                    var oz = (-node.dx * Math.sin(th) + node.dz * Math.cos(th)) / R;
+                    var oz = (-node.dx * Math.sin(th) + node.dz * Math.cos(th)) / FR.R;
                     return { x: P.x + ox, y: node.parent.y + node.dy,
                              z: Math.max(-1, Math.min(1, P.z + oz)) };
                 }
                 var th2 = node.a + t;
-                return { x: CX + R * Math.sin(th2), y: node.y, z: Math.cos(th2) };
+                return { x: CX + FR.R * Math.sin(th2), y: node.y, z: Math.cos(th2) };
             }
 
             var t0 = performance.now(), T = 0.4;
             var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
             function frame(now) {
                 var dt = Math.min(50, now - t0); t0 = now;
-                /* hover eases the turn to rest (0.3s), release lets it breathe again */
                 lsSpeed += (lsSpeedTarget - lsSpeed) * Math.min(1, dt / 300);
-                T += dt / 1000 * (Math.PI * 2 / 60) * lsSpeed * lsPaceMul;   /* one turn per minute — ceremonial */
+                T += dt / 1000 * (Math.PI * 2 / 60) * lsSpeed * lsPaceMul;   /* one turn per minute */
                 nodes.forEach(function (n) {
                     var p = project(n, T);
-                    var sc = 0.55 + 0.45 * (p.z + 1) / 2;
+                    var d = (p.z + 1) / 2;                        /* 0 far … 1 near */
+                    var sc = 0.55 + 0.45 * d;
                     n.el.style.transform = 'translate3d(' + (p.x - n.size / 2).toFixed(1) + 'px,' +
                         (p.y - n.size / 2).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
-                    n.el.style.opacity = (0.33 + 0.67 * (p.z + 1) / 2).toFixed(3);
+                    n.el.style.opacity = (0.45 + 0.55 * d).toFixed(3);
                     n.el.style.zIndex = 200 + Math.round(p.z * 100);
+                    /* depth of field — far spheres soften into bokeh */
+                    var bl = FR.blur * (1 - d);
+                    n.el.style.filter = bl > 0.3 ? 'blur(' + bl.toFixed(1) + 'px)' : 'none';
                     /* the moment turning to the front introduces itself */
                     if (n.label) {
                         var lo = n.hot ? 1 : Math.max(0, Math.min(1, (p.z - 0.35) / 0.5));
@@ -1721,13 +1712,16 @@ What would you like to know?</p>
                     if (!a || !b) return;
                     var dx = b.x - a.x, dy = b.y - a.y;
                     var len = Math.sqrt(dx * dx + dy * dy);
-                    var zav = (a.z + b.z) / 2, sc = 0.55 + 0.45 * (zav + 1) / 2;
+                    var zav = (a.z + b.z) / 2, dd = (zav + 1) / 2;
+                    var th = FR.bond * (0.55 + 0.45 * dd);
                     bd.el.style.width = len.toFixed(1) + 'px';
-                    bd.el.style.height = (7 * sc).toFixed(2) + 'px';
-                    bd.el.style.borderRadius = (3.5 * sc).toFixed(2) + 'px';
+                    bd.el.style.height = th.toFixed(2) + 'px';
+                    bd.el.style.borderRadius = (th / 2).toFixed(2) + 'px';
                     bd.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' +
-                        (a.y - 3.5 * sc).toFixed(1) + 'px,0) rotate(' + Math.atan2(dy, dx).toFixed(4) + 'rad)';
-                    bd.el.style.opacity = (0.25 + 0.5 * (zav + 1) / 2).toFixed(3);
+                        (a.y - th / 2).toFixed(1) + 'px,0) rotate(' + Math.atan2(dy, dx).toFixed(4) + 'rad)';
+                    bd.el.style.opacity = (0.3 + 0.55 * dd).toFixed(3);
+                    var bbl = FR.blur * (1 - dd);
+                    bd.el.style.filter = bbl > 0.3 ? 'blur(' + bbl.toFixed(1) + 'px)' : 'none';
                     bd.el.style.zIndex = 199 + Math.round(zav * 100);
                 });
                 if (!reduced) lsRaf = requestAnimationFrame(frame);
@@ -1737,12 +1731,18 @@ What would you like to know?</p>
             pathBuilt = true;
         }
 
+        window.lsSetFrame = function (btn) {
+            document.querySelectorAll('.ls-frame .ls-pace-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            lsFrame = btn.getAttribute('data-frame');
+            pathBuilt = false;
+            buildPath();
+        };
         window.lsSetPace = function (btn) {
-            document.querySelectorAll('.ls-pace-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            document.querySelectorAll('.ls-pace:not(.ls-frame) .ls-pace-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
             var card = btn.closest('.ls-night-card');
             var key = btn.getAttribute('data-pace');
             if (card) card.style.setProperty('--mspd', MOTION[key] || 1);
-            lsPaceMul = 1 / (MOTION[key] || 1);   /* rotation speed follows the pace switch */
+            lsPaceMul = 1 / (MOTION[key] || 1);
         };
 
         /* ================================================================
@@ -1929,7 +1929,7 @@ What would you like to know?</p>
             future: 'Dream or Aspiration · syncs with Goals & Aspirations'
         };
         window.lsOpenDetail = function (row) {
-            lsHoverPause();   /* the molecule rests while the entry is open */
+            lsHold();   /* the molecule rests while the entry is open */
             var kind = kindOf(row);
             document.getElementById('lsDetailKind').textContent = LS_KIND_COPY[kind];
             document.getElementById('lsDetailTitle').textContent = row.title;
