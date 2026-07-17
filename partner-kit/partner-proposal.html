@@ -3128,8 +3128,9 @@ function deckSlides() {
         { type: 'photo', img: c.indImg,
           kicker: c.kicker,
           h: c.indH2,
-          sub: 'Why this partnership works for ' + S.company + ':',
-          bullets: c.args.map(function (x) { return '<b>' + x.t + '.</b> ' + x.d; }) },
+          sub: (S.lang === 'bg' ? 'Защо това партньорство работи за ' : 'Why this partnership works for ') + S.company + ' — ' + (S.lang === 'bg' ? 'петте довода (пълните доказателства са в офертата):' : 'the five arguments (full evidence lives in the proposal):'),
+          /* slides carry the syllogism — one bold line per argument; the document carries the proof */
+          bullets: c.args.map(function (x) { return '<b>' + ((S.lang === 'bg' && BG[x.t]) ? BG[x.t] : x.t) + '</b>'; }) },
 
     ].concat((S.extraSections || []).map(function (xs) {
         var el = document.querySelector('.sec[data-sec="' + xs.id + '"]');
