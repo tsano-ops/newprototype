@@ -10,5 +10,17 @@
       "promo": 10,
       "plan": "premium"
     }
+  },
+  {
+    "id": "fibank",
+    "name": "Fibank — Първа инвестиционна банка (researched)",
+    "preset": {
+      "industry": "bank",
+      "audience": "clients",
+      "market": "bg",
+      "seats": 500,
+      "promo": 10,
+      "plan": "premium"
+    }
   }
 ]
