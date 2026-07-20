@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260720calcircle">
+    <link rel="stylesheet" href="_shared.css?v=20260720closegrey">
     <link rel="stylesheet" href="_mobile.css?v=20260622emc">
     <style>
     /* ── Entry-level Share / Request-update flow — Full Name (Essential Info) ──
@@ -4230,9 +4230,10 @@ What would you like to know?</p>
 
                             <!-- New Task & Reminder form — canonical .entry-form-wrap shell (frosted 0.5 pad). Opens from the + button. -->
                             <div class="entry-form-wrap task-add-form" id="taskAddForm">
+                                <!-- Close ⊗ = Cancel — direct child of the form so it sits at the form's top-right corner (escapes the 100px body padding). -->
+                                <div class="ef-form-close taf-close" onclick="event.stopPropagation();paCloseTaskForm()"></div>
                                 <div class="ef-form-header">
                                     <span class="ef-form-title">About This Task Entry</span>
-                                    <div class="ef-form-close" onclick="event.stopPropagation();paCloseTaskForm()"></div>
                                 </div>
                                 <!-- Task Title -->
                                 <div class="ee-input-row">
@@ -4279,23 +4280,91 @@ What would you like to know?</p>
                                         </div>
                                         <div class="ee-input-label">Task Priority</div>
                                     </div>
-                                    <!-- Repeats (self) — canonical dropdown -->
-                                    <div class="ee-input-row taf-repeats-row">
-                                        <div class="ee-input-wrap" onclick="event.stopPropagation();eeOpenFieldDropdown(this)" data-taf-field="repeats" data-options='["Does Not Repeat","Daily","Weekly","Monthly","Annually"]'>
-                                            <span class="ee-input-value">Does Not Repeat</span>
-                                            <span class="ee-input-chevron"></span>
+                                    <!-- Reminder (self only) — Repeats presets (computed from Due date) + Custom recurrence -->
+                                    <div class="taf-reminder-block">
+                                        <div class="taf-section-label">Reminder</div>
+                                        <div class="ee-input-row taf-repeats-row">
+                                            <div class="ee-input-wrap taf-repeats-wrap" onclick="event.stopPropagation();paTaskOpenRepeats(this)" data-taf-field="repeats">
+                                                <span class="ee-input-value taf-repeats-value" data-repeat="none">Does Not Repeat</span>
+                                                <span class="ee-input-info taf-repeats-info" aria-label="Info"><span class="ee-info-tooltip">Use Repeats to create a recurring reminder or set a reminder on a specific date. This option is only available for tasks assigned to yourself.</span></span>
+                                                <span class="ee-input-chevron"></span>
+                                            </div>
+                                            <div class="ee-input-label">Repeats</div>
                                         </div>
-                                        <div class="ee-input-label">Repeats</div>
+                                        <!-- Custom recurrence editor (revealed when "Custom" is picked) -->
+                                        <div class="taf-custom-block" hidden>
+                                            <div class="taf-section-label">Repeat Every</div>
+                                            <div class="taf-repeat-every">
+                                                <button type="button" class="taf-stepper-btn" onclick="event.stopPropagation();paTaskStep(-1)" aria-label="Decrease">&minus;</button>
+                                                <span class="taf-stepper-num" data-n="1">1</span>
+                                                <button type="button" class="taf-stepper-btn" onclick="event.stopPropagation();paTaskStep(1)" aria-label="Increase">+</button>
+                                                <div class="ee-input-wrap taf-unit-wrap" onclick="event.stopPropagation();eeOpenFieldDropdown(this)" data-taf-field="unit" data-options='["Day","Week","Month","Year"]'>
+                                                    <span class="ee-input-value">Day</span><span class="ee-input-chevron"></span>
+                                                </div>
+                                            </div>
+                                            <!-- Repeat On — Week: weekday multi-select -->
+                                            <div class="taf-repeaton-week" hidden>
+                                                <div class="taf-section-label">Repeat On</div>
+                                                <div class="taf-weekday-row">
+                                                    <button type="button" class="taf-wd" data-wd="1" onclick="event.stopPropagation();paTaskWdToggle(this)">M</button>
+                                                    <button type="button" class="taf-wd" data-wd="2" onclick="event.stopPropagation();paTaskWdToggle(this)">T</button>
+                                                    <button type="button" class="taf-wd" data-wd="3" onclick="event.stopPropagation();paTaskWdToggle(this)">W</button>
+                                                    <button type="button" class="taf-wd" data-wd="4" onclick="event.stopPropagation();paTaskWdToggle(this)">T</button>
+                                                    <button type="button" class="taf-wd" data-wd="5" onclick="event.stopPropagation();paTaskWdToggle(this)">F</button>
+                                                    <button type="button" class="taf-wd" data-wd="6" onclick="event.stopPropagation();paTaskWdToggle(this)">S</button>
+                                                    <button type="button" class="taf-wd" data-wd="0" onclick="event.stopPropagation();paTaskWdToggle(this)">S</button>
+                                                </div>
+                                            </div>
+                                            <!-- Repeat On — Month: dropdown (On Day N / On The Nth Weekday) -->
+                                            <div class="taf-repeaton-month" hidden>
+                                                <div class="taf-section-label">Repeat On</div>
+                                                <div class="ee-input-row">
+                                                    <div class="ee-input-wrap taf-monthrep-wrap" onclick="event.stopPropagation();paTaskOpenMonthRep(this)" data-taf-field="monthrep">
+                                                        <span class="ee-input-value taf-monthrep-value">Monthly On Day 1</span><span class="ee-input-chevron"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="taf-section-label">Ends</div>
+                                            <div class="ei-radio-group taf-ends-group">
+                                                <div class="taf-ends-line">
+                                                    <div class="ei-radio-item selected" data-ends="never" onclick="event.stopPropagation();paTaskEndsPick(this,'never')"><div class="ei-radio-circle"><div class="ei-radio-dot"></div></div><div class="ei-radio-label">Never</div></div>
+                                                </div>
+                                                <div class="taf-ends-line">
+                                                    <div class="ei-radio-item" data-ends="on" onclick="event.stopPropagation();paTaskEndsPick(this,'on')"><div class="ei-radio-circle"><div class="ei-radio-dot"></div></div><div class="ei-radio-label">On</div></div>
+                                                    <div class="ee-input-wrap taf-ends-on-ctrl" hidden onclick="event.stopPropagation();paTaskToggleCalendar(this)">
+                                                        <span class="ee-input-value taf-ends-date taf-placeholder" data-iso="">Select Date</span><span class="ee-input-chevron"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="taf-ends-line taf-ends-after-line">
+                                                    <div class="ei-radio-item" data-ends="after" onclick="event.stopPropagation();paTaskEndsPick(this,'after')"><div class="ei-radio-circle"><div class="ei-radio-dot"></div></div><div class="ei-radio-label">After</div></div>
+                                                    <div class="taf-ends-after-ctrl" hidden>
+                                                        <div class="taf-repeat-every taf-occ-stepper">
+                                                            <button type="button" class="taf-stepper-btn" onclick="event.stopPropagation();paTaskOccStep(-1)" aria-label="Decrease">&minus;</button>
+                                                            <span class="taf-stepper-num taf-occ-num" data-n="10">10</span>
+                                                            <button type="button" class="taf-stepper-btn" onclick="event.stopPropagation();paTaskOccStep(1)" aria-label="Increase">+</button>
+                                                        </div>
+                                                        <div class="taf-section-label taf-occ-label">Occurrences</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Temporary Access To (delegate only) — hierarchical checkbox tree in a bordered pad + (i) -->
+                                    <div class="taf-tempaccess-row" hidden>
+                                        <div class="ee-input-label taf-ta-label">Temporary Access To</div>
+                                        <div class="taf-ta-pad">
+                                            <span class="ee-input-info taf-ta-info" aria-label="Info"><span class="ee-info-tooltip">Select which information in this Record the assigned person can access to complete the task. They will only see the items you explicitly grant.</span></span>
+                                            <div class="taf-ta-tree-host"></div>
+                                        </div>
                                     </div>
                                     <!-- Notes — canonical textarea pad -->
                                     <div class="ee-pad ee-pad-textarea">
                                         <textarea class="ee-pad-textarea-input" rows="4" data-taf-field="notes" placeholder="Brief details…"></textarea>
                                     </div>
                                     <div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>
-                                    <!-- Footer: Cancel (outline pill) + Save (black pill) -->
+                                    <!-- Footer: only the canonical arrow Save (Cancel = the ⊗ close top-right). -->
                                     <div class="taf-actions">
-                                        <button class="unsaved-dont-save taf-cancel" onclick="event.stopPropagation();paCloseTaskForm()">Cancel</button>
-                                        <button class="taf-save-btn" onclick="event.stopPropagation();paSaveTaskForm()">Save</button>
+                                        <div class="ei-save-btn-wrap taf-save-arrow" onclick="event.stopPropagation();paSaveTaskForm()"><span class="ei-save-btn-label">Save</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div>
                                     </div>
                                 </div>
                             </div>
@@ -4862,7 +4931,7 @@ What would you like to know?</p>
     <script src="_data/timeline.js?v=20260513f"></script>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260720nodup"></script>
-    <script src="_shared.js?v=20260720model2"></script>
+    <script src="_shared.js?v=20260720seatwho"></script>
     <!-- Family Timeline renderer — exposes window.paRenderLifeStory used by
          the Life Story tab to show Sarah's events (same events as Family
          Timeline page, filtered to events that include her). Edits write
@@ -5157,7 +5226,8 @@ What would you like to know?</p>
             var cards = form.querySelector('.taf-assignee-cards'); if (cards) cards.innerHTML = '';
             var chost = form.querySelector('.taf-create-host'); if (chost) chost.innerHTML = '';
             var pr = form.querySelector('.taf-contact-picker'); if (pr) pr.style.display = '';
-            var repeats = form.querySelector('.taf-repeats-row'); if (repeats) repeats.hidden = true;
+            var reminder = form.querySelector('.taf-reminder-block'); if (reminder) reminder.hidden = true;
+            paTaskResetRepeats();
             var av = form.querySelector('.taf-contact-value'); if (av) { av.textContent = 'Select Contact'; av.classList.add('taf-placeholder'); }
             paPopulateTaskContacts();
             // Reset Due Date to the "Select Due Date" placeholder (picked via calendar).
@@ -5276,7 +5346,17 @@ What would you like to know?</p>
             var ids = paGetSelectedAssigneeIds();
             var step2 = form.querySelector('.taf-step2'); if (step2) step2.hidden = ids.length === 0;
             var selfOnly = ids.length === 1 && ids[0] === 'sj';
-            var repeats = form.querySelector('.taf-repeats-row'); if (repeats) repeats.hidden = !selfOnly;
+            var hasDelegate = ids.some(function (id) { return id !== 'sj'; });
+            var reminder = form.querySelector('.taf-reminder-block'); if (reminder) reminder.hidden = !selfOnly;
+            // Delegating → Temporary Access tree (instead of Repeats). Populate once.
+            var ta = form.querySelector('.taf-tempaccess-row');
+            if (ta) {
+                ta.hidden = !hasDelegate;
+                if (hasDelegate) {
+                    var host = ta.querySelector('.taf-ta-tree-host');
+                    if (host && !host.querySelector('.ta-tree')) host.innerHTML = tempAccessTree([]);
+                }
+            }
         }
         // Create New Profile — reuse the CANONICAL person create form
         // (window.buildContactEditFormHtml + saveContactEdit), same as EMC / F&R
@@ -5344,7 +5424,7 @@ What would you like to know?</p>
         };
         window.paTaskToggleCalendar = function paTaskToggleCalendar(wrap) {
             if (document.body.querySelector('.taf-cal-panel')) { paTaskCloseCalendar(); return; }
-            var val = wrap.querySelector('.taf-date-value');
+            var val = wrap.querySelector('.ee-input-value');
             var iso = val.getAttribute('data-iso');
             var d = iso ? new Date(iso + 'T00:00:00') : new Date();
             var panel = document.createElement('div');
@@ -5365,9 +5445,10 @@ What would you like to know?</p>
         }
         function paTaskRenderCalendar(panel, year, month, selectedIso) {
             panel.setAttribute('data-y', year); panel.setAttribute('data-m', month);
-            var prev = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>';
-            var next = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg>';
-            var h = '<div class="taf-cal-head">'
+            var prev = '<img src="img/arrow-circle-prev.png" srcset="img/arrow-circle-prev.png 1x, img/arrow-circle-prev@2x.png 2x" width="20" height="20" alt="">';
+            var next = '<img src="img/arrow-circle-next.png" srcset="img/arrow-circle-next.png 1x, img/arrow-circle-next@2x.png 2x" width="20" height="20" alt="">';
+            var h = '<div class="taf-cal-inner">'
+                + '<div class="taf-cal-head">'
                 + '<div class="taf-cal-month">' + TAF_MONTHS[month] + '</div>'
                 + '<div class="taf-cal-year">' + year + '</div>'
                 + '<div class="taf-cal-nav">'
@@ -5388,14 +5469,14 @@ What would you like to know?</p>
                 var sel = selectedIso === iso;
                 cells += '<div class="taf-cal-day' + (weekend ? ' is-weekend' : '') + (sel ? ' is-selected' : '') + '" data-iso="' + iso + '" onclick="event.stopPropagation();paTaskCalPick(this)">' + day + '</div>';
             }
-            h += '<div class="taf-cal-grid">' + cells + '</div>';
+            h += '<div class="taf-cal-grid">' + cells + '</div></div>';
             panel.innerHTML = h;
         }
         window.paTaskCalNav = function paTaskCalNav(btn, dir) {
             var panel = btn.closest('.taf-cal-panel');
             var y = parseInt(panel.getAttribute('data-y'), 10), m = parseInt(panel.getAttribute('data-m'), 10) + dir;
             if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
-            var sel = panel._wrap.querySelector('.taf-date-value').getAttribute('data-iso');
+            var sel = panel._wrap.querySelector('.ee-input-value').getAttribute('data-iso');
             paTaskRenderCalendar(panel, y, m, sel);
         };
         window.paTaskCalPick = function paTaskCalPick(cell) {
@@ -5403,7 +5484,7 @@ What would you like to know?</p>
             var iso = cell.getAttribute('data-iso');
             var d = new Date(iso + 'T00:00:00');
             var pretty = TAF_MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-            var val = wrap.querySelector('.taf-date-value');
+            var val = wrap.querySelector('.ee-input-value');
             val.textContent = pretty; val.setAttribute('data-iso', iso); val.classList.remove('taf-placeholder');
             paTaskCloseCalendar();
         };
@@ -5415,6 +5496,89 @@ What would you like to know?</p>
             var p = document.body.querySelector('.taf-cal-panel'); if (!p) return;
             if (!p.contains(e.target) && !(p._wrap && p._wrap.contains(e.target))) paTaskCloseCalendar();
         }, true);
+
+        // ── Repeats / Reminder recurrence ────────────────────────────────────
+        function paTaskGetDueIso() {
+            var f = document.getElementById('taskAddForm'); if (!f) return '';
+            var dv = f.querySelector('.taf-duedate-row .ee-input-value'); return dv ? (dv.getAttribute('data-iso') || '') : '';
+        }
+        // Preset labels computed from the Due date (Google-style recurrence).
+        function paTaskRepeatsPresets(iso) {
+            var d = iso ? new Date(iso + 'T00:00:00') : new Date();
+            var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
+            var wd = WD[d.getDay()];
+            var nth = ORD[Math.floor((d.getDate() - 1) / 7)] || 'Last';
+            return ['Does Not Repeat', 'Daily', 'Weekly on ' + wd, 'Monthly on The ' + nth + ' ' + wd, 'Annually on ' + TAF_MONTHS[d.getMonth()] + ' ' + d.getDate(), 'Custom'];
+        }
+        window.paTaskOpenRepeats = function paTaskOpenRepeats(wrap) {
+            wrap.setAttribute('data-options', JSON.stringify(paTaskRepeatsPresets(paTaskGetDueIso())));
+            if (typeof eeOpenFieldDropdown === 'function') eeOpenFieldDropdown(wrap);
+        };
+        window.paTaskStep = function paTaskStep(delta) {
+            var el = document.querySelector('#taskAddForm .taf-stepper-num'); if (!el) return;
+            var n = Math.max(1, (parseInt(el.getAttribute('data-n'), 10) || 1) + delta);
+            el.setAttribute('data-n', n); el.textContent = n;
+        };
+        window.paTaskEndsPick = function paTaskEndsPick(el, type) {
+            var f = document.getElementById('taskAddForm');
+            f.querySelectorAll('.taf-ends-group .ei-radio-item').forEach(function (r) { r.classList.toggle('selected', r === el); });
+            var on = f.querySelector('.taf-ends-on-ctrl'); if (on) on.hidden = (type !== 'on');
+            var after = f.querySelector('.taf-ends-after-ctrl'); if (after) after.hidden = (type !== 'after');
+            if (type === 'on') { var v = f.querySelector('.taf-ends-date'); if (v) paTaskToggleCalendar(v.closest('.ee-input-wrap')); }
+        };
+        window.paTaskWdToggle = function paTaskWdToggle(el) { el.classList.toggle('is-on'); };
+        window.paTaskOccStep = function paTaskOccStep(delta) {
+            var el = document.querySelector('#taskAddForm .taf-occ-num'); if (!el) return;
+            var n = Math.max(1, (parseInt(el.getAttribute('data-n'), 10) || 1) + delta);
+            el.setAttribute('data-n', n); el.textContent = n;
+        };
+        // Month "Repeat On" options — "On Day N" and "On The Nth Weekday", from Due date.
+        function paTaskMonthRepOptions(iso) {
+            var d = iso ? new Date(iso + 'T00:00:00') : new Date();
+            var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
+            var nth = ORD[Math.floor((d.getDate() - 1) / 7)] || 'Last';
+            return ['Monthly On Day ' + d.getDate(), 'Monthly On The ' + nth + ' ' + WD[d.getDay()]];
+        }
+        window.paTaskOpenMonthRep = function paTaskOpenMonthRep(wrap) {
+            wrap.setAttribute('data-options', JSON.stringify(paTaskMonthRepOptions(paTaskGetDueIso())));
+            if (typeof eeOpenFieldDropdown === 'function') eeOpenFieldDropdown(wrap);
+        };
+        function paTaskSyncMonthRep() {
+            var v = document.querySelector('#taskAddForm .taf-monthrep-value');
+            if (v) v.textContent = paTaskMonthRepOptions(paTaskGetDueIso())[0];
+        }
+        function paTaskResetRepeats() {
+            var f = document.getElementById('taskAddForm'); if (!f) return;
+            var v = f.querySelector('.taf-repeats-value'); if (v) { v.textContent = 'Does Not Repeat'; v.setAttribute('data-repeat', 'none'); }
+            var custom = f.querySelector('.taf-custom-block'); if (custom) custom.hidden = true;
+            var num = f.querySelector('.taf-stepper-num'); if (num) { num.setAttribute('data-n', 1); num.textContent = '1'; }
+            var occ = f.querySelector('.taf-occ-num'); if (occ) { occ.setAttribute('data-n', 10); occ.textContent = '10'; }
+            var unit = f.querySelector('.taf-unit-wrap .ee-input-value'); if (unit) unit.textContent = 'Day';
+            var wkw = f.querySelector('.taf-repeaton-week'); if (wkw) wkw.hidden = true;
+            var mrw = f.querySelector('.taf-repeaton-month'); if (mrw) mrw.hidden = true;
+            f.querySelectorAll('.taf-wd.is-on').forEach(function (b) { b.classList.remove('is-on'); });
+            f.querySelectorAll('.taf-ends-group .ei-radio-item').forEach(function (r, i) { r.classList.toggle('selected', i === 0); });
+            var onc = f.querySelector('.taf-ends-on-ctrl'); if (onc) onc.hidden = true;
+            var afc = f.querySelector('.taf-ends-after-ctrl'); if (afc) afc.hidden = true;
+        }
+        window.paTaskResetRepeats = paTaskResetRepeats;
+        // Repeats value → Custom block; Unit → Repeat-On (Week weekdays / Month dropdown).
+        document.addEventListener('ee-input-change', function (e) {
+            var f = document.getElementById('taskAddForm');
+            var wrap = e.target && e.target.closest ? e.target.closest('.ee-input-wrap') : null;
+            if (!wrap || !f || !f.contains(wrap)) return;
+            if (wrap.classList.contains('taf-repeats-wrap')) {
+                var val = (wrap.querySelector('.ee-input-value').textContent || '').trim();
+                var custom = f.querySelector('.taf-custom-block'); if (custom) custom.hidden = (val !== 'Custom');
+            } else if (wrap.classList.contains('taf-unit-wrap')) {
+                var unit = (wrap.querySelector('.ee-input-value').textContent || '').trim();
+                var wkw = f.querySelector('.taf-repeaton-week'); if (wkw) wkw.hidden = (unit !== 'Week');
+                var mrw = f.querySelector('.taf-repeaton-month'); if (mrw) mrw.hidden = (unit !== 'Month');
+                if (unit === 'Month') paTaskSyncMonthRep();
+            }
+        });
 
         function init() { renderAll(); }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

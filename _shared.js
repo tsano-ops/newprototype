@@ -32300,20 +32300,13 @@ fr: {
       html+=rowHtml(me,'Your seat · covered by '+(payer?payer.name:'')+' ('+A().COST[me.plan.tier]+')', tag('Covered','#007AFF'));
       html+='<div class="pfp-actions"><button class="pfp-btn primary" onclick="paFamTakeOver()">Take over payment for the family</button><button class="pfp-btn" onclick="paFamLeave()">Leave the family plan</button></div>';
     } else { var e1=document.getElementById('paFamPanel'); if(e1)e1.remove(); return; }
+    // Render ONLY into an explicit mount (e.g. inside the Settings Current Plan
+    // card). No global floating injection — the members/coverage belong inside the
+    // existing Subscription & Billing card, not as a separate panel.
+    var explicit=document.querySelector('#paFamPanelMount');
+    if(!explicit){ var e2=document.getElementById('paFamPanel'); if(e2)e2.remove(); return; }
     var panel=document.getElementById('paFamPanel');
-    if(!panel){ panel=document.createElement('div'); panel.id='paFamPanel';
-      var explicit=document.querySelector('#paFamPanelMount');
-      if(explicit){ explicit.appendChild(panel); }
-      else {
-        // Insert BELOW the greeting — before the first content card — so it never
-        // overlaps the "Welcome back" title.
-        var col=document.querySelector('.middle-col, .main-col, .content-col, main .content, .dashboard-main');
-        if(!col) return;
-        var firstCard=col.querySelector('.dashboard-card, .ai-assistant-card, [class*="ai-assistant"], [class*="assistant-card"], [class*="card"]');
-        if(firstCard&&firstCard.parentNode&&col.contains(firstCard)) firstCard.parentNode.insertBefore(panel, firstCard);
-        else col.appendChild(panel);
-      }
-    }
+    if(!panel){ panel=document.createElement('div'); panel.id='paFamPanel'; explicit.appendChild(panel); }
     panel.innerHTML=html;
   }
   window.paFamLeave=function(){ if(confirm('Leave the family plan? Your seat becomes free — you keep your invited roles.')){ A().leaveFamily(A().viewer()); render(); } };
@@ -32323,6 +32316,51 @@ fr: {
   window.paRenderFamilyPanel=render;
   window.addEventListener('storage', function(e){ if(e.key==='paAcctModel'||e.key==='paViewer'||e.key==='paLedger') render(); });
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(render,600); }); else setTimeout(render,600);
+})();
+
+
+/* ═══ SETTINGS billing — show WHO occupies the seats, right at the seat count,
+     inside the existing Current Plan card. Reads the central model. (Violetka:
+     "тук като е family трябва да виждаш кой заема местата".) ═══ */
+(function(){
+  if(window.__paSeatWho) return; window.__paSeatWho=true;
+  var CSS='.pa-seat-who{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.07);}'
+   +'.pa-seat-who .psw-cap{font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.4);margin-bottom:2px;}'
+   +'.pa-seat-who .psw-row{display:flex;align-items:center;gap:10px;}'
+   +'.pa-seat-who .psw-av{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font:600 12px/1 "Source Serif 4",serif;color:rgba(0,0,0,.5);flex-shrink:0;}'
+   +'.pa-seat-who .psw-nm{font:600 13px/16px Inter,sans-serif;color:#000;}'
+   +'.pa-seat-who .psw-meta{font:400 11px/14px Inter,sans-serif;margin-left:auto;white-space:nowrap;padding:4px 9px;border-radius:11px;}';
+  function ensureCss(){ if(document.getElementById('paSeatWhoCss'))return; var s=document.createElement('style'); s.id='paSeatWhoCss'; s.textContent=CSS; document.head.appendChild(s); }
+  function fn(n){ return (n||'').split(' ')[0]; }
+  function chip(txt,c){ return '<span class="psw-meta" style="background:'+c+'1F;color:'+c+';">'+txt+'</span>'; }
+  function whoRow(a, metaHtml){ if(!a) return ''; return '<div class="psw-row"><span class="psw-av">'+(a.initials||'?')+'</span><span class="psw-nm">'+fn(a.name)+'</span>'+metaHtml+'</div>'; }
+  function enhance(){
+    if(!window.PA_ACCOUNTS) return; ensureCss();
+    var A=window.PA_ACCOUNTS, m=A.model();
+    var bodies=[].slice.call(document.querySelectorAll('.entry-expand-body')), active=null;
+    bodies.forEach(function(b){ if(b.offsetParent!==null && /\bSeats\b/.test(b.textContent)) active=b; });
+    if(!active) return;
+    var seatLabel=[].slice.call(active.querySelectorAll('.data-label')).filter(function(l){ return /^Seats$/i.test((l.textContent||'').trim()); })[0];
+    if(!seatLabel) return;
+    var cell=seatLabel.parentElement; if(!cell) return;
+    var old=cell.querySelector('.pa-seat-who'); if(old) old.remove();
+    var v=A.viewer(), me=m[v]; var rows='<div class="psw-cap">Who is in your family</div>';
+    if(me && me.plan.role==='owner'){
+      rows+=whoRow(me, chip('You · Payer','#61C553'));
+      A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF')); });
+      A.giftsOf(v).forEach(function(id){ rows+=whoRow(m[id], chip('Gift · until '+m[id].plan.until,'#AF52DE')); });
+    } else if(me && me.plan.coveredBy){
+      var payer=m[me.plan.coveredBy];
+      rows+=whoRow(payer, chip('Payer','#61C553'));
+      rows+=whoRow(me, chip('You · covered seat','#007AFF'));
+    } else return;
+    var who=document.createElement('div'); who.className='pa-seat-who'; who.innerHTML=rows; cell.appendChild(who);
+  }
+  window.paEnhanceSeatWho=enhance;
+  var iv=null; function boot(){ enhance(); if(iv)clearInterval(iv); iv=setInterval(enhance,600); setTimeout(function(){if(iv)clearInterval(iv);},7000); }
+  document.addEventListener('click', function(){ setTimeout(enhance,220); });
+  window.addEventListener('storage', function(e){ if(e.key==='paAcctModel'||e.key==='paViewer'||e.key==='paLedger') enhance(); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,700); }); else setTimeout(boot,700);
 })();
 
 
