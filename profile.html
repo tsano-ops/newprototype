@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260720cancelpng2">
+    <link rel="stylesheet" href="_shared.css?v=20260720asg8">
     <link rel="stylesheet" href="_mobile.css?v=20260622emc">
     <style>
     /* ── Entry-level Share / Request-update flow — Full Name (Essential Info) ──
@@ -4197,9 +4197,10 @@ What would you like to know?</p>
                         <div class="accordion-body"><div class="accordion-inner">
                             <p class="section-desc">Manage who has access to your plan and what role they play. Assign executors, contributors, and beneficiaries to ensure your wishes are clearly defined and responsibilities are properly distributed.</p>
 
-                            <div class="family-member-row"><img class="family-avatar" src="img/Profile_img_DrEmily.png" alt=""><div class="family-info"><div class="family-name">Dr. Emily White</div><div class="family-detail">Executor • Full Access</div></div></div>
-                            <div class="family-member-row"><img class="family-avatar" src="img/Profile_img_6.png" alt=""><div class="family-info"><div class="family-name">Attorney Mark Davis</div><div class="family-detail">Contributor • Limited Access</div></div></div>
-                            <div class="family-member-row"><img class="family-avatar" src="img/Profile_img_7.png" alt=""><div class="family-info"><div class="family-name">Emma Johnson</div><div class="family-detail">Beneficiary • View Only</div></div></div>
+                            <!-- LIVE projection of PA.assignments (owner view: who has access to THIS plan,
+                                 what, WHEN, and whether they hold tasks → Contributor). Single source of truth. -->
+                            <div id="paRolesAccessLive" class="pa-assign-list"></div>
+
                             <div class="add-sub-entry" style="margin-top:8px"><div class="add-circle-sm"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></div><span>Add Role</span></div>
                     </div></div></div>
 
@@ -4426,11 +4427,14 @@ What would you like to know?</p>
 
                     <div class="accordion-section"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Shared With</div><div class="accordion-subtitle">Who can access this record and what they can see</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
                         <div class="accordion-body"><div class="accordion-inner">
-                            <p class="section-desc">Control who can view and interact with your profile information. Each person's access level determines what they can see and do.</p>
+                            <p class="section-desc">This section shows exactly who can view or use information from your record. It gives you full control over your privacy and ensures the right people are informed and prepared when needed.</p>
 
-                            <div class="family-member-row"><img class="family-avatar" src="img/Profile_img_DrEmily.png" alt=""><div class="family-info"><div class="family-name">Dr. Emily White</div><div class="family-detail">Executor • Can view all sections</div></div></div>
-                            <div class="family-member-row"><img class="family-avatar" src="img/Profile_img_6.png" alt=""><div class="family-info"><div class="family-name">Attorney Mark Davis</div><div class="family-detail">Contributor • Can view & edit assigned sections</div></div></div>
-                            <div class="add-sub-entry" style="margin-top:8px"><div class="add-circle-sm"><svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></div><span>Share with Someone</span></div>
+                            <!-- Add New Share — canonical add CTA (+ circle, dotted lines) -->
+                            <div class="emc-add-entry-btn" id="shareAddBtn" onclick="PA.openShareAdd && PA.openShareAdd(this)"><div class="emc-add-entry-label">Add New Share</div><div class="emc-add-entry-row"><div class="emc-add-entry-line"></div><div class="emc-add-entry-plus-wrap"><div class="emc-add-entry-plus-inner"></div><svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div><div class="emc-add-entry-line"></div></div></div>
+
+                            <!-- LIVE Card X projection — entry-style share tiles from PA.assignments
+                                 (who can access this record, what, when, how long). -->
+                            <div id="paSharedWithLive" class="pa-assign-list pa-share-list"></div>
                     </div></div></div>
 
                     </div><!-- /profile-tab-content overview -->
@@ -4931,7 +4935,7 @@ What would you like to know?</p>
     <script src="_data/timeline.js?v=20260513f"></script>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260720nodup"></script>
-    <script src="_shared.js?v=20260720seats3c"></script>
+    <script src="_shared.js?v=20260720merge1"></script>
     <!-- Family Timeline renderer — exposes window.paRenderLifeStory used by
          the Life Story tab to show Sarah's events (same events as Family
          Timeline page, filtered to events that include her). Edits write
@@ -5033,36 +5037,30 @@ What would you like to know?</p>
         }
 
         // ── Full detail builder (view + edit) ───────────────────────────
+        // Resolve the CANONICAL person for a task's denormalized assignee. Prefer
+        // the authoritative peopleStore record (live data); fall back to a synthetic
+        // projection built from the task's stored fields.
+        function paResolveTaskPerson(a) {
+            var store = window.peopleStore || [];
+            var byName = store.filter(function (p) { return p && p.name === a.name; })[0];
+            if (byName) return byName;
+            if (a.name === 'Sarah Johnson' && typeof window.peopleById === 'function') { var sj = window.peopleById('sj'); if (sj) return sj; }
+            var isNet = /network/i.test(a.sub || '');
+            var role = (a.sub && a.sub.indexOf('•') >= 0) ? a.sub.split('•').pop().trim() : (a.role || '');
+            return { id: a.id || ('task_p_' + String(a.name || '').toLowerCase().replace(/\s+/g, '_')),
+                     name: a.name, role: role, categories: isNet ? ['network'] : [],
+                     photo: a.avatar || '', sharedTo: [] };
+        }
         function buildTaskDetailHTML(t) {
             var a = t.assignee;
-            var editSvg = '<svg viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg>';
-            var delSvg = '<svg viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" transform="scale(0.83)"/></svg>';
-            // CANONICAL .ee-person-card assignee summary (matches XD exactly:
-            // 80×80 white-glass avatar + 60×60 photo + 8×8 life dot, name 600
-            // 14/17, meta 400 12/15 op 0.5 with a 4×4 dot, role badge 600 10/12).
-            var photoInner = a.avatar
-                ? '<img src="' + esc(a.avatar) + '" alt="">'
-                : '<span class="ee-person-monogram">' + esc(a.initials || '?') + '</span>';
-            var subParts = String(a.sub || '').split('•').map(function(s) { return s.trim(); }).filter(Boolean);
-            if (a.dob) subParts.push(a.dob);
-            var metaHtml = subParts.map(function(s, i) { return (i > 0 ? '<span class="ee-person-dot"></span>' : '') + '<span>' + esc(s) + '</span>'; }).join('');
             var h = '';
             // Task Entry Name — FIRST field (edit only; in view the row heading carries the title)
             h += editText('title', t.title, 'Task Entry Name', true, 'The name of this task. Keep it short and clear.');
-            // Assigned To — canonical .ee-person-card summary
-            h += '<div class="ee-person-card td-assignee-card">'
-                +   '<div class="ee-person-avatar-wrap"><div class="ee-person-photo">' + photoInner + '</div><span class="ee-person-life-dot"></span></div>'
-                +   '<div class="ee-person-info"><div class="ee-person-name">' + esc(a.name) + '</div>' + (metaHtml ? '<div class="ee-person-meta">' + metaHtml + '</div>' : '') + '</div>'
-                +   '<span class="td-role-badge">' + esc(a.role) + '</span>'
-                +   '<div class="doc-menu td-assignee-menu ee-person-menu" onclick="event.stopPropagation();toggleDD(this)">'
-                +     '<div class="doc-menu-dots"><span></span><span></span><span></span></div>'
-                +     '<div class="doc-dropdown">'
-                +       '<div class="doc-dropdown-trigger-row"><div class="doc-menu-inner"><div class="doc-menu-dots"><span></span><span></span><span></span></div></div></div>'
-                +       '<div class="dd-row" onclick="event.stopPropagation();paTaskEnterEdit(this)"><span class="dd-row-label">Edit</span><div class="dd-row-icon">' + editSvg + '</div></div>'
-                +       '<div class="dd-row" onclick="event.stopPropagation();paTaskDelete(this)"><span class="dd-row-label">Delete</span><div class="dd-row-icon">' + delSvg + '</div></div>'
-                +     '</div>'
-                +   '</div>'
-                + '</div>'
+            // Assigned To — CANONICAL Expanded Linked Summary Card (person projection,
+            // same card used everywhere). Decorated post-render in renderTaskDetail:
+            // role badge = a.role, and the ⋯ menu is re-pointed to the TASK actions
+            // (Edit / Delete) since this menu governs the task, not the person.
+            h += (typeof window.buildLinkedCardHtml === 'function' ? window.buildLinkedCardHtml(paResolveTaskPerson(a)) : '')
                 + '<div class="data-label td-assigned-lbl"><span class="ee-input-required ee-edit-only">*</span>Assigned To</div>';
             // "Important!" callout — canonical .ee-upload-callout (edit only)
             h += '<div class="ee-upload-callout ee-edit-only td-important-callout">'
@@ -5113,6 +5111,27 @@ What would you like to know?</p>
             var detail = document.querySelector('.task-detail[data-task-detail="' + key + '"]');
             if (!detail || !TASKS[key]) return;
             detail.innerHTML = buildTaskDetailHTML(TASKS[key]);
+            paTaskDetailDecorateAssignee(detail, TASKS[key]);
+        }
+        // The Assigned To card is the canonical Linked Summary Card; here we set the
+        // plan-role badge and re-point its ⋯ menu from person-actions (View/Edit/Remove)
+        // to the TASK actions (Edit / Delete), which is what this menu governs.
+        function paTaskDetailDecorateAssignee(detail, t) {
+            var card = detail.querySelector('.linked-summary-card');
+            if (!card) return;
+            card.classList.add('td-assignee-card');
+            var a = t.assignee || {};
+            var info = card.querySelector('.lsc-info');
+            var badge = card.querySelector('.lsc-badge');
+            if (!badge && info) { badge = document.createElement('div'); badge.className = 'lsc-badge'; info.insertAdjacentElement('afterend', badge); }
+            if (badge) badge.textContent = a.role || '';
+            [].slice.call(card.querySelectorAll('.entry-menu-dropdown .entry-menu-item')).forEach(function (it) {
+                var txt = (it.textContent || '').trim().toLowerCase();
+                var lbl = it.querySelector('.entry-menu-item-text');
+                if (txt.indexOf('view record') === 0) { it.remove(); return; }
+                if (txt.indexOf('edit') === 0) { it.setAttribute('onclick', 'event.stopPropagation();paTaskEnterEdit(this)'); if (lbl) lbl.textContent = 'Edit'; return; }
+                if (txt.indexOf('remove') === 0) { it.setAttribute('onclick', 'event.stopPropagation();paTaskDelete(this)'); if (lbl) lbl.textContent = 'Delete'; return; }
+            });
         }
         function renderAll() { Object.keys(TASKS).forEach(renderTaskDetail); }
 
@@ -5122,11 +5141,14 @@ What would you like to know?</p>
         function resolveTaskDetail(el) {
             var detail = el.closest('.task-detail');
             if (detail) return detail;
-            var dd = el.closest('.doc-dropdown');
+            // Menu may be the canonical entry-menu OR a doc-dropdown, both
+            // detached to <body> → resolve via the dropdown's _trigger backref.
+            var dd = el.closest('.doc-dropdown, .entry-menu-dropdown');
             if (dd) {
                 if (dd._trigger) detail = dd._trigger.closest('.task-detail');
                 dd.classList.remove('open');
                 if (typeof window.closeAllDD === 'function') { try { window.closeAllDD(); } catch (e) {} }
+                if (typeof window.closeAllEntryMenus === 'function') { try { window.closeAllEntryMenus(); } catch (e) {} }
             }
             return detail;
         }
@@ -5244,9 +5266,82 @@ What would you like to know?</p>
             form.classList.remove('open');
             if (btn) { var r = btn.querySelector('.emc-add-entry-row'); if (r) r.style.display = ''; }
         };
+        // Read the Temporary Access tree → { full, items } scope object.
+        function paTaskReadScope(form) {
+            var tree = form.querySelector('.taf-ta-tree-host .ta-tree');
+            if (!tree) return { full: false, items: [] };
+            var full = false, items = [];
+            [].slice.call(tree.querySelectorAll('.ta-row')).forEach(function (r) {
+                if (!r.querySelector('.ta-check.checked')) return;
+                var lbl = r.getAttribute('data-ta');
+                if (lbl === 'Full Record Access') { full = true; return; }
+                if (lbl === 'Overview (All Cards)') return;   // container label, not a leaf scope
+                items.push(lbl);
+            });
+            return { full: full, items: full ? [] : items };
+        }
+        // Roles & Access in Your Plan (owner view) — LIVE projection of the
+        // single-source-of-truth assignment model. Re-renders whenever any
+        // surface writes (pa-assignments-change), so a task saved here shows
+        // up as a role/access row instantly.
+        function paRenderRolesAccessCard() {
+            if (!(window.PA && PA.renderAssignmentList)) return;
+            if (typeof PA.seedDemoAssignments === 'function') PA.seedDemoAssignments();
+            var ownerId = (typeof window.paGetCurrentOwnerId === 'function') ? window.paGetCurrentOwnerId() : 'sj';
+            var ra = document.getElementById('paRolesAccessLive');
+            if (ra) PA.renderAssignmentList(ra, { recordId: ownerId });   // Card VIII (owner view)
+            var sw = document.getElementById('paSharedWithLive');
+            if (sw && PA.renderSharedWith) PA.renderSharedWith(sw, ownerId);   // Card X (share tiles)
+        }
+        window.paRenderRolesAccessCard = paRenderRolesAccessCard;
+        window.addEventListener('pa-assignments-change', paRenderRolesAccessCard);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paRenderRolesAccessCard);
+        else paRenderRolesAccessCard();
+        // Universal entry point support — prefill from an ⋯-menu "Assign task".
+        window.paTaskApplyQuickCtx = function paTaskApplyQuickCtx(ctx) {
+            ctx = ctx || {};
+            var form = document.getElementById('taskAddForm'); if (!form) return;
+            if (ctx.title) { var t = form.querySelector('[data-taf-field="title"]'); if (t) { t.value = ctx.title; } }
+            form.__quickCtx = ctx;   // remembered so the scope tree can pre-check ctx.scopeLabel once a delegate is added
+        };
+        // SAVE — the single write that fans out to three surfaces.
+        // Self assignee → personal reminder (task only, no share).
+        // Delegated assignee → upsert the ONE (person×record) assignment:
+        //   task linked (Card IX) + Contributor Suggestive access scoped to the
+        //   Temporary Access selection (Card X) + derived role (Card VIII).
         window.paSaveTaskForm = function paSaveTaskForm() {
-            /* TODO: persist the new task (read [data-taf-field]s → push to Active Tasks +
-               fire notifications). Wired to the canonical save flow with its own spec. */
+            var form = document.getElementById('taskAddForm'); if (!form) return;
+            var titleEl = form.querySelector('[data-taf-field="title"]');
+            var title = titleEl ? String(titleEl.value || titleEl.textContent || '').trim() : '';
+            if (!title) { if (titleEl && titleEl.focus) titleEl.focus(); return; }   // required
+            var dueEl = form.querySelector('.taf-date-value');
+            var dueIso = dueEl ? (dueEl.getAttribute('data-iso') || '') : '';
+            var recordId = (typeof window.paGetCurrentOwnerId === 'function') ? window.paGetCurrentOwnerId() : 'sj';
+            var taskId = 'task_' + Date.now().toString(36);
+            var scope = paTaskReadScope(form);
+
+            var wrote = 0;
+            [].slice.call(form.querySelectorAll('.taf-assignee-cards .linked-summary-card')).forEach(function (card) {
+                var pid = card.getAttribute('data-person-id');
+                var isSelf = card.getAttribute('data-self') === '1' || pid === recordId || pid === 'sj';
+                if (isSelf || !pid) return;   // personal reminder → no share/assignment
+                if (!(window.PA && PA.assignments)) return;
+                var existing = PA.assignments.findFor(pid, recordId);
+                PA.assignments.upsert({
+                    id: existing ? existing.id : undefined,
+                    personId: pid, recordId: recordId, source: 'task',
+                    accessLevel: 'contributor',                 // Contributor Suggestive Access
+                    scope: (existing && existing.scope && (existing.scope.full || (existing.scope.items || []).length) && !(scope.full || scope.items.length)) ? existing.scope : scope,
+                    timing: 'immediate',
+                    expiresAt: dueIso,
+                    invitation: { status: 'pending', sentAt: '' },
+                    tasks: (existing && existing.tasks ? existing.tasks : []).concat([taskId])
+                });
+                wrote++;
+            });
+            // TODO (next increment): push the row into Active Tasks list + Send Task
+            // Invitation modal (spec 7.5) + notifications. Data model write is live now.
+            try { console.log('[PA] task saved — assignments written:', wrote, PA.assignments.all()); } catch (e) {}
             paCloseTaskForm();
         };
         // Populate the canonical .ee-contact-suggestions for the assignee picker
@@ -5254,7 +5349,7 @@ What would you like to know?</p>
         // + selectContact). Owner (Sarah) excluded. Red "Create New Profile" CTA
         // stays visible while searching (.anef-add-new-contact) — canonical.
         function paGetSelectedAssigneeIds() {
-            return [].slice.call(document.querySelectorAll('#taskAddForm .taf-assignee-cards .ee-person-card'))
+            return [].slice.call(document.querySelectorAll('#taskAddForm .taf-assignee-cards .linked-summary-card'))
                 .map(function (c) { return c.getAttribute('data-person-id'); }).filter(Boolean);
         }
         window.paPopulateTaskContacts = function paPopulateTaskContacts() {
@@ -5291,58 +5386,59 @@ What would you like to know?</p>
             if (paGetSelectedAssigneeIds().indexOf(pid) !== -1) return;   // no duplicates
             var person = (window.peopleStore || []).find(function (p) { return p && p.id === pid; }) || { id: pid, name: name };
             var cards = form.querySelector('.taf-assignee-cards');
-            if (cards) cards.insertAdjacentHTML('beforeend', buildTaskAssigneeCardHTML(person, isSelf, name));
+            paTaskAddAssigneeCard(cards, person, isSelf);
             // Reset the picker so the next pick adds another person.
             var val = form.querySelector('.taf-contact-value');
             if (val) { val.textContent = 'Select Contact'; val.classList.add('taf-placeholder'); }
             paPopulateTaskContacts();
             paTaskUpdateAssigneeState();
         };
-        // Canonical .ee-person-card assignee summary (avatar 80/60, life dot, name 600
-        // 14/17, meta, role badge, ⋯ Remove). Self → "This is You" + DOB, Plan Owner.
-        function buildTaskAssigneeCardHTML(person, isSelf, displayName) {
-            var nm = person.name || displayName || 'Contact';
-            var photo = isSelf ? (window.planOwnerPhoto || person.photo) : person.photo;
-            var initials = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
-            var role = person.roleLayer2 || person.role || person.roleLayer1 || '';
-            var cats = person.categories || [];
-            var source = isSelf ? 'This is You' : (cats.indexOf('network') !== -1 ? 'My Network' : 'My Family');
-            var deceased = person.lifeStatus === 'deceased' || person.alive === false;
-            var badge = isSelf ? 'Plan Owner' : 'Contributor';
-            var meta;
-            if (isSelf) {
-                var dob = 'July 22, 1980  (Age 45)';   // Plan Owner display DOB (canonical)
-                meta = '<div class="ee-person-meta"><span>' + esc(source) + '</span></div>'
-                     + '<div class="ee-person-meta ee-person-meta-dob"><span>' + esc(dob) + '</span></div>';
-            } else {
-                var parts = [source].concat(role ? [role] : []);
-                meta = '<div class="ee-person-meta">' + parts.map(function (s, i) { return (i > 0 ? '<span class="ee-person-dot"></span>' : '') + '<span>' + esc(s) + '</span>'; }).join('') + '</div>';
-            }
-            var photoInner = photo ? '<img src="' + esc(photo) + '" alt="">' : '<span class="ee-person-monogram">' + esc(initials) + '</span>';
-            return '<div class="ee-person-card td-assignee-card" data-person-id="' + esc(person.id) + '" data-self="' + (isSelf ? '1' : '0') + '">'
-                + '<div class="ee-person-avatar-wrap"><div class="ee-person-photo">' + photoInner + '</div><span class="ee-person-life-dot' + (deceased ? ' deceased' : '') + '"></span></div>'
-                + '<div class="ee-person-info"><div class="ee-person-name">' + esc(nm) + '</div>' + meta + '</div>'
-                + '<span class="td-role-badge">' + esc(badge) + '</span>'
-                + '<div class="doc-menu td-assignee-menu ee-person-menu" onclick="event.stopPropagation();toggleDD(this)">'
-                +   '<div class="doc-menu-dots"><span></span><span></span><span></span></div>'
-                +   '<div class="doc-dropdown">'
-                +     '<div class="doc-dropdown-trigger-row"><div class="doc-menu-inner"><div class="doc-menu-dots"><span></span><span></span><span></span></div></div></div>'
-                +     '<div class="dd-row" onclick="event.stopPropagation();paTaskRemoveAssignee(this)"><span class="dd-row-label">Remove</span><div class="dd-row-icon"><svg viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" transform="scale(0.83)"/></svg></div></div>'
-                +   '</div>'
-                + '</div>'
-                + '</div>';
+        // Assignee summary = the CANONICAL Expanded Linked Summary Card
+        // (window.buildLinkedCardHtml — same avatar/name/meta/badge/menu used
+        // everywhere a person is referenced). We only DECORATE it for the task
+        // context: set the plan-role badge and rewire the ⋯ menu's Remove to
+        // detach the assignee (Open record kept; identity Edit dropped).
+        function paTaskAddAssigneeCard(cards, person, isSelf) {
+            if (!cards) return;
+            var html = (typeof window.buildLinkedCardHtml === 'function') ? window.buildLinkedCardHtml(person) : '';
+            cards.insertAdjacentHTML('beforeend', html);
+            paTaskDecorateAssigneeCard(cards.lastElementChild, person, isSelf);
+        }
+        function paTaskDecorateAssigneeCard(wrap, person, isSelf) {
+            if (!wrap) return;
+            var card = wrap.querySelector ? wrap.querySelector('.linked-summary-card') : null;
+            if (!card) return;
+            card.classList.add('td-assignee-card');
+            card.setAttribute('data-self', isSelf ? '1' : '0');
+            // Plan-role badge: self = Plan Owner; delegated = Contributor (suggestive).
+            var badge = card.querySelector('.lsc-badge');
+            var info = card.querySelector('.lsc-info');
+            if (!badge && info) { badge = document.createElement('div'); badge.className = 'lsc-badge'; info.insertAdjacentElement('afterend', badge); }
+            if (badge) badge.textContent = isSelf ? 'Plan Owner' : 'Contributor';
+            // Rewire the canonical ⋯ menu for this context.
+            [].slice.call(card.querySelectorAll('.entry-menu-dropdown .entry-menu-item')).forEach(function (it) {
+                var txt = (it.textContent || '').trim().toLowerCase();
+                if (txt.indexOf('edit') === 0) { it.remove(); return; }
+                if (txt.indexOf('remove') === 0) { it.setAttribute('onclick', 'event.stopPropagation();paTaskRemoveAssignee(this)'); }
+            });
+        }
+        // Back-compat shim — any older caller still gets the canonical card HTML.
+        function buildTaskAssigneeCardHTML(person) {
+            return (typeof window.buildLinkedCardHtml === 'function') ? window.buildLinkedCardHtml(person) : '';
         }
         window.paTaskRemoveAssignee = function paTaskRemoveAssignee(el) {
-            // The .doc-dropdown is detached to <body> by toggleDD, so el.closest()
-            // can't reach the card. Resolve it via the dropdown's _trigger backref
-            // (the .doc-menu still lives inside the card), then close + remove.
-            var card = el && el.closest ? el.closest('.ee-person-card') : null;
-            if (!card) {
-                var dd = el && el.closest ? el.closest('.doc-dropdown') : null;
+            // The canonical entry-menu (and .doc-dropdown) detach to <body>, so
+            // el.closest() can't always reach the card. Resolve the owning
+            // .linked-summary-wrap directly, else via the dropdown's _trigger
+            // backref (the dots live inside the card), then close + remove.
+            var wrap = el && el.closest ? el.closest('.linked-summary-wrap') : null;
+            if (!wrap) {
+                var dd = el && el.closest ? el.closest('.entry-menu-dropdown, .doc-dropdown') : null;
                 var trig = dd && dd._trigger;
-                if (trig && trig.closest) card = trig.closest('.ee-person-card');
+                if (trig && trig.closest) wrap = trig.closest('.linked-summary-wrap');
             }
-            if (card) card.remove();
+            if (wrap) wrap.remove();
+            if (typeof closeAllEntryMenus === 'function') { try { closeAllEntryMenus(); } catch (e) {} }
             if (typeof closeAllDD === 'function') { try { closeAllDD(); } catch (e) {} }
             paPopulateTaskContacts();
             paTaskUpdateAssigneeState();
@@ -5406,7 +5502,7 @@ What would you like to know?</p>
             if (!person || person._isNew) return;   // validation failed → saveContactEdit showed its error UI
             var taskForm = document.getElementById('taskAddForm');
             var cards = taskForm.querySelector('.taf-assignee-cards');
-            if (cards) cards.insertAdjacentHTML('beforeend', buildTaskAssigneeCardHTML(person, false, person.name));
+            paTaskAddAssigneeCard(cards, person, false);
             paTaskTeardownCreate();
             paPopulateTaskContacts();
             paTaskUpdateAssigneeState();

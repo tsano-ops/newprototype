@@ -32033,6 +32033,8 @@ fr: {
     html+='<button class="pad-opt pad-flow" data-flow="invite-john">✦ Sarah invites John — Executor role</button>';
     html+='<button class="pad-opt pad-flow" data-flow="seat-john">✦ Sarah invites John — Family seat (she pays)</button>';
     html+='<button class="pad-opt pad-flow" data-flow="seat-john-own">✦ …same, but John already pays for his own plan</button>';
+    html+='<button class="pad-opt pad-flow" data-flow="allianz-john">★ Sarah invites John to her Allianz seat (John self-paid → credit + merge)</button>';
+    html+='<button class="pad-opt pad-flow" data-flow="merge-review">⤢ View the data merge (children\'s records)</button>';
     html+='<button class="pad-opt pad-flow" data-flow="reset">↺ Reset flows</button>';
     html+='<div class="pad-sub" style="margin:10px 0 0;">Open <b>accounts/john/dashboard.html</b> in a 2nd tab — the invite arrives live; Accept there and Sarah is notified here.</div>';
     p.innerHTML=html;
@@ -32042,7 +32044,9 @@ fr: {
       if(f==='invite-john'&&window.paInviteRole){ paInviteRole('john','Executor'); b.textContent='✓ Executor invite sent to John'; }
       else if(f==='seat-john'&&window.paInviteFamilySeat){ paInviteFamilySeat('john',false,'Premium'); b.textContent='✓ Family-seat invite sent to John'; }
       else if(f==='seat-john-own'&&window.paInviteFamilySeat){ paInviteFamilySeat('john',true,'Premium'); b.textContent='✓ Sent (John has own plan → credit)'; }
-      else if(f==='reset'&&window.paResetFlows){ paResetFlows(); render(); } }; });
+      else if(f==='allianz-john'&&window.paInviteAllianzSeat){ paInviteAllianzSeat('john'); b.textContent='✓ Allianz-seat invite sent to John'; }
+      else if(f==='merge-review'&&window.paShowMergeReview){ paShowMergeReview(); }
+      else if(f==='reset'&&window.paResetFlows){ if(window.PA_ACCOUNTS)PA_ACCOUNTS.reset(); paResetFlows(); render(); } }; });
     [].slice.call(p.querySelectorAll('[data-seat]')).forEach(function(b){ b.onclick=function(){ setFamilySeats((window.__paFamilySeats||3)+parseInt(b.getAttribute('data-seat'),10)); }; });
     [].slice.call(p.querySelectorAll('[data-sps]')).forEach(function(b){ b.onclick=function(){ var sp=PA.sponsor(); setSponsor({seats:Math.max(3,(sp.seats||5)+parseInt(b.getAttribute('data-sps'),10))}); }; });
     var sn=p.querySelector('#padSponsorName'); if(sn) sn.oninput=function(){ setSponsor({name:sn.value}); };
@@ -32149,6 +32153,14 @@ fr: {
     paEmit({ type:'invite-sent', kind:'family-seat', from:'sarah', affects:'sarah', to:to, cost:cost,
              text: 'Family-seat invitation sent to '+nm(to)+' — you would cover their '+cost+' seat. Awaiting response.' });
   };
+  // Sarah invites a SELF-PAID person to her sponsor-covered (Allianz) family seat.
+  window.paInviteAllianzSeat=function(to){
+    to=to||'john';
+    paEmit({ type:'invite', kind:'allianz-seat', from:'sarah', affects:to, sponsor:'Allianz Insurance',
+             text: nm('sarah')+' invited you to a seat in her family plan — covered by Allianz Insurance, free to you.' });
+    paEmit({ type:'invite-sent', kind:'allianz-seat', from:'sarah', affects:'sarah', to:to,
+             text: 'Allianz-seat invitation sent to '+nm(to)+' — your sponsor covers their seat. Awaiting response.' });
+  };
 
   function pendingInviteFor(v){
     var evs=readLedger().events||[]; var invite=null;
@@ -32166,6 +32178,22 @@ fr: {
   }
   window.paAcceptRole=function(){
     var inv=pendingInviteFor(viewer()); if(!inv) return;
+    if(inv.kind==='allianz-seat'){
+      // Model transition does the billing pause + credit + data merge and emits
+      // both-sides events. Then resolve the invite + repaint the strip.
+      if(window.PA_ACCOUNTS) PA_ACCOUNTS.joinAllianzFamily(viewer(), inv.from);
+      paEmit({ type:'seat-accepted', from:viewer(), affects:'__sys', inviteId:inv.id, text:'' }); // resolves the invite; no notification
+      var pay=inv.sponsor||'Allianz Insurance';
+      document.querySelectorAll('.pa-strip .plan-strip-covered, .plan-strip .plan-strip-covered').forEach(function(e){ e.textContent='Covered By '+pay; });
+      document.querySelectorAll('.pa-strip .plan-strip-sponsor, .plan-strip .plan-strip-sponsor').forEach(function(e){ e.textContent='Family Essential · your seat'; });
+      document.querySelectorAll('.pa-strip .plan-strip-plan-type, .plan-strip .plan-strip-plan-type').forEach(function(e){ e.textContent=pay+' pays via '+nm(inv.from)+'’s family'; });
+      document.querySelectorAll('.pa-strip .plan-strip-btn, .plan-strip .plan-strip-btn').forEach(function(e){ e.textContent='View'; });
+      renderInviteBanner();
+      // Show the data-merge review — how the shared workspace now looks + the
+      // children's records merging (Violetka's scenario).
+      setTimeout(function(){ if(window.paShowMergeReview) paShowMergeReview(); }, 700);
+      return;
+    }
     if(inv.kind==='family-seat'){
       // Coverage established: payer now covers the invitee's seat.
       paEmit({ type:'seat-accepted', from:viewer(), affects:inv.from, inviteId:inv.id, seatOf:viewer(), tier:inv.tier, cost:inv.cost,
@@ -32211,7 +32239,12 @@ fr: {
     if(ex) return;
     var b=document.createElement('div'); b.id='paInviteBanner';
     var msg, acceptLabel;
-    if(inv.kind==='family-seat'){
+    if(inv.kind==='allianz-seat'){
+      var meAcc=(window.PA_ACCOUNTS)?PA_ACCOUNTS.get(viewer()):null; var un=(meAcc&&meAcc.plan.unused)?meAcc.plan.unused:null; var own=(meAcc&&meAcc.plan.label)||'your own plan';
+      msg='<b>'+nm(inv.from)+'</b> invited you to a seat in her family plan — covered by <b>'+inv.sponsor+'</b>, <b>free</b> to you.';
+      if(un) msg+=' You currently pay for <b>'+own+'</b> — if you accept it <b>pauses</b>, your unused time (<b>'+un+'</b>) becomes <b>account credit</b>, and your Family &amp; Network <b>merges</b> into the shared space.';
+      acceptLabel='Accept & join';
+    } else if(inv.kind==='family-seat'){
       msg='<b>'+nm(inv.from)+'</b> invited you to a seat in her <b>Family '+inv.tier+'</b> plan — she covers the <b>'+inv.cost+'</b> cost, your seat is <b>free</b>.';
       if(inv.hasOwnPlan) msg+=' You currently pay for your own plan — if you accept it <b>pauses</b> and your unused time becomes <b>account credit</b>.';
       acceptLabel='Accept & join free';
@@ -32234,10 +32267,19 @@ fr: {
      Persists in localStorage.paAcctModel so plan changes survive + sync cross-tab. ═══ */
 (function(){
   if(window.PA_ACCOUNTS) return;
+  // INITIAL STATE (Violetka's canonical scenario 2026-07-20):
+  //  · Sarah — own full account, Family Essential, PAID BY ALLIANZ (company sponsor);
+  //    Allianz covers her seat + provides 1 extra seat (currently EMPTY).
+  //  · John — own full account, Individual Premium, SELF-PAID, with unused prepaid
+  //    time (~€120, paid until 12 Feb 2027). He is also Executor on Sarah's plan.
+  //  · Emma / Noah — free accounts, role-only on Sarah's plan.
+  //  · Robert — gifted an Individual plan by Sarah.
+  //  The flow: Sarah invites John to the Allianz-covered seat → his self-paid plan
+  //  pauses, unused → non-expiring credit, and his data merges into the shared space.
   var SEED={
-    sarah:{ id:'sarah', name:'Sarah Johnson', initials:'SJ', plan:{label:'Family Premium', tier:'Premium', role:'owner', payer:'sarah'}, covers:['john','emma'], gifts:['robert'] },
-    john:{ id:'john', name:'John Johnson', initials:'JJ', plan:{label:'Family seat', tier:'Premium', role:'member', coveredBy:'sarah'}, roles:[{on:'sarah',role:'Executor'}], credit:0 },
-    emma:{ id:'emma', name:'Emma Johnson', initials:'EJ', plan:{label:'Family seat', tier:'Premium', role:'member', coveredBy:'sarah'}, roles:[{on:'sarah',role:'Contributor'}], credit:0 },
+    sarah:{ id:'sarah', name:'Sarah Johnson', initials:'SJ', plan:{label:'Family Essential', tier:'Essential', role:'owner', payer:'allianz', sponsor:'Allianz Insurance'}, covers:[], freeSeats:1, gifts:['robert'] },
+    john:{ id:'john', name:'John Johnson', initials:'JJ', plan:{label:'Individual Premium', tier:'Premium', role:'owner', payer:'john', unused:'€120', paidUntil:'12 Feb 2027'}, roles:[{on:'sarah',role:'Executor'}], credit:0 },
+    emma:{ id:'emma', name:'Emma Johnson', initials:'EJ', plan:{label:'Free account', role:'none'}, roles:[{on:'sarah',role:'Contributor'}], credit:0 },
     noah:{ id:'noah', name:'Noah Johnson', initials:'NJ', plan:{label:'Free account', role:'none'}, roles:[{on:'sarah',role:'Beneficiary'}], credit:0 },
     robert:{ id:'robert', name:'Robert Smith', initials:'RS', plan:{label:'Individual Essential', tier:'Essential', role:'gift', payer:'sarah', giftedBy:'sarah', until:'3 Mar 2027'}, roles:[], credit:0 }
   };
@@ -32258,7 +32300,26 @@ fr: {
     if(m[old]){ m[old].plan={label:'Family seat', tier:'Premium', role:'member', coveredBy:id}; delete m[old].covers; delete m[old].gifts; }
     save(m);
     if(window.paEmit){ paEmit({type:'took-over-payment', from:id, affects:old, text:a.name+' took over payment for the family — you no longer pay; your seat is now covered by them.'}); paEmit({type:'took-over-self', from:id, affects:id, text:'You now pay for the whole family plan. Everyone keeps their seat.'}); } }
-  window.PA_ACCOUNTS={ SEED:SEED, COST:COST, model:model, save:save, viewer:viewer, get:get, payerOf:payerOf, membersOf:membersOf, giftsOf:giftsOf, leaveFamily:leaveFamily, takeOverPayment:takeOverPayment, reset:function(){ try{localStorage.removeItem('paAcctModel');}catch(e){} } };
+  // Self-paid member joins the host's SPONSORED family seat: own plan pauses,
+  // unused prepaid time → non-expiring credit, seat covered by the sponsor,
+  // data merges (field-union) into the shared space. Nothing double-charged.
+  function joinAllianzFamily(id, host){
+    host=host||'sarah'; var m=model(); var a=m[id], h=m[host]; if(!a||!h) return;
+    var unused=a.plan.unused||null, paused=a.plan.label; var sponsor=(h.plan.sponsor)||'Allianz Insurance';
+    if(unused) a.credit=unused;
+    a.plan={label:'Family Essential seat', tier:'Essential', role:'member', coveredBy:host, sponsor:sponsor, pausedPlan:paused, credit:unused};
+    if(!h.covers) h.covers=[]; if(h.covers.indexOf(id)<0) h.covers.push(id);
+    if(h.freeSeats) h.freeSeats=Math.max(0,h.freeSeats-1);
+    save(m);
+    if(window.paEmit){
+      paEmit({type:'joined-family', from:id, affects:host, text:a.name+' joined your family space (covered by '+sponsor+'). Their Family & Network merged into your shared space — duplicates matched, nothing overwritten.'});
+      var msg='You joined '+h.name+'’s family — your seat is covered by '+sponsor+', you pay nothing.';
+      if(unused) msg+=' Your paused '+paused+'’s unused time ('+unused+') is now non-expiring account credit.';
+      msg+=' Your Family & Network merged into the shared space; nothing was overwritten.';
+      paEmit({type:'joined-family-self', from:id, affects:id, credit:unused, text:msg});
+    }
+  }
+  window.PA_ACCOUNTS={ SEED:SEED, COST:COST, model:model, save:save, viewer:viewer, get:get, payerOf:payerOf, membersOf:membersOf, giftsOf:giftsOf, leaveFamily:leaveFamily, takeOverPayment:takeOverPayment, joinAllianzFamily:joinAllianzFamily, reset:function(){ try{localStorage.removeItem('paAcctModel');}catch(e){} } };
 })();
 
 
@@ -32316,6 +32377,69 @@ fr: {
   window.paRenderFamilyPanel=render;
   window.addEventListener('storage', function(e){ if(e.key==='paAcctModel'||e.key==='paViewer'||e.key==='paLedger') render(); });
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(render,600); }); else setTimeout(render,600);
+})();
+
+
+/* ═══ DATA-MERGE REVIEW — when a self-paid member (John) joins the shared family
+     space, his Family & Network records are matched against the host's by
+     name + date of birth. Confident matches auto-merge (FIELD-UNION, nothing
+     overwritten); differences keep BOTH (one primary); records only he has are
+     added. Everything is undoable. Made-up data for John's 3-year-old account. ═══ */
+(function(){
+  if(window.paShowMergeReview) return;
+  // John's records (self-paid, older account) merged with Sarah's shared family.
+  var MERGE={
+    matched:[
+      { name:'Liam Johnson', initials:'LJ', dob:'Sep 5, 2008', fromHost:['Medical: penicillin allergy','Role: Beneficiary'], fromJoiner:['School: Oakwood High','Passport: UK (exp 2029)'], conflict:{field:'Preferred name', host:'Li', joiner:'Liam'} },
+      { name:'Lisa Johnson', initials:'LJ', dob:'Feb 28, 2012', fromHost:['Medical: asthma inhaler'], fromJoiner:['School: Riverside','Hobby: piano (Grade 3)'], conflict:null },
+      { name:'Noah Johnson', initials:'NJ', dob:'Nov 11, 2015', fromHost:['Role: Beneficiary'], fromJoiner:['Document: birth certificate'], conflict:null }
+    ],
+    addedByJoiner:[ { name:'Margaret Johnson', initials:'MJ', rel:'John’s mother', note:'not in Sarah’s network — added to the shared Family & Network' } ]
+  };
+  var CSS='@keyframes paMergeIn{from{opacity:0}to{opacity:1}}'
+   +'#paMergeOv{position:fixed;inset:0;z-index:2147483200;background:rgba(20,24,54,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;overflow-y:auto;padding:40px 16px;}'
+   +'#paMergeOv.open{display:block;animation:paMergeIn .25s ease-out;}'
+   +'#paMergeOv .pmr{max-width:620px;margin:0 auto;background:#fff;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;}'
+   +'#paMergeOv .pmr-h{padding:24px 26px 18px;border-bottom:1px solid rgba(0,0,0,.06);position:relative;}'
+   +'#paMergeOv .pmr-t{font:600 22px/26px "Source Serif 4",serif;color:#000;}'
+   +'#paMergeOv .pmr-sub{font:400 13px/18px Inter,sans-serif;color:rgba(0,0,0,.55);margin-top:4px;}'
+   +'#paMergeOv .pmr-x{position:absolute;top:20px;right:22px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(0,0,0,.05);cursor:pointer;font:400 18px/1 Inter,sans-serif;color:rgba(0,0,0,.5);}'
+   +'#paMergeOv .pmr-body{padding:8px 26px 24px;}'
+   +'#paMergeOv .pmr-cap{font:600 11px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.4);margin:20px 0 10px;}'
+   +'#paMergeOv .pmr-row{display:flex;gap:14px;padding:14px 0;border-top:1px solid rgba(0,0,0,.06);}'
+   +'#paMergeOv .pmr-av{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font:600 15px/1 "Source Serif 4",serif;color:rgba(0,0,0,.45);flex-shrink:0;}'
+   +'#paMergeOv .pmr-nm{font:600 15px/19px Inter,sans-serif;color:#000;}'
+   +'#paMergeOv .pmr-dob{font:400 12px/15px Inter,sans-serif;color:rgba(0,0,0,.5);}'
+   +'#paMergeOv .pmr-tag{display:inline-block;font:600 10px/1 Inter,sans-serif;padding:5px 9px;border-radius:10px;margin-top:6px;}'
+   +'#paMergeOv .pmr-fields{margin-top:8px;font:400 12px/17px Inter,sans-serif;color:rgba(0,0,0,.6);}'
+   +'#paMergeOv .pmr-fields b{color:#000;font-weight:600;}'
+   +'#paMergeOv .pmr-conflict{margin-top:6px;font:400 12px/16px Inter,sans-serif;color:#000;background:rgba(255,149,0,.1);border-radius:10px;padding:8px 10px;}'
+   +'#paMergeOv .pmr-undo{margin-left:auto;align-self:flex-start;border:none;background:rgba(0,0,0,.05);border-radius:16px;padding:7px 13px;font:600 11px/1 Inter,sans-serif;cursor:pointer;color:#000;}'
+   +'#paMergeOv .pmr-undo:hover{background:rgba(0,0,0,.1);}#paMergeOv .pmr-row.undone{opacity:.4;}#paMergeOv .pmr-row.undone .pmr-undo{color:#61C553;}'
+   +'#paMergeOv .pmr-foot{padding:16px 26px 24px;background:rgba(0,0,0,.02);font:400 12px/17px Inter,sans-serif;color:rgba(0,0,0,.55);}';
+  function css(){ if(document.getElementById('paMergeCss'))return; var s=document.createElement('style'); s.id='paMergeCss'; s.textContent=CSS; document.head.appendChild(s); }
+  function host(){ try{ var m=window.PA_ACCOUNTS&&PA_ACCOUNTS.model(); return (m&&m.sarah)?m.sarah.name:'Sarah Johnson'; }catch(e){ return 'Sarah Johnson'; } }
+  function fieldLines(a){ return '<div class="pmr-fields"><b>From you:</b> '+a.fromJoiner.join(' · ')+'<br><b>From '+host().split(' ')[0]+':</b> '+a.fromHost.join(' · ')+'</div>'; }
+  window.paShowMergeReview=function(){
+    css();
+    var ov=document.getElementById('paMergeOv');
+    if(!ov){ ov=document.createElement('div'); ov.id='paMergeOv'; ov.onclick=function(e){ if(e.target===ov) ov.classList.remove('open'); }; document.body.appendChild(ov); }
+    var h='<div class="pmr"><div class="pmr-h"><div class="pmr-t">Family &amp; Network — merge review</div><div class="pmr-sub">You joined '+host()+'’s shared space. Your records were matched by name + date of birth. Field-union — nothing was overwritten. Undo anything.</div><button class="pmr-x" onclick="document.getElementById(\'paMergeOv\').classList.remove(\'open\')">×</button></div><div class="pmr-body">';
+    h+='<div class="pmr-cap">Auto-merged — matched by name + date of birth</div>';
+    MERGE.matched.forEach(function(a,i){
+      h+='<div class="pmr-row" data-mi="'+i+'"><div class="pmr-av">'+a.initials+'</div><div style="flex:1;"><div class="pmr-nm">'+a.name+'</div><div class="pmr-dob">'+a.dob+'</div>'
+        +'<span class="pmr-tag" style="background:rgba(97,197,83,.14);color:#3a8a2e;">2 records → 1 shared</span>'
+        +fieldLines(a)
+        +(a.conflict?('<div class="pmr-conflict"><b>'+a.conflict.field+'</b> differed — both kept: <b>'+host().split(' ')[0]+' “'+a.conflict.host+'”</b> (primary) · you “'+a.conflict.joiner+'” (alternative)</div>'):'')
+        +'</div><button class="pmr-undo" onclick="var r=this.closest(\'.pmr-row\');r.classList.toggle(\'undone\');this.textContent=r.classList.contains(\'undone\')?\'Undone\':\'Undo\';">Undo</button></div>';
+    });
+    h+='<div class="pmr-cap">Added by you — not in '+host().split(' ')[0]+'’s network</div>';
+    MERGE.addedByJoiner.forEach(function(a){
+      h+='<div class="pmr-row"><div class="pmr-av">'+a.initials+'</div><div style="flex:1;"><div class="pmr-nm">'+a.name+'</div><div class="pmr-dob">'+a.rel+'</div><div class="pmr-fields">'+a.note+'</div></div><span class="pmr-tag" style="background:rgba(0,122,255,.12);color:#0062cc;align-self:flex-start;">Added</span></div>';
+    });
+    h+='</div><div class="pmr-foot">Provenance is kept on every field (“added by you” / “added by '+host().split(' ')[0]+'”). This is the &ldquo;Review merges&rdquo; queue — undo is available anytime. Only <b>Me, Family &amp; Network</b> merges; everything else stays private.</div></div>';
+    ov.innerHTML=h; ov.classList.add('open');
+  };
 })();
 
 
@@ -32420,5 +32544,440 @@ fr: {
   window.paFamShareRender=render;
   window.addEventListener('storage', function(e){ if(e.key==='planafter:accountState:v1'||e.key==='paViewer') render(); });
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(render,450);}); else setTimeout(render,450);
+})();
+
+/* ═══════════════════════════════════════════════════════════════════
+   PA.assignments — SINGLE SOURCE OF TRUTH for plan-level roles/access.
+   (Violetka 2026-07-20 — "VIII, IX, X са едно семейство; едно записване =
+   три повърхности".)
+
+   ONE assignment object per (person × record). It is the authoritative
+   data behind THREE card projections + Settings:
+     • Card VIII  Roles & Access in Your Plan  → reads role + access
+     • Card IX    Tasks & Reminders            → writes it (delegating a task
+                                                  grants temporary suggestion
+                                                  access) + links task ids
+     • Card X     Shared With                  → reads access/scope/timing
+     • Settings → Manage Access and Roles      → same model
+
+   Assigning a delegated task does not create a private copy of anything —
+   it upserts THIS object. All surfaces re-render off the `pa-assignments-
+   change` event, so the write propagates everywhere at once.
+
+   Shape:
+     { id, personId, recordId,
+       source: 'task' | 'share',
+       tasks: [taskId, ...],                 // Card IX links
+       accessLevel: 'readonly'|'contributor'|'release-task',
+       scope: { full:Boolean, items:[label,...] },
+       timing: 'immediate'|'date'|'event'|'postmortem', timingValue,
+       expiresAt,
+       invitation: { status:'none'|'pending'|'accepted'|'rejected', sentAt, reason },
+       createdAt, updatedAt }
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+    var PA = window.PA = window.PA || {};
+    var AKEY = 'planafter:assignments:v1';
+
+    function load() { try { return JSON.parse(localStorage.getItem(AKEY)) || []; } catch (e) { return []; } }
+    function persist(list) { try { localStorage.setItem(AKEY, JSON.stringify(list)); } catch (e) {} emit(); }
+    function emit() { try { window.dispatchEvent(new CustomEvent('pa-assignments-change')); } catch (e) {} }
+    function uid() { return 'asg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    var A = PA.assignments = {
+        all: load,
+        forPerson: function (personId) { return load().filter(function (a) { return a.personId === personId; }); },
+        forRecord: function (recordId) { return load().filter(function (a) { return a.recordId === recordId; }); },
+        get: function (id) { return load().filter(function (a) { return a.id === id; })[0] || null; },
+
+        // Create or update. Pass {id} to update; omit for new. Returns the id.
+        upsert: function (patch) {
+            patch = patch || {};
+            var list = load();
+            var now = new Date().toISOString();
+            // Guard against patch.id being an OWN `undefined`/`null` property —
+            // Object.assign would let it clobber the generated id (that shipped a
+            // batch of id:null rows). Only match when a real id is supplied.
+            var idx = (patch.id != null) ? list.map(function (a) { return a.id; }).indexOf(patch.id) : -1;
+            if (idx >= 0) {
+                list[idx] = Object.assign({}, list[idx], patch, { updatedAt: now });
+                persist(list);
+                return list[idx].id;
+            }
+            var a = Object.assign({
+                createdAt: now, updatedAt: now,
+                personId: '', recordId: 'sj', source: 'share', tasks: [],
+                accessLevel: 'contributor', scope: { full: false, items: [] },
+                timing: 'immediate', timingValue: '', expiresAt: '',
+                invitation: { status: 'none' }
+            }, patch);
+            if (a.id == null) a.id = uid();   // generate AFTER merge so patch.id:undefined can't clobber it
+            list.push(a);
+            persist(list);
+            return a.id;
+        },
+
+        // Find an existing (person×record) assignment so a second task on the
+        // same person extends it (no duplicate assignment — spec §7 / Card VIII 2.5).
+        findFor: function (personId, recordId) {
+            return load().filter(function (a) { return a.personId === personId && a.recordId === (recordId || 'sj'); })[0] || null;
+        },
+
+        revoke: function (id) { persist(load().filter(function (a) { return a.id !== id; })); },
+
+        // Derived plan role — the spec's permission formula:
+        //   Access + Task → Contributor/Executor
+        //   Access, no Task → Beneficiary/Executor
+        //   Task, no Access → Executor
+        role: function (a) {
+            // Plan role follows the access level primarily (Release-Task = Executor,
+            // Contributor Suggestive = Contributor, Read-Only = Beneficiary); a linked
+            // task can still elevate a bare grant to Contributor.
+            if (a.accessLevel === 'release-task') return 'Executor';
+            if (a.accessLevel === 'contributor') return 'Contributor';
+            if (a.accessLevel === 'readonly') return 'Beneficiary';
+            var hasTask = !!(a.tasks && a.tasks.length) || a.source === 'task';
+            return hasTask ? 'Contributor' : 'Beneficiary';
+        },
+        // Access tag shown on VIII / X rows — {label, tone} (blue/orange/green).
+        accessTag: function (a) {
+            if (a.accessLevel === 'readonly') return { label: 'Read-Only', tone: 'orange' };
+            if (a.accessLevel === 'release-task') return { label: 'Release Task Access', tone: 'green' };
+            return { label: 'Contributor Suggestive Access', tone: 'blue' };
+        }
+    };
+
+    // ── Universal entry points ──────────────────────────────────────────
+    // Callable from the ⋯ menu of ANY entry / card / record. `ctx` carries
+    // where the action started so the form can prefill scope + title.
+    //   ctx = { recordId?, personId?, scopeLabel?, title? }
+    PA.quickAssignTask = function (ctx) {
+        ctx = ctx || {};
+        try { sessionStorage.setItem('paQuickAssignCtx', JSON.stringify(ctx)); } catch (e) {}
+        if (typeof window.paOpenTaskForm === 'function' && document.getElementById('taskAddForm')) {
+            window.paOpenTaskForm();
+            if (typeof window.paTaskApplyQuickCtx === 'function') window.paTaskApplyQuickCtx(ctx);
+            return;
+        }
+        // Not on a page with the task form → route to My Profile and resume.
+        try { sessionStorage.setItem('paQuickAssignPending', '1'); } catch (e) {}
+        if (typeof navigateTo === 'function') navigateTo('profile'); else window.location.href = 'profile.html';
+    };
+    PA.quickShare = function (ctx) {
+        ctx = ctx || {};
+        try { sessionStorage.setItem('paQuickShareCtx', JSON.stringify(ctx)); } catch (e) {}
+        if (typeof window.paOpenShareFlow === 'function') { window.paOpenShareFlow(ctx); return; }
+        // Shared With add-flow not present on this page yet → route to profile.
+        if (typeof navigateTo === 'function') navigateTo('profile'); else window.location.href = 'profile.html';
+    };
+
+    window.addEventListener('storage', function (e) { if (e.key === AKEY) emit(); });
+})();
+
+/* ═══════════════════════════════════════════════════════════════════
+   Assignment ROW renderer — ONE canonical row shared by every surface
+   that shows plan roles/access (Violetka 2026-07-20 — "ролята и достъпът
+   се виждат на 5 места; един ред за всички"):
+     • My Profile  → Roles & Access in Your Plan   (owner view: forRecord)
+     • Person record → Roles & Access in Your Plan  (grantee view: forPerson)
+     • Settings → Manage Access and Roles           (all)
+     • Card X Shared With                            (record shares)
+   The row = canonical Expanded Linked Summary Card (buildLinkedCardHtml)
+   + derived role badge + access tag (blue/orange/green) + status line that
+   states WHEN (Active/Pending/Post-Mortem/Specific-Date/Rejected + expiry).
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+    var PA = window.PA = window.PA || {};
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function fmtDate(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+    function relDays(iso) {
+        if (!iso) return '';
+        var d = new Date(iso); if (isNaN(d.getTime())) return '';
+        var t = new Date(); t.setHours(0, 0, 0, 0); d.setHours(0, 0, 0, 0);
+        var n = Math.round((d - t) / 86400000);
+        if (n > 1) return 'Expires in ' + n + ' days';
+        if (n === 1) return 'Expires in 1 day';
+        if (n === 0) return 'Expires today';
+        return 'Expired';
+    }
+    // Status line — { state, when, tone }. state = "Access Active/Pending/…";
+    // when = relative expiry or unlock detail.
+    PA.statusLine = function (a) {
+        var inv = a.invitation || {};
+        if (inv.status === 'rejected') return { state: 'Access Rejected', when: 'Rejected on ' + (fmtDate(inv.decidedAt || inv.sentAt) || '—'), tone: 'red' };
+        if (inv.status === 'pending')  return { state: 'Access Pending', when: a.expiresAt ? relDays(a.expiresAt) : 'Awaiting reply', tone: 'amber' };
+        if (a.timing === 'postmortem') return { state: 'Access Inactive', when: 'Post-Mortem Unlock', tone: 'grey' };
+        if (a.timing === 'date')       return { state: 'Access Inactive', when: (a.timingValue ? fmtDate(a.timingValue) : 'Specific Date') + ' unlock', tone: 'grey' };
+        if (a.timing === 'event')      return { state: 'Access Inactive', when: (a.timingValue || 'Event') + ' unlock', tone: 'grey' };
+        return { state: 'Access Active', when: a.expiresAt ? relDays(a.expiresAt) : '', tone: 'green' };
+    };
+    // Shared header for BOTH Card VIII rows and Card X share tiles:
+    // info = name / plan role / status line; access tag (label + colored dot)
+    // top-right; ⋯ far right. (Matches XD — tag is a label+dot, not a filled pill.)
+    function decorateHeader(card, a) {
+        if (!card) return;
+        card.setAttribute('data-assignment-id', a.id);
+        card.classList.add('pa-assign-card');
+        var info = card.querySelector('.lsc-info');
+        var meta = card.querySelector('.lsc-meta');
+        if (meta) meta.innerHTML = '<span>' + esc(PA.assignments.role(a)) + '</span>';
+        var badge = card.querySelector('.lsc-badge'); if (badge) badge.remove();
+        if (info) {
+            var sl = PA.statusLine(a);
+            var s = document.createElement('div');
+            s.className = 'pa-status-line';
+            s.innerHTML = '<span class="pa-status-state">' + esc(sl.state) + '</span>'
+                + (sl.when ? '<span class="pa-status-dot">•</span><span class="pa-status-when">' + esc(sl.when) + '</span>' : '');
+            info.appendChild(s);
+        }
+        var tag = PA.assignments.accessTag(a);
+        var t = document.createElement('div');
+        t.className = 'pa-access-tag';
+        t.innerHTML = '<span class="pa-access-tag-label">' + esc(tag.label) + '</span><span class="pa-access-tag-dot pa-tag-' + tag.tone + '"></span>';
+        card.appendChild(t);
+    }
+    function baseCard(a) {
+        var person = (typeof window.peopleById === 'function') ? window.peopleById(a.personId) : null;
+        if (!person || !person.name) person = { id: a.personId, name: a.personId, categories: [] };
+        var html = (typeof window.buildLinkedCardHtml === 'function') ? window.buildLinkedCardHtml(person) : '';
+        var tmp = document.createElement('div'); tmp.innerHTML = html;
+        return tmp.firstElementChild;   // .linked-summary-wrap
+    }
+    // Card VIII row — header only for now (expand body Data Access Summary +
+    // Role Tasks is the next increment).
+    PA.buildAssignmentRow = function (a) {
+        var wrap = baseCard(a); if (!wrap) return '';
+        decorateHeader(wrap.querySelector('.linked-summary-card'), a);
+        return wrap.outerHTML;
+    };
+    // ── Card X share tile — header + expandable config summary (read view) ──
+    function field(v, l) { return v ? '<div class="ee-field ee-view-only"><div class="data-value">' + esc(v) + '</div><div class="data-label">' + esc(l) + '</div></div>' : ''; }
+    function padField(v, l) { return v ? '<div class="ee-pad ee-view-only"><div class="data-value">' + esc(v) + '</div></div><div class="data-label ee-pad-below-lbl">' + esc(l) + '</div>' : ''; }
+    function timingLabel(a) {
+        if (a.timing === 'postmortem') return 'Post-Mortem Activation';
+        if (a.timing === 'date') return a.timingValue ? fmtDate(a.timingValue) : 'On a Specific Date';
+        if (a.timing === 'event') return a.timingValue || 'On a Specific Event';
+        return 'Immediately';
+    }
+    function invLabel(a) {
+        var s = (a.invitation || {}).status;
+        if (s === 'accepted') return { t: 'Accepted', c: 'green' };
+        if (s === 'rejected') return { t: 'Rejected', c: 'red' };
+        if (s === 'pending')  return { t: 'Pending Acceptance', c: 'amber' };
+        return { t: 'Not sent', c: 'grey' };
+    }
+    function shareConfigSummaryHtml(a) {
+        var tag = PA.assignments.accessTag(a);
+        var scope = (a.scope && a.scope.full) ? 'Full Record Access' : (((a.scope && a.scope.items) || []).join(', ') || '—');
+        var inv = invLabel(a);
+        var h = '<div class="lsc-expand-inner">';
+        h += field(tag.label, 'Access Level');
+        if (a.accessLevel === 'release-task') h += padField(a.specificTask, 'Specific Task');
+        h += field(scope, 'Data Access Scope');
+        h += field(timingLabel(a), 'Access Granted');
+        h += field(fmtDate(a.expiresAt), 'Access Expiration Date');
+        h += '<div class="ee-field ee-view-only"><div class="data-value pa-inv-' + inv.c + '">' + esc(inv.t) + '</div><div class="data-label">Invitation Status</div></div>';
+        h += padField(a.notes, 'Notes & Instructions');
+        h += '</div>';
+        return h;
+    }
+    PA.buildShareRow = function (a) {
+        var wrap = baseCard(a); if (!wrap) return '';
+        var card = wrap.querySelector('.linked-summary-card');
+        decorateHeader(card, a);
+        card.classList.add('pa-share-tile');
+        [].slice.call(card.querySelectorAll('.entry-menu-dropdown .entry-menu-item')).forEach(function (it) {
+            var txt = (it.textContent || '').trim().toLowerCase(); var lbl = it.querySelector('.entry-menu-item-text');
+            if (txt.indexOf('view record') === 0) { it.remove(); return; }
+            if (txt.indexOf('edit') === 0) { it.setAttribute('onclick', 'event.stopPropagation();PA.shareEdit(this)'); return; }
+            if (txt.indexOf('remove') === 0) { it.setAttribute('onclick', 'event.stopPropagation();PA.shareRevoke(this)'); if (lbl) lbl.textContent = 'Revoke Access'; return; }
+        });
+        var body = wrap.querySelector('.lsc-expand-body');
+        if (body) body.innerHTML = shareConfigSummaryHtml(a)
+            + '<div class="ee-hide-details" onclick="event.stopPropagation();toggleLinkedCardExpand(this.closest(\'.linked-summary-wrap\').querySelector(\'.linked-summary-card\'))"><div class="ee-hide-bar"></div><div class="ee-hide-text">Hide Details</div></div>';
+        return wrap.outerHTML;
+    };
+    PA.renderAssignmentList = function (host, opts) {
+        if (!host) return; opts = opts || {};
+        var list = opts.personId ? PA.assignments.forPerson(opts.personId) : PA.assignments.forRecord(opts.recordId || 'sj');
+        host.innerHTML = list.length ? list.map(PA.buildAssignmentRow).join('') : '<div class="pa-assign-empty">No roles or access granted yet.</div>';
+    };
+    PA.renderSharedWith = function (host, recordId) {
+        if (!host) return;
+        var list = PA.assignments.forRecord(recordId || 'sj');
+        host.innerHTML = list.length ? list.map(PA.buildShareRow).join('') : '<div class="pa-assign-empty">No one has access to this record yet.</div>';
+    };
+    // ⋯ actions on share tiles.
+    PA.shareRevoke = function (el) {
+        var dd = el.closest('.entry-menu-dropdown'); var trig = dd && dd._trigger;
+        var card = trig ? trig.closest('.linked-summary-card') : el.closest('.linked-summary-card');
+        var id = card && card.getAttribute('data-assignment-id');
+        if (typeof window.closeAllEntryMenus === 'function') { try { window.closeAllEntryMenus(); } catch (e) {} }
+        if (!id) return;
+        var doRevoke = function () { PA.assignments.revoke(id); };
+        if (typeof window.showSystemPopup === 'function') {
+            window.showSystemPopup({ title: 'Revoke access?', discardLabel: 'Cancel', body: 'This will remove this person’s access to your plan. Their person record will not be deleted.', actionLabel: 'Revoke Access', onAction: doRevoke });
+        } else doRevoke();
+    };
+    // ── Card X inline EDIT mode ─────────────────────────────────────────
+    var SCOPE_CARDS = ['Essential Info', 'Contact Info', 'Family & Relationships', 'Medical Info', 'Education', 'Employment & Affiliations', 'Beliefs, Hobbies & Interests'];
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function scopeTreeHtml(scope) {
+        var sel = (scope && scope.items) || [];
+        var full = !!(scope && scope.full);
+        function row(label, level) {
+            var on = full || sel.indexOf(label) !== -1 || (label === 'Full Record Access' && full);
+            return '<div class="ta-row ta-level-' + level + '" data-ta="' + esc(label) + '">'
+                + '<span class="ta-check' + (on ? ' checked' : '') + '" onclick="event.stopPropagation();paTaTreeToggle(this)"></span>'
+                + '<span class="ta-label">' + esc(label) + '</span></div>';
+        }
+        var h = '<div class="ta-tree">' + row('Full Record Access', 0) + row('Overview (All Cards)', 1);
+        SCOPE_CARDS.forEach(function (c) { h += row(c, 2); });
+        h += row('Documents', 1) + row('Album', 1) + row('Life Story', 1) + '</div>';
+        return h;
+    }
+    function radios(name, opts, selVal) {
+        return '<div class="ei-radio-group pa-share-radios" data-radio="' + name + '">'
+            + opts.map(function (o) {
+                return '<div class="ei-radio-item' + (o.val === selVal ? ' selected' : '') + '" data-val="' + o.val + '" onclick="event.stopPropagation();PA.shareRadioPick(this)">'
+                    + '<div class="ei-radio-circle"><div class="ei-radio-dot"></div></div><div class="ei-radio-label">' + esc(o.label) + '</div></div>';
+            }).join('') + '</div>';
+    }
+    function dateDD(field, val, opts) {
+        return '<div class="ee-input-wrap pa-date-dd" data-pa-date="' + field + '" data-options=\'' + JSON.stringify(opts) + '\' onclick="event.stopPropagation();eeOpenFieldDropdown(this)">'
+            + '<span class="ee-input-value' + (val ? '' : ' taf-placeholder') + '">' + esc(val || opts[0]) + '</span><span class="ee-input-chevron"></span></div>';
+    }
+    function dateRow(iso) {
+        var y = '', m = '', d = '';
+        if (iso) { var p = iso.split('-'); y = p[0]; m = MONTHS[parseInt(p[1], 10) - 1] || ''; d = String(parseInt(p[2], 10) || ''); }
+        var years = []; for (var yy = 2026; yy <= 2056; yy++) years.push(String(yy));
+        var days = []; for (var dd = 1; dd <= 31; dd++) days.push(String(dd));
+        return '<div class="pa-date-row">' + dateDD('year', y, years) + dateDD('month', m, MONTHS) + dateDD('day', d, days) + '</div>';
+    }
+    PA.buildShareEditHtml = function (a) {
+        var lvl = a.accessLevel || 'contributor';
+        var timing = a.timing || 'immediate';
+        var h = '<div class="lsc-expand-inner pa-share-edit">';
+        // Access Level
+        h += '<div class="taf-section-label">Access Level</div>'
+            + radios('level', [{ val: 'readonly', label: 'Read-Only' }, { val: 'contributor', label: 'Contributor Suggestive Access' }, { val: 'release-task', label: 'Release Task Access' }], lvl);
+        h += '<div class="pa-edit-task-row ee-input-row" ' + (lvl === 'release-task' ? '' : 'hidden') + '>'
+            + '<div class="ee-input-wrap"><input class="ee-input-value pa-edit-task" type="text" value="' + esc(a.specificTask || '') + '" placeholder="Describe the task"></div>'
+            + '<div class="ee-input-label">Please Specify Task</div></div>';
+        // Data Access Scope
+        h += '<div class="taf-section-label">Data Access Scope</div>' + scopeTreeHtml(a.scope);
+        // Access Granted
+        h += '<div class="taf-section-label">Access Granted</div>'
+            + radios('timing', [{ val: 'immediate', label: 'Immediately' }, { val: 'postmortem', label: 'Post-Mortem Activation' }, { val: 'date', label: 'On a Specific Date' }, { val: 'event', label: 'On a Specific Event' }], timing);
+        h += '<div class="pa-edit-grant-date" ' + (timing === 'date' ? '' : 'hidden') + '>' + dateRow(timing === 'date' ? a.timingValue : '') + '</div>';
+        h += '<div class="pa-edit-event ee-input-row" ' + (timing === 'event' ? '' : 'hidden') + '>'
+            + '<div class="ee-input-wrap"><input class="ee-input-value pa-edit-event-desc" type="text" value="' + esc(timing === 'event' ? (a.timingValue || '') : '') + '" placeholder="Describe the event"></div>'
+            + '<div class="ee-input-label">Event Description</div></div>';
+        // Access Expiration Date
+        h += '<div class="taf-section-label">Access Expiration Date</div>' + dateRow(a.expiresAt);
+        // Invitation Status (read)
+        var inv = invLabel(a);
+        h += '<div class="ee-field ee-view-only"><div class="data-value pa-inv-' + inv.c + '">' + esc(inv.t) + '</div><div class="data-label">Invitation Status</div></div>';
+        // Notes
+        h += '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-notes" rows="3" placeholder="Brief details…">' + esc(a.notes || '') + '</textarea></div>'
+            + '<div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>';
+        // Save / Cancel
+        h += '<div class="taf-actions pa-share-edit-actions">'
+            + '<button type="button" class="unsaved-dont-save pa-share-cancel" onclick="event.stopPropagation();PA.shareCancelEdit(this)">Cancel</button>'
+            + '<div class="ei-save-btn-wrap" onclick="event.stopPropagation();PA.shareSaveEdit(this)"><span class="ei-save-btn-label">Save</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div>'
+            + '</div>';
+        h += '</div>';
+        return h;
+    };
+    PA.shareRadioPick = function (el) {
+        var group = el.closest('.ei-radio-group'); if (!group) return;
+        [].slice.call(group.querySelectorAll('.ei-radio-item')).forEach(function (i) { i.classList.remove('selected'); });
+        el.classList.add('selected');
+        var name = group.getAttribute('data-radio'); var val = el.getAttribute('data-val');
+        var form = el.closest('.pa-share-edit'); if (!form) return;
+        if (name === 'level') { var tr = form.querySelector('.pa-edit-task-row'); if (tr) tr.hidden = (val !== 'release-task'); }
+        if (name === 'timing') {
+            var gd = form.querySelector('.pa-edit-grant-date'); if (gd) gd.hidden = (val !== 'date');
+            var ev = form.querySelector('.pa-edit-event'); if (ev) ev.hidden = (val !== 'event');
+        }
+    };
+    function resolveShareCard(el) {
+        var dd = el.closest('.entry-menu-dropdown'); var trig = dd && dd._trigger;
+        return trig ? trig.closest('.linked-summary-card') : el.closest('.linked-summary-card');
+    }
+    PA.shareEdit = function (el) {
+        if (typeof window.closeAllEntryMenus === 'function') { try { window.closeAllEntryMenus(); } catch (e) {} }
+        var card = resolveShareCard(el); if (!card) return;
+        var id = card.getAttribute('data-assignment-id');
+        var a = PA.assignments.get(id); if (!a) return;
+        var wrap = card.closest('.linked-summary-wrap');
+        var body = wrap.querySelector('.lsc-expand-body');
+        body.innerHTML = PA.buildShareEditHtml(a);
+        body.classList.add('open', 'pa-editing');
+        card.classList.add('expanded');
+    };
+    PA.shareCancelEdit = function (el) {
+        var wrap = el.closest('.linked-summary-wrap'); if (!wrap) return;
+        var card = wrap.querySelector('.linked-summary-card');
+        var a = PA.assignments.get(card.getAttribute('data-assignment-id'));
+        var body = wrap.querySelector('.lsc-expand-body');
+        body.classList.remove('pa-editing');
+        body.innerHTML = shareConfigSummaryHtml(a)
+            + '<div class="ee-hide-details" onclick="event.stopPropagation();toggleLinkedCardExpand(this.closest(\'.linked-summary-wrap\').querySelector(\'.linked-summary-card\'))"><div class="ee-hide-bar"></div><div class="ee-hide-text">Hide Details</div></div>';
+    };
+    function readDateRow(rowEl) {
+        if (!rowEl) return '';
+        var vals = [].slice.call(rowEl.querySelectorAll('.pa-date-dd .ee-input-value')).map(function (v) { return (v.textContent || '').trim(); });
+        var y = vals[0], m = MONTHS.indexOf(vals[1]) + 1, d = parseInt(vals[2], 10);
+        if (!y || !m || !d) return '';
+        return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    }
+    PA.shareSaveEdit = function (el) {
+        var wrap = el.closest('.linked-summary-wrap'); if (!wrap) return;
+        var card = wrap.querySelector('.linked-summary-card');
+        var id = card.getAttribute('data-assignment-id');
+        var form = wrap.querySelector('.pa-share-edit'); if (!form) return;
+        var levelSel = form.querySelector('.ei-radio-group[data-radio="level"] .ei-radio-item.selected');
+        var timingSel = form.querySelector('.ei-radio-group[data-radio="timing"] .ei-radio-item.selected');
+        var level = levelSel ? levelSel.getAttribute('data-val') : 'contributor';
+        var timing = timingSel ? timingSel.getAttribute('data-val') : 'immediate';
+        // scope
+        var full = false, items = [];
+        [].slice.call(form.querySelectorAll('.ta-tree .ta-row')).forEach(function (r) {
+            if (!r.querySelector('.ta-check.checked')) return;
+            var lbl = r.getAttribute('data-ta');
+            if (lbl === 'Full Record Access') { full = true; return; }
+            if (lbl === 'Overview (All Cards)') return;
+            items.push(lbl);
+        });
+        var expiresAt = readDateRow(form.querySelector('.pa-share-edit > .pa-date-row') || [].slice.call(form.querySelectorAll('.pa-date-row')).pop());
+        var patch = {
+            id: id, accessLevel: level,
+            scope: { full: full, items: full ? [] : items },
+            timing: timing, expiresAt: expiresAt,
+            notes: (form.querySelector('.pa-edit-notes') || {}).value || ''
+        };
+        if (level === 'release-task') patch.specificTask = (form.querySelector('.pa-edit-task') || {}).value || '';
+        if (timing === 'date') patch.timingValue = readDateRow(form.querySelector('.pa-edit-grant-date'));
+        if (timing === 'event') patch.timingValue = (form.querySelector('.pa-edit-event-desc') || {}).value || '';
+        PA.assignments.upsert(patch);   // fires pa-assignments-change → full re-render (read view)
+    };
+    // Add New Share — full modal flow (spec 3.5) is a separate build; for now
+    // the CTA is present and inert (no-op) so the card matches the design.
+    PA.openShareAdd = function () { /* TODO: Add New Share modal (spec 3.5) */ };
+    // Demo seed — Dr. Emily White (Release Task → Executor) + Attorney Mark Davis
+    // (Contributor Suggestive → Contributor). Only when the store is empty.
+    PA.seedDemoAssignments = function () {
+        if (PA.assignments.all().length) return;
+        var plus = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+        var today = new Date().toISOString().slice(0, 10);
+        PA.assignments.upsert({ personId: 'drwhite', recordId: 'sj', source: 'share', accessLevel: 'release-task', specificTask: 'Give my daughter access to WeddingVows.pdf two weeks before her wedding.', scope: { full: true, items: [] }, timing: 'immediate', expiresAt: plus(7), invitation: { status: 'accepted', decidedAt: today }, notes: 'Just check all records of bank account are correct.' });
+        PA.assignments.upsert({ personId: 'mdavis', recordId: 'sj', source: 'share', accessLevel: 'contributor', scope: { full: false, items: ['Medical Info', 'Contact Info'] }, timing: 'immediate', expiresAt: plus(15), invitation: { status: 'pending', sentAt: today } });
+    };
 })();
 
