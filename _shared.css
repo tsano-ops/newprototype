@@ -28302,9 +28302,31 @@ body.pa-share-open { overflow: hidden; }
    .ef-form-close. Fields = canonical .ee-input-row. Only task-specifics below.
    ───────────────────────────────────────────────────────────────────── */
 /* Close ⊗ = Cancel — top-right CORNER of the form (direct child → escapes the 100px
-   body padding). Grey by default → black on hover. */
-.task-add-form > .ef-form-close { top: 20px; right: 20px; opacity: 0.5; z-index: 5; }
+   body padding). Uses the GREY Cancel.png (the canonical cancel.svg is WHITE, for dark
+   pads, and vanished on this light frosted pad). Opacity 0.5 (grey) → 1 (black) on hover. */
+.task-add-form > .ef-form-close {
+    top: 20px; right: 20px; z-index: 5;
+    opacity: 0.5;
+    background-image: url('img/Cancel.png');
+    background-size: 20px 20px;
+}
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .task-add-form > .ef-form-close { background-image: url('img/Cancel@2x.png'); }
+}
 .task-add-form > .ef-form-close:hover { opacity: 1; }
+/* Create New Profile close ⊗ (inside the task form) — same grey Cancel.png. The
+   canonical .anef-close uses the WHITE cancel.svg + a white reveal circle → both
+   vanish on this light pad. Drop the white circle, use the grey ⊗ (0.5 → 1 hover). */
+.taf-create-wrap .lsc-create-close::before { display: none; }
+.taf-create-wrap .lsc-create-close::after {
+    background-image: url('img/Cancel.png');
+    background-size: 20px 20px;
+    opacity: 0.5;
+}
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .taf-create-wrap .lsc-create-close::after { background-image: url('img/Cancel@2x.png'); }
+}
+.taf-create-wrap .lsc-create-close:hover::after { opacity: 1; }
 /* ── Dropdown Calendar (Due Date) — XD: 400w panel radius 10, day cells 30×30,
    month 600 16/20, year 600 12/15@0.5, weekday 12/15@0.5 uppercase, circle
    nav arrows 20×20 border 1.5 @0.5→1, selected day = black fill + white 600 14/17. */

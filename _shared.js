@@ -32343,21 +32343,42 @@ fr: {
     var seatLabel=[].slice.call(active.querySelectorAll('.data-label')).filter(function(l){ return /^Seats$/i.test((l.textContent||'').trim()); })[0];
     if(!seatLabel) return;
     var cell=seatLabel.parentElement; if(!cell) return;
-    var old=cell.querySelector('.pa-seat-who'); if(old) old.remove();
-    var v=A.viewer(), me=m[v]; var rows='<div class="psw-cap">Who is in your family</div>';
+    var v=A.viewer(), me=m[v]; if(!me || (me.plan.role!=='owner' && !me.plan.coveredBy)) return;
+    // Rebuild the who-list only when the model/viewer actually changed (avoids
+    // DOM thrashing when the persistent interval re-runs).
+    var sig=v+'|'+JSON.stringify(m);
+    if(!(cell.querySelector('.pa-seat-who') && cell.__whoSig===sig)){
+      var old=cell.querySelector('.pa-seat-who'); if(old) old.remove();
+      var rows='<div class="psw-cap">Who is in your family</div>';
+      if(me.plan.role==='owner'){
+        rows+=whoRow(me, chip('You · Payer','#61C553'));
+        A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF')); });
+        A.giftsOf(v).forEach(function(id){ rows+=whoRow(m[id], chip('Gift · until '+m[id].plan.until,'#AF52DE')); });
+      } else {
+        var payer=m[me.plan.coveredBy];
+        rows+=whoRow(payer, chip('Payer','#61C553'));
+        rows+=whoRow(me, chip('You · covered seat','#007AFF'));
+      }
+      var who=document.createElement('div'); who.className='pa-seat-who'; who.innerHTML=rows; cell.appendChild(who); cell.__whoSig=sig;
+    }
+    // ── Unify the seat count → the model TOTAL (you + members). "you + 2 = 3 seats",
+    //    so every "2 seats / 2 of 2" in this card becomes 3, consistent everywhere. ──
     if(me && me.plan.role==='owner'){
-      rows+=whoRow(me, chip('You · Payer','#61C553'));
-      A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF')); });
-      A.giftsOf(v).forEach(function(id){ rows+=whoRow(m[id], chip('Gift · until '+m[id].plan.until,'#AF52DE')); });
-    } else if(me && me.plan.coveredBy){
-      var payer=m[me.plan.coveredBy];
-      rows+=whoRow(payer, chip('Payer','#61C553'));
-      rows+=whoRow(me, chip('You · covered seat','#007AFF'));
-    } else return;
-    var who=document.createElement('div'); who.className='pa-seat-who'; who.innerHTML=rows; cell.appendChild(who);
+      var total=A.membersOf(v).length+1, nv;                     // Sarah + John + Emma = 3
+      [].slice.call(active.querySelectorAll('*')).forEach(function(e){ if(e.children.length) return; var t=e.textContent, tt=(t||'').trim();
+        if(/^\d+\s+of\s+\d+$/.test(tt)){ nv=total+' of '+total; if(t!==nv) e.textContent=nv; }                 // "2 of 2" -> "3 of 3" (NOT "3.4 GB of 10 GB")
+        else if(/One shared space\s*[—–-]\s*\d+\s*seats?/i.test(t)){ nv=t.replace(/\d+\s*seats?/i, total+' seats'); if(t!==nv) e.textContent=nv; }
+        else if(/Next Charge\s*[—–-]\s*\d+\s*seats?\s*included/i.test(t)){ nv=t.replace(/\d+\s*seats?/i, total+' seats'); if(t!==nv) e.textContent=nv; }
+      });
+    }
+    // ── Remove the separate "People You Pay For" section — the who-list above
+    //    already shows exactly this, inside the card. No duplication. ──
+    [].slice.call(document.querySelectorAll('*')).forEach(function(e){ if(e.children.length>2) return; if(/^People You Pay For$/i.test((e.textContent||'').trim())){ var box=e.closest('.entry-row, .set-listrow, .ee-field, [class*="row"]')||e.parentElement; if(box) box.style.display='none'; } });
   }
   window.paEnhanceSeatWho=enhance;
-  var iv=null; function boot(){ enhance(); if(iv)clearInterval(iv); iv=setInterval(enhance,600); setTimeout(function(){if(iv)clearInterval(iv);},7000); }
+  // Persistent, self-healing: the settings state-render re-injects the billing
+  // body and wipes our edits — so keep re-applying (cheap, guarded above).
+  var iv=null; function boot(){ enhance(); if(iv)clearInterval(iv); iv=setInterval(enhance,1000); }
   document.addEventListener('click', function(){ setTimeout(enhance,220); });
   window.addEventListener('storage', function(e){ if(e.key==='paAcctModel'||e.key==='paViewer'||e.key==='paLedger') enhance(); });
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,700); }); else setTimeout(boot,700);
