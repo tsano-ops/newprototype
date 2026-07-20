@@ -28336,7 +28336,7 @@ body.pa-share-open { overflow: hidden; }
     color: #000; opacity: 0.5; text-transform: uppercase;
 }
 .taf-cal-day {
-    width: 30px; height: 30px; border-radius: 6px;
+    width: 30px; height: 30px; border-radius: 50%;   /* XD: selected day = perfect black circle */
     display: flex; align-items: center; justify-content: center;
     font: normal normal 600 14px/17px 'Inter', sans-serif; color: #000;
     cursor: pointer; border: 1px solid transparent; box-sizing: border-box;

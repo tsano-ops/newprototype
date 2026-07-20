@@ -32229,6 +32229,103 @@ fr: {
 })();
 
 
+/* ═══ CENTRAL ACCOUNT MODEL — single source of truth: identity, plan, roles and
+     the PAYER GRAPH (who pays for whom). Everything viewer-aware reads from here.
+     Persists in localStorage.paAcctModel so plan changes survive + sync cross-tab. ═══ */
+(function(){
+  if(window.PA_ACCOUNTS) return;
+  var SEED={
+    sarah:{ id:'sarah', name:'Sarah Johnson', initials:'SJ', plan:{label:'Family Premium', tier:'Premium', role:'owner', payer:'sarah'}, covers:['john','emma'], gifts:['robert'] },
+    john:{ id:'john', name:'John Johnson', initials:'JJ', plan:{label:'Family seat', tier:'Premium', role:'member', coveredBy:'sarah'}, roles:[{on:'sarah',role:'Executor'}], credit:0 },
+    emma:{ id:'emma', name:'Emma Johnson', initials:'EJ', plan:{label:'Family seat', tier:'Premium', role:'member', coveredBy:'sarah'}, roles:[{on:'sarah',role:'Contributor'}], credit:0 },
+    noah:{ id:'noah', name:'Noah Johnson', initials:'NJ', plan:{label:'Free account', role:'none'}, roles:[{on:'sarah',role:'Beneficiary'}], credit:0 },
+    robert:{ id:'robert', name:'Robert Smith', initials:'RS', plan:{label:'Individual Essential', tier:'Essential', role:'gift', payer:'sarah', giftedBy:'sarah', until:'3 Mar 2027'}, roles:[], credit:0 }
+  };
+  var COST={ Premium:'€100/yr', Essential:'€50/yr' };
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function model(){ try{ var m=JSON.parse(localStorage.getItem('paAcctModel')); if(m&&m.sarah) return m; }catch(e){} return clone(SEED); }
+  function save(m){ try{ localStorage.setItem('paAcctModel', JSON.stringify(m)); }catch(e){} }
+  function viewer(){ return window.paCurrentViewer? window.paCurrentViewer():'sarah'; }
+  function get(id,m){ m=m||model(); return m[id]; }
+  function payerOf(id,m){ m=m||model(); var a=m[id]; if(!a) return id; if(a.plan.coveredBy) return a.plan.coveredBy; if(a.plan.payer&&a.plan.payer!==id) return a.plan.payer; return id; }
+  function membersOf(p,m){ m=m||model(); return (m[p]&&m[p].covers)?m[p].covers.slice():[]; }
+  function giftsOf(p,m){ m=m||model(); return (m[p]&&m[p].gifts)?m[p].gifts.slice():[]; }
+  function leaveFamily(id){ var m=model(); var a=m[id]; if(!a) return; var p=a.plan.coveredBy; if(p&&m[p]&&m[p].covers) m[p].covers=m[p].covers.filter(function(x){return x!==id;}); a.plan={label:'Free account', role:'none'}; save(m);
+    if(window.paEmit&&p){ paEmit({type:'left-family', from:id, affects:p, text:a.name+' left your family plan — their seat is now free.'}); paEmit({type:'left-family-self', from:id, affects:id, text:'You left the family plan — free account now, your invited roles stay.'}); } }
+  function takeOverPayment(id){ var m=model(); var a=m[id]; if(!a) return; var old=a.plan.coveredBy; if(!old) return;
+    var covers=(m[old]&&m[old].covers)?m[old].covers.slice():[]; covers=covers.filter(function(x){return x!==id;}); if(covers.indexOf(old)<0) covers.push(old);
+    m[id].plan={label:'Family Premium', tier:'Premium', role:'owner', payer:id}; m[id].covers=covers; m[id].gifts=(m[old]&&m[old].gifts)||[];
+    if(m[old]){ m[old].plan={label:'Family seat', tier:'Premium', role:'member', coveredBy:id}; delete m[old].covers; delete m[old].gifts; }
+    save(m);
+    if(window.paEmit){ paEmit({type:'took-over-payment', from:id, affects:old, text:a.name+' took over payment for the family — you no longer pay; your seat is now covered by them.'}); paEmit({type:'took-over-self', from:id, affects:id, text:'You now pay for the whole family plan. Everyone keeps their seat.'}); } }
+  window.PA_ACCOUNTS={ SEED:SEED, COST:COST, model:model, save:save, viewer:viewer, get:get, payerOf:payerOf, membersOf:membersOf, giftsOf:giftsOf, leaveFamily:leaveFamily, takeOverPayment:takeOverPayment, reset:function(){ try{localStorage.removeItem('paAcctModel');}catch(e){} } };
+})();
+
+
+/* ═══ VIEWER-AWARE FAMILY PLAN PANEL — renders "who's in your family space + who
+     pays + actions (Leave / Take over payment)" from the central model, for the
+     CURRENT account. Same code, different render per viewer. ═══ */
+(function(){
+  if(window.__paFamPanel) return; window.__paFamPanel=true;
+  function A(){ return window.PA_ACCOUNTS; }
+  var CSS='#paFamPanel{margin:0 0 20px;background:rgba(255,255,255,0.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.06),inset 0 0 0 1px #fff;padding:22px 24px;}'
+   +'#paFamPanel .pfp-h{font:600 18px/22px "Source Serif 4",serif;color:#000;margin-bottom:2px;}'
+   +'#paFamPanel .pfp-sub{font:400 13px/17px Inter,sans-serif;color:rgba(0,0,0,.5);margin-bottom:16px;}'
+   +'#paFamPanel .pfp-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(0,0,0,.06);}'
+   +'#paFamPanel .pfp-av{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font:600 13px/1 "Source Serif 4",serif;color:rgba(0,0,0,.45);flex-shrink:0;}'
+   +'#paFamPanel .pfp-nm{font:600 14px/18px Inter,sans-serif;color:#000;}'
+   +'#paFamPanel .pfp-meta{font:400 12px/15px Inter,sans-serif;color:rgba(0,0,0,.5);}'
+   +'#paFamPanel .pfp-tag{margin-left:auto;font:600 11px/1 Inter,sans-serif;padding:5px 10px;border-radius:12px;white-space:nowrap;}'
+   +'#paFamPanel .pfp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}'
+   +'#paFamPanel .pfp-btn{border:none;border-radius:20px;padding:10px 16px;font:600 12px/1 Inter,sans-serif;cursor:pointer;background:rgba(0,0,0,.06);color:#000;}'
+   +'#paFamPanel .pfp-btn.primary{background:#020B66;color:#fff;}#paFamPanel .pfp-btn:hover{filter:brightness(0.97);}';
+  function ensureCss(){ if(document.getElementById('paFamPanelCss'))return; var s=document.createElement('style'); s.id='paFamPanelCss'; s.textContent=CSS; document.head.appendChild(s); }
+  function tag(txt,color){ return '<span class="pfp-tag" style="background:'+color+'1F;color:'+color+';">'+txt+'</span>'; }
+  function rowHtml(a, meta, tg){ if(!a) return ''; return '<div class="pfp-row"><div class="pfp-av">'+(a.initials||'?')+'</div><div><div class="pfp-nm">'+a.name+'</div><div class="pfp-meta">'+meta+'</div></div>'+(tg||'')+'</div>'; }
+  function render(){
+    if(!A()) return; ensureCss();
+    var v=A().viewer(), m=A().model(), me=m[v]; if(!me){ var e0=document.getElementById('paFamPanel'); if(e0)e0.remove(); return; }
+    var html='';
+    if(me.plan.role==='owner'){
+      var members=A().membersOf(v), gifts=A().giftsOf(v);
+      html+='<div class="pfp-h">Your '+me.plan.label+'</div><div class="pfp-sub">You pay for this plan · '+ (members.length+gifts.length) +' people covered</div>';
+      html+=rowHtml(me,'You — you pay for the plan', tag('Payer','#61C553'));
+      members.forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; html+=rowHtml(m[id],'Family seat · you pay '+A().COST[m[id].plan.tier]+' · '+r, tag('Covered','#007AFF')); });
+      gifts.forEach(function(id){ html+=rowHtml(m[id],'Gift · you pay · until '+m[id].plan.until, tag('Gift','#AF52DE')); });
+      html+='<div class="pfp-actions"><button class="pfp-btn primary" onclick="paFamAddMember()">Add family member</button><button class="pfp-btn" onclick="paFamHandOver()">Hand over payment</button></div>';
+    } else if(me.plan.coveredBy){
+      var payer=m[me.plan.coveredBy];
+      html+='<div class="pfp-h">Family '+me.plan.tier+' plan</div><div class="pfp-sub">Your seat is covered by '+(payer?payer.name:me.plan.coveredBy)+' — you pay nothing</div>';
+      html+=rowHtml(payer,'Pays for the whole family', tag('Payer','#61C553'));
+      html+=rowHtml(me,'Your seat · covered by '+(payer?payer.name:'')+' ('+A().COST[me.plan.tier]+')', tag('Covered','#007AFF'));
+      html+='<div class="pfp-actions"><button class="pfp-btn primary" onclick="paFamTakeOver()">Take over payment for the family</button><button class="pfp-btn" onclick="paFamLeave()">Leave the family plan</button></div>';
+    } else { var e1=document.getElementById('paFamPanel'); if(e1)e1.remove(); return; }
+    var panel=document.getElementById('paFamPanel');
+    if(!panel){ panel=document.createElement('div'); panel.id='paFamPanel';
+      var explicit=document.querySelector('#paFamPanelMount');
+      if(explicit){ explicit.appendChild(panel); }
+      else {
+        // Insert BELOW the greeting — before the first content card — so it never
+        // overlaps the "Welcome back" title.
+        var col=document.querySelector('.middle-col, .main-col, .content-col, main .content, .dashboard-main');
+        if(!col) return;
+        var firstCard=col.querySelector('.dashboard-card, .ai-assistant-card, [class*="ai-assistant"], [class*="assistant-card"], [class*="card"]');
+        if(firstCard&&firstCard.parentNode&&col.contains(firstCard)) firstCard.parentNode.insertBefore(panel, firstCard);
+        else col.appendChild(panel);
+      }
+    }
+    panel.innerHTML=html;
+  }
+  window.paFamLeave=function(){ if(confirm('Leave the family plan? Your seat becomes free — you keep your invited roles.')){ A().leaveFamily(A().viewer()); render(); } };
+  window.paFamTakeOver=function(){ if(confirm('Take over payment for the whole family? From now on you pay for everyone’s seats.')){ A().takeOverPayment(A().viewer()); render(); } };
+  window.paFamAddMember=function(){ alert('Add family member — opens the invite flow (see the simulator “Family seat” live flow).'); };
+  window.paFamHandOver=function(){ alert('Hand over payment — a member can take over via “Take over payment” on their own account.'); };
+  window.paRenderFamilyPanel=render;
+  window.addEventListener('storage', function(e){ if(e.key==='paAcctModel'||e.key==='paViewer'||e.key==='paLedger') render(); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(render,600); }); else setTimeout(render,600);
+})();
+
+
 /* ═══ Shared family workspace banner — Me/Family/Network are co-edited in a Family plan ═══ */
 (function(){
   if(window.__paFamShare) return; window.__paFamShare=true;
