@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260702notes">
+    <link rel="stylesheet" href="_shared.css?v=20260720calendar">
     <link rel="stylesheet" href="_mobile.css?v=20260602fix">
 </head>
 <body class="ai-fab-host">
@@ -365,14 +365,14 @@
                 <button class="plan-strip-btn">Upgrade</button>
             </div>
             -->
-            <div class="plan-strip plan-sponsored" onclick="window.location.href='accounts/upgrade.html'">
+            <div class="plan-strip pa-strip" data-pa-strip-lock onclick="window.location.href='accounts/upgrade.html'" style="--ps-base:#826B96;--ps-dark:#41354B;">
                 <div class="plan-strip-bg"></div>
                 <div class="plan-strip-sponsored-left">
-                    <span class="plan-strip-covered">Gifted By</span>
-                    <span class="plan-strip-sponsor">Sarah Johnson</span>
-                    <span class="plan-strip-plan-type">Individual Essential</span>
+                    <span class="plan-strip-covered">Gifted by Sarah Johnson</span>
+                    <span class="plan-strip-sponsor">Individual Essential</span>
+                    <span class="plan-strip-plan-type">Until March 3, 2027</span>
                 </div>
-                <button class="plan-strip-btn">Take Over</button>
+                <button class="plan-strip-btn">View</button>
             </div>
         </div>
         <!-- CATEGORY VIEW: DirectoryCard (hidden by default) -->
@@ -607,7 +607,7 @@
             <!-- Gifted plan banner (v2: Gifted by [Name] + Take Over Payment) -->
             <div class="progress-overview sidebar-surface upgrade-cta-card">
                 <div class="progress-title">Individual Essential</div>
-                <p style="margin-bottom:6px;"><b>Gifted by Sarah</b> &middot; active until 03 Jul 2027</p>
+                <p style="margin-bottom:6px;"><b>Gifted by Sarah</b> &middot; active until 3 March 2027</p>
                 <p>When your gift ends you can take over the payment and keep everything.</p>
                 <button class="upgrade-cta-btn" onclick="window.location.href='accounts/upgrade.html'">Manage Plan</button>
             </div>
@@ -635,6 +635,9 @@
             </div>
         </div>
         <!-- AI Assistant (shown on inner pages, hidden on dashboard) -->
+        <style>/* dashboard: right column shows the CTA/progress, never the inner-page col4 AI */
+        body:has(#page-dashboard.active) #aiCardCol4 { display: none !important; }
+        body:has(#page-dashboard.active) #rightPanel > div:first-child { display: flex !important; }</style>
         <div class="ai-card-col4" id="aiCardCol4">
             <div class="ai-bg"></div>
             <div class="ai-particles">
@@ -918,12 +921,12 @@ What would you like to know?</p>
 
     <script src="_data/entryRules.js"></script>
     <script src="_data/peopleStore.js"></script>
-    <script src="_data/entriesStore.js"></script>
+    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/persistence.js"></script>
     <script src="_data/timeline.js"></script>
-    <script src="_shared.js?v=20260702notes"></script>
+    <script src="_shared.js?v=20260717seatflow"></script>
 
 <style>
 /* role-locked nav — Epic 3.2: visible but locked + inactive for invited users */
@@ -980,13 +983,19 @@ function paRoleLocked(ev, section) {
    _shared.js syncs the Plan Owner (Sarah) photo + greeting AFTER DOMContentLoaded,
    so we re-apply on load + timeouts to win the race. */
 function paApplyIdentity() {
+    // OWN account: Robert has not uploaded his own photo — the photos Sarah added
+    // on HER records don't belong here. Show initials + empty poster until Robert
+    // uploads his own (Violetka 2026-07-17).
+    var INITIALS = 'RS';
     ['headerAvatarImg', 'sidebarPhotoImg', 'identityAvatarImg'].forEach(function(id) {
         var el = document.getElementById(id);
-        if (el) { el.src = 'img/Profile_rs.png'; el.srcset = 'img/Profile_rs@2x.png 2x'; el.style.display = 'block'; }
+        if (el) { el.removeAttribute('src'); el.removeAttribute('srcset'); el.style.display = 'none'; }
     });
+    ['headerInitials', 'identityInitials'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.textContent=INITIALS; el.style.display=''; } });
+    document.querySelectorAll('.avatar-initials-header, .sidebar-initials, .identity-initials').forEach(function(el){ el.textContent=INITIALS; el.style.display=''; });
+    ['photoPlaceholder','photoCircleBg','photoAddCircle'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display=''; });
     var g = document.getElementById('greetingText');
     if (g) g.textContent = 'Welcome back, Robert!';
-    document.querySelectorAll('.avatar-initials-header, .sidebar-initials, #identityInitials').forEach(function(el){ el.style.display='none'; });
 }
 document.addEventListener('DOMContentLoaded', paApplyIdentity);
 window.addEventListener('load', function() { paApplyIdentity(); setTimeout(paApplyIdentity, 150); setTimeout(paApplyIdentity, 600); });

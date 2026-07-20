@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plan Strips & Bands — всички типове акаунти — PlanAfter Reference</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260702notes">
+    <link rel="stylesheet" href="_shared.css?v=20260720calendar">
     <style>
         body { background: #E9EBEE; font-family: 'Inter', sans-serif; padding: 50px 40px 100px; }
         .ref-title { font: 600 32px/40px 'Source Serif 4', serif; margin-bottom: 6px; }
@@ -74,7 +74,7 @@
     <div class="ref-nav" id="refNav"></div>
     <div id="refRoot"></div>
 
-    <script src="_shared.js?v=20260702notes"></script>
+    <script src="_shared.js?v=20260717seatflow"></script>
     <script>
     (function() {
         // band definitions mirror PLAN_BODY in _gen/settings_main_gen.py
@@ -82,8 +82,8 @@
             { title: 'Paid — Self / Payer', note: 'Hue = обхват (Individual зелено / Family оранжево); Premium = −20% по-тъмен нюанс. Стрип: "My Plan", без платежен език (v21.26/29).', rows: [
                 { key: 'self',    label: 'Individual · Essential — Self-Paid',  band: ['ie', 'Individual Essential', 'Active — paid by you'] },
                 { key: 'selfp',   label: 'Individual · Premium — Self-Paid',   band: ['ip', 'Individual Premium', 'Active — paid by you'] },
-                { key: 'family',  label: 'Family · Essential — Payer',         band: ['fe', 'Family Essential', 'One shared space — 2 seats'] },
-                { key: 'familyp', label: 'Family · Premium — Payer',           band: ['fp', 'Family Premium', 'One shared space — 2 seats'] }
+                { key: 'family',  label: 'Family · Essential — Payer',         band: ['fe', 'Family Essential', 'One shared space — 3 seats'] },
+                { key: 'familyp', label: 'Family · Premium — Payer',           band: ['fp', 'Family Premium', 'One shared space — 3 seats'] }
             ]},
             { title: 'Paid — Sponsored by Company / Organisation', note: 'Covered = синьо ЗАМЕСТВА hue-то; Premium = по-тъмно синьо. Стрип: Covered By / ИМЕТО голямо / планът (v21.23/24).', rows: [
                 { key: 'spie', label: 'Sponsored by Company — Individual · Essential', band: ['covered', 'Individual Essential', 'Covered by Allianz Insurance'] },

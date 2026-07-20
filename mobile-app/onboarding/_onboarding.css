@@ -1,0 +1,869 @@
+/* ═══════════════════════════════════════════════════════════════
+   PlanAfter Onboarding — Shared Styles
+   Built from XD Onboarding spec (2026-05-28)
+   Reuses canonical tokens from ../_shared.css where applicable.
+
+   ═══════════════════════════════════════════════════════════════
+   CANONICAL PAD SPEC — LOCKED 2026-05-29 by Violetka
+   ═══════════════════════════════════════════════════════════════
+   Every NEW pad/card built from now on uses these exact 4 values
+   as the BASE (overrides only with explicit XD inspector spec):
+
+       background:        rgba(255, 255, 255, 0.33)
+                          [XD: #FFFFFF + Fill Opacity 33%]
+       backdrop-filter:   blur(10px)
+       border:            1px solid #FFFFFF
+       opacity:           1
+
+   TWO size variants (only these change):
+       SMALL pad  →  border-radius: 20px
+                     box-shadow:    0px 10px 20px #00000014
+       LARGE pad  →  border-radius: 30px
+                     box-shadow:    0px 10px 30px #00000029
+
+   OPTIONAL gradient overlay (some content/middle cards only):
+       background:    transparent linear-gradient(
+                          180deg, #FFFFFF 0%, #FFFFFF00 100%)
+                      0% 0% no-repeat padding-box
+       border-radius: <same-as-parent> <same> 0 0
+       height:        per-instance (XD spec)
+
+   NOTE: legacy pads in ../_shared.css (.vault-header rgba(0.45),
+   .dashboard-card rgba(0.45), AI dark-glass surfaces, .ftree-card
+   radius 40, etc.) intentionally NOT refactored — they stay as-is.
+   This canon applies to NEW components only.
+
+   ═══════════════════════════════════════════════════════════════
+   CANONICAL TRANSITION TIMINGS — LOCKED 2026-05-29 by Violetka
+   ═══════════════════════════════════════════════════════════════
+   HOVER / state change:  0.25s ease-out
+                          (Violetka override; XD canonical was 0.2s)
+   TAP / navigate:        0.6s ease-out  (XD spec)
+
+   Apply 0.25s by default for ANY hover state change in onboarding
+   pages — colour, transform, opacity, shadow, etc. If XD inspector
+   explicitly says 0.2s and Violetka confirms, use 0.2s; otherwise
+   default to 0.25s.
+   ═══════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    color: #000;
+    background: #FFF;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ════════ PAGE LAYOUT — Full-bleed 1920×1080 baseline ════════ */
+.onb-page {
+    position: relative;
+    width: 100vw;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #E8EAF0 0%, #D3D8E0 100%);
+    display: flow-root;              /* BFC: stops child margin-collapse (mobile logo gap) WITHOUT clipping → cards still scroll */
+}
+
+/* Sky / clouds background — XD canonical (Violetka 2026-05-28):
+   top:0 left:0, 1920×1080, OnBoarding Background image.png, no-repeat padding-box
+   Used on ALL onboarding + sign in/up screens. Distinct from the main platform's
+   img/Background image.png — DO NOT cross-reference these. */
+.onb-bg-clouds {
+    position: fixed;                 /* always covers the viewport, no gaps on big screens */
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: transparent url('../img/onboarding/OnBoarding%20Background%20image.png') center center / cover no-repeat;
+    background-image: -webkit-image-set(
+        url('../img/onboarding/OnBoarding%20Background%20image.png') 1x,
+        url('../img/onboarding/OnBoarding%20Background%20image@2x.png') 2x
+    );
+    background-image: image-set(
+        url('../img/onboarding/OnBoarding%20Background%20image.png') 1x,
+        url('../img/onboarding/OnBoarding%20Background%20image@2x.png') 2x
+    );
+    background-position: center center;
+    background-size: cover;          /* fill while preserving aspect ratio */
+    background-repeat: no-repeat;
+    opacity: 1;
+    z-index: 0;
+}
+
+/* ════════ LOGO PILL — XD canonical with 2 STATES (per logo_pill_specs) ════════
+   RULE: centered horizontally in page header.
+   2 LOCKED STATES:
+     DEFAULT: rgba(255,255,255,0.45) bg + pad-outline PNG border + opacity 1, NO shadow
+     HOVER/TAP/HOLD: solid #FFFFFF bg + box-shadow 0px 4px 16px rgba(0,0,0,0.08)
+   Transition: 0.2s ease-out (canonical platform timing, NOT 0s instant). */
+.onb-page .logo-pill {
+    position: absolute;
+    top: 20px;                     /* card at top:100, gap 20px → pill bottom at 80 → top 20 */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 215px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; pointer-events: auto;
+    z-index: 10;
+    /* DEFAULT STATE */
+    background-color: rgba(255,255,255,0.45);
+    background-image: url('../img/pad-outline.svg');   /* provides white outline border */
+    background-position: 0 0;
+    background-repeat: no-repeat;
+    background-size: 215px 60px;
+    border: none;
+    border-radius: 30px;
+    box-shadow: none;
+    opacity: 1;
+    transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+/* HOVER / TAP / HOLD STATE */
+.onb-page .logo-pill:hover,
+.onb-page .logo-pill:active,
+.onb-page .logo-pill.touching {
+    background-color: #FFFFFF;
+    box-shadow: 0px 4px 16px rgba(0,0,0,0.08);
+}
+/* Inline SVG outline hidden — using PNG background instead */
+.onb-page .logo-pill .logo-outline { display: none; }
+.onb-page .logo-pill .logo-text-svg {
+    position: relative; z-index: 1; width: 155px; height: 20px;
+}
+
+/* ════════ MAIN CARD — Glassmorphic centered ════════
+   CANONICAL PAD (XD spec Violetka 2026-05-28):
+   - background: rgba(255,255,255,0.33)   ← fill opacity 33%
+   - border: 1px solid #FFFFFF
+   - border-radius: 30px
+   - box-shadow: 0px 10px 30px #00000029
+   - backdrop-filter: blur(10px)
+   - top-half gradient overlay (#FFFFFF → #FFFFFF00, height = 50% of card)
+   Same canon as .onb-entry-card on onboarding.html. */
+.onb-card {
+    position: relative;
+    z-index: 5;
+    margin: 110px auto 60px;
+    background: rgba(255,255,255,0.33);              /* canonical fill opacity */
+    backdrop-filter: blur(10px);                     /* canonical blur */
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 30px;
+    border: 1px solid #FFFFFF;
+    box-shadow: 0px 10px 30px #00000029;             /* canonical shadow */
+    overflow: hidden;                                /* keep gradient inside radius */
+}
+
+/* Card sizes — XD specs */
+.onb-card.size-form    { width: 600px; }  /* Sign Up, Verification — 600×836 */
+.onb-card.size-wide    { width: 900px; }  /* Onboarding entry, Plans */
+.onb-card.size-payment { width: 720px; }  /* Payment 1/2/3 */
+.onb-card.size-quest   { width: 600px; }  /* Questionnaire steps */
+
+/* Card top gradient overlay — CANONICAL XD spec:
+   transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%),
+   border-radius 30 30 0 0, opacity 1.
+   Height = 50% of card by default; override per-page if XD specifies otherwise. */
+.onb-card .onb-card-grad {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%) 0% 0% no-repeat padding-box;
+    border-radius: 30px 30px 0 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.onb-card-body {
+    position: relative;
+    z-index: 1;
+    padding: 60px 60px;
+}
+
+/* ════════ TYPOGRAPHY ════════ */
+.onb-title {
+    font: 700 36px/44px 'Source Serif 4', serif;
+    color: #000;
+    letter-spacing: -0.01em;
+    margin-bottom: 30px;
+}
+.onb-subtitle {
+    font: 400 18px/26px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.7);
+    margin-bottom: 30px;
+}
+.onb-section-title {
+    font: 600 14px/17px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+}
+
+/* ════════ FORM FIELDS — Inter 400 16/24, bottom border ════════ */
+.onb-field {
+    position: relative;
+    width: 100%;
+    margin-bottom: 24px;
+}
+.onb-field-label {
+    display: block;
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    margin-bottom: 6px;
+}
+.onb-field-label .req {
+    color: #FF2C55;
+    margin-left: 2px;
+}
+.onb-input {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-bottom: 1.5px solid rgba(0,0,0,0.14);
+    background: transparent;
+    font: 600 16px/24px 'Inter', sans-serif;
+    color: #000;
+    outline: none;
+    padding: 8px 0;
+    transition: border-bottom-color 0.2s ease-out;
+}
+.onb-input::placeholder {
+    color: rgba(0,0,0,0.4);
+    font-weight: 600;
+}
+.onb-input:focus { border-bottom-color: #000; }
+
+.onb-help-text {
+    font: 400 12px/16px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    margin-top: 6px;
+}
+
+/* ════════ CHECKBOX ════════ */
+.onb-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 20px 0;
+    cursor: pointer;
+}
+.onb-checkbox {
+    width: 20px; height: 20px;
+    border: 1.5px solid rgba(0,0,0,0.3);
+    border-radius: 4px;
+    background: transparent;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease-out;
+}
+.onb-checkbox.checked { background: #61C553; border-color: #61C553; }
+.onb-checkbox.checked::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: 1px;
+    width: 6px; height: 11px;
+    border: solid #FFF;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.onb-checkbox-label {
+    font: 400 14px/20px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.7);
+}
+
+/* ════════ TERMS / FINE PRINT ════════ */
+.onb-terms {
+    font: 400 12px/18px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    margin: 20px 0;
+}
+.onb-terms a { color: #007AFF; text-decoration: none; }
+.onb-terms a:hover { text-decoration: underline; }
+
+/* ════════ CANONICAL ARROW BUTTON (Sign Up / Continue / Submit) ════════ */
+/* Per docs/design/DESIGN_SYSTEM_LIVE.md "Arrow Button Pattern":
+   gap word→dash = 10, dash→circle = 10, wrap = label_w + 90,
+   pill grows -30 LEFT only, transitions 0.2s ease-out. */
+.onb-arrow-btn {
+    position: relative;
+    height: 60px;
+    cursor: pointer;
+    margin-top: 30px;
+    margin-left: auto;
+    margin-right: 0;
+    overflow: visible;
+}
+.onb-arrow-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%; height: 60px;
+    border-radius: 30px;
+    background: transparent;
+    z-index: 0;
+    transition: left 0.2s ease-out, width 0.2s ease-out,
+                background 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+/* HOVER STATE — WHITE pill solidifies + small shadow; ALL content stays BLACK.
+   Violetka 2026-05-29: canonical for onboarding arrow buttons on light cards. */
+.onb-arrow-btn:hover::before,
+.onb-arrow-btn:active::before {
+    left: -30px;
+    width: calc(100% + 30px);
+    background: #FFFFFF;
+    box-shadow: 0px 10px 20px #00000014;
+}
+.onb-arrow-btn .label {
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    font: 400 16px/24px 'Inter', sans-serif;
+    color: #000;
+    white-space: nowrap;
+    z-index: 5;
+    transition: color 0.2s ease-out;
+}
+/* CANONICAL: label STAYS at left:0 on hover. NO transform. Only color may change.
+   On light cards label stays #000 BLACK. */
+
+.onb-arrow-btn .dash {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 1.5px;
+    background: #000;
+    z-index: 5;
+    transition: width 0.2s ease-out, background 0.2s ease-out;
+}
+/* CANONICAL: dash position stays fixed at left:label_w+10. Width grows 10→30 on hover
+   (extends RIGHT toward circle, NOT left). Color may change per context. */
+.onb-arrow-btn:hover .dash {
+    width: 30px;
+}
+
+.onb-arrow-btn .circle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 60px; height: 60px;
+    border-radius: 30px;
+    border: 1px solid #000;
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 5;
+    pointer-events: none;
+    transition: border-color 0.2s ease-out;
+}
+/* CANONICAL: circle stays at left:label_w+30. NO transform on hover.
+   Border-color becomes transparent on hover (the pill takes over). */
+.onb-arrow-btn:hover .circle {
+    border-color: transparent;
+}
+
+.onb-arrow-btn .circle svg {
+    width: 9px; height: 16px;
+    color: #000;
+    transition: transform 0.2s ease-out;
+}
+.onb-arrow-btn:hover .circle svg {
+    transform: translateX(-5px);
+}
+
+/* ════════ LINK BAR (bottom-of-card link e.g. "Already have an account? Log in!") ════════ */
+.onb-link-bar {
+    text-align: center;
+    margin-top: 30px;
+    font: 400 14px/20px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.6);
+}
+.onb-link-bar a {
+    color: #000;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 6px;
+}
+.onb-link-bar a:hover { text-decoration: underline; }
+
+/* ════════ PROGRESS BAR (questionnaire) ════════ */
+.onb-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+.onb-progress-label {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+}
+.onb-progress-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.onb-progress-fill {
+    height: 100%;
+    background: #61C553;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.47),
+                0 0 6px rgba(97,197,83,0.5);
+    transition: width 0.4s ease-out;
+}
+.onb-progress-percent {
+    font: 600 14px/17px 'Inter', sans-serif;
+    color: #000;
+    min-width: 36px;
+    text-align: right;
+}
+
+/* ════════ CATEGORY CHIP (questionnaire — e.g. "Life Context") ════════ */
+.onb-category-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 16px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 16px;
+    font: 600 12px/15px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 20px;
+}
+
+/* ════════ RADIO OPTION PILLS (questionnaire single-select) ════════ */
+.onb-radio-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 30px 0;
+}
+.onb-radio-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    background: rgba(255,255,255,0.6);
+    border: 1.5px solid rgba(0,0,0,0.08);
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s ease-out;
+}
+.onb-radio-option:hover {
+    border-color: #61C553;
+    background: rgba(255,255,255,0.9);
+}
+.onb-radio-option.selected {
+    border-color: #61C553;
+    background: rgba(97,197,83,0.08);
+}
+.onb-radio-dot {
+    width: 20px; height: 20px;
+    border: 1.5px solid rgba(0,0,0,0.3);
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s ease-out;
+}
+.onb-radio-option.selected .onb-radio-dot {
+    border-color: #61C553;
+}
+.onb-radio-option.selected .onb-radio-dot::after {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 11px; height: 11px;
+    background: #61C553;
+    border-radius: 50%;
+}
+.onb-radio-text {
+    font: 600 16px/22px 'Inter', sans-serif;
+    color: #000;
+}
+
+/* ════════ PLAN CARDS (Plans screen) ════════ */
+.onb-plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin: 40px 0;
+}
+.onb-plan-card {
+    position: relative;
+    background: rgba(255,255,255,0.7);
+    border: 2px solid rgba(0,0,0,0.08);
+    border-radius: 30px;
+    padding: 40px 30px;
+    cursor: pointer;
+    transition: all 0.2s ease-out;
+}
+.onb-plan-card:hover {
+    border-color: rgba(97,197,83,0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+.onb-plan-card.selected {
+    border-color: #61C553;
+    background: rgba(97,197,83,0.04);
+}
+.onb-plan-card .plan-name {
+    font: 700 24px/30px 'Source Serif 4', serif;
+    color: #000;
+    margin-bottom: 8px;
+}
+.onb-plan-card .plan-tag {
+    font: 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+}
+.onb-plan-card .plan-price {
+    font: 700 36px/40px 'Source Serif 4', serif;
+    color: #000;
+    margin-bottom: 4px;
+}
+.onb-plan-card .plan-price .price-unit {
+    font: 400 14px/17px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    margin-left: 4px;
+}
+.onb-plan-card .plan-features {
+    list-style: none;
+    margin-top: 30px;
+}
+.onb-plan-card .plan-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font: 400 14px/22px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.8);
+    margin-bottom: 10px;
+}
+.onb-plan-card .plan-features li::before {
+    content: '✓';
+    color: #61C553;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+/* ════════ PAYMENT — Order summary right column ════════ */
+.onb-payment-grid {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 40px;
+    margin: 30px 0;
+}
+.onb-summary {
+    background: rgba(0,0,0,0.04);
+    border-radius: 20px;
+    padding: 24px;
+}
+.onb-summary-row {
+    display: flex;
+    justify-content: space-between;
+    font: 400 14px/20px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.7);
+    margin-bottom: 12px;
+}
+.onb-summary-row.total {
+    border-top: 1px solid rgba(0,0,0,0.1);
+    padding-top: 16px;
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: 18px;
+    color: #000;
+}
+.onb-money-back {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    font: 400 12px/16px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.6);
+}
+.onb-money-back::before {
+    content: '🛡️';
+    font-size: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   .form-input — alias for canonical .ee-input-wrap pattern (platform-wide).
+   ═══════════════════════════════════════════════════════════════════════════
+   REFACTORED 2026-05-29 by Violetka:
+   "тези полета вече ги има в edit mode на картите в профилите — вземи ги оттам"
+
+   Canonical source: _shared.css line 18201–18684 (.ee-input-row, .ee-input-wrap,
+   .ee-input-value, .ee-input-label). Used everywhere in platform edit modes
+   (Essential Info, Asset record edit, Family member edit, profile settings).
+
+   Onboarding pages ship a SHORT alias `.form-input` that maps 1:1 onto the
+   canonical .ee-input-* classes — no new component, just a thin wrapper so
+   sign-up / sign-in / verification HTML can pretend it's writing onboarding
+   markup while actually rendering canonical platform inputs.
+
+   STRUCTURE (canonical):
+     <div class="form-input">                 ← maps to .ee-input-row
+         <div class="form-input-wrap">        ← maps to .ee-input-wrap (the hit zone)
+             <input class="form-input-value" ← maps to .ee-input-value
+                    placeholder="E-mail *">
+         </div>
+         <div class="form-input-label">       ← maps to .ee-input-label (helper below)
+             <span class="req">*</span>
+             Enter Valid E-mail Address
+         </div>
+     </div>
+
+   KEY POINTS (taken from canonical .ee-input-*):
+     • Hit zone IS the visible 60-tall wrap with 20 padding on all sides —
+       no separate transparent overlay, NO 400×60 abs box. The whole row is
+       the click target.
+     • Hover triggers JUST `border-bottom-color: rgba(0,0,0,0.14) → #000`,
+       transition 0.2s ease-out. ONE property. Feels instant.
+     • Placeholder reads same Inter 600 16/24 #000 as typed value (per
+       canon — "the field reads as bold, not muted").
+     • Label sits BELOW the wrap (4px gap), Inter normal 12/15 op 0.5,
+       with red 600 * asterisk.
+     • State machine: default 0.14 → hover/focus #000 → error #FF2C55.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Row — column stack, 4px between wrap and label, 20px below row */
+.form-input {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 20px;
+}
+
+/* WRAP — visible field area (the hit zone). 100% wide × 60 tall.
+   Children are absolute-positioned at 20px text inset (top:20 left:20).
+   Border-bottom 1px rgba(0,0,0,0.14) by default. */
+.form-input .form-input-wrap {
+    position: relative;
+    width: 100%;
+    height: 60px;
+    box-sizing: border-box;
+    border-bottom: 1px solid rgba(0,0,0,0.14);
+    transition: border-bottom-color 0.12s ease-out;
+    cursor: text;
+}
+
+/* Universal Input Underline state machine — border-bottom-color only.
+   Default: rgba(0,0,0,0.14) → Hover/Focus: #000 → Error: #FF2C55. 0.2s ease-out. */
+.form-input .form-input-wrap:hover,
+.form-input .form-input-wrap:focus-within,
+.form-input.error .form-input-wrap {
+    border-bottom-color: #000;
+}
+.form-input.error .form-input-wrap {
+    border-bottom-color: #FF2C55;
+}
+
+/* STATIC FIELD LABEL — visible field name "E-mail *" with inline red asterisk.
+   Always visible until user starts typing (then fades out).
+   Inter 600 16/24 #000 opacity 1 (canonical input text canon). */
+.form-input .form-input-static {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    text-align: left;
+    font: normal normal 600 16px/24px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 1;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.2s ease-out;
+}
+.form-input .form-input-static .req {
+    color: #FF0000;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+/* VALUE — the real input, positioned ON TOP of the static label area.
+   When user types, the static label fades out and typed text appears here. */
+.form-input .form-input-value {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: calc(100% - 40px);
+    height: 24px;
+    text-align: left;
+    font: normal normal 600 16px/24px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 1;
+    outline: none;
+    caret-color: #000000;
+    border: none;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    min-width: 0;
+    z-index: 2;
+}
+.form-input .form-input-value:focus { outline: none; }
+
+/* Native placeholder hidden — static label is the affordance. */
+.form-input .form-input-value::placeholder { color: transparent; }
+.form-input .form-input-value::-webkit-input-placeholder { color: transparent; }
+
+/* Hide static label when user is typing/focused or has typed content */
+.form-input:focus-within .form-input-static,
+.form-input.has-value .form-input-static {
+    opacity: 0;
+}
+
+/* ════════ PASSWORD REVEAL TOGGLE — eye / eye-slash (XD icons) ════════
+   Default (password hidden) = eye-slash shown. Revealed (type=text) = eye shown.
+   Pinned to the right edge of the wrap, vertically centred on the input line
+   (value top:20 line-height:24 → centre 32 → 24-tall button at top:20). */
+.form-input .pw-toggle {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    display: none;                 /* hidden until the field is focused or has a value */
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    z-index: 3;
+}
+/* Eye appears only once the user clicks into / types in the password field */
+.form-input:focus-within .pw-toggle,
+.form-input.has-value .pw-toggle {
+    display: flex;
+}
+.form-input .pw-toggle svg { display: block; }
+.form-input .pw-toggle .pw-icon-eye   { display: none; }   /* revealed state */
+.form-input .pw-toggle .pw-icon-slash { display: block; }  /* hidden state (default) */
+.form-input.pw-revealed .pw-toggle .pw-icon-eye   { display: block; }
+.form-input.pw-revealed .pw-toggle .pw-icon-slash { display: none; }
+
+/* Keep password dots/text clear of the toggle icon */
+.form-input:has(.pw-toggle) .form-input-value { width: calc(100% - 60px); }
+
+/* LABEL (below wrap, 4px gap) — small helper text "Enter Valid E-mail Address" etc.
+   NO asterisk here — the red * is inline with the static field label inside the wrap.
+   Inter normal 12/15 color #000 opacity 0.5. 20px inset both sides matches wrap. */
+.form-input .form-input-label {
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    color: #000;
+    opacity: 0.5;
+    padding: 0 20px;
+}
+
+/* ERROR MESSAGE — in error state it REPLACES the grey helper label (takes its
+   exact spot). Same GREY look as the label (#000 / opacity 0.5) — NOT red.
+   The error is signalled by the red underline only; the text stays calm/grey. */
+.form-input .form-input-error {
+    font: normal normal normal 12px/15px 'Inter', sans-serif;   /* identical to .form-input-label */
+    color: #000;
+    opacity: 0;
+    padding: 0 20px;
+    transition: opacity 0.2s ease-out;
+}
+.form-input.error .form-input-error {
+    opacity: 0.5;   /* grey like the helper label, not red */
+}
+/* Hide the grey helper when the field is in error — the red message stands in its place */
+.form-input.error .form-input-label {
+    display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   .btn-back — CANONICAL "Btn Back" COMPONENT
+   ═══════════════════════════════════════════════════════════════════════════
+   LOCKED 2026-05-29 by Violetka.
+
+   Used across the entire app wherever there's a "back" navigation:
+     • Onboarding: sign-up, verification, sign-in, forgot password
+     • Platform: card headers (when entering a sub-page from a card)
+     • Any multi-step flow
+
+   30+30 SPACING CONVENTION:
+     Onboarding (sign-up etc.):  30 from BOTTOM + 30 from LEFT of card
+     Card headers:                30 from TOP    + 30 from LEFT of header
+     (Per-instance position selects which edge is the anchor — same component.)
+
+   ANATOMY:
+     <div class="btn-back" onclick="navBack(this, 'destination.html')">
+        <div class="back-circle"></div>   ← invisible default → solid white on hover
+        <div class="back-arrow"></div>    ← stays in place (arrow-left.svg)
+        <span class="back-label">Back</span>  ← shifts +20px right on hover
+     </div>
+
+   STATES:
+     Default:           circle invisible, arrow + label at base
+     Hover-Tap-Hold:    circle solid white, label shifts +20px right (0.2s ease-out)
+     Tap navigation:    holds hover state for 0.6s, then navigates
+
+   POSITIONING:
+     Component is position:absolute. Each instance MUST set its top/bottom + left:
+       .signup-wrap .btn-back { bottom: 30px; left: 30px; }
+       .card-header .btn-back { top: 30px;    left: 30px; }
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.btn-back {
+    position: absolute;
+    width: 117px;                     /* 117 covers hover-shifted label */
+    height: 60px;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.btn-back .back-circle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 60px;
+    height: 60px;
+    background: #FFFFFF;
+    border-radius: 30px;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+}
+.btn-back:hover .back-circle,
+.btn-back.tapping .back-circle {
+    opacity: 1;
+}
+
+.btn-back .back-arrow {
+    position: absolute;
+    top: 22px;
+    left: 25px;
+    width: 9px;
+    height: 16px;
+    background: transparent url('../img/arrow-left.svg') 0% 0% no-repeat padding-box;
+    background-size: 9px 16px;
+    z-index: 1;
+}
+
+.btn-back .back-label {
+    position: absolute;
+    top: 50%;                          /* vertically centred on the arrow (= arrow-btn label level) */
+    left: 60px;
+    text-align: left;
+    font: normal normal normal 16px/24px 'Inter', sans-serif;
+    letter-spacing: 0;
+    color: #000000;
+    opacity: 1;
+    z-index: 1;
+    transform: translateY(-50%);
+    transition: transform 0.2s ease-out;
+}
+.btn-back:hover .back-label,
+.btn-back.tapping .back-label {
+    transform: translate(20px, -50%);   /* keep vertical centring while shifting +20px */
+}

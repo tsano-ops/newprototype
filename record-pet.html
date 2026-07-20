@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260702notes">
+    <link rel="stylesheet" href="_shared.css?v=20260720calendar">
     <link rel="stylesheet" href="_mobile.css?v=20260616shared">
 </head>
 <body>
@@ -3972,7 +3972,7 @@ What would you like to know?</p>
             <img class="docs-search-icon" src="img/search.svg" alt="" width="20" height="20">
             <input class="docs-search-input" type="text" placeholder="Search…" oninput="paDocsFilter(this.value)" onfocus="paDocsSearchFocus(this)" onblur="paDocsSearchBlur(this)">
         </div>
-        <div class="docs-filter-caption" style="left:180px;width:240px;text-align:left;white-space:nowrap;">Filtering The Documents</div>
+        <div class="docs-filter-caption" style="left:180px;width:240px;text-align:left;white-space:nowrap;">Filtering the documents</div>
         <!-- Search dropdown — appears on click/focus, shows "By Type" filter options -->
         <div class="docs-search-dropdown" id="docsSearchDropdown">
             <div class="docs-search-dd-header">By Type</div>
@@ -4183,11 +4183,11 @@ What would you like to know?</p>
 
     <script src="_data/entryRules.js"></script>
     <script src="_data/peopleStore.js"></script>
-    <script src="_data/entriesStore.js"></script>
+    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/persistence.js?v=20260616save"></script>
     <script src="_data/timeline.js"></script>
-    <script src="_shared.js?v=20260702notes"></script>
+    <script src="_shared.js?v=20260717seatflow"></script>
 </body>
 </html>

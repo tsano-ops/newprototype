@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260702notes">
+    <link rel="stylesheet" href="_shared.css?v=20260720calendar">
     <link rel="stylesheet" href="_mobile.css?v=20260602fix">
 </head>
 <body class="page-vault-storage">
@@ -727,7 +727,7 @@ What would you like to know?</p>
                                 <img class="docs-search-icon" src="img/search.svg" alt="" width="20" height="20">
                                 <input class="docs-search-input" type="text" placeholder="Search…" oninput="paVaultFilter(this.value)">
                             </div>
-                            <div class="docs-filter-caption" style="left:180px;width:240px;text-align:left;white-space:nowrap;">Filtering The Documents</div>
+                            <div class="docs-filter-caption" style="left:180px;width:240px;text-align:left;white-space:nowrap;">Filtering the documents</div>
                         </div>
                         <!-- Person filter — canonical searchable picker pattern
                              (.ee-contact-picker). Trigger 400×60 invisible, name 600 16/24,
@@ -743,7 +743,7 @@ What would you like to know?</p>
                                 </div>
                             </div>
                             <div class="vault-person-underline"></div>
-                            <div class="vault-person-caption">Select a Person Which Document Entries to Display</div>
+                            <div class="vault-person-caption">Select whose document entries to display</div>
                             <div class="ee-contact-suggestions vault-person-suggestions" id="vaultPersonDropdown"></div>
                         </div>
                         <div class="file-list" id="vaultList"></div>
@@ -854,12 +854,12 @@ What would you like to know?</p>
 
     <script src="_data/entryRules.js"></script>
     <script src="_data/peopleStore.js"></script>
-    <script src="_data/entriesStore.js"></script>
+    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/persistence.js"></script>
     <script src="_data/timeline.js"></script>
-    <script src="_shared.js?v=20260702notes"></script>
+    <script src="_shared.js?v=20260717seatflow"></script>
     <script>
       // Render Vault list + header dashboard on page load.
       (function() {

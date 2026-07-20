@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — proposed structure (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; color:#111;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,0.9), rgba(255,255,255,0) 60%),
+      linear-gradient(180deg, #EAF0F6 0%, #E6E9EF 100%);
+    min-height:100vh; padding:48px 20px 80px; }
+  .wrap { max-width:660px; margin:0 auto; }
+  .banner { text-align:center; margin-bottom:8px; }
+  .banner .kicker { display:inline-block; font:600 11px/1 'Inter',sans-serif; letter-spacing:0.12em; text-transform:uppercase;
+    color:#4A5FD0; background:rgba(102,126,234,0.12); padding:7px 13px; border-radius:14px; }
+  h1 { font:600 30px/1.2 'Source Serif 4',Georgia,serif; text-align:center; margin:14px 0 4px; }
+  .sub { text-align:center; font:400 14px/1.6 'Inter',sans-serif; color:rgba(0,0,0,0.5); margin-bottom:8px; }
+  .compare { text-align:center; font:600 12px/1 'Inter',sans-serif; color:rgba(0,0,0,0.45); margin-bottom:34px; }
+  .compare b { color:#3E9A32; }
+
+  .card { position:relative; background:rgba(255,255,255,0.72); border-radius:26px;
+    box-shadow:0px 10px 30px rgba(0,0,0,0.06), inset 0 0 0 1px #FFFFFF;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    padding:24px 26px 20px; margin-bottom:18px; overflow:hidden; }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:70px;
+    background:linear-gradient(180deg,#FFFFFF 0%,rgba(255,255,255,0) 100%); border-radius:26px 26px 0 0; pointer-events:none; }
+  .c-head { position:relative; display:flex; align-items:center; gap:14px; margin-bottom:4px; }
+  .c-emoji { width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,0.05); display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0; }
+  .c-num { position:absolute; top:-2px; right:0; font:700 13px/1 'Inter',sans-serif; color:rgba(0,0,0,0.18); }
+  .c-title { font:600 19px/1.2 'Inter',sans-serif; color:#000; }
+  .c-desc { font:400 13px/1.4 'Inter',sans-serif; color:rgba(0,0,0,0.5); margin-top:2px; }
+  .c-think { position:relative; font:italic 400 12.5px/1.5 'Inter',sans-serif; color:#4A5FD0; margin:12px 0 14px; }
+
+  .items { position:relative; display:flex; flex-wrap:wrap; gap:7px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font:500 12.5px/1 'Inter',sans-serif; color:#26282C;
+    background:rgba(0,0,0,0.045); border-radius:13px; padding:9px 12px; }
+  .pill.moved { background:rgba(97,197,83,0.12); color:#2F7D25; }
+  .pill.moved::before { content:'↳'; font-weight:700; opacity:0.7; }
+
+  .legend { text-align:center; margin-top:20px; font:400 12px/1.6 'Inter',sans-serif; color:rgba(0,0,0,0.5); }
+  .legend .sw { display:inline-block; width:11px; height:11px; border-radius:4px; background:rgba(97,197,83,0.35); vertical-align:-1px; margin:0 4px; }
+
+  .foot-actions { display:flex; gap:12px; justify-content:center; margin-top:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner"><span class="kicker">Proposed · mockup</span></div>
+  <h1>Settings</h1>
+  <p class="sub">Grouped by how you actually think — not by internal taxonomy.</p>
+  <p class="compare">9 flat cards → <b>6 meaningful groups</b> · nothing lost, split things reunited</p>
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="c-head"><div class="c-emoji">🔐</div><div><div class="c-title">Account &amp; Security</div><div class="c-desc">How you log in and keep it safe</div></div><span class="c-num">01</span></div>
+    <div class="c-think">"How I get in and stay protected" — one place for the whole login.</div>
+    <div class="items">
+      <span class="pill">Login e-mail</span>
+      <span class="pill moved">Password <i>&nbsp;from Account</i></span>
+      <span class="pill">Two-Factor Authentication</span>
+      <span class="pill moved">Identity Verification <i>&nbsp;from Account</i></span>
+      <span class="pill">Account Recovery</span>
+      <span class="pill">Devices &amp; Active Sessions</span>
+      <span class="pill">Security Alerts</span>
+      <span class="pill">Session Timeout</span>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="c-head"><div class="c-emoji">💳</div><div><div class="c-title">Plan, Payments &amp; People</div><div class="c-desc">Your subscription and who's on it</div></div><span class="c-num">02</span></div>
+    <div class="c-think">"My plan and the people I pay for" — upgrade, seats, gifts, invoices in one home.</div>
+    <div class="items">
+      <span class="pill">Current Plan &amp; Seats</span>
+      <span class="pill">People You Pay For</span>
+      <span class="pill">Gifting</span>
+      <span class="pill">Payment Methods</span>
+      <span class="pill">Billing Details</span>
+      <span class="pill">Billing History</span>
+      <span class="pill">Referrals &amp; Credits</span>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="c-head"><div class="c-emoji">🕊️</div><div><div class="c-title">Legacy &amp; Continuity</div><div class="c-desc">How your plan carries forward</div></div><span class="c-num">03</span></div>
+    <div class="c-think">"What happens after me, and who acts" — activation + the people you trust.</div>
+    <div class="items">
+      <span class="pill">Legacy Mode</span>
+      <span class="pill">Plan Activation Method</span>
+      <span class="pill">Your Data After Death</span>
+      <span class="pill">Trusted Contacts &amp; Roles</span>
+      <span class="pill">What They Can See</span>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <div class="c-head"><div class="c-emoji">🎛️</div><div><div class="c-title">App &amp; Preferences</div><div class="c-desc">How the app looks, speaks and notifies</div></div><span class="c-num">04</span></div>
+    <div class="c-think">"How the app behaves for me" — merges the old <i>Platform</i> + <i>Preferences</i> (no more overlap).</div>
+    <div class="items">
+      <span class="pill">Language (app &amp; documents)</span>
+      <span class="pill">Appearance / Theme</span>
+      <span class="pill">Date &amp; Number Formats</span>
+      <span class="pill">Accessibility</span>
+      <span class="pill moved">Notifications <i>&nbsp;consolidated</i></span>
+      <span class="pill">AI Preferences</span>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <div class="c-head"><div class="c-emoji">🛡️</div><div><div class="c-title">Privacy &amp; Data</div><div class="c-desc">Your data, rights and the record of it</div></div><span class="c-num">05</span></div>
+    <div class="c-think">"My data and my rights" — everything about your data in one place.</div>
+    <div class="items">
+      <span class="pill">Policies (Terms · Privacy · Cookie)</span>
+      <span class="pill">GDPR Rights Portal</span>
+      <span class="pill moved">Export / Delete my Data <i>&nbsp;from Account</i></span>
+      <span class="pill">Consent History</span>
+      <span class="pill">Audit Log</span>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card">
+    <div class="c-head"><div class="c-emoji">💬</div><div><div class="c-title">Help &amp; Support</div><div class="c-desc">Answers, tickets and services</div></div><span class="c-num">06</span></div>
+    <div class="c-think">"Get help" — plus a clear, separate Log Out action below.</div>
+    <div class="items">
+      <span class="pill">Help Center</span>
+      <span class="pill">Support Tickets</span>
+      <span class="pill">Ask &amp; Give Feedback</span>
+      <span class="pill">Professional Services</span>
+      <span class="pill" style="background:rgba(255,44,85,0.10);color:#C42848;">Log Out</span>
+    </div>
+  </div>
+
+  <p class="legend"><span class="sw"></span> green = moved to reunite something that was split across two cards</p>
+
+</div>
+</body>
+</html>

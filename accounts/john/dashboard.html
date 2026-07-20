@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260702notes">
+    <link rel="stylesheet" href="_shared.css?v=20260720calendar">
     <link rel="stylesheet" href="_mobile.css?v=20260602fix">
 </head>
 <body class="ai-fab-host">
@@ -63,7 +63,7 @@
             <div class="profile-dropdown-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7f0c1e0d1e1751151017110c10113f1a121e1613511c1012">[email&#160;protected]</a></div>
         </div>
         <div class="profile-dropdown-section section-primary">
-            <div class="profile-dropdown-item" onclick="navigateTo('profile'); closeProfileDropdown()">
+            <div class="profile-dropdown-item" onclick="window.location.href='accounts/john/profile.html'">
                 <span>My Profile</span>
                 <svg class="dd-icon" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="4"/><path d="M1 19c0-3.866 3.134-7 7-7s7 3.134 7 7"/></svg>
             </div>
@@ -312,7 +312,7 @@
             <div class="sidebar-profile-menu">
                 <div class="spm-primary">
                     <div class="profile-dropdown-section section-primary">
-                        <div class="profile-dropdown-item" onclick="navigateTo('profile')">
+                        <div class="profile-dropdown-item" onclick="window.location.href='accounts/john/profile.html'">
                             <span>My Profile</span>
                             <svg class="dd-icon" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5" r="4"/><path d="M1 19c0-3.866 3.134-7 7-7s7 3.134 7 7"/></svg>
                         </div>
@@ -365,14 +365,14 @@
                 <button class="plan-strip-btn">Upgrade</button>
             </div>
             -->
-            <div class="plan-strip plan-individual" onclick="window.location.href='accounts/upgrade.html'">
+            <div class="plan-strip pa-strip" data-pa-strip-lock onclick="window.location.href='accounts/upgrade.html'" style="--ps-base:#020B66;--ps-dark:#010533;">
                 <div class="plan-strip-bg"></div>
                 <div class="plan-strip-sponsored-left">
                     <span class="plan-strip-covered">Free Account</span>
-                    <span class="plan-strip-sponsor">Create Your Own Plan</span>
+                    <span class="plan-strip-sponsor">Become a Plan Owner</span>
                     <span class="plan-strip-plan-type">Executor in Sarah&rsquo;s plan</span>
                 </div>
-                <button class="plan-strip-btn">See plans</button>
+                <button class="plan-strip-btn is-cta">Start</button>
             </div>
         </div>
         <!-- CATEGORY VIEW: DirectoryCard (hidden by default) -->
@@ -499,7 +499,7 @@
                     <div class="nav-chevron"><svg width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 0.5L4 3.5L7 0.5"/></svg></div>
                 </button>
                 <div class="sub-items" id="me-sub">
-                    <div class="module-row" onclick="navigateTo('profile')"><div class="dot" style="color:#000"></div><span class="mod-label">My Profile</span></div>
+                    <div class="module-row" onclick="window.location.href='accounts/john/profile.html'"><div class="dot" style="color:#000"></div><span class="mod-label">My Profile</span></div>
                     <div class="module-row" onclick="navigateTo(&apos;family&apos;)"><div class="dot" style="color:#000"></div><span class="mod-label">My Family</span></div>
                     <div class="module-row" onclick="navigateTo(&apos;network&apos;)"><div class="dot" style="color:#000"></div><span class="mod-label">My Network</span></div>
                 </div>
@@ -612,6 +612,11 @@
             </div>
         </div>
         <!-- AI Assistant (shown on inner pages, hidden on dashboard) -->
+        <style>/* On the dashboard: right column shows the "Start your own plan" CTA, never the
+           inner-page col4 AI (which would duplicate the centre AI). Enforced so it holds
+           regardless of the page-init JS timing. */
+        body:has(#page-dashboard.active) #aiCardCol4 { display: none !important; }
+        body:has(#page-dashboard.active) #rightPanel > div:first-child { display: flex !important; }</style>
         <div class="ai-card-col4" id="aiCardCol4">
             <div class="ai-bg"></div>
             <div class="ai-particles">
@@ -772,7 +777,7 @@ What would you like to know?</p>
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
             <span class="bnav-label">Home</span>
         </a>
-        <a class="bnav-item active" onclick="navigateTo('profile')">
+        <a class="bnav-item active" onclick="window.location.href='accounts/john/profile.html'">
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span class="bnav-label">Profile</span>
         </a>
@@ -854,12 +859,12 @@ What would you like to know?</p>
 
     <script src="_data/entryRules.js"></script>
     <script src="_data/peopleStore.js"></script>
-    <script src="_data/entriesStore.js"></script>
+    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/persistence.js"></script>
     <script src="_data/timeline.js"></script>
-    <script src="_shared.js?v=20260702notes"></script>
+    <script src="_shared.js?v=20260717seatflow"></script>
 
 <style>
 /* role-locked nav — Epic 3.2: visible but locked + inactive for invited users */
@@ -916,13 +921,22 @@ function paRoleLocked(ev, section) {
    _shared.js syncs the Plan Owner (Sarah) photo + greeting AFTER DOMContentLoaded,
    so we re-apply on load + timeouts to win the race. */
 function paApplyIdentity() {
+    // OWN account: John has NOT uploaded a photo of himself. The photos Sarah
+    // added on HER records of him do NOT belong here (Violetka 2026-07-17:
+    // "акаунтите на хората няма снимки — само Сара си е качила снимки за тях").
+    // Show the no-photo state — John's initials in the avatars, empty "add
+    // poster" in the big poster — until John uploads his own.
+    var INITIALS = 'JJ';
     ['headerAvatarImg', 'sidebarPhotoImg', 'identityAvatarImg'].forEach(function(id) {
         var el = document.getElementById(id);
-        if (el) { el.src = 'img/Profile_jj.png'; el.srcset = 'img/Profile_jj@2x.png 2x'; el.style.display = 'block'; }
+        if (el) { el.removeAttribute('src'); el.removeAttribute('srcset'); el.style.display = 'none'; }
     });
+    ['headerInitials', 'identityInitials'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.textContent=INITIALS; el.style.display=''; } });
+    document.querySelectorAll('.avatar-initials-header, .sidebar-initials, .identity-initials').forEach(function(el){ el.textContent=INITIALS; el.style.display=''; });
+    // Poster empty state (invite John to add his own poster)
+    ['photoPlaceholder','photoCircleBg','photoAddCircle'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display=''; });
     var g = document.getElementById('greetingText');
     if (g) g.textContent = 'Welcome back, John!';
-    document.querySelectorAll('.avatar-initials-header, .sidebar-initials, #identityInitials').forEach(function(el){ el.style.display='none'; });
 }
 document.addEventListener('DOMContentLoaded', paApplyIdentity);
 window.addEventListener('load', function() { paApplyIdentity(); setTimeout(paApplyIdentity, 150); setTimeout(paApplyIdentity, 600); });

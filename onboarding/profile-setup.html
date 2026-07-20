@@ -436,22 +436,9 @@ function submitProfile() {
     });
     if (missing || !allValid()) { refreshContinue(); return; }
     saveDraft(draft);
-    /* Route adequately to the sign-up SOURCE. Sponsored-with-preset cases
-       (employer, family access code) have their plan set for them → skip plan
-       selection and go straight to the (covered) payment step. Website + insurance
-       still choose a plan. */
-    var source = 'website';
-    try { source = localStorage.getItem('pa_onboarding_source') || 'website'; } catch(e){}
-    var PRESET = {
-        employer: { scope: 'individual', tier: 'essential', seats: 2, total: 100 },
-        code:     { scope: 'family',     tier: 'essential', seats: 2, total: 150 }
-    };
-    if (PRESET[source]) {
-        try { localStorage.setItem('pa_onboarding_plan', JSON.stringify(PRESET[source])); } catch(e){}
-        window.location.href = 'payment.html';        /* plan preset by sponsor → skip selection */
-    } else {
-        window.location.href = 'plan-selection.html'; /* website + insurance → choose a plan (Epic 1.5) */
-    }
+    /* Next: the family/household questions (children, spouse, language) that
+       populate Family & Relationships. Plan/payment branching lives there. */
+    window.location.href = 'your-family.html';
 }
 </script>
 </body>

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260714catbg">
+    <link rel="stylesheet" href="_shared.css?v=20260720calendar">
     <link rel="stylesheet" href="_mobile.css?v=20260602fix">
 </head>
 <body class="page-plan-category">
@@ -781,6 +781,8 @@ What would you like to know?</p>
                     fill: none; stroke: rgba(110,126,148,0.5); stroke-width: 1.5;
                     filter: drop-shadow(0px 1px 1px rgba(255,255,255,0.8));
                 }
+                /* Infinity loop + its flow + the carry-people labels removed — felt ugly / not friendly */
+                .lsu-inf, .lsu-flow, .lsu-person, .lsu-today { display: none !important; }
                 .lsu-flow {
                     position: absolute; left: 0; top: 0;
                     border-radius: 50%; pointer-events: none;
@@ -1396,13 +1398,13 @@ What would you like to know?</p>
 
     <script src="_data/entryRules.js"></script>
     <script src="_data/peopleStore.js?v=20260515fr45"></script>
-    <script src="_data/entriesStore.js"></script>
+    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
     <script src="_data/persistence.js?v=20260616save"></script>
     <script src="_data/people-records-seed.js?v=20260513f"></script>
     <script src="_data/timeline.js?v=20260513f"></script>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260511bi"></script>
-    <script src="_shared.js?v=20260702notes"></script>
+    <script src="_shared.js?v=20260717seatflow"></script>
     <!-- Family Timeline shared module — exposes paRenderLifeStory(personId, rootEl),
          the SAME renderer the Life Story tab uses on profile.html / record.html.
          View 1 (Timeline) is that renderer verbatim; Views 2-3 read the dataset
@@ -1597,7 +1599,7 @@ What would you like to know?</p>
             }
             if (todayY === null) todayY = y + 24;
             var infA = 96, infB = 56;
-            var infCY = y + 150 + infB, H = infCY + infB + 80;
+            var infCY = y, H = y + 60;   /* infinity loop removed — reclaim the bottom space */
             stage.style.height = H + 'px';
 
             /* ---- bokeh backdrop ---- */
@@ -2026,6 +2028,65 @@ What would you like to know?</p>
         });
     })();
     </script>
+
+<!-- Demo: how a contribution to a moment looks — pending (awaiting approval) vs accepted (with provenance).
+     Additive: attaches to the first Timeline entry; re-attaches across tab switches / re-renders. -->
+<style id="ls-contribs-css">
+.ls-contribs{margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,.08);}
+.ls-contribs-h{font:600 12px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.4);margin-bottom:12px;}
+.ls-contrib{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;margin-bottom:10px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);}
+.ls-contrib-pending{background:rgba(255,149,0,.06);box-shadow:inset 0 0 0 1px rgba(255,149,0,.28);}
+.ls-contrib-av{width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+.ls-contrib-main{flex:1;min-width:0;}
+.ls-contrib-top{font:400 13px/1.4 Inter,sans-serif;color:#000;}
+.ls-contrib-top b{font-weight:600;}
+.ls-contrib-badge{display:inline-block;margin-left:6px;font:600 10px/1 Inter,sans-serif;padding:4px 8px;border-radius:10px;vertical-align:middle;}
+.ls-pending{background:rgba(255,149,0,.16);color:#C77500;}
+.ls-accepted{background:rgba(97,197,83,.16);color:#3E9A32;}
+.ls-contrib-text{font:400 13px/1.5 Inter,sans-serif;color:rgba(0,0,0,.75);margin:6px 0;}
+.ls-contrib-meta{font:400 11px/1.4 Inter,sans-serif;color:rgba(0,0,0,.45);}
+.ls-contrib-actions{display:flex;gap:8px;margin-top:10px;}
+.ls-contrib-actions button{border:none;cursor:pointer;font:600 12px/1 Inter,sans-serif;border-radius:12px;padding:9px 16px;transition:all .15s ease-out;}
+.ls-contrib-approve{background:#020B66;color:#fff;}
+.ls-contrib-approve:hover{background:#010a4d;}
+.ls-contrib-decline{background:rgba(0,0,0,.05);color:#000;}
+.ls-contrib-decline:hover{background:rgba(0,0,0,.1);}
+</style>
+<script id="ls-contribs-js">
+(function(){
+  function build(){
+    var cards=[].slice.call(document.querySelectorAll('.ftl-event-card')).filter(function(c){return c.offsetParent!==null;});
+    var card=cards[0]; if(!card) return;
+    if(card.querySelector('.ls-contribs')) return;   // idempotent
+    var wrap=document.createElement('div'); wrap.className='ls-contribs';
+    wrap.innerHTML=''
+     +'<div class="ls-contribs-h">Contributions to this moment</div>'
+     +'<div class="ls-contrib ls-contrib-pending" id="lscPending"><img class="ls-contrib-av" src="img/Profile_jj.png" alt="John">'
+     +'<div class="ls-contrib-main">'
+     +'<div class="ls-contrib-top"><b>John Johnson</b> suggested a memory<span class="ls-contrib-badge ls-pending">Awaiting your review</span></div>'
+     +'<div class="ls-contrib-text">“I still remember your mum telling me about the snowstorm the night you were born — the whole city stopped.”</div>'
+     +'<div class="ls-contrib-meta">Contributor · 2 hours ago · only you can see this until you approve it</div>'
+     +'<div class="ls-contrib-actions"><button class="ls-contrib-approve">Approve</button><button class="ls-contrib-decline">Decline</button></div>'
+     +'</div></div>'
+     +'<div class="ls-contrib ls-contrib-accepted"><img class="ls-contrib-av" src="img/Profile_em.png" alt="Emma">'
+     +'<div class="ls-contrib-main">'
+     +'<div class="ls-contrib-top"><b>Emma Johnson</b> added a memory<span class="ls-contrib-badge ls-accepted">Accepted</span></div>'
+     +'<div class="ls-contrib-text">“Grandma kept your hospital wristband all these years — it’s in the blue box in the attic.”</div>'
+     +'<div class="ls-contrib-meta">added by Emma · accepted by you yesterday</div>'
+     +'</div></div>';
+    card.appendChild(wrap);
+    wrap.querySelector('.ls-contrib-approve').onclick=function(){
+      var p=document.getElementById('lscPending'); if(!p) return;
+      p.className='ls-contrib ls-contrib-accepted';
+      p.querySelector('.ls-contrib-top').innerHTML='<b>John Johnson</b> added a memory<span class="ls-contrib-badge ls-accepted">Accepted</span>';
+      p.querySelector('.ls-contrib-meta').textContent='added by John · accepted by you just now';
+      var a=p.querySelector('.ls-contrib-actions'); if(a) a.remove();
+    };
+    wrap.querySelector('.ls-contrib-decline').onclick=function(){ var p=document.getElementById('lscPending'); if(p) p.remove(); };
+  }
+  setInterval(build, 800);
+})();
+</script>
 
 </body>
 </html>

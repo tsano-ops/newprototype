@@ -1327,6 +1327,10 @@ window.getEntriesReferencing = function(personId) {
 // Canonical SSOT for Documents tab + record card aggregators.
 window.getEntriesForRecord = function(personId) {
     return (window.entriesStore || []).filter(function(e) {
+        // virtual entries carry per-field state (shares / contributions) for
+        // fields that are not document rows (e.g. Essential Info "Full Name")
+        // — they must never render in the Documents tab or record aggregators.
+        if (e.virtual) return false;
         return e.ownerId === personId
             || (e.relatedTo || []).indexOf(personId) !== -1;
     });

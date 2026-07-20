@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFE3F2"/>
+      <stop offset="0.55" stop-color="#8FC7E8"/>
+      <stop offset="1" stop-color="#5FA8D8"/>
+    </linearGradient>
+    <linearGradient id="lake2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7FBEE0"/>
+      <stop offset="1" stop-color="#3E7FB0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky2)"/>
+  <circle cx="640" cy="120" r="46" fill="#FFFDF0" opacity="0.9"/>
+  <ellipse cx="180" cy="120" rx="70" ry="26" fill="#FFFFFF" opacity="0.7"/>
+  <ellipse cx="250" cy="135" rx="55" ry="20" fill="#FFFFFF" opacity="0.6"/>
+  <path d="M0 300 L120 200 L230 300 Z" fill="#6E8FA6"/>
+  <path d="M170 300 L340 170 L520 300 Z" fill="#557A94"/>
+  <path d="M420 300 L600 210 L800 300 L800 320 L0 320 L0 300 Z" fill="#7A99AD"/>
+  <path d="M300 250 L340 170 L378 250 Z" fill="#FFFFFF" opacity="0.85"/>
+  <rect y="320" width="800" height="180" fill="url(#lake2)"/>
+  <path d="M170 320 L340 450 L520 320 Z" fill="#557A94" opacity="0.35"/>
+  <path d="M60 380 h120 M540 420 h150 M300 460 h120" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+</svg>

@@ -15,6 +15,35 @@
 .acc-hub h1 { font: normal normal 600 34px/1.2 'Source Serif 4', serif; color: #000; text-align: center; margin: 0 0 10px; }
 .acc-hub .sub { font: normal normal normal 15px/1.6 'Inter', sans-serif; color: rgba(0,0,0,0.55); text-align: center; max-width: 700px; margin: 0 auto 26px; }
 
+/* ---- ROOT plan configurator (Sarah's plan drives everything) ---- */
+.acc-plan { max-width: 760px; margin: 0 auto 30px; background: rgba(255,255,255,0.42);
+    border-radius: 26px; box-shadow: 0px 10px 30px #00000022, inset 0 0 0 1px #FFFFFF;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 24px 26px; position: relative; z-index: 6; }
+.acc-plan-h { font: normal normal 600 16px/1.3 'Inter', sans-serif; color: #000; margin-bottom: 5px; }
+.acc-plan-sub { font: normal normal normal 12px/1.5 'Inter', sans-serif; color: rgba(0,0,0,0.55); margin-bottom: 16px; }
+.acc-plan-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-plan-pills button { border: none; cursor: pointer; font: normal normal 600 12px/1 'Inter', sans-serif;
+    color: rgba(0,0,0,0.6); background: rgba(255,255,255,0.6); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+    border-radius: 16px; padding: 9px 14px; transition: all 0.15s ease-out; }
+.acc-plan-pills button:hover { background: #FFF; }
+.acc-plan-pills button.is-active { background: #020B66; color: #FFF; box-shadow: 0 4px 10px rgba(2,11,102,0.25); }
+.acc-plan-params { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 15px; }
+.acc-plan-params:empty { margin-top: 0; }
+.acc-plan-param { display: flex; align-items: center; gap: 10px; }
+.acc-plan-param label { font: normal normal 500 12px/1 'Inter', sans-serif; color: #000; }
+.acc-plan-param input { border: none; border-bottom: 1px solid rgba(0,0,0,0.15); background: transparent;
+    font: normal normal 600 13px/1.4 'Inter', sans-serif; padding: 4px 2px; outline: none; width: 150px; }
+.acc-step { display: inline-flex; align-items: center; gap: 8px; }
+.acc-step button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15);
+    background: #FFF; cursor: pointer; font: normal normal 600 15px/1 'Inter', sans-serif; }
+.acc-step span { min-width: 20px; text-align: center; font: normal normal 600 13px/1 'Inter', sans-serif; }
+.acc-plan-summary { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,0.08);
+    font: normal normal normal 12.5px/1.6 'Inter', sans-serif; color: rgba(0,0,0,0.7); }
+.acc-plan-summary b { font-weight: 600; color: #000; }
+.acc-plan-reset { margin-top: 14px; border: none; cursor: pointer; font: normal normal 600 11px/1 'Inter', sans-serif;
+    color: #FF2C55; background: rgba(255,44,85,0.08); border-radius: 14px; padding: 8px 13px; transition: all 0.15s ease-out; }
+.acc-plan-reset:hover { background: rgba(255,44,85,0.16); }
+
 /* ---- Variant segmented toggle (which build to launch) ---- */
 .acc-variant { display: flex; justify-content: center; margin: 0 auto 14px; }
 .acc-variant-seg { display: inline-flex; gap: 4px; padding: 5px; border-radius: 22px;
@@ -75,6 +104,19 @@
 .au-btn.is-disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .au-btn.is-disabled small { color: rgba(0,0,0,0.4); }
 
+/* ---- Third path: jump to a specific page of that account ---- */
+.au-pages-toggle { position: relative; margin-top: 12px; border: none; background: transparent; cursor: pointer;
+    font: normal normal 600 11px/1 'Inter', sans-serif; color: #020B66; padding: 4px 0;
+    display: inline-flex; align-items: center; gap: 6px; }
+.au-pages-toggle .chev { display: inline-block; font-size: 9px; transition: transform 0.2s ease-out; }
+.au-pages-toggle.is-open .chev { transform: rotate(180deg); }
+.au-pages { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.au-pages[hidden] { display: none; }
+.au-page { border: none; cursor: pointer; font: normal normal 500 11px/1 'Inter', sans-serif;
+    color: #000; background: rgba(255,255,255,0.55); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+    border-radius: 12px; padding: 7px 11px; transition: all 0.15s ease-out; }
+.au-page:hover { background: #FFF; box-shadow: 0 4px 10px rgba(0,0,0,0.08); transform: translateY(-1px); }
+
 .acc-foot { text-align: center; margin-top: 54px; font: normal normal normal 12px/1.6 'Inter', sans-serif; color: rgba(0,0,0,0.45); }
 .acc-foot a { color: #020B66; text-decoration: none; border-bottom: 1px solid rgba(2,11,102,0.3); }
 </style>
@@ -84,7 +126,23 @@
     <div class="onb-bg-clouds"></div>
     <div class="acc-hub-inner">
         <h1>Account Universe — Simulator</h1>
-        <p class="sub">Влез в платформата като всеки тип потребител през кастата на Sarah. Избери <b>вариант</b>, после за всяка персона: <b>Регистрирай</b> (мини нейния вход) или <b>Влез като нея</b> (директно вътре, в нейната role-леща).</p>
+        <p class="sub">Влез в платформата като всеки тип потребител през кастата на Sarah. Избери <b>вариант</b>, после за всяка персона един от три пътя: <b>Регистрирай</b> (покана → регистрация → онбординг), <b>Влез като нея</b> (директно в готовия профил) или <b>Конкретна страница</b> (скочи на точна страница от акаунта ѝ).</p>
+
+        <!-- ROOT: Sarah's plan drives the whole universe (her strip, seats, coverage, how the cast relates) -->
+        <div class="acc-plan" id="accPlan">
+            <div class="acc-plan-h">Планът на Sarah — основата на цялата симулация</div>
+            <div class="acc-plan-sub">Това е коренът: определя как Sarah се логва и какво вижда, дали има seats, дали е покрита. Задай го тук — всеки акаунт/страница, който отвориш след това (login, „Влез като", конкретна страница), го чете от общото състояние.</div>
+            <div class="acc-plan-pills" id="planPills">
+                <button data-plan="self">Individual Essential</button>
+                <button data-plan="selfp">Individual Premium</button>
+                <button data-plan="family">Family Essential</button>
+                <button data-plan="familyp">Family Premium</button>
+                <button data-plan="spfe">Covered by Allianz · Family</button>
+            </div>
+            <div class="acc-plan-params" id="planParams"></div>
+            <div class="acc-plan-summary" id="planSummary"></div>
+            <button type="button" class="acc-plan-reset" id="planReset" title="Изчиства цялото симулирано състояние (state, viewer, редакции) и връща чист старт">↺ Reset simulation</button>
+        </div>
 
         <div class="acc-variant">
             <div class="acc-variant-seg" id="variantSeg">
@@ -267,23 +325,132 @@
         hint.textContent = hints[variant];
         refresh();
     });
+    function openTarget(web, app){
+        if (variant === 'app') { if (app) window.location.href = app; }
+        else if (variant === 'mweb') { if (web) window.open(web, 'pa_mweb', 'width=390,height=844,menubar=no,toolbar=no'); }
+        else { if (web) window.location.href = web; }
+    }
+    // Each persona owns a viewer + account state. Setting these before we navigate means the
+    // destination shows THAT account — never a leftover state from a previous preview.
+    var SKEY='planafter:accountState:v1';
+    var PERSONA = {
+        sarah:  { viewer:'sarah',  state:function(){ return localStorage.getItem('planafter:sarahPlan')||'family'; } },
+        john:   { viewer:'john',   state:'invited' },
+        emma:   { viewer:'emma',   state:'invited' },
+        noah:   { viewer:'noah',   state:'invited' },
+        robert: { viewer:'robert', state:'gifted' }
+    };
+    function enterAs(persona){
+        var p = PERSONA[persona]; if (!p) return;
+        try { localStorage.setItem('paViewer', p.viewer);
+              localStorage.setItem(SKEY, (typeof p.state==='function') ? p.state() : p.state); } catch(e){}
+    }
     document.querySelectorAll('.au-btn').forEach(function(btn){
         btn.addEventListener('click', function(){
             if (btn.classList.contains('is-disabled')) return;
-            var web = btn.dataset.web, app = btn.dataset.app;
-            if (variant === 'app') {
-                if (!app) return;
-                window.location.href = app;
-            } else if (variant === 'mweb') {
-                if (!web) return;
-                window.open(web, 'pa_mweb', 'width=390,height=844,menubar=no,toolbar=no');
-            } else {
-                if (!web) return;
-                window.location.href = web;
-            }
+            var card = btn.closest('.acc-user');
+            if (card) enterAs(card.getAttribute('data-persona'));
+            openTarget(btn.dataset.web, btn.dataset.app);
         });
     });
+    window.__accEnterAs = enterAs;  // page pills reuse it
+
+    // ---- Third path: jump to a specific page of that account ----
+    // Sarah = the full root prototype; the invited/gifted personas = their own journey pages.
+    var PAGES = {
+        sarah:  [['Dashboard','index.html'],['My Profile','profile.html'],['My Family','family.html'],['My Network','network.html'],['Vault','vault.html'],['Tasks & Reminders','tasks.html'],['Settings','settings.html'],['Will','will.html'],['Post-Loss','post-loss.html'],['Marketplace','marketplace.html']],
+        john:   [['Invitation e-mail','accounts/john/inbox.html'],['Register','accounts/john/register.html'],['Verify e-mail','accounts/john/verify.html'],['Welcome','accounts/john/welcome.html'],['Dashboard','accounts/john/dashboard.html'],['Sign in','accounts/john/sign-in.html']],
+        emma:   [['Invitation e-mail','accounts/emma/inbox.html'],['Register','accounts/emma/register.html'],['Verify e-mail','accounts/emma/verify.html'],['Welcome','accounts/emma/welcome.html'],['Dashboard','accounts/emma/dashboard.html'],['Sign in','accounts/emma/sign-in.html']],
+        noah:   [['Invitation e-mail','accounts/noah/inbox.html'],['Register','accounts/noah/register.html'],['Verify e-mail','accounts/noah/verify.html'],['Welcome','accounts/noah/welcome.html'],['Dashboard','accounts/noah/dashboard.html'],['Sign in','accounts/noah/sign-in.html']],
+        robert: [['Gift e-mail','accounts/robert/inbox.html'],['Register','accounts/robert/register.html'],['Verify e-mail','accounts/robert/verify.html'],['Welcome','accounts/robert/welcome.html'],['Dashboard','accounts/robert/dashboard.html'],['Sign in','accounts/robert/sign-in.html']]
+    };
+    Object.keys(PAGES).forEach(function(persona){
+        var card = document.querySelector('.acc-user[data-persona="'+persona+'"]');
+        if (!card) return;
+        var actions = card.querySelector('.au-actions');
+        if (!actions) return;
+        var toggle = document.createElement('button');
+        toggle.className = 'au-pages-toggle';
+        toggle.innerHTML = 'Конкретна страница <span class="chev">▾</span>';
+        var wrap = document.createElement('div');
+        wrap.className = 'au-pages'; wrap.hidden = true;
+        PAGES[persona].forEach(function(pg){
+            var b = document.createElement('button');
+            b.className = 'au-page'; b.textContent = pg[0];
+            b.addEventListener('click', function(){
+                enterAs(persona);  // jumping to a page also sets that account's context
+                // pages are web files; open in the 390px window under Mobile web, else directly
+                if (variant === 'mweb') { window.open(pg[1], 'pa_mweb', 'width=390,height=844,menubar=no,toolbar=no'); }
+                else { window.location.href = pg[1]; }
+            });
+            wrap.appendChild(b);
+        });
+        toggle.addEventListener('click', function(){
+            wrap.hidden = !wrap.hidden;
+            toggle.classList.toggle('is-open', !wrap.hidden);
+        });
+        actions.insertAdjacentElement('afterend', toggle);
+        toggle.insertAdjacentElement('afterend', wrap);
+    });
     refresh();
+})();
+</script>
+
+<script>
+/* Root plan configurator — writes the SAME localStorage keys _shared.js reads
+   (planafter:account:v1, paFamilySeats, planafter:sponsor:v1), so whatever you open next
+   (Sarah's login / dashboard / a specific page) reflects the plan you set here. */
+(function(){
+    var KEY='planafter:accountState:v1', SEATKEY='paFamilySeats', SPONSKEY='planafter:sponsor:v1';
+    var VALID={self:1,selfp:1,family:1,familyp:1,spfe:1};  // Sarah's own plan options
+    function gState(){ var s; try{s=localStorage.getItem(KEY);}catch(e){} if(!VALID[s]){ s='family'; sState(s); } return s; }
+    function gSeats(){ try{return parseInt(localStorage.getItem(SEATKEY),10)||3;}catch(e){return 3;} }
+    function gSpons(){ try{var v=JSON.parse(localStorage.getItem(SPONSKEY)); if(v&&v.name)return v;}catch(e){} return {name:'Allianz Insurance',seats:5}; }
+    function sState(s){ try{localStorage.setItem(KEY,s); localStorage.setItem('planafter:sarahPlan',s);}catch(e){} }
+    function sSeats(n){ n=Math.max(2,n); try{localStorage.setItem(SEATKEY,String(n));}catch(e){} }
+    function sSpons(p){ var c=gSpons(); if(p.name!==undefined)c.name=p.name; if(p.seats!==undefined)c.seats=Math.max(3,p.seats); try{localStorage.setItem(SPONSKEY,JSON.stringify(c));}catch(e){} }
+    try{ localStorage.setItem('paViewer','sarah'); }catch(e){}  // the root is always Sarah here
+
+    var LABEL={ self:'Individual Essential', selfp:'Individual Premium', family:'Family Essential', familyp:'Family Premium', spfe:'Family Essential — covered by Allianz' };
+    var isFam=function(s){return s==='family'||s==='familyp';};
+    var isCov=function(s){return s==='spfe'||s==='spfp'||s==='spie'||s==='spip'||s==='sponsored';};
+
+    function summary(){
+        var s=gState();
+        if(s==='self'||s==='selfp')
+            return 'Sarah е на <b>'+LABEL[s]+'</b> — плаща сама, <b>без family seats</b>. John (Executor), Emma (Contributor) и Noah (Beneficiary) са <b>поканени роли</b> в плана ѝ (безплатни акаунти). Robert има свой подарен план.';
+        if(isFam(s))
+            return 'Sarah е на <b>'+LABEL[s]+'</b> с <b>'+gSeats()+' seats</b> — тя плаща. Покрива членове като seats. John е неин Executor, Emma — Contributor, Noah — Beneficiary; планът на Robert е отделен подарък.';
+        var sp=gSpons();
+        return 'Family планът на Sarah е <b>покрит от '+sp.name+'</b> ('+sp.seats+' seats) — Allianz плаща, Sarah управлява ролите. Кастата (Executor/Contributor/Beneficiary/подарък) остава същата.';
+    }
+    function renderParams(){
+        var s=gState(), el=document.getElementById('planParams'); if(!el) return;
+        if(isFam(s)){
+            el.innerHTML='<div class="acc-plan-param"><label>Family seats</label><div class="acc-step"><button data-seat="-1">−</button><span id="planSeatsVal">'+gSeats()+'</span><button data-seat="1">+</button></div></div>';
+            el.querySelectorAll('[data-seat]').forEach(function(b){ b.onclick=function(){ sSeats(gSeats()+parseInt(b.getAttribute('data-seat'),10)); document.getElementById('planSeatsVal').textContent=gSeats(); document.getElementById('planSummary').innerHTML=summary(); }; });
+        } else if(isCov(s)){
+            var sp=gSpons();
+            el.innerHTML='<div class="acc-plan-param"><label>Спонсор</label><input id="planSponsorName" value="'+sp.name+'"></div><div class="acc-plan-param"><label>Покрити seats</label><div class="acc-step"><button data-sps="-1">−</button><span id="planSpsVal">'+sp.seats+'</span><button data-sps="1">+</button></div></div>';
+            el.querySelector('#planSponsorName').oninput=function(){ sSpons({name:this.value}); document.getElementById('planSummary').innerHTML=summary(); };
+            el.querySelectorAll('[data-sps]').forEach(function(b){ b.onclick=function(){ sSpons({seats:gSpons().seats+parseInt(b.getAttribute('data-sps'),10)}); document.getElementById('planSpsVal').textContent=gSpons().seats; document.getElementById('planSummary').innerHTML=summary(); }; });
+        } else { el.innerHTML=''; }
+    }
+    function render(){
+        var s=gState();
+        document.querySelectorAll('#planPills button').forEach(function(b){ b.classList.toggle('is-active', b.getAttribute('data-plan')===s); });
+        renderParams();
+        var sum=document.getElementById('planSummary'); if(sum) sum.innerHTML=summary();
+    }
+    var pills=document.getElementById('planPills');
+    if(pills) pills.addEventListener('click', function(e){ var b=e.target.closest('button[data-plan]'); if(!b) return; sState(b.getAttribute('data-plan')); render(); });
+    var reset=document.getElementById('planReset');
+    if(reset) reset.addEventListener('click', function(){
+        if(!confirm('Изчистване на симулираното състояние? Връща чист старт (Sarah · Family Essential).')) return;
+        try{ localStorage.clear(); }catch(e){}
+        location.reload();
+    });
+    render();
 })();
 </script>
 </body>

@@ -7,8 +7,96 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260702emcdata">
+    <link rel="stylesheet" href="_shared.css?v=20260720calendar">
     <link rel="stylesheet" href="_mobile.css?v=20260622emc">
+    <style>
+    /* ── Entry-level Share / Request-update flow — Full Name (Essential Info) ──
+       Page-local glue for the canonical components (.doc-menu ⋯ pad,
+       .ftl-contrib-* items, .unsaved-popup pad). Promote to _shared.css
+       once the pattern is confirmed. */
+    /* Contribution comment thread under an ENTRY row (entry = post, the
+       contribution = comment below it). Mounted after the entry's
+       .entry-expand-body. Insets = the CANONICAL entry-field inset
+       (.entry-expand-body padding: 30px 100px) — same 100px L/R; the
+       strip's own spacing (border-top, heading 30/20) stays canonical. */
+    /* The thread is its OWN contained pad tucked under the entry — a recessed
+       "well" that reads as this entry's discussion, clearly bounded and set
+       apart, not a floating divider line. Hidden entirely when empty. */
+    .ei-entry-contrib {
+        display: none;                 /* collapses WITH the entry */
+        margin: 8px 30px 16px;
+        padding: 22px 26px 24px;
+        background: rgba(120, 128, 150, 0.06);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 24px;
+    }
+    /* The thread is part of the entry — it opens only when the entry row is
+       expanded (its .entry-expand-body is .open) and there is something to show. */
+    .entry-expand-body.open + .ei-entry-contrib:not(:empty) { display: block; }
+    /* Collapsed entry that has a pending suggestion — a small gold marker on the
+       row so it's discoverable without expanding (dot pinned left of the ⋯). */
+    .entry-row.ei-has-pending .doc-menu::before,
+    .entry-row.ei-has-pending .entry-menu::before {
+        content: '';
+        position: absolute; right: 44px; top: 50%;
+        transform: translateY(-50%);
+        width: 8px; height: 8px; border-radius: 50%;
+        background: #C8961E;
+        box-shadow: 0 0 6px rgba(200,150,30,0.5);
+    }
+    /* Kill the _shared.css divider chrome — the pad IS the separation now. */
+    .ei-entry-contrib .ftl-event-contributors {
+        margin-top: 0; padding-top: 0; border-top: 0;
+    }
+    .ei-entry-contrib .ftl-contrib-heading { margin: 0 0 16px 0; }
+    .ei-entry-contrib .ftl-contrib-body { padding-left: 0; }
+    /* DESKTOP sizes — avatar is the canonical M 60×60 two-circle (40×40 is
+       the mobile size). */
+    .ei-entry-contrib .ftl-contrib-avatar { width: 60px; height: 60px; }
+    .ei-entry-contrib .ftl-contrib-avatar img { width: 45px; height: 45px; }
+    .ei-entry-contrib .ftl-contrib-avatar-initials { width: 45px; height: 45px; font-size: 18px; }
+    /* Pending suggestion = the CANONICAL "suggested" language (same as
+       Suggested Relationships, Tier B): warm amber tint + dashed gold
+       border on the memory quote. Accepted/declined return to normal. */
+    .ei-entry-contrib .ftl-contrib-submitted .ftl-contrib-memory {
+        background: rgba(255, 235, 200, 0.45);
+        border: 1px dashed rgba(180, 130, 60, 0.45);
+    }
+    /* Attached file = the CANONICAL .file-list-row card (icon reveal-circle +
+       filename + meta + hover slide). It sits on the thread pad; add right
+       room for the ⋯ menu so the filename ellipsis never runs under it. */
+    .ei-entry-contrib .ei-contrib-file { padding-right: 44px; margin-top: 6px; }
+    .ei-entry-contrib .ei-contrib-file .doc-menu { right: 8px; }
+    /* Chip never truncates its state text — the name-row is flex-wrap, so the
+       chip (with the gold badge) wraps below the name when space runs out. */
+    .ei-entry-contrib .ftl-contrib-state-label { flex-shrink: 0; overflow: visible; text-overflow: clip; }
+    .ei-entry-contrib .fr-suggested-badge { flex-shrink: 0; margin-left: 0; }
+    /* Accept / Decline pills — canonical .fr-suggested-confirm/-reject,
+       right-aligned like the Suggested Relationships card. */
+    .ei-entry-contrib .ei-suggested-actions {
+        display: flex; gap: 8px; justify-content: flex-end;
+        margin-top: 4px;
+    }
+    /* Armed decline (two-step confirm) turns the outline pill red. */
+    .ei-entry-contrib .fr-suggested-reject.ftl-contrib-action-decline-armed {
+        border-color: #FF2C55; color: #FF2C55;
+    }
+    /* Person chooser rows inside the canonical popup pad — dropdown canon:
+       hover = font-weight only, no background pad */
+    .ei-pick-intro { font: 400 14px/20px 'Inter', sans-serif; color: #000; opacity: 0.5; text-align: left; }
+    .ei-pick-list { display: flex; flex-direction: column; margin-top: 15px; }
+    .ei-pick-row { display: flex; align-items: center; gap: 12px; height: 50px; cursor: pointer; }
+    .ei-pick-name { font: 400 14px/17px 'Inter', sans-serif; color: #000; transition: font-weight 0.2s ease-out; }
+    .ei-pick-row:hover .ei-pick-name { font-weight: 600; }
+    .ei-pick-role { font: 400 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; margin-left: auto; }
+    @media (max-width: 767px) {
+        /* MOBILE — pad hugs the column (smaller side margin), canonical XS avatar. */
+        .ei-entry-contrib { margin: 8px 4px 14px; padding: 18px 18px 20px; }
+        .ei-entry-contrib .ftl-contrib-avatar { width: 40px; height: 40px; }
+        .ei-entry-contrib .ftl-contrib-avatar img { width: 30px; height: 30px; }
+        .ei-entry-contrib .ftl-contrib-avatar-initials { width: 30px; height: 30px; font-size: 12px; }
+    }
+    </style>
 </head>
 <body>
     <!-- ========== BACKGROUND ========== -->
@@ -4138,7 +4226,79 @@ What would you like to know?</p>
                             </div>
 
                             <!-- Add New Task -->
-                            <div class="emc-add-entry-btn"><div class="emc-add-entry-label">Add New Task &amp; Reminder</div><div class="emc-add-entry-row"><div class="emc-add-entry-line"></div><div class="emc-add-entry-plus-wrap"><div class="emc-add-entry-plus-inner"></div><svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div><div class="emc-add-entry-line"></div></div></div>
+                            <div class="emc-add-entry-btn" id="taskAddBtn" onclick="paOpenTaskForm()"><div class="emc-add-entry-label">Add New Task &amp; Reminder</div><div class="emc-add-entry-row"><div class="emc-add-entry-line"></div><div class="emc-add-entry-plus-wrap"><div class="emc-add-entry-plus-inner"></div><svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div><div class="emc-add-entry-line"></div></div></div>
+
+                            <!-- New Task & Reminder form — canonical .entry-form-wrap shell (frosted 0.5 pad). Opens from the + button. -->
+                            <div class="entry-form-wrap task-add-form" id="taskAddForm">
+                                <div class="ef-form-header">
+                                    <span class="ef-form-title">About This Task Entry</span>
+                                    <div class="ef-form-close" onclick="event.stopPropagation();paCloseTaskForm()"></div>
+                                </div>
+                                <!-- Task Title -->
+                                <div class="ee-input-row">
+                                    <div class="ee-input-wrap">
+                                        <input class="ee-input-value" type="text" placeholder="Task Title" spellcheck="false" data-taf-field="title">
+                                        <span class="ee-input-info" aria-label="Info"><span class="ee-info-tooltip">The name of this task. Keep it short and clear.</span></span>
+                                    </div>
+                                    <div class="ee-input-label"><span class="ee-input-required">*</span>Task Entry Name</div>
+                                </div>
+                                <!-- Assigned To — stacked .ee-person-card summaries (multi-assignee) + a
+                                     persistent .ee-contact-picker below to add another (My Family / My Network + Create New). -->
+                                <div class="taf-assignee-cards"></div>
+                                <div class="ee-input-row ee-contact-picker taf-contact-picker">
+                                    <div class="ee-input-wrap" onclick="openContactPicker(this)">
+                                        <span class="ee-input-value ee-contact-picker-value taf-contact-value taf-placeholder" data-taf-field="assignee">Select Contact</span>
+                                        <input class="ee-contact-picker-input" type="text" aria-label="Select contact">
+                                        <span class="ee-input-chevron"></span>
+                                    </div>
+                                    <div class="ee-input-label"><span class="ee-input-required">*</span>Assigned To</div>
+                                    <div class="ee-contact-suggestions" role="listbox"></div>
+                                </div>
+                                <!-- Create New Profile — canonical buildContactEditFormHtml mounts here -->
+                                <div class="taf-create-host"></div>
+                                <!-- Important! callout — canonical .ee-upload-callout -->
+                                <div class="ee-upload-callout">
+                                    <div class="ee-upload-callout-header"><span class="ee-upload-callout-icon-wrap"><img class="ee-upload-callout-icon" src="img/info.png" srcset="img/info.png 1x, img/info@2x.png 2x" width="20" height="20" alt=""></span><span class="ee-upload-callout-title">Important!</span></div>
+                                    <div class="ee-upload-callout-body">Select a contact (a unique Record in PlanAfter) or create a new one to delegate this task to. Changes here might affect other Records.</div>
+                                </div>
+                                <!-- Step 2 — revealed only after a contact is assigned (progressive disclosure, XD). -->
+                                <div class="taf-step2" hidden>
+                                    <!-- Due Date — dropdown calendar (Select Due Date → calendar panel) -->
+                                    <div class="ee-input-row taf-duedate-row">
+                                        <div class="ee-input-wrap" onclick="event.stopPropagation();paTaskToggleCalendar(this)">
+                                            <span class="ee-input-value taf-date-value taf-placeholder" data-taf-field="dueDate" data-iso="">Select Due Date</span>
+                                            <span class="ee-input-chevron"></span>
+                                        </div>
+                                        <div class="ee-input-label">Due Date</div>
+                                    </div>
+                                    <!-- Task Priority — canonical dropdown -->
+                                    <div class="ee-input-row">
+                                        <div class="ee-input-wrap" onclick="event.stopPropagation();eeOpenFieldDropdown(this)" data-taf-field="priority" data-options='["High","Medium","Low"]'>
+                                            <span class="ee-input-value taf-placeholder">Select Priority</span>
+                                            <span class="ee-input-chevron"></span>
+                                        </div>
+                                        <div class="ee-input-label">Task Priority</div>
+                                    </div>
+                                    <!-- Repeats (self) — canonical dropdown -->
+                                    <div class="ee-input-row taf-repeats-row">
+                                        <div class="ee-input-wrap" onclick="event.stopPropagation();eeOpenFieldDropdown(this)" data-taf-field="repeats" data-options='["Does Not Repeat","Daily","Weekly","Monthly","Annually"]'>
+                                            <span class="ee-input-value">Does Not Repeat</span>
+                                            <span class="ee-input-chevron"></span>
+                                        </div>
+                                        <div class="ee-input-label">Repeats</div>
+                                    </div>
+                                    <!-- Notes — canonical textarea pad -->
+                                    <div class="ee-pad ee-pad-textarea">
+                                        <textarea class="ee-pad-textarea-input" rows="4" data-taf-field="notes" placeholder="Brief details…"></textarea>
+                                    </div>
+                                    <div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>
+                                    <!-- Footer: Cancel (outline pill) + Save (black pill) -->
+                                    <div class="taf-actions">
+                                        <button class="unsaved-dont-save taf-cancel" onclick="event.stopPropagation();paCloseTaskForm()">Cancel</button>
+                                        <button class="taf-save-btn" onclick="event.stopPropagation();paSaveTaskForm()">Save</button>
+                                    </div>
+                                </div>
+                            </div>
 
                             <!-- Active Tasks -->
                             <div class="task-section-header" style="margin: 16px 0 8px">Active Tasks</div>
@@ -4156,13 +4316,15 @@ What would you like to know?</p>
                                         <div class="td-action"><span class="td-action-label">Delete</span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
                                     </div>
                                 </div>
-                                <div class="td-field-label" style="margin-top:8px">Assigned To</div>
-                                <div class="td-field"><div class="td-reject-row"><div class="td-reject-val">Rejected</div><button class="td-resend">Resend Invitation</button></div><div class="td-field-label">Invitation Status</div></div>
-                                <div class="td-field"><div class="td-reason-box"><span class="td-reason-name">Attorney Mark Davis: </span><b>&ldquo;I do not have the required documents for this.&rdquo;</b></div><div class="td-field-label">Status Reason</div></div>
-                                <div class="td-field"><div class="td-field-value">May 15, 2026</div><div class="td-field-label">Due Date</div></div>
-                                <div class="td-field"><div class="td-field-value">High</div><div class="td-field-label">Task Priority</div></div>
-                                <div class="td-field"><div class="td-field-value">Employment &amp; Affiliations</div><div class="td-field-label">Temporary Access To</div></div>
-                                <div class="td-field"><div class="td-notes-box">Check exactly when the certificate expires and what documents are required.</div><div class="td-field-label">Notes &amp; Instructions</div></div>
+                                <div class="data-label td-assigned-lbl">Assigned To</div>
+                                <div class="ee-field ee-view-only"><div class="td-reject-row"><div class="td-reject-val">Rejected</div><button class="td-resend">Resend Invitation</button></div><div class="data-label">Invitation Status</div></div>
+                                <div class="ee-pad ee-view-only td-reason-pad"><div class="data-value"><span class="td-reason-name">Attorney Mark Davis: </span>&ldquo;I do not have the required documents for this.&rdquo;</div></div>
+                                <div class="data-label ee-pad-below-lbl">Status Reason</div>
+                                <div class="ee-field ee-view-only"><div class="data-value">May 15, 2026</div><div class="data-label">Due Date</div></div>
+                                <div class="ee-field ee-view-only"><div class="data-value">High</div><div class="data-label">Task Priority</div></div>
+                                <div class="ee-field ee-view-only"><div class="data-value">Employment &amp; Affiliations</div><div class="data-label">Temporary Access To</div></div>
+                                <div class="ee-pad ee-view-only"><div class="data-value">Check exactly when the certificate expires and what documents are required.</div></div>
+                                <div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>
                             </div>
                             <div class="task-entry" data-task-key="tax" data-priority-label="MEDIUM"><div class="task-priority-dot" style="background:#FF9500"></div><div class="task-entry-info"><div class="task-entry-title">Verify Your US-UK-CA Tax Status</div><div class="task-entry-sub"><span class="task-sub-label">Assigned To:</span><span class="task-sub-value">Sarah Johnson (You)</span><br><span class="task-sub-label">Due Date:</span><span class="task-sub-value">April 5, 2026</span></div></div><div class="task-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div></div>
                             <div class="task-detail" data-task-detail="tax">
@@ -4178,12 +4340,14 @@ What would you like to know?</p>
                                         <div class="td-action"><span class="td-action-label">Delete</span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
                                     </div>
                                 </div>
-                                <div class="td-field-label" style="margin-top:8px">Assigned To</div>
-                                <div class="td-field"><div class="td-field-value is-status">In Progress (To-Do)</div><div class="td-field-label">Status</div></div>
-                                <div class="td-field"><div class="td-field-value">April 5, 2026</div><div class="td-field-label">Due Date</div></div>
-                                <div class="td-field"><div class="td-field-value">Medium</div><div class="td-field-label">Task Priority</div></div>
-                                <div class="td-field"><div class="td-reminder-box"><div class="td-field"><div class="td-field-value">Annually On February 19</div><div class="td-field-label">Repeats</div></div><div class="td-field"><div class="td-field-value">On February 19, 2031</div><div class="td-field-label">Ends</div></div></div><div class="td-field-label">Reminder</div></div>
-                                <div class="td-field"><div class="td-notes-box">This must be discussed with Attorney Mark Davis.</div><div class="td-field-label">Notes &amp; Instructions</div></div>
+                                <div class="data-label td-assigned-lbl">Assigned To</div>
+                                <div class="ee-field ee-view-only"><div class="data-value is-status">In Progress (To-Do)</div><div class="data-label">Status</div></div>
+                                <div class="ee-field ee-view-only"><div class="data-value">April 5, 2026</div><div class="data-label">Due Date</div></div>
+                                <div class="ee-field ee-view-only"><div class="data-value">Medium</div><div class="data-label">Task Priority</div></div>
+                                <div class="ee-field ee-view-only"><div class="data-value">Annually On February 19</div><div class="data-label">Repeats</div></div>
+                                <div class="ee-field ee-view-only"><div class="data-value">On February 19, 2031</div><div class="data-label">Ends</div></div>
+                                <div class="ee-pad ee-view-only"><div class="data-value">This must be discussed with Attorney Mark Davis.</div></div>
+                                <div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>
                             </div>
 
                             <!-- Completed Tasks -->
@@ -4250,7 +4414,7 @@ What would you like to know?</p>
             <img class="docs-search-icon" src="img/search.svg" alt="" width="20" height="20">
             <input class="docs-search-input" type="text" placeholder="Search…" oninput="paDocsFilter(this.value)" onfocus="paDocsSearchFocus(this)" onblur="paDocsSearchBlur(this)">
         </div>
-        <div class="docs-filter-caption" style="left:180px;width:240px;text-align:left;white-space:nowrap;">Filtering The Documents</div>
+        <div class="docs-filter-caption" style="left:180px;width:240px;text-align:left;white-space:nowrap;">Filtering the documents</div>
         <!-- Search dropdown — appears on click/focus, shows "By Type" filter options -->
         <div class="docs-search-dropdown" id="docsSearchDropdown">
             <div class="docs-search-dd-header">By Type</div>
@@ -4274,45 +4438,248 @@ What would you like to know?</p>
                     <!-- TAB CONTENT: ALBUM -->
                     <div class="profile-tab-content" data-tab-content="album" style="display:none;">
                         <div class="accordion-section" style="padding:30px;">
-                            <!-- Section header -->
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
-                                <div>
-                                    <div style="font:600 20px/24px Inter,sans-serif;color:#000;">Album</div>
-                                    <div style="font:400 14px/17px Inter,sans-serif;color:#000;opacity:0.5;margin-top:6px;">Photos & memories</div>
+                            <!-- Canonical tab header: title + subtitle + explanatory text (as every record tab) -->
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                                <div style="flex:1;">
+                                    <div class="accordion-title">Album</div>
+                                    <div class="accordion-subtitle" style="white-space:normal;">Photos and memories, organised into folders you control.</div>
                                 </div>
-                                <div style="font:400 12px/15px Inter,sans-serif;color:#000;opacity:0.4;">4 photos</div>
+                                <div style="font:400 12px/15px Inter,sans-serif;color:#000;opacity:0.4;white-space:nowrap;margin-top:4px;">4 photos</div>
+                            </div>
+                            <p class="section-desc" style="margin-top:30px;">Your Album keeps the images that matter — profile photos and personal memories — in one calm, organised place. Group them into folders, keep them easy to find, and preserve the moments your loved ones will one day treasure.</p>
+
+                            <!-- Folders toolbar: create + sort your own folders -->
+                            <div class="alb-toolbar">
+                                <div class="alb-sort">
+                                    <span class="alb-sort-label">Sort folders</span>
+                                    <select class="alb-sort-select" id="albSort">
+                                        <option value="created">Newest first</option>
+                                        <option value="name">Name (A–Z)</option>
+                                        <option value="count">Photo count</option>
+                                    </select>
+                                </div>
+                                <div class="lsc-add-inline-btn" id="albNewFolder" role="button" tabindex="0">
+                                    <span class="lsc-add-inline-text">New folder</span>
+                                    <span class="lsc-add-inline-circle"><img src="img/plus-circle.svg" alt=""></span>
+                                </div>
                             </div>
 
-                            <!-- Category: Profile Photos — dynamic grid populated from localStorage.albumProfilePictures -->
-                            <div style="font:600 12px/15px Inter,sans-serif;color:#000;opacity:0.4;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:14px;">Profile Photos</div>
-                            <div id="albumProfilePicturesGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:28px;"></div>
-                            <div id="albumProfilePicturesEmpty" style="display:none;padding:24px;text-align:center;font:400 13px/20px Inter,sans-serif;color:#000;opacity:0.4;margin-bottom:28px;">No profile photos yet. When you add one in Essential Info, it appears here.</div>
+                            <!-- FOLDER LIST — tap a folder to open it -->
+                            <div id="albumFolderList" class="alb-flist"></div>
 
-                            <!-- Category: Other Photos -->
-                            <div style="font:600 12px/15px Inter,sans-serif;color:#000;opacity:0.4;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:14px;">Other Photos</div>
-                            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
-                                <!-- Other photo 1 -->
-                                <div style="position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#d4e8c4 0%,#8ac98a 100%);">
-                                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
-                                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="opacity:0.4;">
-                                            <rect x="4" y="8" width="32" height="24" rx="4" fill="#fff"/>
-                                            <circle cx="20" cy="20" r="6" fill="rgba(0,0,0,0.2)"/>
-                                        </svg>
-                                    </div>
-                                    <div style="position:absolute;bottom:10px;left:12px;font:600 11px/14px Inter,sans-serif;color:#fff;opacity:0.8;">Summer 2023</div>
+                            <!-- FOLDER DETAIL — the photos inside the opened folder -->
+                            <div id="albumFolderDetail" style="display:none;">
+                                <div class="alb-detail-head">
+                                    <button type="button" class="alb-back" id="albBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>All folders</button>
+                                    <span class="alb-detail-title" id="albDetailTitle"></span>
                                 </div>
-                                <!-- Other photo 2 -->
-                                <div style="position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#e8c4d4 0%,#c98a8a 100%);">
-                                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
-                                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="opacity:0.4;">
-                                            <rect x="4" y="8" width="32" height="24" rx="4" fill="#fff"/>
-                                            <circle cx="20" cy="20" r="6" fill="rgba(0,0,0,0.2)"/>
-                                        </svg>
-                                    </div>
-                                    <div style="position:absolute;bottom:10px;left:12px;font:600 11px/14px Inter,sans-serif;color:#fff;opacity:0.8;">Family 2021</div>
+                                <!-- Profile Photos (system — populated by _shared.js renderAlbumProfilePictures) -->
+                                <div id="albProfileBody" style="display:none;">
+                                    <div id="albumProfilePicturesGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px;"></div>
+                                    <div id="albumProfilePicturesEmpty" style="display:none;padding:24px;text-align:center;font:400 13px/20px Inter,sans-serif;color:#000;opacity:0.4;">No profile photos yet. When you add one in Essential Info, it appears here.</div>
                                 </div>
+                                <!-- Other Photos (system demo) -->
+                                <div id="albOtherBody" style="display:none;">
+                                    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px;">
+                                        <div style="position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#d4e8c4 0%,#8ac98a 100%);"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="opacity:0.4;"><rect x="4" y="8" width="32" height="24" rx="4" fill="#fff"/><circle cx="20" cy="20" r="6" fill="rgba(0,0,0,0.2)"/></svg></div><div style="position:absolute;bottom:10px;left:12px;font:600 11px/14px Inter,sans-serif;color:#fff;opacity:0.8;">Summer 2023</div></div>
+                                        <div style="position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#e8c4d4 0%,#c98a8a 100%);"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="opacity:0.4;"><rect x="4" y="8" width="32" height="24" rx="4" fill="#fff"/><circle cx="20" cy="20" r="6" fill="rgba(0,0,0,0.2)"/></svg></div><div style="position:absolute;bottom:10px;left:12px;font:600 11px/14px Inter,sans-serif;color:#fff;opacity:0.8;">Family 2021</div></div>
+                                    </div>
+                                </div>
+                                <!-- Custom folder photos -->
+                                <div id="albCustomBody" style="display:none;"></div>
                             </div>
                         </div>
+
+                        <style>
+                        .alb-toolbar{display:flex;justify-content:space-between;align-items:center;margin:24px 0 26px;flex-wrap:wrap;gap:12px;}
+                        .alb-sort{display:flex;align-items:center;gap:10px;}
+                        .alb-sort-label{font:600 12px/1 Inter,sans-serif;color:rgba(0,0,0,0.4);letter-spacing:0.04em;text-transform:uppercase;}
+                        .alb-sort-select{-webkit-appearance:none;appearance:none;border:1px solid rgba(0,0,0,0.12);background-color:rgba(255,255,255,0.6);background-image:-webkit-image-set(url('img/drop-arrow.png') 1x, url('img/drop-arrow@2x.png') 2x);background-image:image-set(url('img/drop-arrow.png') 1x, url('img/drop-arrow@2x.png') 2x);background-repeat:no-repeat;background-position:right 14px center;background-size:8px 4px;border-radius:12px;padding:8px 32px 8px 14px;font:500 12.5px/1 Inter,sans-serif;color:#000;cursor:pointer;outline:none;}
+                        /* "New folder" = EXACTLY the Life Story "Add event" button (text-first, icon-right,
+                           font 13/16, hover shifts the text -10px LEFT toward nothing) — mirror the
+                           .ftl-stream-title-actions overrides so it matches 1:1, not the base +10px variant */
+                        #albNewFolder{margin:0;}
+                        #albNewFolder .lsc-add-inline-text{font:600 13px/16px 'Inter',sans-serif;color:#000;padding:0 0 0 8px;margin-right:10px;}
+                        #albNewFolder:hover .lsc-add-inline-text{transform:translateX(-10px);}
+                        .alb-folder{margin-bottom:28px;}
+                        .alb-folder.is-archived{opacity:0.5;}
+                        .alb-folder-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+                        .alb-folder-name{font:600 12px/15px Inter,sans-serif;color:#000;opacity:0.4;letter-spacing:0.5px;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+                        .alb-folder-count{font-weight:600;}
+                        .alb-folder-cover{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.1);}
+                        .alb-arch-tag{font:600 9px/1 Inter,sans-serif;color:#FF9500;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,149,0,0.14);padding:3px 6px;border-radius:8px;}
+                        .alb-dots{border:none;background:none;cursor:pointer;color:rgba(0,0,0,0.4);font:400 17px/1 Inter,sans-serif;letter-spacing:1.5px;padding:2px 6px;transition:color .12s;}
+                        .alb-dots:hover{color:#000;}
+                        .alb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+                        .alb-photo-wrap{position:relative;border-radius:20px;aspect-ratio:4/3;overflow:hidden;}
+                        .alb-photo-wrap.is-archived{opacity:0.45;}
+                        .alb-photo{position:absolute;inset:0;}
+                        .alb-photo-dots{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;background:rgba(0,0,0,0.32);color:#fff;display:none;align-items:center;justify-content:center;font:400 16px/1 Inter,sans-serif;letter-spacing:1px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+                        .alb-photo-wrap:hover .alb-photo-dots{display:flex;}
+                        .alb-photo-star{position:absolute;top:9px;left:10px;color:#FF9500;font-size:15px;display:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));}
+                        .alb-photo-wrap.is-fav .alb-photo-star{display:block;}
+                        .alb-photo-cap{position:absolute;left:10px;right:10px;bottom:9px;font:600 11px/14px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);}
+                        .alb-addphoto{border:1.5px dashed rgba(0,0,0,0.18);background:rgba(255,255,255,0.4);border-radius:20px;aspect-ratio:4/3;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 12px/1 Inter,sans-serif;color:rgba(0,0,0,0.45);transition:all .15s;}
+                        .alb-addphoto:hover{background:#fff;border-color:rgba(0,0,0,0.35);}
+                        .alb-addphoto span{font:400 22px/1 Inter,sans-serif;}
+                        /* menus reuse the CANONICAL .doc-dropdown + .dd-row (from _shared.css); only width auto-fits the labels */
+                        .alb-dd{width:auto;min-width:186px;}
+                        /* folder cards (list view) + detail head */
+                        .alb-flist{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+                        .alb-fcard{position:relative;cursor:pointer;border-radius:20px;overflow:hidden;background:rgba(255,255,255,0.5);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.05);transition:transform .15s ease-out, box-shadow .15s ease-out;}
+                        /* No whole-pad hover glow — pads don't "light up". Only buttons
+                           react on hover (canonical circle + text-shift). Card stays a
+                           calm surface; the ⋯ menu button carries its own hover state. */
+                        .alb-fcard-cover{aspect-ratio:4/3;background-size:cover;background-position:center;position:relative;}
+                        .alb-fcard-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(0,0,0,0.4));}
+                        .alb-fcard.is-archived{opacity:0.5;}
+                        .alb-fcard-meta{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;}
+                        .alb-fcard-name{display:block;font:600 14px/18px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.5);}
+                        .alb-fcard-count{display:block;font:400 11px/14px Inter,sans-serif;color:rgba(255,255,255,0.88);text-shadow:0 1px 2px rgba(0,0,0,0.5);margin-top:2px;}
+                        .alb-fcard-dots{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;background:rgba(0,0,0,0.32);color:#fff;display:flex;align-items:center;justify-content:center;font:400 16px/1 Inter,sans-serif;letter-spacing:1px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+                        .alb-detail-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+                        .alb-back{display:inline-flex;align-items:center;gap:4px;border:none;background:rgba(0,0,0,0.05);cursor:pointer;border-radius:14px;padding:8px 14px 8px 9px;font:600 12.5px/1 Inter,sans-serif;color:#000;transition:background .15s;}
+                        .alb-back:hover{background:rgba(0,0,0,0.1);}
+                        .alb-detail-title{font:600 12px/15px Inter,sans-serif;color:#000;opacity:0.4;letter-spacing:0.5px;text-transform:uppercase;}
+                        .alb-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(10px);background:#020B66;color:#fff;padding:12px 18px;border-radius:14px;font:600 12.5px/1 Inter,sans-serif;box-shadow:0 12px 40px rgba(2,11,102,.4);opacity:0;transition:all .22s ease-out;z-index:2147483300;pointer-events:none;}
+                        .alb-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+                        </style>
+                        <script>
+                        (function(){
+                          var KEY='albumFolders';
+                          var GRADS=['linear-gradient(135deg,#d4e8c4,#8ac98a)','linear-gradient(135deg,#e8c4d4,#c98a8a)','linear-gradient(135deg,#c4d4e8,#8aa8c9)','linear-gradient(135deg,#e8dcc4,#c9b08a)','linear-gradient(135deg,#d4c4e8,#a88ac9)'];
+                          function load(){ var f; try{f=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){f=[];}
+                            f.forEach(function(x){ x.photos=(x.photos||[]).map(function(p){ return (typeof p==='string')?{g:p}:p; }); }); return f; }
+                          function save(f){ try{localStorage.setItem(KEY,JSON.stringify(f));}catch(e){} }
+                          function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+                          function sortF(f){
+                            var mode=(document.getElementById('albSort')||{}).value||'created';
+                            if(mode==='name') f.sort(function(a,b){return a.name.localeCompare(b.name);});
+                            else if(mode==='count') f.sort(function(a,b){return b.photos.length-a.photos.length;});
+                            else f.sort(function(a,b){return (b.created||0)-(a.created||0);});
+                            return f;
+                          }
+                          function toast(msg){ var t=document.getElementById('albToast'); if(!t){ t=document.createElement('div'); t.id='albToast'; t.className='alb-toast'; document.body.appendChild(t);} t.textContent=msg; t.classList.add('show'); clearTimeout(t.__h); t.__h=setTimeout(function(){t.classList.remove('show');},1800); }
+                          /* update helpers */
+                          function upd(id, fn){ var f=load(); f.forEach(function(x){if(x.id===id)fn(x);}); save(f); render(); }
+                          function updP(id, idx, fn){ var f=load(); f.forEach(function(x){if(x.id===id && x.photos[idx])fn(x.photos[idx]);}); save(f); render(); }
+                          /* menus = the CANONICAL .doc-dropdown + .dd-row (label left, icon-circle right, scale+fade, transparent backdrop) */
+                          var IC={
+                            rename:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>',
+                            cover:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>',
+                            share:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+                            download:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>',
+                            sort:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M4 12h9M4 17h5M17 15l3 3 3-3M20 6v12"/></svg>',
+                            archive:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 001 1h12a1 1 0 001-1V8M10 12h4"/></svg>',
+                            trash:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m1 0v13a1 1 0 01-1 1H8a1 1 0 01-1-1V7"/></svg>',
+                            open:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+                            user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>',
+                            move:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M11 13h5m0 0l-2-2m2 2l-2 2"/></svg>',
+                            edit:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>',
+                            star:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 18l-5.8 3 1.1-6.5L2.6 9.8l6.5-.9z"/></svg>'
+                          };
+                          function closeMenu(){ var d=document.getElementById('albMenu'); if(d){ d.classList.remove('open'); setTimeout(function(){ if(d.parentNode)d.remove(); },200); } var b=document.getElementById('albMenuBd'); if(b&&b.parentNode)b.remove(); }
+                          function menu(anchor, items){
+                            closeMenu();
+                            var real=items.filter(function(it){return !it.sep;});
+                            var dd=document.createElement('div'); dd.className='doc-dropdown alb-dd'; dd.id='albMenu';
+                            /* opt out of the global entry-Info row injection (album items aren't plan entries) */
+                            dd.innerHTML='<i data-info-row hidden></i>'+real.map(function(it,i){ return '<div class="dd-row" data-i="'+i+'"><span class="dd-row-label"'+(it.danger?' style="color:#FF2C55"':'')+'>'+it.label+'</span><div class="dd-row-icon">'+(it.icon||'')+'</div></div>'; }).join('');
+                            document.body.appendChild(dd);
+                            var bd=document.createElement('div'); bd.id='albMenuBd'; bd.style.cssText='position:fixed;inset:0;z-index:9998;background:transparent;'; document.body.appendChild(bd);
+                            bd.addEventListener('click', closeMenu);
+                            var r=anchor.getBoundingClientRect(), mw=dd.offsetWidth, mh=dd.offsetHeight;
+                            var left=Math.min(r.right-mw, window.innerWidth-mw-8); if(left<8)left=8;
+                            var top=r.bottom+6; if(top+mh>window.innerHeight-8) top=Math.max(8, r.top-mh-6);
+                            dd.style.left=Math.round(left)+'px'; dd.style.top=Math.round(top)+'px';
+                            requestAnimationFrame(function(){ dd.classList.add('open'); });
+                            [].slice.call(dd.querySelectorAll('.dd-row')).forEach(function(row){ row.addEventListener('click', function(){ var it=real[parseInt(row.getAttribute('data-i'),10)]; closeMenu(); if(it&&it.onClick)it.onClick(); }); });
+                          }
+                          function confirmDelete(title, body, onYes){ if(window.showSystemPopup){ window.showSystemPopup({title:title, discardLabel:'Cancel', body:body, actionLabel:'Delete', onAction:onYes}); } else if(confirm(body)) onYes(); }
+                          function archiveConfirm(kind, onYes){ var body='Archived '+kind+'s stay in your album but stop counting in your stats and analytics. You can unarchive them anytime.'; if(window.showSystemPopup){ window.showSystemPopup({title:'Archive '+kind, discardLabel:'Cancel', body:body, actionLabel:'Archive', onAction:onYes}); } else onYes(); }
+                          function shareInfo(what){ var body='Sharing '+what+' puts it in “live mode” for the people you share with, at their access level — family can co-edit, a Contributor can suggest, a Beneficiary can view.'; if(window.showSystemPopup){ window.showSystemPopup({title:'Share', discardLabel:'Close', body:body, actionLabel:'Choose people', onAction:function(){ toast('Opening people picker…'); }}); } else toast('Share'); }
+                          /* ── FOLDER ⋯ menu ── */
+                          function folderMenu(anchor, id){
+                            var fo=load().filter(function(x){return x.id===id;})[0]; if(!fo) return;
+                            menu(anchor, [
+                              {label:'Rename', icon:IC.rename, onClick:function(){ var n=prompt('Folder name', fo.name); if(n&&n.trim()) upd(id,function(x){x.name=n.trim();}); }},
+                              {label:'Change cover', icon:IC.cover, onClick:function(){ if(!fo.photos.length){toast('Add a photo first');return;} upd(id,function(x){x.cover=x.photos[0].g;}); toast('Cover updated'); }},
+                              {label:'Share folder', icon:IC.share, onClick:function(){ shareInfo('the folder “'+fo.name+'”'); }},
+                              {label:'Download all', icon:IC.download, onClick:function(){ toast('Preparing “'+fo.name+'” for download…'); }},
+                              {label:'Sort photos', icon:IC.sort, onClick:function(){ upd(id,function(x){ x.photos.sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0);}); }); toast('Favorites first'); }},
+                              {label: fo.archived?'Unarchive':'Archive', icon:IC.archive, onClick:function(){ if(fo.archived) upd(id,function(x){x.archived=false;}); else archiveConfirm('folder', function(){ upd(id,function(x){x.archived=true;}); }); }},
+                              {label:'Delete', icon:IC.trash, danger:true, onClick:function(){ confirmDelete('Delete folder','Are you sure you want to delete “'+fo.name+'”? Photos in it are removed from the album. This action cannot be undone!', function(){ save(load().filter(function(x){return x.id!==id;})); render(); }); }}
+                            ]);
+                          }
+                          /* ── PHOTO / VIDEO ⋯ menu ── */
+                          function photoMenu(anchor, fid, pidx){
+                            var fo=load().filter(function(x){return x.id===fid;})[0]; if(!fo) return; var p=fo.photos[pidx]; if(!p) return;
+                            var others=load().filter(function(x){return x.id!==fid;});
+                            menu(anchor, [
+                              {label:'Open', icon:IC.open, onClick:function(){ toast('Opening…'); }},
+                              {label:'Set as profile photo', icon:IC.user, onClick:function(){ toast('Set as profile photo'); }},
+                              {label:'Move to folder…', icon:IC.move, onClick:function(){ if(!others.length){toast('No other folder yet — create one first');return;}
+                                menu(anchor, others.map(function(o){ return {label:o.name, icon:IC.move, onClick:function(){ var f=load(); var s=f.filter(function(x){return x.id===fid;})[0], d=f.filter(function(x){return x.id===o.id;})[0]; if(s&&d){ d.photos.push(s.photos.splice(pidx,1)[0]); save(f); render(); toast('Moved to “'+o.name+'”'); } }}; })); }},
+                              {label:'Edit details', icon:IC.edit, onClick:function(){ var cap=prompt('Caption / details (date, place, people)', p.cap||''); if(cap!==null) updP(fid,pidx,function(x){x.cap=cap.trim();}); }},
+                              {label:'Download', icon:IC.download, onClick:function(){ toast('Downloading…'); }},
+                              {label:'Share', icon:IC.share, onClick:function(){ shareInfo('this photo'); }},
+                              {label: p.fav?'Remove favorite':'Favorite', icon:IC.star, onClick:function(){ updP(fid,pidx,function(x){ x.fav=!x.fav; if(x.fav)x.arch=false; }); }},
+                              {label: p.arch?'Unarchive':'Archive', icon:IC.archive, onClick:function(){ if(p.arch) updP(fid,pidx,function(x){x.arch=false;}); else archiveConfirm('photo', function(){ updP(fid,pidx,function(x){x.arch=true; x.fav=false;}); }); }},
+                              {label:'Delete', icon:IC.trash, danger:true, onClick:function(){ confirmDelete('Delete photo','Are you sure you want to delete this photo? This action cannot be undone!', function(){ upd(fid,function(x){x.photos.splice(pidx,1);}); }); }}
+                            ]);
+                          }
+                          var openId=null;
+                          function profileCover(){ var el=document.querySelector('#profileAvatarImg, #headerAvatarImg, #eiReadAvatar'); var url=(window.planOwnerPhotoURL)||(el&&el.tagName==='IMG'&&el.getAttribute('src'))||'img/Profile_img.png'; if(url&&window.paAlbumHiRes)url=window.paAlbumHiRes(url); return url?("background-image:url('"+url+"')"):'background:linear-gradient(135deg,#e8e8ef,#c9c9d6)'; }
+                          function coverStyle(f){ if(f.system==='profile') return profileCover(); if(f.cover) return 'background:'+f.cover; if(f.photos&&f.photos.length) return 'background:'+f.photos[0].g; if(f.system==='other') return 'background:linear-gradient(135deg,#d4e8c4,#8ac98a)'; return 'background:rgba(0,0,0,0.06)'; }
+                          function sysFolders(){ var n=0; try{ n=(JSON.parse(localStorage.getItem('albumProfilePictures')||'[]')||[]).length; }catch(e){} if(window.planOwnerPhotoURL||document.querySelector('#profileAvatarImg,#headerAvatarImg')) n+=1; return [ {id:'profile',system:'profile',name:'Profile Photos',count:n}, {id:'other',system:'other',name:'Other Photos',count:2} ]; }
+                          function allFolders(){ return sysFolders().concat(sortF(load())); }
+                          function renderList(){
+                            var c=document.getElementById('albumFolderList'); if(!c) return;
+                            c.innerHTML=allFolders().map(function(f){ var n=(f.system)?f.count:f.photos.length;
+                              return '<div class="alb-fcard'+(f.archived?' is-archived':'')+'" data-open="'+f.id+'">'
+                                +'<div class="alb-fcard-cover" style="'+coverStyle(f)+'"></div>'
+                                +'<div class="alb-fcard-meta"><span class="alb-fcard-name">'+esc(f.name)+'</span><span class="alb-fcard-count">'+n+' photo'+(n===1?'':'s')+'</span></div>'
+                                +(f.system?'':'<button class="alb-fcard-dots" data-fmenu="'+f.id+'" title="Folder options">⋯</button>')
+                                +'</div>';
+                            }).join('');
+                            [].forEach.call(c.querySelectorAll('[data-open]'),function(card){ card.onclick=function(e){ if(e.target.closest('[data-fmenu]'))return; openFolder(card.getAttribute('data-open')); }; });
+                            [].forEach.call(c.querySelectorAll('[data-fmenu]'),function(b){ b.onclick=function(e){ e.stopPropagation(); folderMenu(b, b.getAttribute('data-fmenu')); }; });
+                          }
+                          function renderCustomBody(fo){
+                            var el=document.getElementById('albCustomBody');
+                            el.innerHTML='<div class="alb-grid">'
+                              +fo.photos.map(function(p,i){ return '<div class="alb-photo-wrap'+(p.fav?' is-fav':'')+(p.arch?' is-archived':'')+'">'
+                                  +'<div class="alb-photo" style="background:'+p.g+'"></div><span class="alb-photo-star">★</span>'
+                                  +(p.cap?'<div class="alb-photo-cap">'+esc(p.cap)+'</div>':'')
+                                  +'<button class="alb-photo-dots" data-pmenu="'+fo.id+'|'+i+'" title="Photo options">⋯</button></div>'; }).join('')
+                              +'<button class="alb-addphoto" data-add="'+fo.id+'"><span>+</span>Add photos</button></div>';
+                            [].forEach.call(el.querySelectorAll('[data-add]'),function(b){b.onclick=function(){addPhoto(b.getAttribute('data-add'));};});
+                            [].forEach.call(el.querySelectorAll('[data-pmenu]'),function(b){b.onclick=function(e){e.stopPropagation(); var pr=b.getAttribute('data-pmenu').split('|'); photoMenu(b, pr[0], parseInt(pr[1],10));};});
+                          }
+                          function renderDetail(){
+                            if(!openId) return;
+                            var t=document.getElementById('albDetailTitle');
+                            var pb=document.getElementById('albProfileBody'), ob=document.getElementById('albOtherBody'), cb=document.getElementById('albCustomBody');
+                            if(pb)pb.style.display='none'; if(ob)ob.style.display='none'; if(cb)cb.style.display='none';
+                            if(openId==='profile'){ if(t)t.textContent='Profile Photos'; if(pb)pb.style.display=''; }
+                            else if(openId==='other'){ if(t)t.textContent='Other Photos'; if(ob)ob.style.display=''; }
+                            else { var fo=load().filter(function(x){return x.id===openId;})[0]; if(!fo){ backToList(); return; } if(t)t.textContent=fo.name; if(cb)cb.style.display=''; renderCustomBody(fo); }
+                          }
+                          function openFolder(id){ openId=id; document.getElementById('albumFolderList').style.display='none'; document.getElementById('albumFolderDetail').style.display=''; renderDetail(); }
+                          function backToList(){ openId=null; document.getElementById('albumFolderDetail').style.display='none'; document.getElementById('albumFolderList').style.display=''; renderList(); }
+                          function render(){ renderList(); renderDetail(); }
+                          function addFolder(){ var name=prompt('Folder name'); if(!name||!name.trim())return; var f=load(); var nc=f.reduce(function(m,x){return Math.max(m,x.created||0);},0)+1; var id='f'+nc; f.push({id:id,name:name.trim(),created:nc,photos:[]}); save(f); openFolder(id); }
+                          function addPhoto(id){ var f=load(); f.forEach(function(x){ if(x.id===id) x.photos.push({g:GRADS[x.photos.length%GRADS.length]}); }); save(f); render(); }
+                          function init(){
+                            var btn=document.getElementById('albNewFolder'); if(btn&&!btn.__w){btn.__w=1;btn.onclick=addFolder;}
+                            var sel=document.getElementById('albSort'); if(sel&&!sel.__w){sel.__w=1;sel.onchange=render;}
+                            var bk=document.getElementById('albBack'); if(bk&&!bk.__w){bk.__w=1;bk.onclick=backToList;}
+                            render();
+                          }
+                          if(document.readyState!=='loading') init(); else document.addEventListener('DOMContentLoaded',init);
+                          setInterval(function(){ if(document.getElementById('albNewFolder')&&!document.getElementById('albNewFolder').__w) init(); },1500);
+                        })();
+                        </script>
                     </div><!-- /profile-tab-content album -->
 
                     <!-- TAB CONTENT: LIFE STORY -->
@@ -4323,9 +4690,14 @@ What would you like to know?</p>
                          so Family Timeline reflects them too. -->
                     <div class="profile-tab-content" data-tab-content="life-story" style="display:none;">
                         <div class="ftl-stream-wrap" id="lifeStoryWrap">
+                            <!-- Canonical tab header INSIDE the pad: title + subtitle + explanatory text -->
+                            <div style="margin-bottom:26px;">
+                                <div class="accordion-title">Life Story</div>
+                                <div class="accordion-subtitle" style="white-space:normal;">The moments, milestones and memories that make up your life — in one place.</div>
+                                <p class="section-desc" style="margin-top:22px;margin-bottom:0;">Your Life Story gathers the facts, memories and dreams that define you — birthdays, relationships, milestones and the small moments worth keeping. People you link to a moment can contribute their own memories (they wait for your approval), and everything here enriches your plan and helps your loved ones understand and honour your story.</p>
+                            </div>
                             <div class="ftl-stream-title">
                                 <div class="ftl-stream-title-left">
-                                    <span class="ftl-stream-label">Life Story</span>
                                     <span class="ftl-stream-count" id="lifeStoryCount"></span>
                                 </div>
                                 <div class="ftl-stream-title-actions">
@@ -4482,15 +4854,15 @@ What would you like to know?</p>
 
     <script src="_data/entryRules.js"></script>
     <script src="_data/peopleStore.js?v=20260515fr45"></script>
-    <script src="_data/entriesStore.js"></script>
+    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/persistence.js?v=20260616save"></script>
     <script src="_data/people-records-seed.js?v=20260513f"></script>
     <script src="_data/timeline.js?v=20260513f"></script>
     <script src="_data/reminders.js?v=20260513f"></script>
-    <script src="_data/tasks.js?v=20260511bi"></script>
-    <script src="_shared.js?v=20260702emcdata"></script>
+    <script src="_data/tasks.js?v=20260720nodup"></script>
+    <script src="_shared.js?v=20260717seatflow"></script>
     <!-- Family Timeline renderer — exposes window.paRenderLifeStory used by
          the Life Story tab to show Sarah's events (same events as Family
          Timeline page, filtered to events that include her). Edits write
@@ -4524,6 +4896,1091 @@ What would you like to know?</p>
         } else {
             injectSarahEssentialEntries();
         }
+    })();
+    </script>
+    <!-- ═══ Data-driven Task detail (view + edit) — CANONICAL entry-field pattern ═══
+         Mirrors buildEntryExpandBodyHTML: every field emits a .ee-view-only read
+         block AND a .ee-edit-only edit block; `.editing` on the .task-detail shows
+         one. Reuses the canonical .ee-input-row / .ee-input-wrap / .ee-input-value /
+         .ee-input-label / .ee-pad / .ee-section-title / .ei-save-btn-wrap +
+         eeOpenFieldDropdown. Task logic ported from the v10 reference. -->
+    <script>
+    (function() {
+        var TASKS = {
+            pca: {
+                id: 'pca', title: 'Update PCA Professional Certification',
+                assignee: { name: 'Attorney Mark Davis', role: 'Contributor', sub: 'My Network • Lawyer', avatar: 'img/Profile_mdavis.png' },
+                delegated: true, status: 'rejected',
+                rejectionReason: 'I do not have the required documents for this.',
+                dueDate: 'May 15, 2026', priority: 'High',
+                tempAccess: ['Employment & Affiliations'],
+                notes: 'Check exactly when the certificate expires and what documents are required.'
+            },
+            tax: {
+                id: 'tax', title: 'Verify Your US-UK-CA Tax Status',
+                assignee: { name: 'Sarah Johnson', role: 'Plan Owner', sub: 'This is You', initials: 'SJ', dob: 'July 22, 1980 (Age 45)' },
+                delegated: false, status: 'in_progress',
+                dueDate: 'April 5, 2026', priority: 'Medium',
+                repeats: 'Annually On February 19', ends: 'On February 19, 2031',
+                notes: 'This must be discussed with Attorney Mark Davis.'
+            }
+        };
+        var OVERVIEW_CARDS = ['Essential Info', 'Contact Info', 'Family & Relationships', 'Medical Info', 'Education', 'Employment & Affiliations', 'Beliefs, Hobbies & Interests'];
+
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+        // ── Canonical field builders ────────────────────────────────────
+        function viewField(value, label, valClass) {
+            return '<div class="ee-field ee-view-only"><div class="data-value ' + (valClass || '') + '">' + (value ? esc(value) : '—') + '</div><div class="data-label">' + esc(label) + '</div></div>';
+        }
+        function editText(field, value, label, required, tooltip) {
+            return '<div class="ee-input-row ee-edit-only">'
+                + '<div class="ee-input-wrap">'
+                +   '<span class="ee-input-value" contenteditable="true" spellcheck="false" data-tfield="' + field + '">' + esc(value) + '</span>'
+                +   (tooltip ? '<span class="ee-input-info" aria-label="Info"><span class="ee-info-tooltip">' + esc(tooltip) + '</span></span>' : '')
+                + '</div>'
+                + '<div class="ee-input-label">' + (required ? '<span class="ee-input-required">*</span>' : '') + esc(label) + '</div>'
+                + '</div>';
+        }
+        function editDropdown(field, value, label, options) {
+            return '<div class="ee-input-row ee-edit-only">'
+                + '<div class="ee-input-wrap" onclick="event.stopPropagation();eeOpenFieldDropdown(this)" data-tfield="' + field + '" data-options=\'' + esc(JSON.stringify(options)) + '\'>'
+                +   '<span class="ee-input-value">' + esc(value) + '</span><span class="ee-input-chevron"></span>'
+                + '</div>'
+                + '<div class="ee-input-label">' + esc(label) + '</div>'
+                + '</div>';
+        }
+        function tempAccessTree(selected) {
+            selected = selected || [];
+            function row(label, level) {
+                return '<div class="ta-row ta-level-' + level + '" data-ta="' + esc(label) + '">'
+                    + '<span class="ta-check' + (selected.indexOf(label) !== -1 ? ' checked' : '') + '" onclick="event.stopPropagation();paTaTreeToggle(this)"></span>'
+                    + '<span class="ta-label">' + esc(label) + '</span></div>';
+            }
+            var h = '<div class="ta-tree">' + row('Full Record Access', 0) + row('Overview (All Cards)', 1);
+            OVERVIEW_CARDS.forEach(function(c) { h += row(c, 2); });
+            h += row('Documents', 1) + row('Album', 1) + row('Life Story', 1) + '</div>';
+            return h;
+        }
+
+        // ── Full detail builder (view + edit) ───────────────────────────
+        function buildTaskDetailHTML(t) {
+            var a = t.assignee;
+            var editSvg = '<svg viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg>';
+            var delSvg = '<svg viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" transform="scale(0.83)"/></svg>';
+            // CANONICAL .ee-person-card assignee summary (matches XD exactly:
+            // 80×80 white-glass avatar + 60×60 photo + 8×8 life dot, name 600
+            // 14/17, meta 400 12/15 op 0.5 with a 4×4 dot, role badge 600 10/12).
+            var photoInner = a.avatar
+                ? '<img src="' + esc(a.avatar) + '" alt="">'
+                : '<span class="ee-person-monogram">' + esc(a.initials || '?') + '</span>';
+            var subParts = String(a.sub || '').split('•').map(function(s) { return s.trim(); }).filter(Boolean);
+            if (a.dob) subParts.push(a.dob);
+            var metaHtml = subParts.map(function(s, i) { return (i > 0 ? '<span class="ee-person-dot"></span>' : '') + '<span>' + esc(s) + '</span>'; }).join('');
+            var h = '';
+            // Task Entry Name — FIRST field (edit only; in view the row heading carries the title)
+            h += editText('title', t.title, 'Task Entry Name', true, 'The name of this task. Keep it short and clear.');
+            // Assigned To — canonical .ee-person-card summary
+            h += '<div class="ee-person-card td-assignee-card">'
+                +   '<div class="ee-person-avatar-wrap"><div class="ee-person-photo">' + photoInner + '</div><span class="ee-person-life-dot"></span></div>'
+                +   '<div class="ee-person-info"><div class="ee-person-name">' + esc(a.name) + '</div>' + (metaHtml ? '<div class="ee-person-meta">' + metaHtml + '</div>' : '') + '</div>'
+                +   '<span class="td-role-badge">' + esc(a.role) + '</span>'
+                +   '<div class="doc-menu td-assignee-menu ee-person-menu" onclick="event.stopPropagation();toggleDD(this)">'
+                +     '<div class="doc-menu-dots"><span></span><span></span><span></span></div>'
+                +     '<div class="doc-dropdown">'
+                +       '<div class="doc-dropdown-trigger-row"><div class="doc-menu-inner"><div class="doc-menu-dots"><span></span><span></span><span></span></div></div></div>'
+                +       '<div class="dd-row" onclick="event.stopPropagation();paTaskEnterEdit(this)"><span class="dd-row-label">Edit</span><div class="dd-row-icon">' + editSvg + '</div></div>'
+                +       '<div class="dd-row" onclick="event.stopPropagation();paTaskDelete(this)"><span class="dd-row-label">Delete</span><div class="dd-row-icon">' + delSvg + '</div></div>'
+                +     '</div>'
+                +   '</div>'
+                + '</div>'
+                + '<div class="data-label td-assigned-lbl"><span class="ee-input-required ee-edit-only">*</span>Assigned To</div>';
+            // "Important!" callout — canonical .ee-upload-callout (edit only)
+            h += '<div class="ee-upload-callout ee-edit-only td-important-callout">'
+                +   '<div class="ee-upload-callout-header"><span class="ee-upload-callout-icon-wrap"><img class="ee-upload-callout-icon" src="img/info.png" srcset="img/info.png 1x, img/info@2x.png 2x" width="20" height="20" alt=""></span><span class="ee-upload-callout-title">Important!</span></div>'
+                +   '<div class="ee-upload-callout-body">Select a contact (a unique Record in PlanAfter) or create a new one to delegate this task to. Changes here might affect other Records.</div>'
+                + '</div>';
+            // Invitation Status / Status
+            if (t.delegated) {
+                var stTxt = t.status === 'rejected' ? 'Rejected' : (t.status === 'accepted' ? 'Accepted' : 'Pending Acceptance');
+                var stCls = t.status === 'rejected' ? 'td-reject-val' : 'td-reject-val td-status-neutral';
+                h += '<div class="ee-field td-invitation-field"><div class="td-reject-row"><div class="' + stCls + '">' + stTxt + '</div><button class="td-resend" onclick="event.stopPropagation();paTaskResend(this)">Resend Invitation</button></div><div class="data-label">Invitation Status</div></div>';
+                if (t.status === 'rejected' && t.rejectionReason) {
+                    h += '<div class="ee-pad ee-view-only td-reason-pad"><div class="data-value"><span class="td-reason-name">' + esc(a.name) + ': </span>“' + esc(t.rejectionReason) + '”</div></div><div class="data-label ee-pad-below-lbl ee-view-only">Status Reason</div>';
+                }
+            } else {
+                h += viewField('In Progress (To-Do)', 'Status', 'is-status');
+            }
+            // Due Date
+            h += viewField(t.dueDate, 'Due Date');
+            h += editText('dueDate', t.dueDate, 'Due Date', false);
+            // Task Priority
+            h += viewField(t.priority, 'Task Priority');
+            h += editDropdown('priority', t.priority, 'Task Priority', ['High', 'Medium', 'Low']);
+            // Temporary Access To (delegated)
+            if (t.delegated) {
+                h += viewField((t.tempAccess || []).join(', '), 'Temporary Access To');
+                h += '<div class="ee-input-row ee-edit-only ta-tree-row">'
+                    + tempAccessTree(t.tempAccess)
+                    + '<div class="ee-input-label">Temporary Access To <span class="ee-input-info" aria-label="Info"><span class="ee-info-tooltip">Select which information in this Record the assigned person can access to complete the task. They will only see the items you explicitly grant.</span></span></div>'
+                    + '</div>';
+            }
+            // Reminder (self) — Repeats + Ends
+            if (!t.delegated && t.repeats) {
+                h += viewField(t.repeats, 'Repeats');
+                h += viewField(t.ends, 'Ends');
+            }
+            // Notes
+            h += '<div class="ee-pad ee-view-only"><div class="data-value">' + (t.notes ? esc(t.notes) : '—') + '</div></div>';
+            h += '<div class="ee-pad ee-pad-textarea ee-edit-only"><textarea class="ee-pad-textarea-input" rows="4" data-tfield="notes" placeholder="Add notes or instructions…">' + esc(t.notes || '') + '</textarea></div>';
+            h += '<div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>';
+            // Save (edit only)
+            h += '<div class="ee-save-row ee-edit-only"><div class="ei-save-btn-wrap" onclick="event.stopPropagation();paTaskSaveEdit(this)"><span class="ei-save-btn-label">Save</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div></div>';
+            return h;
+        }
+
+        // ── Populate the two static .task-detail elements ───────────────
+        function renderTaskDetail(key) {
+            var detail = document.querySelector('.task-detail[data-task-detail="' + key + '"]');
+            if (!detail || !TASKS[key]) return;
+            detail.innerHTML = buildTaskDetailHTML(TASKS[key]);
+        }
+        function renderAll() { Object.keys(TASKS).forEach(renderTaskDetail); }
+
+        // ── Edit toggle + save + actions ────────────────────────────────
+        // Resolve the owning .task-detail — direct, or via the ⋯ dropdown's
+        // trigger backref when the .doc-dropdown was appended to <body>.
+        function resolveTaskDetail(el) {
+            var detail = el.closest('.task-detail');
+            if (detail) return detail;
+            var dd = el.closest('.doc-dropdown');
+            if (dd) {
+                if (dd._trigger) detail = dd._trigger.closest('.task-detail');
+                dd.classList.remove('open');
+                if (typeof window.closeAllDD === 'function') { try { window.closeAllDD(); } catch (e) {} }
+            }
+            return detail;
+        }
+        window.paTaskEnterEdit = function(el) {
+            var detail = resolveTaskDetail(el);
+            if (detail) detail.classList.add('editing');
+        };
+        window.paTaskSaveEdit = function(el) {
+            var detail = el.closest('.task-detail');
+            if (!detail) return;
+            var key = detail.getAttribute('data-task-detail');
+            var t = TASKS[key];
+            // Read edited values
+            detail.querySelectorAll('[data-tfield]').forEach(function(inp) {
+                var f = inp.getAttribute('data-tfield');
+                var v = (inp.tagName === 'TEXTAREA') ? inp.value : (inp.querySelector ? null : null);
+                if (inp.tagName === 'TEXTAREA') v = inp.value;
+                else v = (inp.textContent || '').trim();
+                if (f && v != null) t[f] = v;
+            });
+            // Temporary access from tree (leaf cards + collections that are checked)
+            var taChecked = [];
+            detail.querySelectorAll('.ta-row .ta-check.checked').forEach(function(c) {
+                var lbl = c.closest('.ta-row').getAttribute('data-ta');
+                if (lbl && lbl !== 'Full Record Access' && lbl !== 'Overview (All Cards)') taChecked.push(lbl);
+            });
+            if (detail.querySelector('.ta-tree')) t.tempAccess = taChecked;
+            // Re-render (back to view) + exit edit + sync the row
+            renderTaskDetail(key);
+            var fresh = document.querySelector('.task-detail[data-task-detail="' + key + '"]');
+            if (fresh) fresh.classList.remove('editing');
+            syncTaskRow(key);
+            if (window.showToast) window.showToast('Task saved');
+        };
+        window.paTaskDelete = function(el) {
+            var detail = resolveTaskDetail(el);
+            var key = detail ? detail.getAttribute('data-task-detail') : null;
+            function doDelete() {
+                var row = document.querySelector('.task-entry[data-task-key="' + key + '"]');
+                if (row) row.remove();
+                if (detail) detail.remove();
+                if (window.showToast) window.showToast('Task deleted');
+            }
+            if (typeof window.showDeleteEntryPopup === 'function') window.showDeleteEntryPopup(doDelete);
+            else if (typeof window.showSystemPopup === 'function') window.showSystemPopup({ title: 'Delete Task', body: 'Are you sure you want to delete this task? This action cannot be undone!', actionLabel: 'Delete', discardLabel: 'Cancel', onAction: doDelete });
+            else doDelete();
+        };
+        window.paTaskResend = function(el) {
+            if (window.showToast) window.showToast('Invitation resent');
+        };
+        // Hierarchical checkbox tree — parent toggles all children.
+        window.paTaTreeToggle = function(chk) {
+            var row = chk.closest('.ta-row');
+            var tree = chk.closest('.ta-tree');
+            var lbl = row.getAttribute('data-ta');
+            var nowOn = !chk.classList.contains('checked');
+            chk.classList.toggle('checked', nowOn);
+            function setRange(labels, on) {
+                labels.forEach(function(l) {
+                    var r = tree.querySelector('.ta-row[data-ta="' + (window.CSS && CSS.escape ? CSS.escape(l) : l) + '"]');
+                    if (r) r.querySelector('.ta-check').classList.toggle('checked', on);
+                });
+            }
+            if (lbl === 'Full Record Access') {
+                setRange(['Overview (All Cards)'].concat(OVERVIEW_CARDS).concat(['Documents', 'Album', 'Life Story']), nowOn);
+            } else if (lbl === 'Overview (All Cards)') {
+                setRange(OVERVIEW_CARDS, nowOn);
+            }
+        };
+
+        // ── Sync the collapsed row (title, Assigned To, Due Date, priority) ─
+        function syncTaskRow(key) {
+            var t = TASKS[key];
+            var row = document.querySelector('.task-entry[data-task-key="' + key + '"]');
+            if (!row || !t) return;
+            var titleEl = row.querySelector('.task-entry-title');
+            if (titleEl) titleEl.textContent = t.title;
+            var vals = row.querySelectorAll('.task-entry-sub .task-sub-value');
+            if (vals[0]) vals[0].textContent = t.assignee.name + (t.delegated ? '' : ' (You)');
+            if (vals[1]) vals[1].textContent = t.dueDate;
+            row.setAttribute('data-priority-label', (t.priority || 'Medium').toUpperCase());
+            var barColor = t.priority === 'High' ? '#FF2C55' : (t.priority === 'Low' ? '#9CA3AF' : '#FF9500');
+            var bar = row.querySelector('.task-priority-dot');
+            if (bar) bar.style.background = barColor;
+        }
+
+        // ── Add New Task form open / close ──────────────────────────────
+        window.paOpenTaskForm = function paOpenTaskForm() {
+            var form = document.getElementById('taskAddForm');
+            var btn = document.getElementById('taskAddBtn');
+            if (!form) return;
+            if (form.classList.contains('open')) return;   // guard against double-open (inline onclick + tasks.js wired handler)
+            form.classList.add('open');
+            if (btn) { var r = btn.querySelector('.emc-add-entry-row'); if (r) r.style.display = 'none'; }
+            // Reset to Step 1 (progressive disclosure): Step 2 hidden, all assignee cards cleared.
+            var step2 = form.querySelector('.taf-step2'); if (step2) step2.hidden = true;
+            var cards = form.querySelector('.taf-assignee-cards'); if (cards) cards.innerHTML = '';
+            var chost = form.querySelector('.taf-create-host'); if (chost) chost.innerHTML = '';
+            var pr = form.querySelector('.taf-contact-picker'); if (pr) pr.style.display = '';
+            var repeats = form.querySelector('.taf-repeats-row'); if (repeats) repeats.hidden = true;
+            var av = form.querySelector('.taf-contact-value'); if (av) { av.textContent = 'Select Contact'; av.classList.add('taf-placeholder'); }
+            paPopulateTaskContacts();
+            // Reset Due Date to the "Select Due Date" placeholder (picked via calendar).
+            paTaskCloseCalendar();
+            var dv = form.querySelector('.taf-date-value'); if (dv) { dv.textContent = 'Select Due Date'; dv.setAttribute('data-iso', ''); dv.classList.add('taf-placeholder'); }
+            var input = form.querySelector('[data-taf-field="title"]');
+            form.scrollIntoView({ block: 'center' });
+            if (input) setTimeout(function () { input.focus(); }, 60);
+        };
+        window.paCloseTaskForm = function paCloseTaskForm() {
+            var form = document.getElementById('taskAddForm');
+            var btn = document.getElementById('taskAddBtn');
+            if (!form) return;
+            form.classList.remove('open');
+            if (btn) { var r = btn.querySelector('.emc-add-entry-row'); if (r) r.style.display = ''; }
+        };
+        window.paSaveTaskForm = function paSaveTaskForm() {
+            /* TODO: persist the new task (read [data-taf-field]s → push to Active Tasks +
+               fire notifications). Wired to the canonical save flow with its own spec. */
+            paCloseTaskForm();
+        };
+        // Populate the canonical .ee-contact-suggestions for the assignee picker
+        // from peopleStore, grouped My Family / My Network (reuses openContactPicker
+        // + selectContact). Owner (Sarah) excluded. Red "Create New Profile" CTA
+        // stays visible while searching (.anef-add-new-contact) — canonical.
+        function paGetSelectedAssigneeIds() {
+            return [].slice.call(document.querySelectorAll('#taskAddForm .taf-assignee-cards .ee-person-card'))
+                .map(function (c) { return c.getAttribute('data-person-id'); }).filter(Boolean);
+        }
+        window.paPopulateTaskContacts = function paPopulateTaskContacts() {
+            var sugg = document.querySelector('#taskAddForm .ee-contact-suggestions');
+            if (!sugg) return;
+            var chosen = paGetSelectedAssigneeIds();   // exclude already-added (no duplicates)
+            var all = (window.peopleStore || [])
+                .filter(function (p) { return p && p.id && p.id !== 'sj' && p.name && !p._isNew && chosen.indexOf(p.id) === -1; })
+                .slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+            var fam = all.filter(function (p) { return !((p.categories || []).indexOf('network') !== -1); });
+            var net = all.filter(function (p) { return (p.categories || []).indexOf('network') !== -1; });
+            function role(p) { return p.roleLayer2 || p.role || p.roleLayer1 || ''; }
+            function opt(p) {
+                var r = role(p);
+                return '<div class="ee-contact-option" data-person-id="' + esc(p.id) + '" data-self="0" onclick="paTaskPickContact(this,' + JSON.stringify(p.name).replace(/"/g, '&quot;') + ',false)">'
+                    + '<span class="ee-contact-option-name">' + esc(p.name) + '</span>'
+                    + (r ? '<span class="ee-contact-option-role">(' + esc(r) + ')</span>' : '') + '</div>';
+            }
+            function group(label, list) { return list.length ? '<div class="ee-contact-group"><div class="ee-contact-group-label">' + label + '</div>' + list.map(opt).join('') + '</div>' : ''; }
+            var meRow = chosen.indexOf('sj') === -1
+                ? '<div class="ee-contact-option" data-person-id="sj" data-self="1" onclick="paTaskPickContact(this,&quot;Sarah Johnson (Me)&quot;,true)"><span class="ee-contact-option-name">Sarah Johnson (Me)</span></div>'
+                : '';
+            sugg.innerHTML = meRow + group('My Family', fam) + group('My Network', net)
+                + '<div class="ee-contact-option anef-add-new-contact taf-create-contact" onclick="paTaskCreateNewContact(this)"><span class="ee-contact-option-name">Create New Profile</span></div>';
+        };
+        // Assignee picked → STACK a canonical .ee-person-card summary above the picker
+        // (multi-assignee — the picker stays so you can add more), then reveal Step 2.
+        window.paTaskPickContact = function paTaskPickContact(el, name, isSelf) {
+            var form = document.getElementById('taskAddForm');
+            if (!form) return;
+            var picker = el.closest('.ee-contact-picker');
+            if (picker && typeof closeContactPicker === 'function') closeContactPicker(picker);
+            var pid = el.getAttribute('data-person-id');
+            if (paGetSelectedAssigneeIds().indexOf(pid) !== -1) return;   // no duplicates
+            var person = (window.peopleStore || []).find(function (p) { return p && p.id === pid; }) || { id: pid, name: name };
+            var cards = form.querySelector('.taf-assignee-cards');
+            if (cards) cards.insertAdjacentHTML('beforeend', buildTaskAssigneeCardHTML(person, isSelf, name));
+            // Reset the picker so the next pick adds another person.
+            var val = form.querySelector('.taf-contact-value');
+            if (val) { val.textContent = 'Select Contact'; val.classList.add('taf-placeholder'); }
+            paPopulateTaskContacts();
+            paTaskUpdateAssigneeState();
+        };
+        // Canonical .ee-person-card assignee summary (avatar 80/60, life dot, name 600
+        // 14/17, meta, role badge, ⋯ Remove). Self → "This is You" + DOB, Plan Owner.
+        function buildTaskAssigneeCardHTML(person, isSelf, displayName) {
+            var nm = person.name || displayName || 'Contact';
+            var photo = isSelf ? (window.planOwnerPhoto || person.photo) : person.photo;
+            var initials = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+            var role = person.roleLayer2 || person.role || person.roleLayer1 || '';
+            var cats = person.categories || [];
+            var source = isSelf ? 'This is You' : (cats.indexOf('network') !== -1 ? 'My Network' : 'My Family');
+            var deceased = person.lifeStatus === 'deceased' || person.alive === false;
+            var badge = isSelf ? 'Plan Owner' : 'Contributor';
+            var meta;
+            if (isSelf) {
+                var dob = 'July 22, 1980  (Age 45)';   // Plan Owner display DOB (canonical)
+                meta = '<div class="ee-person-meta"><span>' + esc(source) + '</span></div>'
+                     + '<div class="ee-person-meta ee-person-meta-dob"><span>' + esc(dob) + '</span></div>';
+            } else {
+                var parts = [source].concat(role ? [role] : []);
+                meta = '<div class="ee-person-meta">' + parts.map(function (s, i) { return (i > 0 ? '<span class="ee-person-dot"></span>' : '') + '<span>' + esc(s) + '</span>'; }).join('') + '</div>';
+            }
+            var photoInner = photo ? '<img src="' + esc(photo) + '" alt="">' : '<span class="ee-person-monogram">' + esc(initials) + '</span>';
+            return '<div class="ee-person-card td-assignee-card" data-person-id="' + esc(person.id) + '" data-self="' + (isSelf ? '1' : '0') + '">'
+                + '<div class="ee-person-avatar-wrap"><div class="ee-person-photo">' + photoInner + '</div><span class="ee-person-life-dot' + (deceased ? ' deceased' : '') + '"></span></div>'
+                + '<div class="ee-person-info"><div class="ee-person-name">' + esc(nm) + '</div>' + meta + '</div>'
+                + '<span class="td-role-badge">' + esc(badge) + '</span>'
+                + '<div class="doc-menu td-assignee-menu ee-person-menu" onclick="event.stopPropagation();toggleDD(this)">'
+                +   '<div class="doc-menu-dots"><span></span><span></span><span></span></div>'
+                +   '<div class="doc-dropdown">'
+                +     '<div class="doc-dropdown-trigger-row"><div class="doc-menu-inner"><div class="doc-menu-dots"><span></span><span></span><span></span></div></div></div>'
+                +     '<div class="dd-row" onclick="event.stopPropagation();paTaskRemoveAssignee(this)"><span class="dd-row-label">Remove</span><div class="dd-row-icon"><svg viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" transform="scale(0.83)"/></svg></div></div>'
+                +   '</div>'
+                + '</div>'
+                + '</div>';
+        }
+        window.paTaskRemoveAssignee = function paTaskRemoveAssignee(el) {
+            var card = el && el.closest ? el.closest('.ee-person-card') : null;
+            if (card) card.remove();
+            paPopulateTaskContacts();
+            paTaskUpdateAssigneeState();
+        };
+        // Step 2 shows once ≥1 assignee. Repeats only when the SOLE assignee is self
+        // (a pure personal reminder); any delegate hides it (Temporary Access instead).
+        function paTaskUpdateAssigneeState() {
+            var form = document.getElementById('taskAddForm');
+            if (!form) return;
+            var ids = paGetSelectedAssigneeIds();
+            var step2 = form.querySelector('.taf-step2'); if (step2) step2.hidden = ids.length === 0;
+            var selfOnly = ids.length === 1 && ids[0] === 'sj';
+            var repeats = form.querySelector('.taf-repeats-row'); if (repeats) repeats.hidden = !selfOnly;
+        }
+        // Create New Profile — reuse the CANONICAL person create form
+        // (window.buildContactEditFormHtml + saveContactEdit), same as EMC / F&R
+        // "Add New Contact". Mounts inline in .taf-create-host; Save persists the
+        // new Record and adds it as a task assignee.
+        window.paTaskCreateNewContact = function paTaskCreateNewContact(el) {
+            var picker = el.closest('.ee-contact-picker');
+            if (picker && typeof closeContactPicker === 'function') closeContactPicker(picker);
+            var form = document.getElementById('taskAddForm');
+            var host = form.querySelector('.taf-create-host');
+            var pickerRow = form.querySelector('.taf-contact-picker');
+            if (!host || host.querySelector('.taf-create-wrap')) return;
+            if (typeof window.buildContactEditFormHtml !== 'function') return;
+            var stubId = 'taf_new_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            var stub = { id: stubId, firstName: '', familyName: '', name: '', roleLayer1: '', roleLayer2: '', photo: '', dob: '', categories: ['network'], emails: [], phones: [], socials: [], notes: '', relationships: [], sharedTo: [], alive: true, lifeStatus: 'Living', _isNew: true };
+            if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
+            window.peopleStore.push(stub);
+            var formHtml = window.buildContactEditFormHtml(stub, { startExpanded: true, saveOnclick: 'paTaskSaveNewContact(this)' });
+            host.innerHTML = '<div class="lsc-create-wrap linked-summary-wrap taf-create-wrap" data-create-mode="true" data-edit-mode="true">'
+                + '<div class="lsc-create-title">Create New Profile</div>'
+                + '<button type="button" class="anef-close lsc-create-close" aria-label="Cancel" onclick="event.stopPropagation();paTaskCancelCreate(this)"></button>'
+                + formHtml + '</div>';
+            var innerForm = host.querySelector('.lsc-edit-form');
+            if (innerForm) innerForm.setAttribute('data-create-mode', 'true');
+            if (pickerRow) pickerRow.style.display = 'none';
+            setTimeout(function () {
+                var netBtn = host.querySelector('.lsc-edit-dir-btn[data-dir="network"]');
+                if (netBtn && typeof window.lscEditDir === 'function') window.lscEditDir(netBtn, 'network');
+                var fn = host.querySelector('.lsc-edit-firstname'); if (fn) fn.focus();
+                host.scrollIntoView({ block: 'center' });
+            }, 0);
+        };
+        window.paTaskSaveNewContact = function paTaskSaveNewContact(btn) {
+            var form = btn.closest('.lsc-edit-form'); if (!form) return;
+            var pid = form.getAttribute('data-person-id');
+            try { window.saveContactEdit(btn); } catch (e) { return; }
+            var person = (window.peopleStore || []).find(function (p) { return p && p.id === pid; });
+            if (!person || person._isNew) return;   // validation failed → saveContactEdit showed its error UI
+            var taskForm = document.getElementById('taskAddForm');
+            var cards = taskForm.querySelector('.taf-assignee-cards');
+            if (cards) cards.insertAdjacentHTML('beforeend', buildTaskAssigneeCardHTML(person, false, person.name));
+            paTaskTeardownCreate();
+            paPopulateTaskContacts();
+            paTaskUpdateAssigneeState();
+        };
+        window.paTaskCancelCreate = function paTaskCancelCreate(el) {
+            var wrap = el && el.closest ? el.closest('.taf-create-wrap') : null;
+            var innerForm = wrap ? wrap.querySelector('.lsc-edit-form') : null;
+            var pid = innerForm ? innerForm.getAttribute('data-person-id') : null;
+            if (pid) { var i = (window.peopleStore || []).findIndex(function (p) { return p && p.id === pid && p._isNew; }); if (i >= 0) window.peopleStore.splice(i, 1); }
+            paTaskTeardownCreate();
+        };
+        function paTaskTeardownCreate() {
+            var form = document.getElementById('taskAddForm'); if (!form) return;
+            var host = form.querySelector('.taf-create-host'); if (host) host.innerHTML = '';
+            var pickerRow = form.querySelector('.taf-contact-picker'); if (pickerRow) pickerRow.style.display = '';
+        }
+
+        // ── Dropdown Calendar (Due Date) ─────────────────────────────────────
+        var TAF_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        var TAF_WD = ['M','T','W','T','F','S','S'];
+        window.paTaskCloseCalendar = function paTaskCloseCalendar() {
+            var p = document.body.querySelector('.taf-cal-panel'); if (p) p.remove();
+            var row = document.querySelector('#taskAddForm .taf-duedate-row'); if (row) row.classList.remove('open');
+        };
+        window.paTaskToggleCalendar = function paTaskToggleCalendar(wrap) {
+            if (document.body.querySelector('.taf-cal-panel')) { paTaskCloseCalendar(); return; }
+            var val = wrap.querySelector('.taf-date-value');
+            var iso = val.getAttribute('data-iso');
+            var d = iso ? new Date(iso + 'T00:00:00') : new Date();
+            var panel = document.createElement('div');
+            panel.className = 'taf-cal-panel';
+            panel._wrap = wrap;
+            panel.setAttribute('data-y', d.getFullYear());
+            panel.setAttribute('data-m', d.getMonth());
+            document.body.appendChild(panel);
+            paTaskRenderCalendar(panel, d.getFullYear(), d.getMonth(), iso);
+            paTaskPositionCalendar(panel);
+            wrap.closest('.taf-duedate-row').classList.add('open');
+        };
+        function paTaskPositionCalendar(panel) {
+            var wrap = panel._wrap; var r = wrap.getBoundingClientRect();
+            panel.style.top = (r.bottom + 10) + 'px';
+            panel.style.left = r.left + 'px';
+            panel.style.width = r.width + 'px';
+        }
+        function paTaskRenderCalendar(panel, year, month, selectedIso) {
+            panel.setAttribute('data-y', year); panel.setAttribute('data-m', month);
+            var prev = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>';
+            var next = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg>';
+            var h = '<div class="taf-cal-head">'
+                + '<div class="taf-cal-month">' + TAF_MONTHS[month] + '</div>'
+                + '<div class="taf-cal-year">' + year + '</div>'
+                + '<div class="taf-cal-nav">'
+                +   '<button class="taf-cal-arrow" onclick="event.stopPropagation();paTaskCalNav(this,-1)" aria-label="Previous month">' + prev + '</button>'
+                +   '<button class="taf-cal-arrow" onclick="event.stopPropagation();paTaskCalNav(this,1)" aria-label="Next month">' + next + '</button>'
+                + '</div></div>';
+            h += '<div class="taf-cal-weekdays">' + TAF_WD.map(function (w) { return '<div class="taf-cal-wd">' + w + '</div>'; }).join('') + '</div>';
+            // Grid — Monday-first. JS getDay(): 0=Sun..6=Sat → lead cells before day 1.
+            var firstDow = new Date(year, month, 1).getDay();      // 0..6 (Sun..Sat)
+            var lead = (firstDow + 6) % 7;                          // Mon-first offset
+            var days = new Date(year, month + 1, 0).getDate();
+            var cells = '';
+            for (var i = 0; i < lead; i++) cells += '<div class="taf-cal-day is-empty"></div>';
+            for (var day = 1; day <= days; day++) {
+                var col = (lead + day - 1) % 7;                     // 0=Mon..6=Sun
+                var weekend = col >= 5;
+                var iso = year + '-' + ('0' + (month + 1)).slice(-2) + '-' + ('0' + day).slice(-2);
+                var sel = selectedIso === iso;
+                cells += '<div class="taf-cal-day' + (weekend ? ' is-weekend' : '') + (sel ? ' is-selected' : '') + '" data-iso="' + iso + '" onclick="event.stopPropagation();paTaskCalPick(this)">' + day + '</div>';
+            }
+            h += '<div class="taf-cal-grid">' + cells + '</div>';
+            panel.innerHTML = h;
+        }
+        window.paTaskCalNav = function paTaskCalNav(btn, dir) {
+            var panel = btn.closest('.taf-cal-panel');
+            var y = parseInt(panel.getAttribute('data-y'), 10), m = parseInt(panel.getAttribute('data-m'), 10) + dir;
+            if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+            var sel = panel._wrap.querySelector('.taf-date-value').getAttribute('data-iso');
+            paTaskRenderCalendar(panel, y, m, sel);
+        };
+        window.paTaskCalPick = function paTaskCalPick(cell) {
+            var panel = cell.closest('.taf-cal-panel'); var wrap = panel._wrap;
+            var iso = cell.getAttribute('data-iso');
+            var d = new Date(iso + 'T00:00:00');
+            var pretty = TAF_MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+            var val = wrap.querySelector('.taf-date-value');
+            val.textContent = pretty; val.setAttribute('data-iso', iso); val.classList.remove('taf-placeholder');
+            paTaskCloseCalendar();
+        };
+        // Reposition on scroll/resize; Esc + outside-click close.
+        window.addEventListener('scroll', function () { var p = document.body.querySelector('.taf-cal-panel'); if (p) paTaskPositionCalendar(p); }, true);
+        window.addEventListener('resize', function () { var p = document.body.querySelector('.taf-cal-panel'); if (p) paTaskPositionCalendar(p); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') paTaskCloseCalendar(); });
+        document.addEventListener('click', function (e) {
+            var p = document.body.querySelector('.taf-cal-panel'); if (!p) return;
+            if (!p.contains(e.target) && !(p._wrap && p._wrap.contains(e.target))) paTaskCloseCalendar();
+        }, true);
+
+        function init() { renderAll(); }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+        else init();
+    })();
+    </script>
+    <!-- ═══ Entry-level contribution threads — ALL Overview cards ═══
+         Record = My Profile (Sarah) → Card → ENTRY (the rows). The ENTRY is
+         the post; a contributor's suggestion is a COMMENT under it — who,
+         when, text + files, Accept / Decline. Contributors NEVER edit the
+         entry or the card (single-author rule).
+         Applies to every entry row in the Overview cards from Essential Info
+         down to (excluding) Roles & Access in Your Plan; Tasks & Reminders and
+         Shared With are excluded (their XD comes later).
+         Reuses canons:
+           • each row's EXISTING ⋯ menu — adds a "Request update" item
+             (both menu patterns: .doc-dropdown .dd-row and .entry-menu-item)
+           • paOpenInviteModal          — email invitation composer
+           • .ftl-contrib-*             — comment items (avatar = locked
+             Two-Circle pattern via _shared.css)
+           • showSystemPopup            — canonical popup pad (person chooser)
+         State: localStorage map planafter:paEntryContribs:v1 keyed by entry. -->
+    <script>
+    (function() {
+        var LS_KEY = 'planafter:paEntryContribs:v1';
+        var EXCLUDED_CARDS = ['Roles & Access in Your Plan', 'Tasks & Reminders', 'Shared With'];
+
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function findPerson(id) {
+            return (window.peopleStore || []).find(function(p) { return p && p.id === id; }) || null;
+        }
+
+        // ── Contribution store — one map, keyed per entry ────────────────
+        var store = null;
+        function loadStore() {
+            if (store) return store;
+            try { store = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (err) { store = null; }
+            if (!store || typeof store !== 'object') {
+                store = { _seeded: false, entries: {} };
+            }
+            if (!store.entries) store.entries = {};
+            // One-time migration from the earlier entriesStore-based state +
+            // seed of ONE submitted comment (Emma, on the US Passport entry)
+            // so the review state is visible without walking the whole loop.
+            if (!store._seeded) {
+                store._seeded = true;
+                var migrated = null;
+                var pass = (window.entriesStore || []).find(function(x) { return x && x.id === 'us-passport-sarah-johnson'; });
+                if (pass && Array.isArray(pass.contributors) && pass.contributors.length) {
+                    migrated = pass.contributors;
+                }
+                if (pass) {
+                    delete pass.contributors; delete pass.contribSeeded;
+                    if (typeof window.paAutoSave === 'function') window.paAutoSave();
+                }
+                store.entries['us-passport-sarah-johnson'] = {
+                    contributors: migrated || [{
+                        personId: 'em', status: 'submitted',
+                        sentAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+                        submittedAt: new Date(Date.now() - 3 * 3600000).toISOString(),
+                        contribution: {
+                            memory: 'Mom, this is your old passport — you renewed it in March and the number changed. I attached a scan of the new one so you can check and update it.',
+                            files: [{ name: 'Passport-Renewed-2026.pdf' }]
+                        }
+                    }]
+                };
+                saveStore();
+            }
+            return store;
+        }
+        function saveStore() {
+            try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (err) {}
+        }
+        function contribsFor(key, create) {
+            var s = loadStore();
+            if (!s.entries[key] && create) s.entries[key] = { contributors: [] };
+            var slot = s.entries[key];
+            if (slot && !Array.isArray(slot.contributors)) slot.contributors = [];
+            return slot ? slot.contributors : null;
+        }
+
+        // ── Row discovery — every entry row in the allowed Overview cards ─
+        function slug(s) {
+            return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+        function cardOf(row) {
+            var section = row.closest('.accordion-section');
+            if (!section) return null;
+            var t = section.querySelector('.accordion-title');
+            return t ? t.textContent.trim() : null;
+        }
+        function rowData(row) {
+            var de = null;
+            try { de = JSON.parse(row.getAttribute('data-entry') || 'null'); } catch (err) {}
+            return de || {};
+        }
+        function rowTitle(row) {
+            var de = rowData(row);
+            var t = row.querySelector('.doc-title, .entry-title');
+            var txt = t ? t.textContent.trim() : '';
+            if (de.category && txt && de.category !== txt) return de.category + ' — ' + txt;
+            return txt || de.category || de.title || 'this entry';
+        }
+        function rowKey(row) {
+            var id = row.getAttribute('data-entry-id');
+            if (id) return id;
+            var de = rowData(row);
+            if (de.id) return de.id;
+            return slug(cardOf(row)) + '::' + slug((de.category || '') + '-' + rowTitle(row));
+        }
+        function eligibleRows() {
+            var rows = [];
+            document.querySelectorAll('.profile-tab-content[data-tab-content="overview"] .accordion-section').forEach(function(section) {
+                var t = section.querySelector('.accordion-title');
+                var title = t ? t.textContent.trim() : '';
+                if (EXCLUDED_CARDS.indexOf(title) !== -1) return;
+                section.querySelectorAll('.entry-row, .doc-row').forEach(function(row) {
+                    if (row.querySelector('.doc-menu') || row.querySelector('.entry-menu')) rows.push(row);
+                });
+            });
+            return rows;
+        }
+        function findRowByKey(key) {
+            var rows = eligibleRows();
+            for (var i = 0; i < rows.length; i++) {
+                if (rowKey(rows[i]) === key) return rows[i];
+            }
+            return null;
+        }
+
+        // ── Comment thread rendering (canonical .ftl-contrib-* markup) ───
+        var STATE_META = {
+            awaiting:  { glyph: '⏳', dot: '#9AA0AC', label: 'Awaiting reply', cls: 'ftl-contrib-awaiting' },
+            submitted: { glyph: '✓',  dot: '#61C553', label: 'Submitted',      cls: 'ftl-contrib-submitted' },
+            accepted:  { glyph: '★',  dot: '#667EEA', label: 'Accepted',       cls: 'ftl-contrib-accepted' },
+            declined:  { glyph: '✕',  dot: '#FF2C55', label: 'Declined',       cls: 'ftl-contrib-declined' }
+        };
+        function fmtContribDate(iso) {
+            if (!iso) return '';
+            try {
+                var d = new Date(iso), now = new Date();
+                var diffMs = now - d;
+                var diffMin = Math.floor(diffMs / 60000);
+                var diffHrs = Math.floor(diffMs / 3600000);
+                var diffDays = Math.floor(diffMs / 86400000);
+                if (diffMs < 0) return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
+                if (diffMin < 1) return 'Just now';
+                if (diffMin < 60) return diffMin + ' min ago';
+                if (diffHrs < 24) return diffHrs + 'h ago';
+                if (diffDays === 1) return 'Yesterday';
+                if (diffDays < 7) return diffDays + ' days ago';
+                if (diffDays < 30) return Math.floor(diffDays / 7) + 'w ago';
+                return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
+            } catch (err) { return ''; }
+        }
+        // ── Attached file = the CANONICAL .file-list-row document card ───
+        // Icon (reveal-circle) + filename + meta (type · uploaded) + hover
+        // slide, PLUS a canonical .doc-dropdown ⋯ menu (Preview / Download)
+        // and click → the canonical document preview modal. Same component
+        // everywhere a contributed file appears.
+        var CARDKEY_BY_TITLE = {
+            'Essential Info': 'essential', 'Family & Relationships': 'family',
+            'Medical Info': 'medical', 'Education': 'education',
+            'Employment & Affiliations': 'employment', 'Beliefs, Hobbies & Interests': 'beliefs'
+        };
+        function fileTypeInfo(name) {
+            var ext = String(name || '').split('.').pop().toLowerCase();
+            var map = { pdf: 'PDF', doc: 'DOCX', docx: 'DOCX', jpg: 'JPG', jpeg: 'JPG', png: 'PNG' };
+            var t = map[ext] || 'PDF';
+            var label = (t === 'PDF') ? 'PDF document' : ((t === 'JPG' || t === 'PNG') ? (t + ' image') : (t + ' file'));
+            return { type: t, label: label };
+        }
+        // Classify an attachment by MIME family. Photos & videos render as
+        // small inline preview pads (canonical .ftl-contrib-files grid, opens
+        // the lightbox on click) — the natural form for reflection / memory
+        // contributions. Audio → inline player card. PDF / doc → file card.
+        function fileKind(name) {
+            var ext = String(name || '').toLowerCase();
+            if (/\.(jpe?g|png|gif|webp|heic)$/.test(ext)) return 'image';
+            if (/\.(mp4|mov|webm|m4v|ogv)$/.test(ext))    return 'video';
+            if (/\.(mp3|wav|m4a|ogg|aac|flac)$/.test(ext)) return 'audio';
+            if (/\.pdf$/.test(ext))                        return 'pdf';
+            return 'doc';
+        }
+        function buildVisualGrid(list) {
+            return '<div class="ftl-contrib-files" data-person-id="_filepreview">' +
+                list.map(function(f) {
+                    var url = f.url || ''; var sn = esc(f.name || 'file'); var k = fileKind(f.name);
+                    if (k === 'image') {
+                        return '<button type="button" class="ftl-contrib-file ftl-contrib-file-img" data-person-id="_filepreview" data-lightbox-url="' + esc(url) + '" data-lightbox-name="' + sn + '" data-lightbox-kind="image" aria-label="Preview ' + sn + '">' +
+                            '<img src="' + esc(url) + '" alt="' + sn + '"></button>';
+                    }
+                    return '<button type="button" class="ftl-contrib-file ftl-contrib-file-video" data-person-id="_filepreview" data-lightbox-url="' + esc(url) + '" data-lightbox-name="' + sn + '" data-lightbox-kind="video" aria-label="Play ' + sn + '">' +
+                        '<video src="' + esc(url) + '" preload="metadata" muted playsinline></video>' +
+                        '<span class="ftl-contrib-video-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5v14l11-7z"/></svg></span></button>';
+                }).join('') + '</div>';
+        }
+        function buildAudioList(list) {
+            return '<div class="ftl-contrib-audio-list">' +
+                list.map(function(f) {
+                    var url = f.url || ''; var sn = esc(f.name || 'voice memo');
+                    return '<div class="ftl-contrib-audio-card"><div class="ftl-contrib-audio-icon" aria-hidden="true">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>' +
+                        '</div><div class="ftl-contrib-audio-body"><div class="ftl-contrib-audio-name">' + sn + '</div>' +
+                        '<audio src="' + esc(url) + '" controls preload="metadata"></audio></div></div>';
+                }).join('') + '</div>';
+        }
+        function buildContribFileCard(f, row, timeLabel) {
+            var name = f.name || 'attachment';
+            var ti = fileTypeInfo(name);
+            var metaLine = ti.label + (timeLabel ? ' · Uploaded ' + timeLabel : '');
+            var entryId = row.getAttribute('data-entry-id') || (rowData(row).id || '');
+            var cardKey = (function() {
+                var st = entryId ? (window.entriesStore || []).find(function(x) { return x && x.id === entryId; }) : null;
+                if (st && st.cardKey) return st.cardKey;
+                return CARDKEY_BY_TITLE[cardOf(row)] || '';
+            })();
+            var attrs = 'data-file-name="' + esc(name) + '" data-file-type="' + ti.type + '"'
+                + ' data-entry-id="' + esc(entryId) + '" data-card-key="' + esc(cardKey) + '"'
+                + ' data-entry-title="' + esc(rowTitle(row)) + '"';
+            var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+            var DL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>';
+            return '<div class="file-list-row ei-contrib-file" ' + attrs + ' onclick="paEcFilePreview(this)">'
+                + '<div class="file-list-icon-wrap"><span class="file-list-reveal-circle"></span><img src="img/' + ti.type + '.svg" alt=""></div>'
+                + '<div class="file-list-text">'
+                +   '<div class="file-list-name" title="' + esc(name) + '">' + esc(name) + '</div>'
+                +   '<div class="file-list-date">' + esc(metaLine) + '</div>'
+                + '</div>'
+                + '<div class="doc-menu ei-contrib-file-menu" onclick="event.stopPropagation();toggleDD(this)">'
+                +   '<div class="doc-menu-dots"><span></span><span></span><span></span></div>'
+                +   '<div class="doc-dropdown">'
+                +     '<div class="doc-dropdown-trigger-row"><div class="doc-menu-inner"><div class="doc-menu-dots"><span></span><span></span><span></span></div></div></div>'
+                +     '<div class="dd-row" onclick="event.stopPropagation();paEcFileMenu(this,\'preview\')"><span class="dd-row-label">Preview</span><div class="dd-row-icon">' + EYE + '</div></div>'
+                +     '<div class="dd-row" onclick="event.stopPropagation();paEcFileMenu(this,\'download\')"><span class="dd-row-label">Download</span><div class="dd-row-icon">' + DL + '</div></div>'
+                +   '</div>'
+                + '</div>'
+                + '</div>';
+        }
+        function openFilePreview(cardEl) {
+            if (!cardEl) return;
+            var name = cardEl.getAttribute('data-file-name') || 'file';
+            var type = cardEl.getAttribute('data-file-type') || 'PDF';
+            var entryId = cardEl.getAttribute('data-entry-id') || '';
+            var cardKey = cardEl.getAttribute('data-card-key') || '';
+            var title = cardEl.getAttribute('data-entry-title') || name;
+            if (typeof window.paBuildFilePreviewModal === 'function') {
+                try {
+                    window.paBuildFilePreviewModal(
+                        { id: entryId, ownerId: 'sj', cardKey: cardKey, title: title },
+                        { name: name, type: type, uploaded: 'today' }
+                    );
+                    return;
+                } catch (err) { /* fall through to toast */ }
+            }
+            if (window.showToast) window.showToast('Preview: ' + name);
+        }
+        window.paEcFilePreview = function(cardEl) { openFilePreview(cardEl); };
+        window.paEcFileMenu = function(itemEl, action) {
+            var dd = itemEl.closest('.doc-dropdown');
+            var menu = itemEl.closest('.doc-menu');
+            if (menu) menu.classList.remove('open');
+            var card = (dd && dd._trigger) ? dd._trigger.closest('.ei-contrib-file') : null;
+            if (!card) card = itemEl.closest('.ei-contrib-file');
+            if (typeof window.closeAllDD === 'function') { try { window.closeAllDD(); } catch (e) {} }
+            if (!card) return;
+            if (action === 'preview') openFilePreview(card);
+            else if (action === 'download' && window.showToast) window.showToast('Downloading ' + (card.getAttribute('data-file-name') || 'file'));
+        };
+
+        function getMount(row) {
+            var after = (row.nextElementSibling && row.nextElementSibling.classList.contains('entry-expand-body'))
+                ? row.nextElementSibling : row;
+            var mount = after.nextElementSibling;
+            if (!mount || !mount.classList || !mount.classList.contains('ei-entry-contrib')) {
+                mount = document.createElement('div');
+                mount.className = 'ei-entry-contrib';
+                after.insertAdjacentElement('afterend', mount);
+            }
+            bindActions(mount);
+            return mount;
+        }
+        function renderThread(row) {
+            var key = rowKey(row);
+            var list = contribsFor(key, false);
+            var mount = getMount(row);
+            mount.setAttribute('data-contrib-key', key);
+            // Collapsed-row discoverability: gold marker when a suggestion is pending.
+            row.classList.toggle('ei-has-pending', (list || []).some(function(c){ return (c.status || '') === 'submitted'; }));
+            if (!list || !list.length) { mount.innerHTML = ''; return; }
+            var itemsHtml = list.map(function(c, ci) {
+                var p = findPerson(c.personId);
+                var personName = p ? ((p.firstName || '') + ' ' + (p.familyName || '')).trim() : '(removed)';
+                var initials = p ? (((p.firstName || '?')[0] || '?') + (p.familyName ? p.familyName[0] : '')).toUpperCase() : '?';
+                var photo = p && p.photo ? p.photo : '';
+                var lifeColor = (p && /deceased/i.test(p.lifeStatus || '')) ? '#FF2C55' : '#61C553';
+                var state = c.status || 'awaiting';
+                var meta = STATE_META[state] || STATE_META.awaiting;
+                var contribution = c.contribution || {};
+                var timeLabel = fmtContribDate(c.submittedAt || c.sentAt || '');
+                var avatarHtml = '<span class="ftl-contrib-avatar" data-person-id="' + esc(c.personId) + '">' +
+                    (photo ? '<img src="' + esc(photo) + '" alt="">' : '<span class="ftl-contrib-avatar-initials">' + esc(initials) + '</span>') +
+                    '<span class="ftl-contrib-life-dot" style="background:' + lifeColor + ';"></span></span>';
+                var headerHtml =
+                    '<div class="ftl-contrib-header">' + avatarHtml +
+                      '<div class="ftl-contrib-header-text">' +
+                        '<div class="ftl-contrib-name-row">' +
+                          '<span class="ftl-contrib-name">' + esc(personName) + '</span>' +
+                          '<span class="ftl-contrib-chip">' +
+                            '<span class="ftl-contrib-glyph" style="color:' + meta.dot + ';" aria-hidden="true">' + meta.glyph + '</span>' +
+                            '<span class="ftl-contrib-state-label">' + meta.label + '</span>' +
+                            // Pending suggestion carries the CANONICAL gold badge
+                            // (same .fr-suggested-badge as Suggested Relationships)
+                            (state === 'submitted' ? '<span class="fr-suggested-badge">Suggested</span>' : '') +
+                          '</span>' +
+                        '</div>' +
+                        (timeLabel ? '<div class="ftl-contrib-time">' + esc(timeLabel) + '</div>' : '') +
+                      '</div>' +
+                    '</div>';
+                var bodyHtml = '';
+                // Single-Author Rule: the suggestion is ONLY a comment under
+                // the entry — it never renders as a value change and never
+                // touches the entry's data. Only the Plan Owner edits.
+                if (contribution.memory) {
+                    bodyHtml += '<div class="ftl-contrib-memory">' + esc(contribution.memory) + '</div>';
+                }
+                var files = contribution.files || [];
+                if (files.length) {
+                    // Photos & videos → inline preview pads; audio → player;
+                    // PDF / doc → canonical file card.
+                    var visual = files.filter(function(f) { var k = fileKind(f.name); return k === 'image' || k === 'video'; });
+                    var audios = files.filter(function(f) { return fileKind(f.name) === 'audio'; });
+                    var docs   = files.filter(function(f) { var k = fileKind(f.name); return k === 'pdf' || k === 'doc'; });
+                    if (visual.length) bodyHtml += buildVisualGrid(visual);
+                    if (audios.length) bodyHtml += buildAudioList(audios);
+                    docs.forEach(function(f) { bodyHtml += buildContribFileCard(f, row, timeLabel); });
+                }
+                var footerHtml = '';
+                if (state === 'submitted') {
+                    // CANONICAL suggested-action pills (same as Suggested
+                    // Relationships Confirm / Not now): Accept = black solid,
+                    // Decline = outline. No arrow-save button, no black hover pill.
+                    footerHtml =
+                        '<div class="ei-suggested-actions">' +
+                          '<button class="fr-suggested-confirm" type="button" data-ei-idx="' + ci + '" data-ei-act="accept">Accept</button>' +
+                          '<button class="fr-suggested-reject" type="button" data-ei-idx="' + ci + '" data-ei-act="decline">Decline</button>' +
+                        '</div>';
+                } else if (state === 'awaiting') {
+                    footerHtml =
+                        '<div class="ftl-contrib-actions ftl-contrib-actions-subtle">' +
+                          '<button class="ftl-contrib-action-link" type="button" data-ei-idx="' + ci + '" data-ei-act="resend">Resend invitation</button>' +
+                          '<button class="ftl-contrib-action-link" type="button" data-ei-idx="' + ci + '" data-ei-act="simulate">Simulate reply (demo)</button>' +
+                        '</div>';
+                } else if (state === 'declined') {
+                    footerHtml =
+                        '<div class="ftl-contrib-actions ftl-contrib-actions-subtle">' +
+                          '<button class="ftl-contrib-action-link" type="button" data-ei-idx="' + ci + '" data-ei-act="undo">Undo decline</button>' +
+                        '</div>';
+                }
+                return '<div class="ftl-contrib-item ' + meta.cls + '">' +
+                    headerHtml +
+                    (bodyHtml ? '<div class="ftl-contrib-body">' + bodyHtml + '</div>' : '') +
+                    footerHtml + '</div>';
+            }).join('');
+            mount.innerHTML =
+                '<div class="ftl-event-contributors">' +
+                  '<div class="ftl-contrib-heading">Contributors &middot; ' + list.length + '</div>' +
+                  '<div class="ftl-contrib-list">' + itemsHtml + '</div>' +
+                '</div>';
+        }
+
+        // ── "Request update" in each row's EXISTING ⋯ menu (both patterns) ─
+        var REQ_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z"/></svg>';
+        function injectMenuRow(row) {
+            // Pattern B — .doc-dropdown with .dd-row items
+            var dd = row.querySelector('.doc-dropdown');
+            if (dd && !dd.querySelector('[data-ei-request-row]')) {
+                var anchorB = null;
+                dd.querySelectorAll('.dd-row .dd-row-label').forEach(function(l) {
+                    var t = l.textContent.trim();
+                    if (t === 'Share' || /^(Archive|Unarchive)$/.test(t)) anchorB = l.closest('.dd-row');
+                });
+                var htmlB = '<div class="dd-row" data-ei-request-row onclick="event.stopPropagation();paEcRequestUpdate(this)">' +
+                    '<span class="dd-row-label">Request update</span>' +
+                    '<div class="dd-row-icon">' + REQ_SVG + '</div></div>';
+                if (anchorB) anchorB.insertAdjacentHTML('afterend', htmlB);
+                else dd.insertAdjacentHTML('beforeend', htmlB);
+            }
+            // Pattern A — .entry-menu-dropdown with .entry-menu-item items
+            var em = row.querySelector('.entry-menu-dropdown');
+            if (em && !em.querySelector('[data-ei-request-row]')) {
+                var anchorA = null;
+                em.querySelectorAll('.entry-menu-item .entry-menu-item-text').forEach(function(l) {
+                    var t = l.textContent.trim();
+                    if (t === 'Share' || /^(Archive|Unarchive)$/.test(t)) anchorA = l.closest('.entry-menu-item');
+                });
+                var htmlA = '<div class="entry-menu-item" data-ei-request-row onclick="event.stopPropagation();paEcRequestUpdate(this)">' +
+                    '<span class="entry-menu-item-text">Request update</span>' +
+                    '<div class="entry-menu-item-circle">' + REQ_SVG + '</div></div>';
+                if (anchorA) anchorA.insertAdjacentHTML('afterend', htmlA);
+                else em.insertAdjacentHTML('beforeend', htmlA);
+            }
+        }
+
+        // ── Request flow — person chooser (canonical pad) → invite modal ──
+        var _reqKey = null, _reqTitle = null;
+        function openRequestFor(personId, key, title) {
+            var p = findPerson(personId);
+            if (!p || typeof window.paOpenInviteModal !== 'function') return;
+            window.paOpenInviteModal({
+                person: p,
+                title: 'Request an Update',
+                kind: 'suggestion task',
+                subject: 'PlanAfter — Sarah asks for your help',
+                contextLine: 'Task: Review & update "' + (title || 'this entry') + '"\nSection: My Profile',
+                ownerName: 'Sarah Johnson',
+                onSend: function() {
+                    var list = contribsFor(key, true);
+                    var existing = list.find(function(c) {
+                        return c.personId === personId && c.status === 'awaiting';
+                    });
+                    if (existing) existing.sentAt = new Date().toISOString();
+                    else list.push({ personId: personId, status: 'awaiting', sentAt: new Date().toISOString() });
+                    saveStore();
+                    var r = findRowByKey(key);
+                    if (r) renderThread(r);
+                }
+            });
+        }
+        window.paEcRequestUpdate = function(itemEl) {
+            // Resolve the owning row + close the dropdown — same mechanics as
+            // the canonical handleEntryAction: when the pad was body-appended
+            // by toggleDD/toggleEntryMenu, the row is reachable only through
+            // the dropdown's _trigger backref; the pad is returned to its
+            // trigger's parent on close.
+            var row = itemEl ? itemEl.closest('.entry-row, .doc-row') : null;
+            var dropdown = itemEl ? itemEl.closest('.doc-dropdown, .entry-menu-dropdown') : null;
+            if (dropdown) {
+                dropdown.classList.remove('open');
+                if (dropdown._trigger) {
+                    if (!row) row = dropdown._trigger.closest('.entry-row, .doc-row');
+                    var trigParent = dropdown._trigger.parentElement;
+                    dropdown._trigger.classList.remove('open');
+                    if (trigParent) trigParent.appendChild(dropdown);
+                    dropdown._trigger = null;
+                }
+            }
+            if (!row) return;
+            _reqKey = rowKey(row);
+            _reqTitle = rowTitle(row);
+            var people = (window.peopleStore || []).filter(function(p) {
+                return p && p.id !== 'sj' && !((p.categories || []).indexOf('network') !== -1) && !/deceased/i.test(p.lifeStatus || '');
+            }).slice(0, 5);
+            var rows = people.map(function(p) {
+                var initials = (((p.firstName || '?')[0] || '?') + (p.familyName ? p.familyName[0] : '')).toUpperCase();
+                var av = p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : '<span class="ftl-contrib-avatar-initials">' + esc(initials) + '</span>';
+                return '<div class="ei-pick-row" onclick="paEcPickPerson(\'' + esc(p.id) + '\')">' +
+                    '<span class="ftl-contrib-avatar">' + av + '<span class="ftl-contrib-life-dot" style="background:#61C553"></span></span>' +
+                    '<span class="ei-pick-name">' + esc(p.name || '') + '</span>' +
+                    '<span class="ei-pick-role">' + esc(p.role || '') + '</span>' +
+                    '</div>';
+            }).join('');
+            if (typeof window.showSystemPopup !== 'function') return;
+            window.showSystemPopup({
+                title: 'Request an Update',
+                bodyHtml: '<div class="ei-pick-intro">Choose who to ask. Their suggestion appears as a comment under "' + esc(_reqTitle) + '" — you accept or decline it.</div>' +
+                          '<div class="ei-pick-list">' + rows + '</div>',
+                actionLabel: 'Close',
+                hideDiscard: true,
+                onAction: function() {}
+            });
+        };
+        window.paEcPickPerson = function(personId) {
+            var ov = document.getElementById('unsavedOverlay');
+            if (ov) ov.classList.remove('open');
+            if (_reqKey) openRequestFor(personId, _reqKey, _reqTitle);
+        };
+
+        // ── Accept / Decline / Undo / Resend / Simulate (delegated per mount) ─
+        function bindActions(mount) {
+            if (!mount || mount.__paEiBound) return;
+            mount.__paEiBound = true;
+            mount.addEventListener('click', function(ev) {
+                var btn = ev.target.closest('[data-ei-act]');
+                if (!btn) return;
+                var key = mount.getAttribute('data-contrib-key');
+                var list = contribsFor(key, false);
+                var c = list && list[+btn.getAttribute('data-ei-idx')];
+                if (!c) return;
+                var act = btn.getAttribute('data-ei-act');
+                var row = findRowByKey(key);
+                if (act === 'accept') {
+                    // Accept ONLY marks the comment as accepted — it never edits
+                    // the entry. If Sarah wants to apply the correction, she does
+                    // it herself via Edit (single-author rule).
+                    c.status = 'accepted';
+                    c.decidedAt = new Date().toISOString();
+                    saveStore(); if (row) renderThread(row);
+                    if (window.showToast) window.showToast('Suggestion accepted');
+                } else if (act === 'decline') {
+                    // Canonical two-step armed decline
+                    if (!btn.classList.contains('ftl-contrib-action-decline-armed')) {
+                        btn.classList.add('ftl-contrib-action-decline-armed');
+                        btn.textContent = 'Tap again to confirm';
+                        setTimeout(function() {
+                            if (btn.isConnected) {
+                                btn.classList.remove('ftl-contrib-action-decline-armed');
+                                btn.textContent = 'Decline';
+                            }
+                        }, 4000);
+                        return;
+                    }
+                    c.status = 'declined';
+                    c.decidedAt = new Date().toISOString();
+                    saveStore(); if (row) renderThread(row);
+                    if (window.showToast) window.showToast('Suggestion declined');
+                } else if (act === 'undo') {
+                    c.status = 'submitted';
+                    delete c.decidedAt;
+                    saveStore(); if (row) renderThread(row);
+                } else if (act === 'resend') {
+                    openRequestFor(c.personId, key, row ? rowTitle(row) : 'this entry');
+                } else if (act === 'simulate') {
+                    // DEMO ONLY — plays the contributor's side of the loop.
+                    c.status = 'submitted';
+                    c.submittedAt = new Date().toISOString();
+                    if (!c.contribution) {
+                        c.contribution = {
+                            memory: 'I looked at this — attaching a couple of photos and the document so you can see it clearly before updating.',
+                            // Demo mix: two photos (inline preview pads) + a PDF
+                            // (canonical file card) — shows both treatments.
+                            files: [
+                                { name: 'Sunset-lake.jpg', url: 'img/memory-photo-1.svg' },
+                                { name: 'Mountain-trip.jpg', url: 'img/memory-photo-2.svg' },
+                                { name: 'Summer-field.jpg', url: 'img/memory-photo-3.svg' },
+                                { name: 'Updated-Document.pdf' }
+                            ]
+                        };
+                    }
+                    saveStore(); if (row) renderThread(row);
+                    var p = findPerson(c.personId);
+                    if (window.showToast) window.showToast((p ? p.firstName : 'Contributor') + ' submitted a suggestion (demo)');
+                }
+            });
+        }
+
+        // ── Init — menus + threads on every eligible row; retried because the
+        //    rows and the canonical Share/Info menu injectors land late. ────
+        function attempt() {
+            loadStore();
+            eligibleRows().forEach(function(row) {
+                injectMenuRow(row);
+                renderThread(row);
+            });
+        }
+        function init() {
+            attempt();
+            setTimeout(attempt, 700);
+            setTimeout(attempt, 1600);
+            setTimeout(attempt, 3200);
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+        else init();
     })();
     </script>
 </body>

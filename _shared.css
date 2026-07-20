@@ -25,27 +25,27 @@
            AI Assistant input field). The fade keeps text legible while
            still confirming the field is interactive on click.
            ─────────────────────────────────────────────────────────────  */
-        /* UNIVERSAL PLACEHOLDER — RE-LOCKED (Violetka 2026-07-07, supersedes
-           2026-05-13 "reads like typed text"): EVERY placeholder is QUIET —
-           #000 at 0.4, weight 400, never bold. Placeholder = hint, not content.
+        /* UNIVERSAL PLACEHOLDER — RE-LOCKED (Violetka 2026-07-20, supersedes the
+           2026-07-07 "weight 400" rule): EVERY input placeholder/value reads BOLD
+           like a typed value — #000, weight 600, opacity 1 while visible.
            The focus rule below fades to 0 so caret takes over on click. */
         input::placeholder,
         textarea::placeholder {
             color: #000 !important;
             opacity: 1 !important;
-            font-weight: 400 !important;
+            font-weight: 600 !important;
         }
         input::-webkit-input-placeholder,
         textarea::-webkit-input-placeholder {
             color: #000 !important;
             opacity: 1 !important;
-            font-weight: 400 !important;
+            font-weight: 600 !important;
         }
         input::-moz-placeholder,
         textarea::-moz-placeholder {
             color: #000 !important;
             opacity: 1 !important;
-            font-weight: 400 !important;
+            font-weight: 600 !important;
         }
         /* Placeholder canon (Violetka 2026-07-07 FINAL): example text is 400,
            #000, OPACITY 1 always while visible — and it HIDES on focus. */
@@ -3155,10 +3155,15 @@
         }
         .cat-progress .cat-bg {
             position: absolute; left: 0; top: 0; width: 300px; height: 71px;
-            border-radius: 20px; border: 1px solid #FFF;
-            box-shadow: 0px 10px 20px rgba(0,0,0,0.08);
+            border-radius: 20px;
+            /* White edge as an INSET ring, not a CSS border: a real 1px border on a
+               backdrop-filtered rounded pad leaves a seam/ridge at the corners
+               (canonical glass rule: no CSS border). background-clip keeps the fill
+               inside the radius so the corners stay smooth. */
+            box-shadow: 0px 10px 20px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.85);
             backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
             background: rgba(255,255,255,0.33);
+            background-clip: padding-box;
             transition: all 0.2s ease-out;
         }
         .cat-progress:not(.active):hover .cat-bg { background: rgba(255,255,255,0.50) !important; }
@@ -5311,9 +5316,12 @@
         .docs-filter-bar::before {
             content: '';
             position: absolute; inset: 0;
-            background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF00 100%);
-            border-radius: 30px 30px 0 0;
-            opacity: 0.5;
+            /* Rounded glass form (обла) — same 30px radius language as the search
+               pill inside it, so the whole filter toolbar reads as one discrete
+               rounded form rather than a flat-bottomed band. Kept lighter than the
+               inner search pill so the two surfaces don't fight. */
+            background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.28) 100%);
+            border-radius: 30px;
             pointer-events: none;
         }
         /* Select All \u2014 XD-locked exact:
@@ -15195,7 +15203,11 @@
            priority bar (border-radius 0 3px 3px 0). Bar vertically centered
            inside row (10px top + 10px bottom). Hover-Tap-Hold 0.2s ease-out. */
         .task-entry {
-            width: 600px;
+            width: auto;
+            /* Full-bleed (XD Task group = full 600px card width): escape the
+               card's 30px inner padding so the priority bar sits on the card's
+               left edge and the row spans edge-to-edge. */
+            margin: 0 -30px;
             height: 100px;
             position: relative;
             display: flex;
@@ -15239,19 +15251,22 @@
             transition: transform 0.2s ease-out;
         }
         .task-entry:hover::before {
-            transform: translateY(calc(-50% + 14px));
+            transform: translateY(calc(-50% + 10px));   /* XD: bullet 10px below centre on hover */
         }
         /* Adjust row padding to leave 58px on left (30 inset + 8 bullet + 20 gap). */
         .task-entry { padding-left: 58px !important; }
-        /* Priority label — sits at same left:30 as bullet but appears ABOVE it.
-           Hidden by default; fade in on Hover-Tap-Hold. Inter 400 10/12 uppercase. */
+        /* Priority label (HIGH/MEDIUM/LOW) — XD-exact: centred ON the bullet
+           (62px box at left:3, text-align centre → centre x = bullet centre 34),
+           sitting ABOVE it. Inter 10/12 uppercase #000. Fades in on Hover-Tap-Hold. */
         .task-entry::after {
             content: attr(data-priority-label);
             position: absolute;
-            left: 26px;
-            top: calc(50% - 14px);
-            transform: translateY(-50%);
-            font: normal normal 400 10px/12px 'Inter', sans-serif;
+            left: 3px;
+            width: 62px;
+            text-align: center;
+            top: 50%;
+            transform: translateY(calc(-50% - 8px));
+            font: normal normal normal 10px/12px 'Inter', sans-serif;
             text-transform: uppercase;
             letter-spacing: 0px;
             color: #000000;
@@ -15289,10 +15304,16 @@
         .task-entry-sub br + .task-sub-label { margin-top: 4px; display: inline-block; }
         .task-section-header { font: normal normal 600 16px/24px 'Inter', sans-serif; margin-bottom: 8px; }
         .task-entry-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-        /* XD-LOCKED 2026-05-11: Done toggle circle (right side) — 20×20,
-           2px solid #000 border, opacity 0.5 default → 1 on Hover-Tap-Hold.
-           Default: empty circle (no check). Completed: green fill + white check. */
+        /* ── Component: Task Status Done (XD, 4 states) ──────────────────
+           Default:        empty ring (grey, muted).
+           Hover-Tap-Hold: "Done" label fades in to the LEFT + green check
+                           preview; the toggle invites completion.
+           Active:         green FILL + white check — CANONICAL, styled at
+                           `.task-entry.task-completed` (do not duplicate here).
+           Active Hover:   the "Done" label is also revealed.
+           Tap → paToggleTaskComplete moves the task Active ↔ Completed. */
         .task-check {
+            position: relative;
             width: 20px;
             height: 20px;
             border-radius: 50%;
@@ -15303,16 +15324,35 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: opacity 0.2s ease-out, background 0.2s ease-out, border-color 0.2s ease-out;
             flex-shrink: 0;
+            transition: opacity 0.2s ease-out, background 0.2s ease-out, border-color 0.2s ease-out;
         }
-        .task-check:hover { opacity: 1; }
+        /* "Done" label — reveals to the LEFT of the circle on Hover-Tap-Hold. */
+        .task-check::before {
+            content: 'Done';
+            position: absolute;
+            right: calc(100% + 8px);
+            top: 50%;
+            transform: translateY(-50%);
+            font: normal normal 400 12px/15px 'Inter', sans-serif;
+            color: #000000;
+            opacity: 0;
+            white-space: nowrap;
+            pointer-events: none;
+            transition: opacity 0.2s ease-out;
+        }
         .task-check svg {
             opacity: 0;
+            stroke: #61C553;
             transition: opacity 0.2s ease-out;
-            stroke: #000000;
         }
-        .task-check:hover svg { opacity: 0.4; }
+        /* Hover-Tap-Hold (row hover) — "Done" label + green check preview, ring → green.
+           Completed rows keep their canonical green fill + white check; the "Done"
+           label still reveals on hover. */
+        .task-entry:hover .task-check { opacity: 1; border-color: #61C553; }
+        .task-entry:hover .task-check::before,
+        .task-entry.task-completed:hover .task-check::before { opacity: 0.6; }
+        .task-entry:hover .task-check svg { opacity: 0.55; }
 
         /* Section divider line */
         .section-divider { width: 100%; height: 1px; background: rgba(0,0,0,0.06); margin: 16px 0; }
@@ -16252,7 +16292,25 @@
             .doc-row { padding-left: 20px !important; margin: 0 -20px; }
 
             /* === TASK ENTRIES (accordion) === L title, S sub */
-            .task-entry { padding: 4px 0; }
+            /* Row rectangle is EDGE-TO-EDGE of the middle card (full-bleed) on
+               mobile too — inner padding here is 30, so the base margin:0 -30px
+               keeps the row flush to the card edges. Keep the content insets:
+               right 30 (Done circle spacing), left 58 (bullet + title, via the
+               !important base rule). */
+            .task-entry { padding: 4px 30px; }
+            /* Mobile has no hover — the Hover-Tap-Hold reveals must NOT stick after
+               a tap. Priority label shows permanently (bullet drops below it); the
+               Done toggle drops its "Done" label + green preview. Tapping the circle
+               still completes the task (green check via .task-completed). */
+            .task-entry::after { opacity: 1; }
+            .task-entry::before,
+            .task-entry:hover::before { transform: translateY(calc(-50% + 10px)); }
+            .task-entry:hover { background: transparent; }
+            .task-entry:hover .task-entry-title,
+            .task-entry:hover .task-entry-sub { transform: none; }
+            .task-check::before { display: none; }
+            .task-entry:hover .task-check { opacity: 0.5; border-color: #000000; }
+            .task-entry:hover .task-check svg { opacity: 0; }
             /* one-tier-down REMOVED 2026-06-03 (content 1:1 desktop; was a generic shrink) */
             .task-entry-sub { font-size: 11px; margin-top: 2px; };
             /* one-tier-down REMOVED 2026-06-03 (content 1:1 desktop; was a generic shrink) */
@@ -16521,7 +16579,7 @@
             .ei-save-btn-wrap.touching .ei-save-btn-circle svg { stroke: #000 !important; }
 
             /* --- TASK ENTRIES (Tasks & Reminders accordion) --- */
-            .task-entry { padding: 6px 0; }
+            .task-entry { padding: 6px 30px; }
             /* L */
             /* one-tier-down REMOVED 2026-06-03 (content 1:1 desktop; was a generic shrink) */
             /* S */
@@ -25295,6 +25353,25 @@ body.page-assets-analytics .aa-add-plus { display: block; }
     border-radius: 50%;
     background: #FFFFFF;
 }
+/* Default asset glyph inside the tile avatar — same grey "stack" icon the
+   record header shows by default (record-asset.html v0 style). Without it the
+   tile avatar reads as an empty white circle. Photos/styles set on a record
+   are a separate per-asset sync; this is the canonical default state. */
+.aa-tile-avatar::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    background-image: -webkit-image-set(url('img/stack.png') 1x, url('img/stack@2x.png') 2x);
+    background-image: image-set(url('img/stack.png') 1x, url('img/stack@2x.png') 2x);
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.4;
+}
 
 /* Info column — name + subcategory.
    XD: name @top:72 (1-line) or growing UP (2-line), subcategory at
@@ -28134,10 +28211,167 @@ body.pa-share-open { overflow: hidden; }
 .task-detail { display: none; }
 .task-detail.open {
     display: block;
-    padding: 4px 30px 28px 58px;   /* align value column with task title (58px inset) */
+    /* Full-bleed like the row (XD): content aligns with the task title (58px)
+       and the priority bar sits on the card's left edge, not inset. */
+    margin: 0 -30px;
+    padding: 4px 30px 28px 58px;
+    position: relative;
     animation: tdFade 0.25s ease-out;
 }
+/* Priority bar spans the WHOLE expanded task (XD: bar height = full task, not
+   just the 80px row). The row bar reaches the row bottom, and the detail
+   continues the same-coloured bar down its full height. */
+/* One continuous bar: square the junction (row-bar bottom + detail-bar top) so
+   the two rounded caps don't pinch into a visible notch. Round ONLY the very top
+   (row bar) and the very bottom (detail bar). */
+.task-entry.expanded .task-priority-dot { height: calc(100% - 10px); border-radius: 0 3px 0 0; }
+.task-detail.open::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 10px;
+    width: 3px;
+    border-radius: 0 0 3px 0;
+    background: #9CA3AF;   /* LOW / default */
+}
+.task-entry.expanded[data-priority-label="HIGH"] + .task-detail.open::before { background: #FF2C55; }
+.task-entry.expanded[data-priority-label="MEDIUM"] + .task-detail.open::before { background: #FF9500; }
+.task-entry.expanded[data-priority-label="LOW"] + .task-detail.open::before { background: #9CA3AF; }
+/* Task detail uses the CANONICAL entry-field pattern (.ee-field / .data-value /
+   .data-label / .ee-pad — same as the entry expand-body). The container already
+   insets 58/30, so kill .ee-field's own 20px horizontal padding (no double inset). */
+.task-detail .ee-field { padding: 0; }
+.task-detail .data-value.is-status { color: #667EEA; }
+.task-detail .td-assigned-lbl { margin-top: 8px; }
+/* Status Reason — canonical .ee-pad with a rejected (red) tint; quote reads lighter. */
+.task-detail .td-reason-pad { border-color: rgba(255,44,85,0.3); background: rgba(255,44,85,0.05); }
+.task-detail .td-reason-pad .data-value { font: normal normal 400 15px/22px 'Inter', sans-serif; }
+.task-detail .td-reason-pad .td-reason-name { opacity: 0.6; }
+
+/* ── View ↔ Edit gating (mirrors .entry-expand-body.editing) ────────────── */
+.task-detail .ee-edit-only { display: none; }
+.task-detail.editing .ee-view-only { display: none; }
+.task-detail.editing .ee-edit-only { display: revert; }
+.task-detail.editing .ee-field.ee-edit-only,
+.task-detail.editing .ee-pad.ee-edit-only,
+.task-detail.editing .ee-input-row.ee-edit-only,
+.task-detail.editing .ee-save-row.ee-edit-only { display: flex; }
+/* Assignee "Edit" action is the entry point; hide it while already editing. */
+.task-detail.editing .td-action.ee-view-only { display: none; }
+.task-detail .td-status-neutral { color: #FF9500; }
+
+/* ── Temporary Access To — hierarchical checkbox tree ──────────────────── */
+.task-detail .ta-tree-row { flex-direction: column; align-items: stretch; }
+.task-detail .ta-tree { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.task-detail .ta-row {
+    display: flex; align-items: center; gap: 12px;
+    height: 40px; cursor: default;
+}
+.task-detail .ta-level-0 { padding-left: 0; }
+.task-detail .ta-level-1 { padding-left: 28px; }
+.task-detail .ta-level-2 { padding-left: 56px; }
+.task-detail .ta-check {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border: 2px solid #000000; border-radius: 6px;
+    cursor: pointer; position: relative;
+    transition: background 0.15s ease-out;
+}
+.task-detail .ta-check.checked { background: #000000; }
+.task-detail .ta-check.checked::after {
+    content: ''; position: absolute; left: 6px; top: 2px;
+    width: 5px; height: 10px; border: solid #FFFFFF;
+    border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.task-detail .ta-label { font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+
+/* Assignee summary card = canonical .ee-person-card. Role badge (Contributor /
+   Plan Owner) top-right per XD (600 10/12, right 60). Card is display-only here. */
+.task-detail .td-assignee-card { cursor: default; margin-bottom: 8px; }
+.task-detail .td-role-badge {
+    position: absolute;
+    top: 12px; right: 60px;
+    font: normal normal 600 10px/12px 'Inter', sans-serif;
+    color: #000; opacity: 1; text-align: right; white-space: nowrap;
+}
+.task-detail .td-assignee-menu.ee-person-menu { right: 20px; }
 @keyframes tdFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* ─────────────────────────────────────────────────────────────────────
+   ADD NEW TASK & REMINDER — new-task form. Uses the CANONICAL .entry-form-wrap
+   shell (frosted rgba(255,255,255,0.5) pad, blur 10, radius 30, border 1px #FFF,
+   shadow, padding 30/100, edge-to-edge 600w) + .ef-form-header/.ef-form-title/
+   .ef-form-close. Fields = canonical .ee-input-row. Only task-specifics below.
+   ───────────────────────────────────────────────────────────────────── */
+/* ── Dropdown Calendar (Due Date) — XD: 400w panel radius 10, day cells 30×30,
+   month 600 16/20, year 600 12/15@0.5, weekday 12/15@0.5 uppercase, circle
+   nav arrows 20×20 border 1.5 @0.5→1, selected day = black fill + white 600 14/17. */
+.taf-cal-panel {
+    position: fixed;
+    background: #FFFFFF;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    padding: 20px 24px;
+    box-sizing: border-box;
+    z-index: 9999;
+}
+.taf-cal-head { position: relative; margin-bottom: 20px; min-height: 40px; }
+.taf-cal-month { font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+.taf-cal-year { font: normal normal 600 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; margin-top: 4px; }
+.taf-cal-nav { position: absolute; top: 0; right: 0; display: flex; gap: 14px; }
+.taf-cal-arrow {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid #000; opacity: 0.5; background: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0;
+    transition: opacity 0.2s ease-out;
+}
+.taf-cal-arrow:hover { opacity: 1; }
+.taf-cal-arrow svg { width: 10px; height: 10px; display: block; }
+.taf-cal-weekdays, .taf-cal-grid {
+    display: grid; grid-template-columns: repeat(7, 30px); gap: 4px; justify-content: center;
+}
+.taf-cal-weekdays { margin-bottom: 8px; }
+.taf-cal-wd {
+    width: 30px; height: 15px; text-align: center;
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: 0.5; text-transform: uppercase;
+}
+.taf-cal-day {
+    width: 30px; height: 30px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font: normal normal 600 14px/17px 'Inter', sans-serif; color: #000;
+    cursor: pointer; border: 1px solid transparent; box-sizing: border-box;
+    transition: border-color 0.15s ease-out, background 0.15s ease-out, color 0.15s ease-out;
+}
+.taf-cal-day.is-empty { visibility: hidden; cursor: default; }
+.taf-cal-day.is-weekend { opacity: 0.4; }
+.taf-cal-day:hover { border-color: rgba(0,0,0,0.16); }
+.taf-cal-day.is-selected { background: #000; color: #FFFFFF; border-color: #000; opacity: 1; }
+/* Footer — Cancel (outline pill = canonical .unsaved-dont-save) + Save (black pill). */
+.taf-actions {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 20px; margin-top: 10px;
+}
+.taf-cancel.unsaved-dont-save { margin: 0; }
+.taf-save-btn {
+    height: 60px; padding: 0 40px;
+    border: none; border-radius: 30px;
+    background: #000000; color: #FFFFFF;
+    font: normal normal 600 16px/24px 'Inter', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.2s ease-out;
+}
+.taf-save-btn:hover { opacity: 0.85; }
+/* Assignee summary cards in the Add form — stacked (multi-assignee). Reuses
+   .ee-person-card; the badge/menu rules are otherwise scoped to .task-detail. */
+.taf-assignee-cards .td-assignee-card { cursor: default; margin-bottom: 10px; }
+.taf-assignee-cards .td-role-badge {
+    position: absolute; top: 12px; right: 60px;
+    font: normal normal 600 10px/12px 'Inter', sans-serif;
+    color: #000; opacity: 1; text-align: right; white-space: nowrap;
+}
+.taf-assignee-cards .td-assignee-menu.ee-person-menu { right: 20px; }
+/* Self card second meta line (DOB / age) — matches .ee-person-meta, tighter top gap. */
+.taf-assignee-cards .ee-person-meta-dob { margin-top: 2px; }
 
 /* Assignee glass pill + Edit/Delete actions on the right */
 .td-assignee-wrap { display: flex; align-items: flex-start; gap: 20px; }
@@ -33344,29 +33578,39 @@ body.page-family-timeline .ft-collapse-ai {
     gap: 10px;
     padding: 4px 0;
 }
-/* Avatar — canonical Plan Owner Avatar Sync XS 40×40 (per CLAUDE.md
-   Avatar pattern). Background rgba(0,0,0,0.08) for "other people"
-   (Sarah's contributors are not the Plan Owner). Source Serif 4
-   initials at canonical 14/18 (~40% of diameter). */
+/* Avatar — LOCKED Two-Circle Avatar Pattern (universal rule, NO variants):
+   outer halo rgba(255,255,255,0.33) + blur(10) + shadow 0 10 30 #00000029;
+   inner circle #FFFFFF at ~75% holding photo OR initials. The earlier flat
+   rgba(0,0,0,0.08) halo here was the documented-wrong iteration — swept
+   2026-07-17 (applies to Family Timeline + entry comment threads alike). */
 .ftl-contrib-avatar {
     position: relative;
     width: 40px; height: 40px;
     border-radius: 50%;
     overflow: visible;
     flex-shrink: 0;
-    background: rgba(0,0,0,0.08);
+    background: rgba(255,255,255,0.33);
+    box-shadow: 0px 10px 30px #00000029;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: flex; align-items: center; justify-content: center;
 }
 .ftl-contrib-avatar img {
-    width: 100%; height: 100%; object-fit: cover;
+    width: 30px; height: 30px; object-fit: cover;
     border-radius: 50%;
+    background: #FFFFFF;
 }
 .ftl-contrib-avatar-initials {
-    /* Canonical Plan Owner Avatar Sync XS: Source Serif 4 600, 14/18,
-       rgba(0,0,0,0.4), letter-spacing 0.05em. */
-    font: 600 14px/18px 'Source Serif 4', serif;
+    /* Inner circle: white, initials 600 @ ~40% of inner diameter,
+       Source Serif 4, canonical centering (line-height 1 + text-indent). */
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    font: 600 12px/1 'Source Serif 4', serif;
     color: rgba(0,0,0,0.4);
     letter-spacing: 0.05em;
+    text-indent: 0.05em;
     user-select: none;
 }
 /* Life dot — canonical 8×8 with Glow Bar Pattern outer glow.

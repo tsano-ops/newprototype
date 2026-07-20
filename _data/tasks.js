@@ -398,6 +398,14 @@
     // Open the Add Task form — hide +Add button, close any open task accordions,
     // expand form in place.
     window.paOpenAddTaskForm = function paOpenAddTaskForm(prefill) {
+        // SUPERSEDED: the canonical Add-Task form is now #taskAddForm in profile.html
+        // (XD-matched: dropdown calendar, multi-assignee summary cards, contact picker,
+        // progressive disclosure). Delegate to it so the legacy #newTaskForm never renders
+        // — prevents the two-forms bug.
+        if (typeof window.paOpenTaskForm === 'function' && document.getElementById('taskAddForm')) {
+            window.paOpenTaskForm();
+            return;
+        }
         const tasksCard = findTasksCard();
         if (!tasksCard) return;
         // Close any open task accordions

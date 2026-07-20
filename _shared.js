@@ -1649,8 +1649,13 @@
             // srcset on every Plan-Owner avatar whenever the photo is a data: URL so
             // the freshly selected image displays IMMEDIATELY (and stays after Save).
             if (/^data:/i.test(planOwnerPhotoURL)) {
+                // NOTE: the edit-mode avatar's real id is 'eiAvatarPreview' (the code
+                // variable is named eiEditAvatar but points to #eiAvatarPreview). The
+                // old list had 'eiEditAvatar' — a non-existent id — so the edit avatar
+                // kept its retina srcset (Profile_img@2x.png) and srcset WON over the
+                // new data: src, showing the OLD photo after upload. Fixed to the real id.
                 ['sidebarPhotoImg','headerAvatarImg','profileAvatarImg','eiReadAvatar',
-                 'eiEditAvatar','eiPickerCurrentImg','identityAvatarImg','settingsAvatarImg',
+                 'eiAvatarPreview','eiPickerCurrentImg','identityAvatarImg','settingsAvatarImg',
                  'dropdownAvatarImg','dashboardPosterImg'].forEach(function(id){
                     var el = document.getElementById(id); if (el) el.removeAttribute('srcset');
                 });
@@ -2017,6 +2022,17 @@
             } catch(e) {}
         }
 
+        // Album tiles + folder covers render LARGE (~260px). The XD seed portrait
+        // img/Profile_img.png ships at only 120×120, so at album size it visibly
+        // pixelates. The crisp img/Profile_img@2x.png (500×500) is the SAME photo —
+        // swap to it at display time (no stored-data change, so no migration or
+        // duplicate seed entries). Only Profile_img has a confirmed @2x asset, so we
+        // scope the swap to it to avoid 404s on seeds that have no @2x.
+        window.paAlbumHiRes = function(u) {
+            if (typeof u !== 'string') return u;
+            return u.replace(/(^|\/)Profile_img\.png(\?[^"']*)?$/, '$1Profile_img@2x.png$2');
+        };
+
         // Render Album > Profile Pictures grid (called when Album tab is active
         // and whenever a photo is added). Empty-state message is toggled next to it.
         function renderAlbumProfilePictures() {
@@ -2041,7 +2057,7 @@
                     wrap.style.cssText = 'position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1/1;cursor:pointer;background:#EDEDED;';
                     wrap.onclick = function(ev){ if (ev.target.closest('.album-photo-delete')) return; selectAlbumPhoto(url); };
                     const img = document.createElement('img');
-                    img.src = url;
+                    img.src = window.paAlbumHiRes(url);
                     img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease-out;';
                     wrap.appendChild(img);
                     if (idx === 0) {
@@ -4368,7 +4384,7 @@
                     thumb.className = 'ei-album-thumb';
                     if (src === planOwnerPhotoURL) thumb.classList.add('selected');
                     thumb.onclick = function(ev){ ev.stopPropagation(); selectAlbumPhoto(src); };
-                    thumb.innerHTML = '<div class="ei-album-thumb-inner"><img src="' + src + '" alt="" onerror="this.style.visibility=\'hidden\'"></div>';
+                    thumb.innerHTML = '<div class="ei-album-thumb-inner"><img src="' + window.paAlbumHiRes(src) + '" alt="" onerror="this.style.visibility=\'hidden\'"></div>';
                     grid.appendChild(thumb);
                 });
             }
@@ -31623,8 +31639,8 @@ if (typeof document !== 'undefined'
         spfp:    { top: 'Covered By', mid: 'Allianz Insurance', sub: 'Family Premium \u2014 5 seats', btn: 'Manage', grad: ['#0062CC', '#003166'] },
         self:    { top: 'My Plan', mid: 'Individual Essential', sub: '', btn: 'Upgrade', grad: ['#61C553', '#31632A'] },
         selfp:   { top: 'My Plan', mid: 'Individual Premium', sub: '', btn: 'Manage', grad: ['#4E9E42', '#274F21'] },
-        family:  { top: 'My Plan', mid: 'Family Essential', sub: '2 seats', btn: 'Manage', grad: ['#FF9500', '#804A00'] },
-        familyp: { top: 'My Plan', mid: 'Family Premium', sub: '2 seats', btn: 'Manage', grad: ['#CC7700', '#663B00'] },
+        family:  { top: 'My Plan', mid: 'Family Essential', sub: '3 seats', btn: 'Manage', grad: ['#FF9500', '#804A00'] },
+        familyp: { top: 'My Plan', mid: 'Family Premium', sub: '3 seats', btn: 'Manage', grad: ['#CC7700', '#663B00'] },
         grace:   { top: 'Action Needed', mid: 'Payment Failed', sub: 'Individual Essential \u00b7 Grace period', btn: 'Update', grad: ['#FF2C55', '#80162B'] },
         free:    { top: 'Free Account', mid: 'Become a Plan Owner', sub: 'Clarity for the people you love', btn: 'Start', grad: ['#020B66', '#010533'], cta: true },
         invited: { top: 'Free Account', mid: 'Become a Plan Owner', sub: 'Your invited roles stay active', btn: 'Start', grad: ['#020B66', '#010533'], cta: true },
@@ -31664,8 +31680,20 @@ if (typeof document !== 'undefined'
             cfg[k] = cfg[k].split('Allianz Insurance').join(sp.name).split('Allianz').join(spn)
                 .replace('\u2014 5 seats', '\u2014 ' + sp.seats + ' seats');
         });
+        // Family payer seat count is dynamic \u2014 single source (window.__paFamilySeats,
+        // default 3 = Sarah + Emma base + John extra), so the strip always matches the
+        // roster and responds to the simulator's seats stepper.
+        var stFam = PA.accountState();
+        if (stFam === 'family' || stFam === 'familyp') {
+            var fseats = window.__paFamilySeats;
+            if (!fseats) { try { fseats = parseInt(localStorage.getItem('paFamilySeats'), 10); } catch (e) {} }
+            if (!fseats) fseats = 3;
+            cfg.sub = fseats + ' seats';
+        }
         document.querySelectorAll('.plan-strip').forEach(function(el) {
             if (el.id === 'setStripSponsored' || el.id === 'setStripIndividual' || el.closest('[data-pa-strip-demo]')) return;
+            // An account's own tailored strip opts out of global repaint (its reality is fixed).
+            if (el.hasAttribute('data-pa-strip-lock') || el.closest('[data-pa-strip-lock]')) return;
             var top = el.querySelector('.plan-strip-covered');
             var mid = el.querySelector('.plan-strip-sponsor');
             var sub = el.querySelector('.plan-strip-plan-type');
@@ -31859,3 +31887,382 @@ fr: {
         if (e.key === LANG_KEY) PA.translatePage();
     });
 })();
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   DEV · Account Simulator — global floating panel (bottom-right, ALL pages).
+   Extracts the account/state/params controls out of the prototype cards so
+   it is always clear WHICH account + plan is being simulated. Drives PA state
+   (strips repaint everywhere) + settings' detailed render. Additive/self-contained.
+   ═══════════════════════════════════════════════════════════════════ */
+(function(){
+  if (window.__paDevPanel) return; window.__paDevPanel = true;
+  var ACCOUNTS = [
+    {g:'Self-paid',  label:'Sarah · Individual Essential', state:'self',      viewer:'sarah'},
+    {g:'Self-paid',  label:'Sarah · Individual Premium',   state:'selfp',     viewer:'sarah'},
+    {g:'Self-paid',  label:'Sarah · Family Essential (Payer)', state:'family', viewer:'sarah'},
+    {g:'Self-paid',  label:'Sarah · Family Premium (Payer)',   state:'familyp',viewer:'sarah'},
+    {g:'Covered',    label:'Sarah · Covered by Allianz',   state:'sponsored', viewer:'sarah'},
+    {g:'Member',     label:'John · Family seat (Sarah pays)', state:'seat',    viewer:'john'},
+    {g:'Member',     label:'Robert · Gifted by Sarah',     state:'gifted',    viewer:'robert'},
+    {g:'Free',       label:'Free account · no plan',       state:'free',      viewer:'sarah'},
+    {g:'Free',       label:'Invited only · roles',         state:'invited',   viewer:'sarah'},
+    {g:'Free',       label:'Legacy Mode',                  state:'legacy',    viewer:'sarah'},
+    {g:'Alert',      label:'Payment failed · grace',       state:'grace',     viewer:'sarah'}
+  ];
+  var PA_JOURNEYS=[
+    {label:'Executor — invite → dashboard', url:'accounts/john/inbox.html'},
+    {label:'Contributor — invite → dashboard', url:'accounts/emma/inbox.html'},
+    {label:'Beneficiary — invite → dashboard', url:'accounts/noah/inbox.html'},
+    {label:'Gift a plan — gift → activate', url:'accounts/robert/inbox.html'},
+    {label:'Join my family — seat invite', url:'accounts/family-seat-invite.html'},
+    {label:'All journeys · map', url:'accounts/register-simulator.html'}
+  ];
+  // App root, robust from ANY depth — strips everything from the FIRST
+  // accounts/ or onboarding/ segment onward (handles nested accounts/<name>/<file>),
+  // else the directory of the current file. Fixes returning to the root app from a
+  // person's own account page (was landing on /accounts/<name>/index.html → 404).
+  function paRoot(){ var p=location.pathname; var m=p.match(/^(.*?)(?:accounts|onboarding)\//); return m?m[1]:p.replace(/[^\/]*$/,''); }
+  // On a person's OWN account page (/accounts/<name>/…) the identity is the page
+  // itself, NOT whatever accountState localStorage happens to hold — otherwise
+  // landing on Robert's dashboard by direct URL showed a stale chip (e.g.
+  // "Payment failed · grace"). Derive the account from the path so the chip +
+  // highlight are always correct regardless of how you got here.
+  function paAccountFromPath(){ var m=location.pathname.match(/\/accounts\/([^\/]+)\//); if(!m) return null; return ACCOUNTS.filter(function(x){return x.viewer===m[1];})[0]||null; }
+  function curState(){ var acc=paAccountFromPath(); if(acc) return acc.state; try{ return (window.PA&&PA.accountState)?PA.accountState():(localStorage.getItem('planafter:accountState:v1')||'sponsored'); }catch(e){ return 'sponsored'; } }
+  function curLabel(){ var acc=paAccountFromPath(); if(acc) return acc.label; var st=curState(); var a=ACCOUNTS.filter(function(x){return x.state===st;})[0]; return a?a.label:st; }
+  function isFamily(st){ return /^(family|familyp|seat|seatp)$/.test(st); }
+  function isSpons(st){ return /^(sponsored|spie|spip|spfe|spfp)$/.test(st); }
+  function apply(a){
+    try{ localStorage.setItem('paViewer', a.viewer); }catch(e){}
+    if(window.PA&&PA.setAccountState) PA.setAccountState(a.state); else { try{localStorage.setItem('planafter:accountState:v1',a.state);}catch(e){} }
+    // ── ENTER THE ACCOUNT, don't repaint Sarah ──────────────────────────────
+    // Each account = its own folder / its own truth (Violetka 2026-07-17: "ако
+    // избера да вляза в акаунта на Джон да ми покаже неговия акаунт, а не Сара
+    // със смяна на стрип"). A different person → navigate into THEIR own account
+    // (accounts/<viewer>/dashboard.html), where they are "you" with their own
+    // profile, plan status and roles. Only Sarah's own plan states repaint in place.
+    var onAccountPage = /\/accounts\//.test(location.pathname);
+    if(a.viewer && a.viewer !== 'sarah'){
+      try{ window.location.href = paRoot() + 'accounts/' + a.viewer + '/dashboard.html'; }catch(e){}
+      return;
+    }
+    if(onAccountPage){
+      // Switching back to Sarah from someone else's account → Sarah's own app.
+      try{ window.location.href = paRoot() + 'index.html'; }catch(e){}
+      return;
+    }
+    if(typeof window.setAccountState==='function') try{ window.setAccountState(a.state); }catch(e){}
+    if(typeof window.paApplyViewer==='function') try{ window.paApplyViewer(); }catch(e){}
+    if(typeof window.paRenderRoster==='function') try{ window.paRenderRoster(); }catch(e){}
+    render();
+    var btn=document.getElementById('paDevBtn'); if(btn){ btn.classList.remove('flash'); void btn.offsetWidth; btn.classList.add('flash'); }
+  }
+  function setFamilySeats(n){ n=Math.max(2,parseInt(n,10)||3); window.__paFamilySeats=n; try{localStorage.setItem('paFamilySeats',n);}catch(e){}
+    if(typeof window.paRenderRoster==='function') try{ window.paRenderRoster(); }catch(e){} render(); }
+  function setSponsor(patch){ if(window.PA&&PA.setSponsor) PA.setSponsor(patch); if(typeof window.paApplySponsor==='function') try{window.paApplySponsor();}catch(e){} render(); }
+  try{ var fs=localStorage.getItem('paFamilySeats'); if(fs) window.__paFamilySeats=parseInt(fs,10); }catch(e){}
+
+  var css='.set-demo-tool{display:none!important;}#paDev{position:fixed;right:20px;bottom:20px;z-index:2147483000;font-family:Inter,-apple-system,Segoe UI,Roboto,Arial,sans-serif;}'
+   +'#paDevBtn{display:inline-flex;align-items:center;gap:9px;cursor:pointer;background:#020B66;color:#fff;border-radius:26px;padding:12px 16px;box-shadow:0 8px 24px rgba(2,11,102,.35);font:600 12px/1 Inter,sans-serif;border:none;}'
+   +'#paDevBtn .dot{width:8px;height:8px;border-radius:50%;background:#61C553;box-shadow:0 0 0 3px rgba(97,197,83,.3);}'
+   +'#paDevBtn .lbl{opacity:.85;font-weight:500;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}'
+   +'#paDevPanel{position:absolute;right:0;bottom:56px;width:320px;max-height:70vh;overflow-y:auto;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.25),inset 0 0 0 1px #fff;padding:18px;display:none;}'
+   +'#paDev.open #paDevPanel{display:block;}'
+   +'.pad-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}'
+   +'.pad-t{font:700 14px/1 Inter,sans-serif;color:#000;}'
+   +'.pad-x{cursor:pointer;color:rgba(0,0,0,.4);font:400 20px/1 Inter,sans-serif;border:none;background:none;}'
+   +'.pad-sub{font:400 11px/1.4 Inter,sans-serif;color:rgba(0,0,0,.5);margin-bottom:14px;}'
+   +'.pad-grp{font:600 10px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.4);margin:14px 0 7px;}'
+   +'.pad-opt{position:relative;display:block;width:100%;text-align:left;cursor:pointer;border:none;background:rgba(0,0,0,.04);border-radius:12px;padding:11px 13px;margin-bottom:6px;font:500 12.5px/1.3 Inter,sans-serif;color:#111;transition:all .15s;}'
+   +'.pad-opt:hover{background:rgba(0,0,0,.08);}'
+   +'.pad-opt.on{background:#020B66;color:#fff;font-weight:600;}.pad-journey{background:rgba(2,11,102,.06);color:#020B66;font-weight:600;}.pad-journey:hover{background:rgba(2,11,102,.12);}'
+   +'.pad-param{margin-top:8px;padding:12px 13px;background:rgba(2,11,102,.05);border-radius:14px;}'
+   +'.pad-param-r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}'
+   +'.pad-param-r:last-child{margin-bottom:0;}'
+   +'.pad-param label{font:500 12px/1.3 Inter,sans-serif;color:#000;}'
+   +'.pad-step{display:flex;align-items:center;gap:8px;}'
+   +'.pad-step button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:#fff;cursor:pointer;font:600 15px/1 Inter,sans-serif;}'
+   +'.pad-step span{min-width:20px;text-align:center;font:600 13px/1 Inter,sans-serif;}'
+   +'.pad-param input{width:120px;border:none;border-bottom:1px solid rgba(0,0,0,.15);background:transparent;font:600 13px/1.4 Inter,sans-serif;padding:4px 2px;outline:none;}'
+   +'.pad-now{background:#020B66;color:#fff;border-radius:12px;padding:10px 12px;margin:2px 0 10px;font:400 11px/1.3 Inter,sans-serif;}'
+   +'.pad-now b{display:block;font:700 13px/1.4 Inter,sans-serif;margin-top:2px;}'
+   +'.pad-help{background:rgba(2,11,102,.05);border-radius:12px;padding:10px 12px;margin-bottom:6px;}'
+   +'.pad-help b{font:600 11px/1.6 Inter,sans-serif;color:#020B66;display:block;}'
+   +'.pad-help span{font:400 11px/1.5 Inter,sans-serif;color:rgba(0,0,0,.6);}'
+   +'.pad-opt.on{padding-right:78px;}'
+   +'.pad-opt.on::after{content:"\\25CF previewing";position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 8.5px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;opacity:.85;}'
+   +'@keyframes padPulse{0%{transform:scale(1);}40%{transform:scale(1.07);box-shadow:0 10px 34px rgba(97,197,83,.6);}100%{transform:scale(1);}}'
+   +'#paDevBtn.flash{animation:padPulse .6s ease-out;}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+
+  var root=document.createElement('div'); root.id='paDev';
+  root.innerHTML='<button id="paDevBtn"><span class="dot"></span><span>Simulate</span><span class="lbl" id="paDevCur"></span></button><div id="paDevPanel"></div>';
+  function mount(){ if(document.getElementById('paDev')) return; document.body.appendChild(root);
+    document.getElementById('paDevBtn').onclick=function(){ root.classList.toggle('open'); if(root.classList.contains('open')) render(); };
+    render(); }
+  function render(){
+    var cur=document.getElementById('paDevCur'); if(cur) cur.textContent=curLabel();
+    var p=document.getElementById('paDevPanel'); if(!p||!root.classList.contains('open')) return;
+    var st=curState(); var groups={};
+    ACCOUNTS.forEach(function(a){ (groups[a.g]=groups[a.g]||[]).push(a); });
+    var html='<div class="pad-h"><span class="pad-t">Account Simulator</span><button class="pad-x" onclick="document.getElementById(\'paDev\').classList.remove(\'open\')">×</button></div>'
+      +'<div class="pad-sub">Dev only · not shown to real users.</div>'
+      +'<div class="pad-now">Now previewing<b>'+curLabel()+'</b></div>'
+      +'<div class="pad-help"><b>① Tap an account</b><span>Sarah’s own plan states repaint this page. Picking another person (John, Robert…) opens THEIR own account — their profile, plan status and roles.</span>'
+      +'<b style="margin-top:8px;">② Change parameters &amp; journeys below</b><span>Adjust seats or sponsor, or press ▶ to walk a full invite path in a new tab.</span></div>';
+    Object.keys(groups).forEach(function(g){
+      html+='<div class="pad-grp">'+g+'</div>';
+      groups[g].forEach(function(a){ html+='<button class="pad-opt'+(a.state===st?' on':'')+'" data-st="'+a.state+'">'+a.label+'</button>'; });
+    });
+    // parameters
+    if(isFamily(st)){
+      var seats=window.__paFamilySeats||3;
+      html+='<div class="pad-grp">Parameters</div><div class="pad-param"><div class="pad-param-r"><label>Family seats</label>'
+        +'<div class="pad-step"><button data-seat="-1">−</button><span id="padSeats">'+seats+'</span><button data-seat="1">+</button></div></div></div>';
+    } else if(isSpons(st)){
+      var sp=(window.PA&&PA.sponsor)?PA.sponsor():{name:'Allianz Insurance',seats:5};
+      html+='<div class="pad-grp">Parameters</div><div class="pad-param"><div class="pad-param-r"><label>Sponsor</label><input id="padSponsorName" value="'+(sp.name||'')+'"></div>'
+        +'<div class="pad-param-r"><label>Seats covered</label><div class="pad-step"><button data-sps="-1">−</button><span id="padSps">'+(sp.seats||5)+'</span><button data-sps="1">+</button></div></div></div>';
+    }
+    html+='<div class="pad-grp">Invite & walk a journey</div>';
+    PA_JOURNEYS.forEach(function(j){ html+='<button class="pad-opt pad-journey" data-url="'+j.url+'">▶ '+j.label+'</button>'; });
+    html+='<div class="pad-sub" style="margin:10px 0 0;">Opens the full path: e-mail → register → verify → dashboard.</div>';
+    // ── Live cross-account flows (real event bus, not a walkthrough) ──
+    html+='<div class="pad-grp">Live flows (real, cross-tab)</div>';
+    html+='<button class="pad-opt pad-flow" data-flow="invite-john">✦ Sarah invites John — Executor role</button>';
+    html+='<button class="pad-opt pad-flow" data-flow="seat-john">✦ Sarah invites John — Family seat (she pays)</button>';
+    html+='<button class="pad-opt pad-flow" data-flow="seat-john-own">✦ …same, but John already pays for his own plan</button>';
+    html+='<button class="pad-opt pad-flow" data-flow="reset">↺ Reset flows</button>';
+    html+='<div class="pad-sub" style="margin:10px 0 0;">Open <b>accounts/john/dashboard.html</b> in a 2nd tab — the invite arrives live; Accept there and Sarah is notified here.</div>';
+    p.innerHTML=html;
+    [].slice.call(p.querySelectorAll('.pad-opt')).forEach(function(b){ if(b.classList.contains('pad-journey')||b.classList.contains('pad-flow'))return; b.onclick=function(){ var s=b.getAttribute('data-st'); var a=ACCOUNTS.filter(function(x){return x.state===s;})[0]; if(a) apply(a); }; });
+    [].slice.call(p.querySelectorAll('.pad-journey')).forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation(); window.open(paRoot()+b.getAttribute('data-url'),'_blank'); }; });
+    [].slice.call(p.querySelectorAll('.pad-flow')).forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation(); var f=b.getAttribute('data-flow');
+      if(f==='invite-john'&&window.paInviteRole){ paInviteRole('john','Executor'); b.textContent='✓ Executor invite sent to John'; }
+      else if(f==='seat-john'&&window.paInviteFamilySeat){ paInviteFamilySeat('john',false,'Premium'); b.textContent='✓ Family-seat invite sent to John'; }
+      else if(f==='seat-john-own'&&window.paInviteFamilySeat){ paInviteFamilySeat('john',true,'Premium'); b.textContent='✓ Sent (John has own plan → credit)'; }
+      else if(f==='reset'&&window.paResetFlows){ paResetFlows(); render(); } }; });
+    [].slice.call(p.querySelectorAll('[data-seat]')).forEach(function(b){ b.onclick=function(){ setFamilySeats((window.__paFamilySeats||3)+parseInt(b.getAttribute('data-seat'),10)); }; });
+    [].slice.call(p.querySelectorAll('[data-sps]')).forEach(function(b){ b.onclick=function(){ var sp=PA.sponsor(); setSponsor({seats:Math.max(3,(sp.seats||5)+parseInt(b.getAttribute('data-sps'),10))}); }; });
+    var sn=p.querySelector('#padSponsorName'); if(sn) sn.oninput=function(){ setSponsor({name:sn.value}); };
+  }
+  window.paDevRender=render;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
+})();
+
+
+/* ═══ Ledger events → top Notification center (per viewer) + dismissible ═══ */
+(function(){
+  if(window.__paLedgerNotif) return; window.__paLedgerNotif=true;
+  var css='.notif-item{position:relative;}'
+   +'.notif-x{position:absolute;top:12px;right:12px;width:22px;height:22px;border:none;background:rgba(0,0,0,.04);border-radius:50%;cursor:pointer;font:400 15px/1 Inter,sans-serif;color:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;transition:all .15s;z-index:2;}'
+   +'.notif-x:hover{background:#000;color:#fff;}'
+   +'#paLinkBanner .palb-x{margin-left:auto;flex-shrink:0;width:26px;height:26px;border:none;background:rgba(0,0,0,.05);border-radius:50%;cursor:pointer;font:400 17px/1 Inter,sans-serif;color:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;transition:all .15s;}'
+   +'#paLinkBanner .palb-x:hover{background:#000;color:#fff;}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  function viewer(){ try{ return window.paCurrentViewer ? window.paCurrentViewer() : (window.paViewer?paViewer():(localStorage.getItem('paViewer')||'sarah')); }catch(e){ return 'sarah'; } }
+  function events(){ try{ return (JSON.parse(localStorage.getItem('paLedger'))||{}).events||[]; }catch(e){ return []; } }
+  function dismissed(){ try{ return JSON.parse(localStorage.getItem('paNotifDismissed'))||[]; }catch(e){ return []; } }
+  function saveDis(d){ try{ localStorage.setItem('paNotifDismissed',JSON.stringify(d)); }catch(e){} }
+  function eid(e){ return (e.at||'')+'|'+(e.text||''); }
+  window.paUpdateNotifBadge=function(){ var l=document.getElementById('notifList'), b=document.getElementById('notifBadgeCount'); if(l&&b){ b.textContent=l.querySelectorAll('.notif-item').length; } };
+  window.paSyncLedgerNotifs=function(){
+    var list=document.getElementById('notifList'); if(!list) return;
+    var v=viewer(), dis=dismissed();
+    [].slice.call(list.querySelectorAll('.notif-item.notif-ledger')).forEach(function(n){ n.remove(); });
+    events().filter(function(e){ return e.affects===v && dis.indexOf(eid(e))<0; }).forEach(function(e){
+      var it=document.createElement('div'); it.className='notif-item priority-info notif-ledger';
+      it.innerHTML='<div class="notif-bar"></div>'
+        +'<div class="notif-item-meta"><span class="notif-priority info">PLAN</span><div class="notif-dot-sep"></div><span class="notif-time">'+e.at+'</span></div>'
+        +'<div class="notif-item-title">Plan update</div>'
+        +'<div class="notif-item-desc">'+e.text+'</div>'
+        +'<button class="notif-x" title="Dismiss">×</button>';
+      it.querySelector('.notif-x').onclick=function(ev){ ev.stopPropagation(); var d=dismissed(); d.push(eid(e)); saveDis(d); it.remove(); window.paUpdateNotifBadge(); };
+      list.insertBefore(it, list.firstChild);
+    });
+    window.paUpdateNotifBadge();
+  };
+  // dismissible inline banner (settings "Who pays for what")
+  window.paDismissBanner=function(){
+    var b=document.getElementById('paLinkBanner'); if(!b) return; b.hidden=true;
+    var v=viewer(), ev=events().filter(function(e){return e.affects===v;}).pop();
+    if(ev){ var d=dismissed(); d.push(eid(ev)); saveDis(d); }
+    window.paSyncLedgerNotifs();
+  };
+  function ensureBannerX(){ var b=document.getElementById('paLinkBanner'); if(!b||b.__x) return; var pad=b.querySelector('.ee-pad'); if(!pad) return;
+    var x=document.createElement('button'); x.className='palb-x'; x.title='Dismiss'; x.textContent='×'; x.onclick=function(ev){ ev.stopPropagation(); window.paDismissBanner(); }; pad.appendChild(x); b.__x=true; }
+  function boot(){ ensureBannerX(); window.paSyncLedgerNotifs(); }
+  // re-sync when viewer/ledger changes
+  window.addEventListener('storage', function(e){ if(e.key==='paLedger'||e.key==='paViewer'||e.key==='paNotifDismissed') window.paSyncLedgerNotifs(); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,400);}); else setTimeout(boot,400);
+})();
+
+
+/* ═══ LIVE CROSS-ACCOUNT FLOWS — invite → accept a role, over the shared ledger.
+     Each account = its own folder, but they talk via localStorage.paLedger:
+     an action in one account writes an event; other accounts read the ones that
+     `affect` them. Cross-tab is live via the 'storage' event (Sarah in one tab,
+     John in another → the invite/accept appears immediately). Vertical slice 1
+     (Violetka 2026-07-17): Sarah invites John (Executor) → John gets an actionable
+     banner + notification → John accepts → Sarah is notified + John's role goes
+     active. Same pattern extends to Contributor tasks, Beneficiary, plan changes. ═══ */
+(function(){
+  if(window.__paFlows) return; window.__paFlows=true;
+  var PEOPLE={ sarah:'Sarah Johnson', john:'John Johnson', emma:'Emma Johnson', noah:'Noah Johnson', robert:'Robert Smith' };
+  function nm(id){ return PEOPLE[id]||id; }
+  // Path-aware viewer: an account page (/accounts/<name>/) IS that person,
+  // independent of the shared localStorage.paViewer — so Sarah in one tab and
+  // John in another don't clash (both localStorage-scoped). Root pages = paViewer.
+  window.paCurrentViewer=function(){ var m=location.pathname.match(/\/accounts\/([^\/]+)\//); if(m) return m[1]; try{ return localStorage.getItem('paViewer')||'sarah'; }catch(e){ return 'sarah'; } };
+  function viewer(){ return window.paCurrentViewer(); }
+  function readLedger(){ try{ return JSON.parse(localStorage.getItem('paLedger'))||{events:[]}; }catch(e){ return {events:[]}; } }
+  function writeLedger(l){ try{ localStorage.setItem('paLedger', JSON.stringify(l)); }catch(e){} }
+  function nowLabel(){ try{ return new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }catch(e){ return 'Just now'; } }
+
+  // Emit an event onto the shared bus. Other tabs react via 'storage'; this tab
+  // re-renders directly (storage doesn't fire in the writing tab).
+  window.paEmit=function(ev){
+    var l=readLedger(); l.events=l.events||[];
+    if(!ev.id) ev.id='e'+(new Date().getTime())+'-'+Math.floor(Math.random()*100000);
+    if(!ev.at) ev.at=nowLabel();
+    l.events.push(ev); writeLedger(l);
+    if(window.paSyncLedgerNotifs) window.paSyncLedgerNotifs();
+    renderInviteBanner();
+  };
+
+  // Sarah invites someone to a role (demo trigger)
+  window.paInviteRole=function(to, role){
+    to=to||'john'; role=role||'Executor';
+    paEmit({ type:'invite', from:'sarah', affects:to, role:role,
+             text: nm('sarah')+' invited you to be the '+role+' of her plan.' });
+    paEmit({ type:'invite-sent', from:'sarah', affects:'sarah', role:role,
+             text: 'Invitation sent to '+nm(to)+' — '+role+'. Awaiting their response.' });
+  };
+  // Family-plan SEAT invite — Sarah covers the cost. Variant: invitee already
+  // pays for their own plan → on accept it pauses and unused time banks as credit.
+  window.paInviteFamilySeat=function(to, hasOwnPlan, tier){
+    to=to||'john'; tier=tier||'Premium';
+    var cost = tier==='Premium' ? '€100/yr' : '€50/yr';
+    paEmit({ type:'invite', kind:'family-seat', from:'sarah', affects:to, payer:'sarah', tier:tier, cost:cost, hasOwnPlan:!!hasOwnPlan,
+             text: nm('sarah')+' invited you to a seat in her Family '+tier+' plan — she covers the '+cost+' cost.' });
+    paEmit({ type:'invite-sent', kind:'family-seat', from:'sarah', affects:'sarah', to:to, cost:cost,
+             text: 'Family-seat invitation sent to '+nm(to)+' — you would cover their '+cost+' seat. Awaiting response.' });
+  };
+
+  function pendingInviteFor(v){
+    var evs=readLedger().events||[]; var invite=null;
+    evs.forEach(function(e){ if(e.type==='invite'&&e.affects===v) invite=e; });
+    if(!invite) return null;
+    var done=evs.some(function(e){ return (e.type==='role-accepted'||e.type==='role-declined'||e.type==='seat-accepted') && e.inviteId===invite.id; });
+    return done?null:invite;
+  }
+  // Repaint the accepting account's plan strip → "covered by <payer>" (family seat)
+  function setSeatStrip(payer, tier){
+    document.querySelectorAll('.pa-strip .plan-strip-covered, .plan-strip .plan-strip-covered').forEach(function(e){ e.textContent='Covered By '+nm(payer); });
+    document.querySelectorAll('.pa-strip .plan-strip-sponsor, .plan-strip .plan-strip-sponsor').forEach(function(e){ e.textContent='Family '+(tier||'Premium')+' · your seat'; });
+    document.querySelectorAll('.pa-strip .plan-strip-plan-type, .plan-strip .plan-strip-plan-type').forEach(function(e){ e.textContent=nm(payer)+' pays for your seat'; });
+    document.querySelectorAll('.pa-strip .plan-strip-btn, .plan-strip .plan-strip-btn').forEach(function(e){ e.textContent='View'; });
+  }
+  window.paAcceptRole=function(){
+    var inv=pendingInviteFor(viewer()); if(!inv) return;
+    if(inv.kind==='family-seat'){
+      // Coverage established: payer now covers the invitee's seat.
+      paEmit({ type:'seat-accepted', from:viewer(), affects:inv.from, inviteId:inv.id, seatOf:viewer(), tier:inv.tier, cost:inv.cost,
+               text: nm(viewer())+' joined your Family '+inv.tier+' plan — you now cover their '+inv.cost+' seat.' });
+      var mine='You joined '+nm(inv.from)+'’s Family '+inv.tier+' plan. Your seat is covered by '+nm(inv.from)+' ('+inv.cost+') — you pay nothing.';
+      if(inv.hasOwnPlan) mine+=' Your previous paid plan is now paused — the unused time becomes non-expiring account credit.';
+      paEmit({ type:'seat-active', from:viewer(), affects:viewer(), inviteId:inv.id, coveredBy:inv.from, tier:inv.tier, credit:!!inv.hasOwnPlan,
+               text: mine });
+      setSeatStrip(inv.from, inv.tier);
+      renderInviteBanner();
+      return;
+    }
+    paEmit({ type:'role-accepted', from:viewer(), affects:inv.from, inviteId:inv.id, role:inv.role,
+             text: nm(viewer())+' accepted your invitation — they are now your '+inv.role+'.' });
+    paEmit({ type:'role-active', from:viewer(), affects:viewer(), inviteId:inv.id, role:inv.role,
+             text: 'You are now the '+inv.role+' of '+nm(inv.from)+'’s plan.' });
+    document.querySelectorAll('[data-shared-plan-status]').forEach(function(el){ el.textContent='Accepted · Active'; el.style.color='#61C553'; });
+    renderInviteBanner();
+  };
+  window.paDeclineRole=function(){
+    var inv=pendingInviteFor(viewer()); if(!inv) return;
+    paEmit({ type:'role-declined', from:viewer(), affects:inv.from, inviteId:inv.id, role:inv.role,
+             text: nm(viewer())+' declined your '+inv.role+' invitation.' });
+    renderInviteBanner();
+  };
+  // Clear the bus so a demo can be re-run
+  window.paResetFlows=function(){ writeLedger({events:[]}); try{ localStorage.removeItem('paNotifDismissed'); }catch(e){} if(window.paSyncLedgerNotifs) window.paSyncLedgerNotifs(); renderInviteBanner(); };
+
+  var CSS='#paInviteBanner{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147482000;max-width:560px;width:calc(100% - 40px);}'
+   +'#paInviteBanner .pib-inner{display:flex;align-items:center;gap:16px;background:#020B66;color:#fff;border-radius:20px;padding:14px 16px 14px 20px;box-shadow:0 14px 40px rgba(2,11,102,.45),inset 0 0 0 1px rgba(255,255,255,.12);}'
+   +'#paInviteBanner .pib-text{flex:1;font:400 13px/1.4 Inter,sans-serif;}#paInviteBanner .pib-text b{font-weight:700;}'
+   +'#paInviteBanner .pib-actions{display:flex;gap:8px;flex-shrink:0;}'
+   +'#paInviteBanner .pib-accept{background:#61C553;color:#062a03;border:none;border-radius:20px;padding:9px 16px;font:600 12px/1 Inter,sans-serif;cursor:pointer;}'
+   +'#paInviteBanner .pib-accept:hover{filter:brightness(1.06);}'
+   +'#paInviteBanner .pib-decline{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:20px;padding:9px 14px;font:600 12px/1 Inter,sans-serif;cursor:pointer;}'
+   +'#paInviteBanner .pib-decline:hover{background:rgba(255,255,255,.2);}';
+  function ensureCss(){ if(document.getElementById('paInviteBannerCss'))return; var s=document.createElement('style'); s.id='paInviteBannerCss'; s.textContent=CSS; document.head.appendChild(s); }
+  function renderInviteBanner(){
+    ensureCss();
+    var inv=pendingInviteFor(viewer());
+    var ex=document.getElementById('paInviteBanner');
+    if(!inv){ if(ex) ex.remove(); return; }
+    if(ex) return;
+    var b=document.createElement('div'); b.id='paInviteBanner';
+    var msg, acceptLabel;
+    if(inv.kind==='family-seat'){
+      msg='<b>'+nm(inv.from)+'</b> invited you to a seat in her <b>Family '+inv.tier+'</b> plan — she covers the <b>'+inv.cost+'</b> cost, your seat is <b>free</b>.';
+      if(inv.hasOwnPlan) msg+=' You currently pay for your own plan — if you accept it <b>pauses</b> and your unused time becomes <b>account credit</b>.';
+      acceptLabel='Accept & join free';
+    } else {
+      msg='<b>'+nm(inv.from)+'</b> invited you to be the <b>'+inv.role+'</b> of her plan. Accepting is free and keeps your current role.';
+      acceptLabel='Accept';
+    }
+    b.innerHTML='<div class="pib-inner"><div class="pib-text">'+msg+'</div>'
+      +'<div class="pib-actions"><button class="pib-accept" onclick="paAcceptRole()">'+acceptLabel+'</button><button class="pib-decline" onclick="paDeclineRole()">Decline</button></div></div>';
+    document.body.appendChild(b);
+  }
+  window.paRenderInviteBanner=renderInviteBanner;
+  window.addEventListener('storage', function(e){ if(e.key==='paLedger'||e.key==='paViewer') renderInviteBanner(); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(renderInviteBanner,500);}); else setTimeout(renderInviteBanner,500);
+})();
+
+
+/* ═══ Shared family workspace banner — Me/Family/Network are co-edited in a Family plan ═══ */
+(function(){
+  if(window.__paFamShare) return; window.__paFamShare=true;
+  var css='.pa-famshare{display:flex;align-items:center;gap:16px;margin:0 0 20px;padding:16px 20px;border-radius:22px;'
+   +'background:rgba(2,11,102,.05);box-shadow:inset 0 0 0 1px rgba(2,11,102,.08);}'
+   +'.pa-famshare-avs{display:flex;flex-shrink:0;}'
+   +'.pa-famshare-avs img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-10px;box-shadow:0 2px 6px rgba(0,0,0,.12);}'
+   +'.pa-famshare-avs img:first-child{margin-left:0;}'
+   +'.pa-famshare-txt{flex:1;min-width:0;}'
+   +'.pa-famshare-t{font:600 14px/1.3 Inter,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#020B66;}'
+   +'.pa-famshare-d{font:400 12.5px/1.5 Inter,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:rgba(0,0,0,.55);margin-top:2px;}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+  function isFamily(){ try{ var s=(window.PA&&PA.accountState)?PA.accountState():(localStorage.getItem('planafter:accountState:v1')||''); return /^(family|familyp|seat|seatp)$/.test(s); }catch(e){ return false; } }
+  function onSharedPage(){ return /(profile|family-tree|family|network|record-family)\.html/.test(location.pathname) || /page-(profile|family|network)/.test((document.body||{}).className||''); }
+  function root(){ var m=location.pathname.match(/^(.*?)[^\/]*$/); return m?m[1]:''; }
+  function render(){
+    var old=document.getElementById('paFamShareBanner');
+    if(!isFamily()||!onSharedPage()){ if(old) old.remove(); return; }
+    if(old) return;
+    var host=document.querySelector('.middle-col')||document.querySelector('main')||document.querySelector('.content-col')||document.querySelector('[class*="middle"]');
+    if(!host) return;
+    var r=root();
+    var b=document.createElement('div'); b.id='paFamShareBanner'; b.className='pa-famshare';
+    b.innerHTML='<div class="pa-famshare-avs"><img src="'+r+'img/Profile_img.png" alt="Sarah"><img src="'+r+'img/Profile_jj.png" alt="John"><img src="'+r+'img/Profile_em.png" alt="Emma"></div>'
+      +'<div class="pa-famshare-txt"><div class="pa-famshare-t">Shared family workspace</div>'
+      +'<div class="pa-famshare-d">Sarah, John and Emma can all view and edit Me, Family &amp; Network. Changes sync for everyone on the plan.</div></div>';
+    // insert BELOW the page greeting / ABOVE the record tabs, not at the very top (avoids overlap)
+    var anchor=document.querySelector('.record-tabs, .rec-tabs-pad, [class*="record-tab"]');
+    if(anchor && anchor.parentElement){ anchor.parentElement.insertBefore(b, anchor); }
+    else { var greet=[].slice.call(host.children).filter(function(c){return /Welcome back/.test(c.textContent||'');})[0];
+      if(greet){ host.insertBefore(b, greet.nextSibling); } else { host.insertBefore(b, host.firstChild); } }
+  }
+  window.paFamShareRender=render;
+  window.addEventListener('storage', function(e){ if(e.key==='planafter:accountState:v1'||e.key==='paViewer') render(); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(render,450);}); else setTimeout(render,450);
+})();
+
