@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260720asg8">
+    <link rel="stylesheet" href="_shared.css?v=20260720scope2">
     <link rel="stylesheet" href="_mobile.css?v=20260616shared">
 </head>
 <body>
@@ -4451,6 +4451,10 @@ What would you like to know?</p>
                     <div class="accordion-section ap-card pa-hide-on-pet" id="accessPermissionsCard"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Roles &amp; Access in Your Plan</div><div class="accordion-subtitle">The roles and access this family member has</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
                         <div class="accordion-body"><div class="accordion-inner">
                             <p class="section-desc">Here you control exactly what this person can access across your entire plan. Their access may come from the roles you've assigned them — such as Executor, Beneficiary, Contributor, Guardian, or Emergency Contact — or from individual items you've shared with them. Everything here is fully in your control.</p>
+
+                            <!-- LIVE grantee projection of PA.assignments — what THIS person has in the
+                                 owner's plan (role, access, when, tasks). Single source of truth. -->
+                            <div id="paGranteeAccessLive" class="pa-assign-list"></div>
 
                             <!-- ── SECTION A — Roles in Your Plan ── -->
                             <div class="ap-section">
@@ -9302,7 +9306,7 @@ What would you like to know?</p>
     })();
     </script>
 
-    <script src="_shared.js?v=20260720merge1"></script>
+    <script src="_shared.js?v=20260721manage1"></script>
 
     <!-- Sidebar nav highlight: when viewing a person record, highlight the
          corresponding sub-item in the sidebar (My Family for family records,

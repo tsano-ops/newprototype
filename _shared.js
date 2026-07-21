@@ -32319,7 +32319,33 @@ fr: {
       paEmit({type:'joined-family-self', from:id, affects:id, credit:unused, text:msg});
     }
   }
-  window.PA_ACCOUNTS={ SEED:SEED, COST:COST, model:model, save:save, viewer:viewer, get:get, payerOf:payerOf, membersOf:membersOf, giftsOf:giftsOf, leaveFamily:leaveFamily, takeOverPayment:takeOverPayment, joinAllianzFamily:joinAllianzFamily, reset:function(){ try{localStorage.removeItem('paAcctModel');}catch(e){} } };
+  // ── Payer-initiated management (the mirror of leaveFamily) ──────────────
+  // Payer removes a covered member: their seat frees up, they revert to a free
+  // account. Any account credit they hold (e.g. from a paused self-paid plan)
+  // stays with them — it's their money. An Allianz sponsored seat is returned.
+  function removeMember(payer, id){ var m=model(); var a=m[id], h=m[payer]; if(!a||!h) return;
+    if(h.covers) h.covers=h.covers.filter(function(x){return x!==id;});
+    if(a.plan.sponsor && typeof h.freeSeats==='number') h.freeSeats=h.freeSeats+1;   // sponsored seat returned
+    var keepCredit=a.credit||null; a.plan={label:'Free account', role:'none'}; if(keepCredit) a.credit=keepCredit;
+    save(m);
+    if(window.paEmit){
+      paEmit({type:'removed-member', from:payer, affects:id, text:h.name+' removed you from the family plan. Your seat coverage ended — you’re on a free account'+(keepCredit?'; your '+keepCredit+' credit stays with you.':'.')+' Your records stay yours.'});
+      paEmit({type:'removed-member-self', from:payer, affects:payer, text:a.name+' is no longer in your family plan — that seat is free again.'});
+    } }
+  // Payer ends a gifted plan: the recipient reverts to a free account, keeps data.
+  function stopGift(payer, id){ var m=model(); var a=m[id], h=m[payer]; if(!a||!h) return;
+    if(h.gifts) h.gifts=h.gifts.filter(function(x){return x!==id;});
+    a.plan={label:'Free account', role:'none'}; save(m);
+    if(window.paEmit){
+      paEmit({type:'gift-ended', from:payer, affects:id, text:h.name+' ended the plan they were gifting you. You’re on a free account now — your data stays.'});
+      paEmit({type:'gift-ended-self', from:payer, affects:payer, text:'You stopped gifting '+a.name+'’s plan — you no longer pay for them.'});
+    } }
+  // Payer extends a gift by one year.
+  function extendGift(payer, id){ var m=model(); var a=m[id]; if(!a||!a.plan) return; var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var d=a.plan.until?new Date(a.plan.until):null; if(!d||isNaN(d)) return; d.setFullYear(d.getFullYear()+1);
+    a.plan.until=d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear(); save(m);
+    if(window.paEmit){ paEmit({type:'gift-extended', from:payer, affects:id, text:(m[payer]?m[payer].name:'Sarah')+' extended your gifted plan — now paid through '+a.plan.until+'.'}); paEmit({type:'gift-extended-self', from:payer, affects:payer, text:'You extended '+a.name+'’s gift — covered through '+a.plan.until+'.'}); } }
+  window.PA_ACCOUNTS={ SEED:SEED, COST:COST, model:model, save:save, viewer:viewer, get:get, payerOf:payerOf, membersOf:membersOf, giftsOf:giftsOf, leaveFamily:leaveFamily, takeOverPayment:takeOverPayment, joinAllianzFamily:joinAllianzFamily, removeMember:removeMember, stopGift:stopGift, extendGift:extendGift, reset:function(){ try{localStorage.removeItem('paAcctModel');}catch(e){} } };
 })();
 
 
@@ -32453,11 +32479,47 @@ fr: {
    +'.pa-seat-who .psw-row{display:flex;align-items:center;gap:10px;}'
    +'.pa-seat-who .psw-av{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font:600 12px/1 "Source Serif 4",serif;color:rgba(0,0,0,.5);flex-shrink:0;}'
    +'.pa-seat-who .psw-nm{font:600 13px/16px Inter,sans-serif;color:#000;}'
-   +'.pa-seat-who .psw-meta{font:400 11px/14px Inter,sans-serif;margin-left:auto;white-space:nowrap;padding:4px 9px;border-radius:11px;}';
+   +'.pa-seat-who .psw-meta{font:400 11px/14px Inter,sans-serif;margin-left:auto;white-space:nowrap;padding:4px 9px;border-radius:11px;}'
+   +'.pa-seat-who .psw-manage{width:26px;height:26px;flex-shrink:0;margin-left:6px;border:0;background:transparent;border-radius:50%;color:rgba(0,0,0,.55);cursor:pointer;opacity:.35;display:flex;align-items:center;justify-content:center;transition:opacity .2s ease-out,background .2s ease-out;padding:0;}'
+   +'.pa-seat-who .psw-row:hover .psw-manage{opacity:.7;}'
+   +'.pa-seat-who .psw-manage:hover{opacity:1;background:rgba(0,0,0,.06);}'
+   +'.pa-seat-who .psw-manage svg{width:16px;height:16px;display:block;}'
+   +'.pa-manage-dd{position:fixed;z-index:2147483400;min-width:200px;background:rgba(255,255,255,.5);border:1px solid #FFFFFF;border-radius:25px;box-shadow:0px 10px 20px #00000014;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px;}'
+   +'.pa-manage-dd .pmd-row{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:16px;cursor:pointer;font:400 14px/1 Inter,sans-serif;color:#000;transition:background .2s ease-out;}'
+   +'.pa-manage-dd .pmd-row:hover{background:rgba(255,255,255,.6);}'
+   +'.pa-manage-dd .pmd-row.pmd-danger{color:#FF2C55;}'
+   +'.pa-manage-dd .pmd-ic{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}'
+   +'.pa-manage-dd .pmd-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;}';
   function ensureCss(){ if(document.getElementById('paSeatWhoCss'))return; var s=document.createElement('style'); s.id='paSeatWhoCss'; s.textContent=CSS; document.head.appendChild(s); }
   function fn(n){ return (n||'').split(' ')[0]; }
   function chip(txt,c){ return '<span class="psw-meta" style="background:'+c+'1F;color:'+c+';">'+txt+'</span>'; }
-  function whoRow(a, metaHtml){ if(!a) return ''; return '<div class="psw-row"><span class="psw-av">'+(a.initials||'?')+'</span><span class="psw-nm">'+fn(a.name)+'</span>'+metaHtml+'</div>'; }
+  var DOTS='<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>';
+  function whoRow(a, metaHtml, mid, kind){ if(!a) return ''; var mg = mid ? '<button class="psw-manage" data-mid="'+mid+'" data-kind="'+kind+'" aria-label="Manage '+fn(a.name)+'">'+DOTS+'</button>' : '';
+    return '<div class="psw-row"><span class="psw-av">'+(a.initials||'?')+'</span><span class="psw-nm">'+fn(a.name)+'</span>'+metaHtml+mg+'</div>'; }
+  // ── Canonical dropdown (7 values, append-to-body) for per-member management ──
+  function closeManageDd(){ var d=document.getElementById('paManageDd'); if(d) d.remove(); document.removeEventListener('click',closeManageDd,true); window.removeEventListener('scroll',closeManageDd,true); window.removeEventListener('resize',closeManageDd,true); }
+  function openManageMenu(btn){
+    closeManageDd();
+    var A=window.PA_ACCOUNTS, m=A.model(), v=A.viewer(); var id=btn.getAttribute('data-mid'), kind=btn.getAttribute('data-kind'); var a=m[id]; if(!a) return;
+    var nm=fn(a.name), items=[];
+    var IC={ remove:'<path d="M4 4l10 10M14 4L4 14"/>', ext:'<path d="M9 3v12M3 9h12"/>', view:'<path d="M1.5 9S4 3.5 9 3.5 16.5 9 16.5 9 14 14.5 9 14.5 1.5 9 1.5 9z"/><circle cx="9" cy="9" r="2"/>' };
+    // "View their profile" — always available if that account has its own view
+    items.push({ ic:IC.view, label:'View their profile', act:function(){ var url=(window.paRoot?paRoot():'')+'accounts/'+id+'/dashboard.html'; window.open(url,'_blank'); } });
+    if(kind==='gift'){
+      items.push({ ic:IC.ext, label:'Extend by 1 year', act:function(){ A.extendGift(v,id); if(window.paEnhanceSeatWho)paEnhanceSeatWho(); } });
+      items.push({ ic:IC.remove, danger:true, label:'Stop gifting '+nm, act:function(){ window.showSystemPopup({ title:'Stop gifting', discardLabel:'Cancel', body:'End the plan you’re gifting '+nm+'? They keep all their data and drop to a free account. You stop paying from now on.', actionLabel:'Stop gifting', onAction:function(){ A.stopGift(v,id); if(window.paEnhanceSeatWho)paEnhanceSeatWho(); } }); } });
+    } else { // covered member
+      items.push({ ic:IC.remove, danger:true, label:'Remove from family plan', act:function(){ window.showSystemPopup({ title:'Remove from family plan', discardLabel:'Cancel', body:'Remove '+nm+' from your family plan? Their seat becomes free and they drop to a free account. Their records and roles stay with them'+(a.credit?', and their '+a.credit+' credit stays theirs':'')+'.', actionLabel:'Remove', onAction:function(){ A.removeMember(v,id); if(window.paEnhanceSeatWho)paEnhanceSeatWho(); } }); } });
+    }
+    var dd=document.createElement('div'); dd.className='pa-manage-dd'; dd.id='paManageDd';
+    items.forEach(function(it){ var r=document.createElement('div'); r.className='pmd-row'+(it.danger?' pmd-danger':''); r.innerHTML='<span class="pmd-ic"><svg viewBox="0 0 18 18">'+it.ic+'</svg></span><span>'+it.label+'</span>'; r.onclick=function(e){ e.stopPropagation(); closeManageDd(); it.act(); }; dd.appendChild(r); });
+    document.body.appendChild(dd);
+    var rc=btn.getBoundingClientRect(), w=dd.offsetWidth, h=dd.offsetHeight;
+    var left=Math.max(8, Math.min(rc.right-w, window.innerWidth-w-8));
+    var top=rc.bottom+6; if(top+h>window.innerHeight-8) top=Math.max(8, rc.top-h-6);
+    dd.style.left=left+'px'; dd.style.top=top+'px';
+    setTimeout(function(){ document.addEventListener('click',closeManageDd,true); window.addEventListener('scroll',closeManageDd,true); window.addEventListener('resize',closeManageDd,true); },0);
+  }
   function enhance(){
     if(!window.PA_ACCOUNTS) return; ensureCss();
     var A=window.PA_ACCOUNTS, m=A.model();
@@ -32476,14 +32538,15 @@ fr: {
       var rows='<div class="psw-cap">Who is in your family</div>';
       if(me.plan.role==='owner'){
         rows+=whoRow(me, chip('You · Payer','#61C553'));
-        A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF')); });
-        A.giftsOf(v).forEach(function(id){ rows+=whoRow(m[id], chip('Gift · until '+m[id].plan.until,'#AF52DE')); });
+        A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; var meta=(m[id].plan.sponsor?chip('Seat · covered by '+m[id].plan.sponsor,'#007AFF'):chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF')); rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+meta, id, 'member'); });
+        A.giftsOf(v).forEach(function(id){ rows+=whoRow(m[id], chip('Gift · until '+m[id].plan.until,'#AF52DE'), id, 'gift'); });
       } else {
         var payer=m[me.plan.coveredBy];
         rows+=whoRow(payer, chip('Payer','#61C553'));
         rows+=whoRow(me, chip('You · covered seat','#007AFF'));
       }
       var who=document.createElement('div'); who.className='pa-seat-who'; who.innerHTML=rows; cell.appendChild(who); cell.__whoSig=sig;
+      [].slice.call(who.querySelectorAll('.psw-manage')).forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); e.preventDefault(); openManageMenu(b); }; });
     }
     // ── Unify the seat count → the model TOTAL (you + members). "you + 2 = 3 seats",
     //    so every "2 seats / 2 of 2" in this card becomes 3, consistent everywhere. ──
@@ -32579,7 +32642,15 @@ fr: {
     var PA = window.PA = window.PA || {};
     var AKEY = 'planafter:assignments:v1';
 
-    function load() { try { return JSON.parse(localStorage.getItem(AKEY)) || []; } catch (e) { return []; } }
+    function load() {
+        var list; try { list = JSON.parse(localStorage.getItem(AKEY)) || []; } catch (e) { return []; }
+        if (!Array.isArray(list)) return [];
+        // Self-heal: drop malformed rows (missing id or personId — e.g. legacy
+        // id:null bug) so they can't render as blank tiles / inflate the card.
+        var clean = list.filter(function (a) { return a && a.id && a.personId; });
+        if (clean.length !== list.length) { try { localStorage.setItem(AKEY, JSON.stringify(clean)); } catch (e) {} }
+        return clean;
+    }
     function persist(list) { try { localStorage.setItem(AKEY, JSON.stringify(list)); } catch (e) {} emit(); }
     function emit() { try { window.dispatchEvent(new CustomEvent('pa-assignments-change')); } catch (e) {} }
     function uid() { return 'asg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -32795,21 +32866,24 @@ fr: {
             var txt = (it.textContent || '').trim().toLowerCase(); var lbl = it.querySelector('.entry-menu-item-text');
             if (txt.indexOf('view record') === 0) { it.remove(); return; }
             if (txt.indexOf('edit') === 0) { it.setAttribute('onclick', 'event.stopPropagation();PA.shareEdit(this)'); return; }
-            if (txt.indexOf('remove') === 0) { it.setAttribute('onclick', 'event.stopPropagation();PA.shareRevoke(this)'); if (lbl) lbl.textContent = 'Revoke Access'; return; }
+            if (txt.indexOf('remove') === 0) { it.setAttribute('onclick', 'event.stopPropagation();PA.shareRevoke(this)'); if (lbl) lbl.textContent = 'Revoke'; return; }
         });
         var body = wrap.querySelector('.lsc-expand-body');
         if (body) body.innerHTML = shareConfigSummaryHtml(a)
             + '<div class="ee-hide-details" onclick="event.stopPropagation();toggleLinkedCardExpand(this.closest(\'.linked-summary-wrap\').querySelector(\'.linked-summary-card\'))"><div class="ee-hide-bar"></div><div class="ee-hide-text">Hide Details</div></div>';
         return wrap.outerHTML;
     };
+    // Only render rows whose person resolves — a stray/broken assignment must
+    // never paint a blank tile (that was the phantom empty space).
+    function resolvable(a) { return a && a.id && a.personId && (typeof window.peopleById !== 'function' || !!window.peopleById(a.personId)); }
     PA.renderAssignmentList = function (host, opts) {
         if (!host) return; opts = opts || {};
-        var list = opts.personId ? PA.assignments.forPerson(opts.personId) : PA.assignments.forRecord(opts.recordId || 'sj');
+        var list = (opts.personId ? PA.assignments.forPerson(opts.personId) : PA.assignments.forRecord(opts.recordId || 'sj')).filter(resolvable);
         host.innerHTML = list.length ? list.map(PA.buildAssignmentRow).join('') : '<div class="pa-assign-empty">No roles or access granted yet.</div>';
     };
     PA.renderSharedWith = function (host, recordId) {
         if (!host) return;
-        var list = PA.assignments.forRecord(recordId || 'sj');
+        var list = PA.assignments.forRecord(recordId || 'sj').filter(resolvable);
         host.innerHTML = list.length ? list.map(PA.buildShareRow).join('') : '<div class="pa-assign-empty">No one has access to this record yet.</div>';
     };
     // ⋯ actions on share tiles.
@@ -32827,20 +32901,63 @@ fr: {
     // ── Card X inline EDIT mode ─────────────────────────────────────────
     var SCOPE_CARDS = ['Essential Info', 'Contact Info', 'Family & Relationships', 'Medical Info', 'Education', 'Employment & Affiliations', 'Beliefs, Hobbies & Interests'];
     var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    // Individual entries under each Overview card (prototype = Sarah's record).
+    // Empty cards render with no children.
+    var SCOPE_ENTRIES = {
+        'Essential Info': ['US Passport - Sarah Johnson', 'My Driver’s License', 'My Birth Certificate'],
+        'Contact Info': [],
+        'Family & Relationships': ['Marriage Certificate - John', 'Divorce Papers - Jack', 'Prenuptial Agreement - John'],
+        'Medical Info': ['Blood Type - AB+', 'Allergies - Peanuts', 'Allergies - Milk', 'Medical Conditions - Asthma', 'Medical Conditions - Epilepsy', 'Medical Devices & Implants - Pacemaker'],
+        'Education': ['Educational Qualifications - Harvard University', 'Professional Certifications - Graphic Design', 'Other Educations - Coding Bootcamp'],
+        'Employment & Affiliations': ['Employment Entries - Founder & CEO', 'Memberships & Affiliations - Rotary Club'],
+        'Beliefs, Hobbies & Interests': ['Beliefs - Christian', 'Hobbies - Golf', 'Interests - Tuscan Cuisine']
+    };
+    // 4-level scope tree (Full Record → Overview → Card → Entry) inside a
+    // bordered pad. (i) tooltip sits on the Full Record Access row.
     function scopeTreeHtml(scope) {
         var sel = (scope && scope.items) || [];
         var full = !!(scope && scope.full);
-        function row(label, level) {
-            var on = full || sel.indexOf(label) !== -1 || (label === 'Full Record Access' && full);
+        function on(label) { return full || sel.indexOf(label) !== -1; }
+        function row(label, level, extra) {
             return '<div class="ta-row ta-level-' + level + '" data-ta="' + esc(label) + '">'
-                + '<span class="ta-check' + (on ? ' checked' : '') + '" onclick="event.stopPropagation();paTaTreeToggle(this)"></span>'
-                + '<span class="ta-label">' + esc(label) + '</span></div>';
+                + '<span class="ta-check' + (on(label) ? ' checked' : '') + '" onclick="event.stopPropagation();PA.scopeToggle(this)"></span>'
+                + '<span class="ta-label">' + esc(label) + '</span>' + (extra || '') + '</div>';
         }
-        var h = '<div class="ta-tree">' + row('Full Record Access', 0) + row('Overview (All Cards)', 1);
-        SCOPE_CARDS.forEach(function (c) { h += row(c, 2); });
-        h += row('Documents', 1) + row('Album', 1) + row('Life Story', 1) + '</div>';
+        var info = '<span class="ee-input-info pa-scope-info" aria-label="Info"><span class="ee-info-tooltip">Select which information in this Record the assigned person can access to complete the task. They will only see the items you explicitly grant.</span></span>';
+        var h = '<div class="taf-ta-pad pa-scope-pad"><div class="ta-tree pa-scope-tree">'
+            + row('Full Record Access', 0, info)
+            + row('Overview (All Cards)', 1);
+        SCOPE_CARDS.forEach(function (c) {
+            h += row(c, 2);
+            (SCOPE_ENTRIES[c] || []).forEach(function (e) { h += row(e, 3); });
+        });
+        h += row('Documents', 1) + row('Album', 1) + row('Life Story', 1) + '</div></div>';
         return h;
     }
+    // General depth-aware checkbox cascade: toggling a row sets all its
+    // descendants (deeper level) to the same state, then every ancestor is
+    // re-derived (checked iff ALL its descendants are checked).
+    PA.scopeToggle = function (chk) {
+        var row = chk.closest('.ta-row'); var tree = chk.closest('.ta-tree');
+        if (!row || !tree) return;
+        function lvl(r) { var m = (r.className || '').match(/ta-level-(\d)/); return m ? +m[1] : 0; }
+        var turnOn = !chk.classList.contains('checked');
+        chk.classList.toggle('checked', turnOn);
+        var level = lvl(row), sib = row.nextElementSibling;
+        while (sib && sib.classList.contains('ta-row') && lvl(sib) > level) {
+            sib.querySelector('.ta-check').classList.toggle('checked', turnOn);
+            sib = sib.nextElementSibling;
+        }
+        var rows = [].slice.call(tree.querySelectorAll('.ta-row'));
+        for (var i = rows.length - 1; i >= 0; i--) {
+            var r = rows[i], L = lvl(r), desc = [], s = r.nextElementSibling;
+            while (s && s.classList.contains('ta-row') && lvl(s) > L) { desc.push(s); s = s.nextElementSibling; }
+            if (desc.length) {
+                var all = desc.every(function (d) { return d.querySelector('.ta-check').classList.contains('checked'); });
+                r.querySelector('.ta-check').classList.toggle('checked', all);
+            }
+        }
+    };
     function radios(name, opts, selVal) {
         return '<div class="ei-radio-group pa-share-radios" data-radio="' + name + '">'
             + opts.map(function (o) {
@@ -32865,15 +32982,15 @@ fr: {
         var h = '<div class="lsc-expand-inner pa-share-edit">';
         // Access Level
         h += '<div class="taf-section-label">Access Level</div>'
-            + radios('level', [{ val: 'readonly', label: 'Read-Only' }, { val: 'contributor', label: 'Contributor Suggestive Access' }, { val: 'release-task', label: 'Release Task Access' }], lvl);
-        h += '<div class="pa-edit-task-row ee-input-row" ' + (lvl === 'release-task' ? '' : 'hidden') + '>'
-            + '<div class="ee-input-wrap"><input class="ee-input-value pa-edit-task" type="text" value="' + esc(a.specificTask || '') + '" placeholder="Describe the task"></div>'
-            + '<div class="ee-input-label">Please Specify Task</div></div>';
+            + radios('level', [{ val: 'readonly', label: 'Read Only' }, { val: 'contributor', label: 'Contributor Suggestive Access' }, { val: 'release-task', label: 'Release Task Access' }], lvl);
+        h += '<div class="pa-edit-task-row" ' + (lvl === 'release-task' ? '' : 'hidden') + '>'
+            + '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-task" rows="4" placeholder="Describe the task">' + esc(a.specificTask || '') + '</textarea></div>'
+            + '<div class="data-label ee-pad-below-lbl">Specific Task</div></div>';
         // Data Access Scope
         h += '<div class="taf-section-label">Data Access Scope</div>' + scopeTreeHtml(a.scope);
         // Access Granted
         h += '<div class="taf-section-label">Access Granted</div>'
-            + radios('timing', [{ val: 'immediate', label: 'Immediately' }, { val: 'postmortem', label: 'Post-Mortem Activation' }, { val: 'date', label: 'On a Specific Date' }, { val: 'event', label: 'On a Specific Event' }], timing);
+            + radios('timing', [{ val: 'immediate', label: 'Immediately' }, { val: 'postmortem', label: 'Post-Mortem' }, { val: 'date', label: 'On a Specific Date' }, { val: 'event', label: 'On a Specific Event' }], timing);
         h += '<div class="pa-edit-grant-date" ' + (timing === 'date' ? '' : 'hidden') + '>' + dateRow(timing === 'date' ? a.timingValue : '') + '</div>';
         h += '<div class="pa-edit-event ee-input-row" ' + (timing === 'event' ? '' : 'hidden') + '>'
             + '<div class="ee-input-wrap"><input class="ee-input-value pa-edit-event-desc" type="text" value="' + esc(timing === 'event' ? (a.timingValue || '') : '') + '" placeholder="Describe the event"></div>'
@@ -32979,5 +33096,34 @@ fr: {
         PA.assignments.upsert({ personId: 'drwhite', recordId: 'sj', source: 'share', accessLevel: 'release-task', specificTask: 'Give my daughter access to WeddingVows.pdf two weeks before her wedding.', scope: { full: true, items: [] }, timing: 'immediate', expiresAt: plus(7), invitation: { status: 'accepted', decidedAt: today }, notes: 'Just check all records of bank account are correct.' });
         PA.assignments.upsert({ personId: 'mdavis', recordId: 'sj', source: 'share', accessLevel: 'contributor', scope: { full: false, items: ['Medical Info', 'Contact Info'] }, timing: 'immediate', expiresAt: plus(15), invitation: { status: 'pending', sentAt: today } });
     };
+
+    // ── ONE mount for ALL surfaces (runs on every page) ──────────────────
+    // Any page that includes the matching host div gets the live projection:
+    //   #paRolesAccessLive   → My Profile · Roles & Access (owner: who has access to MY plan)
+    //   #paSharedWithLive    → My Profile · Shared With (entry-style tiles)
+    //   #paGranteeAccessLive → a person's record · Roles & Access (what THIS person has in the owner's plan)
+    //   #paSettingsAccessLive→ Settings · Manage Access and Roles (all)
+    // All read the SAME PA.assignments, so one write updates every surface.
+    PA.mountAccessSurfaces = function () {
+        if (!(PA.assignments && PA.renderAssignmentList)) return;
+        if (typeof PA.seedDemoAssignments === 'function') PA.seedDemoAssignments();
+        var ra = document.getElementById('paRolesAccessLive');
+        if (ra) PA.renderAssignmentList(ra, { recordId: 'sj' });
+        var sw = document.getElementById('paSharedWithLive');
+        if (sw && PA.renderSharedWith) PA.renderSharedWith(sw, 'sj');
+        var gr = document.getElementById('paGranteeAccessLive');
+        if (gr) {
+            var pid = window.__paViewedPersonRealId || (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
+            PA.renderAssignmentList(gr, { personId: pid });
+        }
+        var st = document.getElementById('paSettingsAccessLive');
+        if (st) {
+            var all = PA.assignments.all().filter(function (a) { return a && a.id && a.personId && (typeof window.peopleById !== 'function' || !!window.peopleById(a.personId)); });
+            st.innerHTML = all.length ? all.map(PA.buildAssignmentRow).join('') : '<div class="pa-assign-empty">No roles or access granted yet.</div>';
+        }
+    };
+    window.addEventListener('pa-assignments-change', PA.mountAccessSurfaces);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(PA.mountAccessSurfaces, 300); });
+    else setTimeout(PA.mountAccessSurfaces, 300);
 })();
 
