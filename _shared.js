@@ -32281,7 +32281,7 @@ fr: {
     john:{ id:'john', name:'John Johnson', initials:'JJ', plan:{label:'Individual Premium', tier:'Premium', role:'owner', payer:'john', unused:'€120', paidUntil:'12 Feb 2027'}, roles:[{on:'sarah',role:'Executor'}], credit:0 },
     emma:{ id:'emma', name:'Emma Johnson', initials:'EJ', plan:{label:'Free account', role:'none'}, roles:[{on:'sarah',role:'Contributor'}], credit:0 },
     noah:{ id:'noah', name:'Noah Johnson', initials:'NJ', plan:{label:'Free account', role:'none'}, roles:[{on:'sarah',role:'Beneficiary'}], credit:0 },
-    robert:{ id:'robert', name:'Robert Smith', initials:'RS', plan:{label:'Individual Essential', tier:'Essential', role:'gift', payer:'sarah', giftedBy:'sarah', until:'3 Mar 2027'}, roles:[], credit:0 }
+    robert:{ id:'robert', name:'Robert Smith', initials:'RS', plan:{label:'Individual Essential', tier:'Essential', role:'gift', payer:'sarah', giftedBy:'sarah', fund:'voucher', until:'3 Mar 2027'}, roles:[], credit:0 }
   };
   var COST={ Premium:'€100/yr', Essential:'€50/yr' };
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -32375,11 +32375,13 @@ fr: {
     var html='';
     if(me.plan.role==='owner'){
       var members=A().membersOf(v), gifts=A().giftsOf(v);
-      html+='<div class="pfp-h">Your '+me.plan.label+'</div><div class="pfp-sub">You pay for this plan · '+ (members.length+gifts.length) +' people covered</div>';
-      html+=rowHtml(me,'You — you pay for the plan', tag('Payer','#61C553'));
-      members.forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; html+=rowHtml(m[id],'Family seat · you pay '+A().COST[m[id].plan.tier]+' · '+r, tag('Covered','#007AFF')); });
-      gifts.forEach(function(id){ html+=rowHtml(m[id],'Gift · you pay · until '+m[id].plan.until, tag('Gift','#AF52DE')); });
+      var seatWord=(me.plan.sponsor?'covered by '+me.plan.sponsor:'you pay');
+      html+='<div class="pfp-h">Your '+me.plan.label+'</div><div class="pfp-sub">'+(me.plan.sponsor?('Covered by '+me.plan.sponsor+' · '):'You pay for this plan · ')+(members.length+1)+' in your family</div>';
+      html+=rowHtml(me,'You'+(me.plan.sponsor?' — covered by '+me.plan.sponsor:' — you pay for the plan'), tag('Payer','#61C553'));
+      members.forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; var seat=(m[id].plan.sponsor?'covered by '+m[id].plan.sponsor:'you pay '+A().COST[m[id].plan.tier]); html+=rowHtml(m[id],'Family seat · '+seat+' · '+r, tag('Covered','#007AFF')); });
       html+='<div class="pfp-actions"><button class="pfp-btn primary" onclick="paFamAddMember()">Add family member</button><button class="pfp-btn" onclick="paFamHandOver()">Hand over payment</button></div>';
+      if(gifts.length){ html+='<div class="pfp-h" style="margin-top:22px;">You also pay for</div><div class="pfp-sub">Separate accounts — their own plan, not a seat in your family.</div>';
+        gifts.forEach(function(id){ var g=m[id].plan; html+=rowHtml(m[id], (g.fund==='recurring'?'Recurring · you pay '+(A().COST[g.tier]||''):'Voucher · until '+g.until), tag('Separate','#AF52DE')); }); }
     } else if(me.plan.coveredBy){
       var payer=m[me.plan.coveredBy];
       html+='<div class="pfp-h">Family '+me.plan.tier+' plan</div><div class="pfp-sub">Your seat is covered by '+(payer?payer.name:me.plan.coveredBy)+' — you pay nothing</div>';
@@ -32476,6 +32478,10 @@ fr: {
   if(window.__paSeatWho) return; window.__paSeatWho=true;
   var CSS='.pa-seat-who{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.07);}'
    +'.pa-seat-who .psw-cap{font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.4);margin-bottom:2px;}'
+   +'.pa-seat-who .psw-cap2{margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,0,0,.07);}'
+   +'.pa-seat-who .psw-note{font:400 11px/15px Inter,sans-serif;color:rgba(0,0,0,.4);margin:-2px 0 4px;}'
+   +'.pa-seat-who .psw-free{opacity:.5;}'
+   +'.pa-seat-who .psw-free .psw-av{background:transparent;border:1px dashed rgba(0,0,0,.25);color:rgba(0,0,0,.35);}'
    +'.pa-seat-who .psw-row{display:flex;align-items:center;gap:10px;}'
    +'.pa-seat-who .psw-av{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font:600 12px/1 "Source Serif 4",serif;color:rgba(0,0,0,.5);flex-shrink:0;}'
    +'.pa-seat-who .psw-nm{font:600 13px/16px Inter,sans-serif;color:#000;}'
@@ -32537,9 +32543,20 @@ fr: {
       var old=cell.querySelector('.pa-seat-who'); if(old) old.remove();
       var rows='<div class="psw-cap">Who is in your family</div>';
       if(me.plan.role==='owner'){
-        rows+=whoRow(me, chip('You · Payer','#61C553'));
+        // Sarah's own family seat — Allianz-covered when sponsored, else she pays.
+        rows+=whoRow(me, me.plan.sponsor?chip('You · covered by '+me.plan.sponsor,'#61C553'):chip('You · Payer','#61C553'));
+        // Family members = covered seats only (John). NOT people she funds separately.
         A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; var meta=(m[id].plan.sponsor?chip('Seat · covered by '+m[id].plan.sponsor,'#007AFF'):chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF')); rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+meta, id, 'member'); });
-        A.giftsOf(v).forEach(function(id){ rows+=whoRow(m[id], chip('Gift · until '+m[id].plan.until,'#AF52DE'), id, 'gift'); });
+        // Any unfilled seats on the plan.
+        var used=A.membersOf(v).length+1, cap=used+(me.freeSeats||0);
+        for(var fs=0; fs<(me.freeSeats||0); fs++){ rows+='<div class="psw-row psw-free"><span class="psw-av">+</span><span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);">Free seat</span>'+chip('Invite someone','#8E8E93')+'</div>'; }
+        // Separate section — people Sarah funds who are NOT in the family plan.
+        var gifts=A.giftsOf(v);
+        if(gifts.length){
+          rows+='<div class="psw-cap psw-cap2">You also pay for</div>';
+          rows+='<div class="psw-note">Separate accounts — their own plan, not a seat in your family.</div>';
+          gifts.forEach(function(id){ var g=m[id].plan; var fmeta=(g.fund==='recurring')?chip('Recurring · you pay '+(A.COST[g.tier]||''),'#AF52DE'):chip('Voucher · until '+g.until,'#AF52DE'); rows+=whoRow(m[id], fmeta, id, 'gift'); });
+        }
       } else {
         var payer=m[me.plan.coveredBy];
         rows+=whoRow(payer, chip('Payer','#61C553'));
@@ -32551,11 +32568,11 @@ fr: {
     // ── Unify the seat count → the model TOTAL (you + members). "you + 2 = 3 seats",
     //    so every "2 seats / 2 of 2" in this card becomes 3, consistent everywhere. ──
     if(me && me.plan.role==='owner'){
-      var total=A.membersOf(v).length+1, nv;                     // Sarah + John + Emma = 3
+      var used=A.membersOf(v).length+1, cap=used+(me.freeSeats||0), nv;   // Allianz: Sarah=1 used, +1 free = 2 seats
       [].slice.call(active.querySelectorAll('*')).forEach(function(e){ if(e.children.length) return; var t=e.textContent, tt=(t||'').trim();
-        if(/^\d+\s+of\s+\d+$/.test(tt)){ nv=total+' of '+total; if(t!==nv) e.textContent=nv; }                 // "2 of 2" -> "3 of 3" (NOT "3.4 GB of 10 GB")
-        else if(/One shared space\s*[—–-]\s*\d+\s*seats?/i.test(t)){ nv=t.replace(/\d+\s*seats?/i, total+' seats'); if(t!==nv) e.textContent=nv; }
-        else if(/Next Charge\s*[—–-]\s*\d+\s*seats?\s*included/i.test(t)){ nv=t.replace(/\d+\s*seats?/i, total+' seats'); if(t!==nv) e.textContent=nv; }
+        if(/^\d+\s+of\s+\d+$/.test(tt)){ nv=used+' of '+cap; if(t!==nv) e.textContent=nv; }                 // "1 of 2" (NOT "3.4 GB of 10 GB")
+        else if(/One shared space\s*[—–-]\s*\d+\s*seats?/i.test(t)){ nv=t.replace(/\d+\s*seats?/i, cap+' seats'); if(t!==nv) e.textContent=nv; }
+        else if(/Next Charge\s*[—–-]\s*\d+\s*seats?\s*included/i.test(t)){ nv=t.replace(/\d+\s*seats?/i, cap+' seats'); if(t!==nv) e.textContent=nv; }
       });
     }
     // ── Remove the separate "People You Pay For" section — the who-list above
