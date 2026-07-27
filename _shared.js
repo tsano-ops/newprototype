@@ -7418,7 +7418,7 @@
                 'employment': 'employment',
                 'beliefs, hobbies & interests': 'beliefs',
                 'beliefs & interests': 'beliefs',
-                'life reflections': 'reflections',
+                'life reflections': 'reflections', 'life reflections & memories': 'reflections',
                 'dreams & aspirations': 'dreams'
             };
             return TTC[title] || '';
@@ -7576,7 +7576,7 @@
                     if (sect) rowCardKey = sect.getAttribute('data-card') || sect.getAttribute('data-section') || '';
                     if (!rowCardKey && sect) {
                         var accTitle = (sect.querySelector('.accordion-title')?.textContent || '').toLowerCase().trim();
-                        var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'dreams & aspirations': 'dreams' };
+                        var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'life reflections & memories': 'reflections', 'dreams & aspirations': 'dreams' };
                         rowCardKey = TTC[accTitle] || '';
                     }
                     if (storeEntry) {
@@ -7889,6 +7889,7 @@
                 'beliefs, hobbies & interests':  'beliefs',
                 'beliefs & interests':           'beliefs',
                 'life reflections':              'reflections',
+                'life reflections & memories':   'reflections',
                 'dreams & aspirations':          'dreams'
             };
             var CARD_KEY_DEFAULT_GROUP = {
@@ -8083,7 +8084,7 @@
             if (sect) rowCardKey = sect.getAttribute('data-card') || sect.getAttribute('data-section') || '';
             if (!rowCardKey && sect) {
                 var accTitle = (sect.querySelector('.accordion-title')?.textContent || '').toLowerCase().trim();
-                var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'dreams & aspirations': 'dreams' };
+                var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'life reflections & memories': 'reflections', 'dreams & aspirations': 'dreams' };
                 rowCardKey = TTC[accTitle] || '';
             }
             // 1. Update entriesStore (canonical persistent state).
@@ -13644,7 +13645,7 @@
                         if (sect) cascadeCardKey = sect.getAttribute('data-card') || sect.getAttribute('data-section') || '';
                         if (!cascadeCardKey && sect) {
                             const accTitle = (sect.querySelector('.accordion-title')?.textContent || '').toLowerCase().trim();
-                            const TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'dreams & aspirations': 'dreams' };
+                            const TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'life reflections & memories': 'reflections', 'dreams & aspirations': 'dreams' };
                             cascadeCardKey = TTC[accTitle] || '';
                         }
                     }
@@ -32287,7 +32288,7 @@ fr: {
     html+='<button class="pad-opt pad-flow" data-flow="invite-john">✦ Sarah invites John — Executor role</button>';
     html+='<button class="pad-opt pad-flow" data-flow="seat-john">✦ Sarah invites John — Family seat (she pays)</button>';
     html+='<button class="pad-opt pad-flow" data-flow="seat-john-own">✦ …same, but John already pays for his own plan</button>';
-    html+='<button class="pad-opt pad-flow" data-flow="allianz-john">★ Sarah invites John to her Allianz seat (John self-paid → credit + merge)</button>';
+    html+='<button class="pad-opt pad-flow" data-flow="allianz-john">★ Sarah invites John into her family — she covers his seat (John self-paid → credit + merge)</button>';
     html+='<button class="pad-opt pad-flow" data-flow="merge-review">⤢ View the data merge (children\'s records)</button>';
     html+='<button class="pad-opt pad-flow" data-flow="reset">↺ Reset flows</button>';
     html+='<div class="pad-sub" style="margin:10px 0 0;">Open <b>accounts/john/dashboard.html</b> in a 2nd tab — the invite arrives live; Accept there and Sarah is notified here.</div>';
@@ -32319,7 +32320,7 @@ fr: {
    +'#paLinkBanner .palb-x{margin-left:auto;flex-shrink:0;width:26px;height:26px;border:none;background:rgba(0,0,0,.05);border-radius:50%;cursor:pointer;font:400 17px/1 Inter,sans-serif;color:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;transition:all .15s;}'
    +'#paLinkBanner .palb-x:hover{background:#000;color:#fff;}';
   var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
-  function viewer(){ try{ return window.paCurrentViewer ? window.paCurrentViewer() : (window.paViewer?paViewer():(localStorage.getItem('paViewer')||'sarah')); }catch(e){ return 'sarah'; } }
+  function viewer(){ try{ return window.paCurrentViewer ? window.paCurrentViewer() : 'sarah'; }catch(e){ return 'sarah'; } }
   function events(){ try{ return (JSON.parse(localStorage.getItem('paLedger'))||{}).events||[]; }catch(e){ return []; } }
   function dismissed(){ try{ return JSON.parse(localStorage.getItem('paNotifDismissed'))||[]; }catch(e){ return []; } }
   function saveDis(d){ try{ localStorage.setItem('paNotifDismissed',JSON.stringify(d)); }catch(e){} }
@@ -32372,6 +32373,20 @@ fr: {
   // Path-aware viewer: an account page (/accounts/<name>/) IS that person,
   // independent of the shared localStorage.paViewer — so Sarah in one tab and
   // John in another don't clash (both localStorage-scoped). Root pages = paViewer.
+  // ── IDENTITY COMES FROM THE FOLDER, NEVER FROM A STICKY FLAG ──────────────
+  // LOCKED account model (Violetka 2026-07-16, restated 2026-07-28 "оплел си
+  // акаунтите на Джон и Сара"): root = Sarah (master), accounts/<name>/ = that
+  // person's own account, own truth. Identity is therefore derived from the
+  // PATH alone. The old localStorage fallback made `paViewer` sticky: once the
+  // simulator set it to john, every ROOT page — Sarah's master pages — rendered
+  // as John until it was switched back. A demo flag must never be able to
+  // repaint the master account.
+  // If a viewer needs a page, that page belongs in THEIR folder.
+  // Viewer resolution: the URL folder wins (/accounts/<id>/ is unambiguously that
+  // account); otherwise fall back to the selected viewer flag (set by the simulator
+  // and the Settings "Viewing As" demo tool) so a chosen persona persists across
+  // root pages; default Sarah. This is what lets root pages (Settings, Vault, …)
+  // open as the active viewer instead of always Sarah.
   window.paCurrentViewer=function(){ var m=location.pathname.match(/\/accounts\/([^\/]+)\//); if(m) return m[1]; try{ return localStorage.getItem('paViewer')||'sarah'; }catch(e){ return 'sarah'; } };
   function viewer(){ return window.paCurrentViewer(); }
   function readLedger(){ try{ return JSON.parse(localStorage.getItem('paLedger'))||{events:[]}; }catch(e){ return {events:[]}; } }
@@ -32407,13 +32422,15 @@ fr: {
     paEmit({ type:'invite-sent', kind:'family-seat', from:'sarah', affects:'sarah', to:to, cost:cost,
              text: 'Family-seat invitation sent to '+nm(to)+' — you would cover their '+cost+' seat. Awaiting response.' });
   };
-  // Sarah invites a SELF-PAID person to her sponsor-covered (Allianz) family seat.
+  // Sarah invites a SELF-PAID person into her family plan. She covers their seat.
+  // (Sarah's OWN plan happens to be Allianz-sponsored, but that is private to her —
+  // the invitee is covered by SARAH and never sees Allianz.)
   window.paInviteAllianzSeat=function(to){
     to=to||'john';
-    paEmit({ type:'invite', kind:'allianz-seat', from:'sarah', affects:to, sponsor:'Allianz Insurance',
-             text: nm('sarah')+' invited you to a seat in her family plan — covered by Allianz Insurance, free to you.' });
+    paEmit({ type:'invite', kind:'allianz-seat', from:'sarah', affects:to,
+             text: nm('sarah')+' invited you to a seat in her family plan — covered by '+nm('sarah')+', free to you.' });
     paEmit({ type:'invite-sent', kind:'allianz-seat', from:'sarah', affects:'sarah', to:to,
-             text: 'Allianz-seat invitation sent to '+nm(to)+' — your sponsor covers their seat. Awaiting response.' });
+             text: 'Family-seat invitation sent to '+nm(to)+' — you would cover their seat, free to them. Awaiting response.' });
   };
 
   function pendingInviteFor(v){
@@ -32437,10 +32454,10 @@ fr: {
       // both-sides events. Then resolve the invite + repaint the strip.
       if(window.PA_ACCOUNTS) PA_ACCOUNTS.joinAllianzFamily(viewer(), inv.from);
       paEmit({ type:'seat-accepted', from:viewer(), affects:'__sys', inviteId:inv.id, text:'' }); // resolves the invite; no notification
-      var pay=inv.sponsor||'Allianz Insurance';
+      var pay=nm(inv.from);   // the family payer (Sarah) — never the sponsor
       document.querySelectorAll('.pa-strip .plan-strip-covered, .plan-strip .plan-strip-covered').forEach(function(e){ e.textContent='Covered By '+pay; });
-      document.querySelectorAll('.pa-strip .plan-strip-sponsor, .plan-strip .plan-strip-sponsor').forEach(function(e){ e.textContent='Family Essential · your seat'; });
-      document.querySelectorAll('.pa-strip .plan-strip-plan-type, .plan-strip .plan-strip-plan-type').forEach(function(e){ e.textContent=pay+' pays via '+nm(inv.from)+'’s family'; });
+      document.querySelectorAll('.pa-strip .plan-strip-sponsor, .plan-strip .plan-strip-sponsor').forEach(function(e){ e.textContent='Family seat · Essential'; });
+      document.querySelectorAll('.pa-strip .plan-strip-plan-type, .plan-strip .plan-strip-plan-type').forEach(function(e){ e.textContent=pay+' covers your seat'; });
       document.querySelectorAll('.pa-strip .plan-strip-btn, .plan-strip .plan-strip-btn').forEach(function(e){ e.textContent='View'; });
       renderInviteBanner();
       // Show the data-merge review — how the shared workspace now looks + the
@@ -32495,7 +32512,7 @@ fr: {
     var msg, acceptLabel;
     if(inv.kind==='allianz-seat'){
       var meAcc=(window.PA_ACCOUNTS)?PA_ACCOUNTS.get(viewer()):null; var un=(meAcc&&meAcc.plan.unused)?meAcc.plan.unused:null; var own=(meAcc&&meAcc.plan.label)||'your own plan';
-      msg='<b>'+nm(inv.from)+'</b> invited you to a seat in her family plan — covered by <b>'+inv.sponsor+'</b>, <b>free</b> to you.';
+      msg='<b>'+nm(inv.from)+'</b> invited you to a seat in her family plan — covered by <b>'+nm(inv.from)+'</b>, <b>free</b> to you.';
       if(un) msg+=' You currently pay for <b>'+own+'</b> — if you accept it <b>pauses</b>, your unused time (<b>'+un+'</b>) becomes <b>account credit</b>, and your Family &amp; Network <b>merges</b> into the shared space.';
       acceptLabel='Accept & join';
     } else if(inv.kind==='family-seat'){
@@ -32558,16 +32575,20 @@ fr: {
   // unused prepaid time → non-expiring credit, seat covered by the sponsor,
   // data merges (field-union) into the shared space. Nothing double-charged.
   function joinAllianzFamily(id, host){
+    // Member joins the HOST's family seat. The member is covered by the HOST (Sarah)
+    // — that is who they see and deal with. The host's OWN plan may be sponsored
+    // (Allianz), but that is the host's private relationship and NEVER surfaces to
+    // the member. So the member gets coveredBy:host and NO sponsor field.
     host=host||'sarah'; var m=model(); var a=m[id], h=m[host]; if(!a||!h) return;
-    var unused=a.plan.unused||null, paused=a.plan.label; var sponsor=(h.plan.sponsor)||'Allianz Insurance';
+    var unused=a.plan.unused||null, paused=a.plan.label;
     if(unused) a.credit=unused;
-    a.plan={label:'Family Essential seat', tier:'Essential', role:'member', coveredBy:host, sponsor:sponsor, pausedPlan:paused, credit:unused};
+    a.plan={label:'Family seat', tier:'Essential', role:'member', coveredBy:host, pausedPlan:paused, credit:unused};
     if(!h.covers) h.covers=[]; if(h.covers.indexOf(id)<0) h.covers.push(id);
     if(h.freeSeats) h.freeSeats=Math.max(0,h.freeSeats-1);
     save(m);
     if(window.paEmit){
-      paEmit({type:'joined-family', from:id, affects:host, text:a.name+' joined your family space (covered by '+sponsor+'). Their Family & Network merged into your shared space — duplicates matched, nothing overwritten.'});
-      var msg='You joined '+h.name+'’s family — your seat is covered by '+sponsor+', you pay nothing.';
+      paEmit({type:'joined-family', from:id, affects:host, text:a.name+' joined your family plan — you now cover their seat. Their Family & Network merged into your shared space — duplicates matched, nothing overwritten.'});
+      var msg='You joined '+h.name+'’s family — your seat is covered by '+h.name+', you pay nothing.';
       if(unused) msg+=' Your paused '+paused+'’s unused time ('+unused+') is now non-expiring account credit.';
       msg+=' Your Family & Network merged into the shared space; nothing was overwritten.';
       paEmit({type:'joined-family-self', from:id, affects:id, credit:unused, text:msg});
@@ -32576,10 +32597,11 @@ fr: {
   // ── Payer-initiated management (the mirror of leaveFamily) ──────────────
   // Payer removes a covered member: their seat frees up, they revert to a free
   // account. Any account credit they hold (e.g. from a paused self-paid plan)
-  // stays with them — it's their money. An Allianz sponsored seat is returned.
+  // stays with them — it's their money.
   function removeMember(payer, id){ var m=model(); var a=m[id], h=m[payer]; if(!a||!h) return;
+    var wasCovered=h.covers && h.covers.indexOf(id)>=0;
     if(h.covers) h.covers=h.covers.filter(function(x){return x!==id;});
-    if(a.plan.sponsor && typeof h.freeSeats==='number') h.freeSeats=h.freeSeats+1;   // sponsored seat returned
+    if(wasCovered && typeof h.freeSeats==='number') h.freeSeats=h.freeSeats+1;   // the freed seat returns to the plan
     var keepCredit=a.credit||null; a.plan={label:'Free account', role:'none'}; if(keepCredit) a.credit=keepCredit;
     save(m);
     if(window.paEmit){
@@ -32800,7 +32822,9 @@ fr: {
         // Sarah's own family seat — Allianz-covered when sponsored, else she pays.
         rows+=whoRow(me, me.plan.sponsor?chip('You · covered by '+me.plan.sponsor,'#61C553'):chip('You · Payer','#61C553'));
         // Family members = covered seats only (John). NOT people she funds separately.
-        A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; var meta=(m[id].plan.sponsor?chip('Seat · covered by '+m[id].plan.sponsor,'#007AFF'):chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF')); rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+meta, id, 'member'); });
+        // Members are covered BY the owner (Sarah pays their seat). A member never
+        // inherits the owner's own sponsor (Allianz) — that stays private to Sarah.
+        A.membersOf(v).forEach(function(id){ var r=(m[id].roles&&m[id].roles[0])?m[id].roles[0].role:'Member'; var meta=chip('Seat · you pay '+A.COST[m[id].plan.tier],'#007AFF'); rows+=whoRow(m[id], '<span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);margin-left:8px;">'+r+'</span>'+meta, id, 'member'); });
         // Any unfilled seats on the plan.
         var used=A.membersOf(v).length+1, cap=used+(me.freeSeats||0);
         for(var fs=0; fs<(me.freeSeats||0); fs++){ rows+='<div class="psw-row psw-free"><span class="psw-av">+</span><span class="psw-nm" style="font-weight:400;color:rgba(0,0,0,.45);">Free seat</span>'+chip('Invite someone','#8E8E93')+'</div>'; }
@@ -34231,6 +34255,7 @@ fr: {
         flash('Saved to ' + t.group);
         try { if (window.paHideEmptyCardGroups) window.paHideEmptyCardGroups(); } catch (e) {}
         try { if (window.paUpdateAllEmptyStates) window.paUpdateAllEmptyStates(); } catch (e) {}
+        syncGroups();
     };
     function flash(msg, isError) {
         var h = host(); if (!h) return;
@@ -34385,6 +34410,7 @@ fr: {
                 // empty group headings floating.
                 try { if (window.paHideEmptyCardGroups) window.paHideEmptyCardGroups(); } catch (e) {}
                 try { if (window.paUpdateAllEmptyStates) window.paUpdateAllEmptyStates(); } catch (e) {}
+                syncGroups();
             }
         });
     };
@@ -34404,11 +34430,46 @@ fr: {
             if (row && !row.querySelector('.pa-contrib-chip')) window.paContribChip(row, 'Pending');
         });
     }
+    // Outside an accordion card (the Life Story tab) the platform's empty-state
+    // machinery doesn't run, so hide theme headings that have no rows here.
+    function syncGroups() {
+        var block = document.getElementById('lsReflBlock');
+        if (!block) return;
+        [].slice.call(block.querySelectorAll('.data-group-title')).forEach(function (t) {
+            var n = t.nextElementSibling, has = false;
+            while (n && !n.classList.contains('data-group-title')) {
+                if (n.classList.contains('entry-row') || n.classList.contains('doc-row')) { has = true; break; }
+                n = n.nextElementSibling;
+            }
+            t.style.display = has ? '' : 'none';
+        });
+    }
+    window.paReflSyncGroups = syncGroups;
+    // The pad can be mounted inside a HIDDEN tab (Life Story) — every measurement
+    // is then 0, so the arrow button falls back to its default width and the label
+    // runs under the circle. Re-measure whenever the pad actually gets a width
+    // (tab shown, viewport resized) and once webfonts have loaded.
+    function watchSize() {
+        var h = host(); if (!h || h.__rqObserved) return;
+        h.__rqObserved = true;
+        if (typeof ResizeObserver === 'function') {
+            var last = 0;
+            new ResizeObserver(function () {
+                var w = h.getBoundingClientRect().width;
+                if (w && w !== last) { last = w; applyArrows(h); }
+            }).observe(h);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(function () { applyArrows(h); });
+        }
+    }
     function boot() {
         if (!host()) return;
         if (isAnswered(theme().questions[S.q])) S.q = nextUnanswered(1);
         render();
         restoreContribChips();
+        syncGroups();
+        watchSize();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

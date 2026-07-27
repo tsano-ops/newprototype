@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260727lex14">
+    <link rel="stylesheet" href="_shared.css?v=20260728move2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
     <style>
     /* ── Plans & Pricing overlay (Take Over / Become / Change Plan — step 1).
@@ -1425,7 +1425,7 @@ What would you like to know?</p>
     </div>
 
     <script src="js/zxcvbn.js"></script>
-    <script src="_shared.js?v=20260721vident2"></script>
+    <script src="_shared.js?v=20260721cover2"></script>
     <script>
     // ══════════ SETTINGS PAGE LOGIC ══════════
     // Full functional prototype per EPICS v2 Epic 4 + Billing Matrix + UX spec.
@@ -3020,7 +3020,7 @@ What would you like to know?</p>
             l.events.push({ type: type, text: text, affects: affects, at: new Date().toLocaleTimeString() });
             paLedgerSave(l);
         }
-        window.paViewer = function() { try { return localStorage.getItem('paViewer') || 'sarah'; } catch (e) { return 'sarah'; } }
+        window.paViewer = function() { return window.paCurrentViewer ? window.paCurrentViewer() : 'sarah'; }   /* identity from the folder, never a sticky flag */
 
         // ── Actions (write to the ledger, both sides see them) ──
         window.paSeatCancel = function() {

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260727lex14">
+    <link rel="stylesheet" href="_shared.css?v=20260728move2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body>
@@ -4448,6 +4448,62 @@ What would you like to know?</p>
                          Network record this card is "Access & Permissions" — person-centric view of
                          what THIS person sees across the entire plan. Different from Card VIII
                          "Roles and Access in Your Plan" which lives on the PlanOwner profile. -->
+                    <!-- ═══ CARD: LIFE REFLECTIONS & MEMORIES (Epic 6.2.1) ═══
+                         FAMILY RECORDS ONLY. My Profile has no such card — the Plan Owner's own
+                         reflections live in My Plan → Emotional Legacy and in the Life Story tab
+                         (the canonical Overview card list in 5.2.1 has no Reflections card). A
+                         family member has no My Plan of their own, so the same lexicon surface
+                         appears here, scoped to that person. -->
+                    <div class="accordion-section pa-hide-on-pet pa-hide-on-network"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Life Reflections &amp; Memories</div><div class="accordion-subtitle">Their voice — memories, answers and yearly reflections</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
+                        <div class="accordion-body"><div class="accordion-inner">
+                            <p class="section-desc">Keep their memories, answers and reflections in their own words — with photos, video or voice. Answer a question on their behalf, or send it to them (or to someone who remembers) and keep the answer here. Lock a reflection until a future date to leave a time capsule.</p>
+
+                            <div class="emc-add-entry-btn" id="reflAddBtn" style="display:none" onclick="paReflOpen()">
+                                <div class="emc-add-entry-label">Add New Reflection</div>
+                                <div class="emc-add-entry-row">
+                                    <div class="emc-add-entry-line"></div>
+                                    <div class="emc-add-entry-plus-wrap">
+                                        <div class="emc-add-entry-plus-inner"></div>
+                                        <svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+                                    </div>
+                                    <div class="emc-add-entry-line"></div>
+                                </div>
+                            </div>
+                            <div id="reflPromptHost" class="rq-prompt"></div>
+
+                            <div class="data-group-title">Yearly Reflections</div>
+                            <div class="data-group-title">Highlights</div>
+                            <div class="data-group-title">Memories</div>
+                            <div class="data-group-title">Personal Answers</div>
+                    </div></div></div>
+
+                    <!-- ═══ CARD: DREAMS & ASPIRATIONS (Epic 9.2) — family records only ═══
+                         The Plan Owner's own aspirations live in My Plan → Goals & Aspirations. -->
+                    <div class="accordion-section pa-hide-on-pet pa-hide-on-network"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Dreams &amp; Aspirations</div><div class="accordion-subtitle">Their long-term visions, organized by what matters</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
+                        <div class="accordion-body"><div class="accordion-inner">
+                            <p class="section-desc">What they hope for — personal, career, financial, family or lifestyle. Writing it down helps the people who love them understand what matters most.</p>
+
+                            <div class="emc-add-entry-btn" id="dreamsAddBtn" onclick="openEntryForm('dreams')">
+                                <div class="emc-add-entry-label">Add New Aspiration</div>
+                                <div class="emc-add-entry-row">
+                                    <div class="emc-add-entry-line"></div>
+                                    <div class="emc-add-entry-plus-wrap">
+                                        <div class="emc-add-entry-plus-inner"></div>
+                                        <svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+                                    </div>
+                                    <div class="emc-add-entry-line"></div>
+                                </div>
+                            </div>
+
+                            <div class="entry-form-wrap" id="dreamsEntryForm"></div>
+
+                            <div class="data-group-title">Personal</div>
+                            <div class="data-group-title">Career</div>
+                            <div class="data-group-title">Financial</div>
+                            <div class="data-group-title">Family</div>
+                            <div class="data-group-title">Lifestyle</div>
+                    </div></div></div>
+
                     <div class="accordion-section ap-card pa-hide-on-pet" id="accessPermissionsCard"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Roles &amp; Access in Your Plan</div><div class="accordion-subtitle">The roles and access this family member has</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
                         <div class="accordion-body"><div class="accordion-inner">
                             <p class="section-desc">Here you control exactly what this person can access across your entire plan. Their access may come from the roles you've assigned them — such as Executor, Beneficiary, Contributor, Guardian, or Emergency Contact — or from individual items you've shared with them. Everything here is fully in your control.</p>
@@ -9306,7 +9362,7 @@ What would you like to know?</p>
     })();
     </script>
 
-    <script src="_shared.js?v=20260721vident2"></script>
+    <script src="_shared.js?v=20260721cover2"></script>
 
     <!-- Sidebar nav highlight: when viewing a person record, highlight the
          corresponding sub-item in the sidebar (My Family for family records,
