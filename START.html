@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>START — вход към прототипа</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',Arial,sans-serif; background:#E9EBEE; color:#000; padding:34px 26px 70px; }
+.wrap { max-width:1500px; margin:0 auto; }
+h1 { font:600 32px/40px 'Source Serif 4',Georgia,serif; }
+.sub { font:400 14px/22px 'Inter'; color:rgba(0,0,0,0.55); margin-top:6px; max-width:860px; }
+
+.now { display:flex; align-items:center; gap:16px; background:rgba(255,255,255,0.6);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid #FFF; border-radius:22px;
+  box-shadow:0 10px 24px rgba(0,0,0,0.07); padding:16px 20px; margin:22px 0 26px; flex-wrap:wrap; }
+.now-lbl { font:600 11px/15px 'Inter'; text-transform:uppercase; letter-spacing:0.05em; color:rgba(0,0,0,0.42); }
+.now-val { font:600 16px/22px 'Inter'; }
+.now-sep { width:1px; height:34px; background:rgba(0,0,0,0.10); }
+
+.cols { display:grid; grid-template-columns:1fr 1.35fr 1fr; gap:20px; align-items:start; }
+.card { background:rgba(255,255,255,0.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border:1px solid #FFF; border-radius:26px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:20px 18px 22px; }
+.card h2 { font:600 12px/16px 'Inter'; text-transform:uppercase; letter-spacing:0.06em;
+  color:rgba(0,0,0,0.45); margin-bottom:4px; }
+.card .hint { font:400 12px/18px 'Inter'; color:rgba(0,0,0,0.45); margin-bottom:14px; }
+.grp { font:600 10px/14px 'Inter'; text-transform:uppercase; letter-spacing:0.05em;
+  color:rgba(0,0,0,0.35); margin:16px 0 7px; }
+
+button { font-family:'Inter'; cursor:pointer; border:none; }
+.opt { display:block; width:100%; text-align:left; background:rgba(255,255,255,0.85);
+  border:1px solid rgba(0,0,0,0.10); border-radius:15px; padding:10px 13px; margin-bottom:7px;
+  transition:all .18s ease-out; }
+.opt:hover { background:#FFF; border-color:rgba(0,0,0,0.4); transform:translateY(-1px); }
+.opt.on { background:#000; border-color:#000; color:#FFF; }
+.opt.on .o-sub { color:rgba(255,255,255,0.62); }
+.opt.dis { opacity:0.4; cursor:not-allowed; }
+.o-name { font:600 14px/19px 'Inter'; }
+.o-sub { font:400 11px/16px 'Inter'; color:rgba(0,0,0,0.5); margin-top:1px; }
+
+/* strip preview — same shape as the real sidebar strip */
+.pv { position:relative; border-radius:15px; overflow:hidden; padding:11px 14px; margin-bottom:7px;
+  cursor:pointer; border:1px solid transparent; transition:all .18s ease-out; }
+.pv:hover { transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,0,0,0.18); }
+.pv.on { border-color:#000; box-shadow:0 0 0 2px #000; }
+.pv-top { font:400 10px/14px 'Inter'; color:rgba(255,255,255,0.72); }
+.pv-mid { font:600 15px/20px 'Inter'; color:#FFF; margin-top:1px; }
+.pv-sub { font:400 10px/14px 'Inter'; color:rgba(255,255,255,0.66); margin-top:1px; }
+.pv-btn { position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  font:600 10px/1 'Inter'; color:#FFF; background:rgba(255,255,255,0.22); border-radius:10px; padding:6px 10px; }
+
+.row { display:flex; gap:8px; align-items:center; margin-bottom:9px; }
+.row label { font:400 12px/16px 'Inter'; color:rgba(0,0,0,0.55); width:74px; flex:none; }
+.row input { flex:1; font:400 13px/18px 'Inter'; padding:9px 12px; border-radius:12px;
+  border:1px solid rgba(0,0,0,0.14); background:#FFF; }
+.row input[type=number] { max-width:78px; }
+
+a.go { display:flex; align-items:center; justify-content:space-between; text-decoration:none;
+  background:rgba(255,255,255,0.9); border:1px solid rgba(0,0,0,0.10); border-left:3px solid #61C553;
+  border-radius:15px; padding:11px 14px; margin-bottom:7px; color:#000; transition:all .18s ease-out; }
+a.go:hover { background:#FFF; border-color:#000; border-left-color:#61C553; transform:translateY(-1px);
+  box-shadow:0 6px 14px rgba(0,0,0,0.10); }
+a.go.gen { border-left-color:#FF9500; }
+.go-name { display:block; font:600 14px/19px 'Inter'; }
+.go-file { display:block; font:400 10px/14px 'Inter'; color:rgba(0,0,0,0.42); margin-top:1px; }
+.go-tag { font:600 9px/1 'Inter'; text-transform:uppercase; letter-spacing:0.04em;
+  color:rgba(0,0,0,0.35); }
+span.go { display:flex; align-items:center; justify-content:space-between;
+  background:rgba(255,44,85,0.05); border:1px dashed rgba(255,44,85,0.3); border-radius:15px;
+  padding:11px 14px; margin-bottom:7px; color:#FF2C55; font:600 13px/18px 'Inter'; }
+
+.tip { font:400 12px/19px 'Inter'; color:rgba(0,0,0,0.48); margin-top:14px;
+  background:rgba(255,255,255,0.55); border-radius:15px; padding:12px 14px; }
+.tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:26px; }
+.tool { font:600 12px/16px 'Inter'; text-decoration:none; color:#000; background:rgba(255,255,255,0.75);
+  border:1px solid #FFF; border-radius:16px; padding:11px 16px; box-shadow:0 6px 16px rgba(0,0,0,0.06); }
+.tool:hover { background:#FFF; }
+@media(max-width:1150px){ .cols{ grid-template-columns:1fr; } }
+</style></head>
+<body>
+<div class="wrap">
+
+<h1>START — вход към прототипа</h1>
+<p class="sub">Отляво избираш <b>кой си</b>. В средата — <b>кой плаща за него</b>. Отдясно отваряш екраните му. Изборът се записва веднага и всяка друга отворена страница се пребоядисва на живо.</p>
+
+<div class="now">
+  <div><div class="now-lbl">Влязъл като</div><div class="now-val" id="nowWho">—</div></div>
+  <div class="now-sep"></div>
+  <div><div class="now-lbl">Плаща се от</div><div class="now-val" id="nowPay">—</div></div>
+  <div class="now-sep"></div>
+  <div><div class="now-lbl">Ключ в localStorage</div><div class="now-val" id="nowKey" style="font:400 12px/22px ui-monospace,monospace;color:rgba(0,0,0,0.5);">—</div></div>
+</div>
+
+<div class="cols">
+
+  <div class="card">
+    <h2>1 · Кой съм</h2>
+    <p class="hint">Определя чии екрани се отварят отдясно.</p>
+    <div id="who"></div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Кой плаща</h2>
+    <p class="hint">Това са реалните 16 състояния от <code>_shared.js</code>. Всяко е нарисувано точно както изглежда лентата в платформата. Кликни — записва се веднага.</p>
+    <div id="pay"></div>
+    <div class="grp">Спонсор / организация</div>
+    <div class="row"><label>Име</label><input id="spName" type="text" placeholder="Allianz Insurance"></div>
+    <div class="row"><label>Места</label><input id="spSeats" type="number" min="1" max="20" value="5">
+      <label style="width:auto;">Family места</label><input id="famSeats" type="number" min="2" max="20" value="3"></div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Отвори екран</h2>
+    <p class="hint">Зелено — собствен екран на този акаунт. Оранжево — общ екран. Червено — още не е построено.</p>
+    <div id="go"></div>
+    <div class="tip">Отвори който екран искаш, върни се тук и смени плащането — екранът в другия таб се сменя сам, без презареждане.</div>
+  </div>
+
+</div>
+
+<div class="tools">
+  <a class="tool" href="accounts/matrix.html">Контролна матрица — всички пътеки</a>
+  <a class="tool" href="accounts/index.html">Хъб на акаунтите</a>
+  <a class="tool" href="accounts/register-simulator.html">Симулатор на регистрация</a>
+  <a class="tool" href="emails/index.html">Всички мейли</a>
+  <a class="tool" href="index.html">Dashboard на Sarah</a>
+  <a class="tool" href="settings.html">Settings</a>
+</div>
+
+</div>
+
+<script>
+// ── Canonical keys, identical to _shared.js (KEY 31884, SKEY 31909) ──
+const K_STATE = 'planafter:accountState:v1';
+const K_SPON  = 'planafter:sponsor:v1';
+const K_SEATS = 'paFamilySeats';
+const K_VIEW  = 'paViewer';
+
+// Mirror of PA.STRIP (_shared.js:31888) — used ONLY to draw the preview here.
+// The pages themselves keep reading the original map.
+const STRIP = {
+  self:    { top:'My Plan', mid:'Individual Essential', sub:'', btn:'Upgrade', g:['#61C553','#31632A'] },
+  selfp:   { top:'My Plan', mid:'Individual Premium', sub:'', btn:'Manage', g:['#4E9E42','#274F21'] },
+  family:  { top:'My Plan', mid:'Family Essential', sub:'3 seats', btn:'Manage', g:['#FF9500','#804A00'] },
+  familyp: { top:'My Plan', mid:'Family Premium', sub:'3 seats', btn:'Manage', g:['#CC7700','#663B00'] },
+  seat:    { top:'Covered by Sarah Johnson', mid:'Family Essential', sub:'Part of the Johnson family', btn:'View', g:['#007AFF','#003E82'] },
+  seatp:   { top:'Covered by Sarah Johnson', mid:'Family Premium', sub:'Part of the Johnson family', btn:'View', g:['#0062CC','#003166'] },
+  sponsored:{ top:'Covered By', mid:'Allianz Insurance', sub:'Family Essential · your seat', btn:'Take Over', g:['#007AFF','#003E82'] },
+  spie:    { top:'Covered By', mid:'Allianz Insurance', sub:'Individual Essential', btn:'Manage', g:['#007AFF','#003D80'] },
+  spip:    { top:'Covered By', mid:'Allianz Insurance', sub:'Individual Premium', btn:'Manage', g:['#0062CC','#003166'] },
+  spfe:    { top:'Covered By', mid:'Allianz Insurance', sub:'Family Essential — 5 seats', btn:'Manage', g:['#007AFF','#003D80'] },
+  spfp:    { top:'Covered By', mid:'Allianz Insurance', sub:'Family Premium — 5 seats', btn:'Manage', g:['#0062CC','#003166'] },
+  gifted:  { top:'Gifted by Sarah Johnson', mid:'Individual Essential', sub:'Until March 3, 2027', btn:'View', g:['#826B96','#41354B'] },
+  grace:   { top:'Action Needed', mid:'Payment Failed', sub:'Individual Essential · Grace period', btn:'Update', g:['#FF2C55','#80162B'] },
+  free:    { top:'Free Account', mid:'Become a Plan Owner', sub:'Clarity for the people you love', btn:'Start', g:['#020B66','#010533'] },
+  invited: { top:'Free Account', mid:'Become a Plan Owner', sub:'Your invited roles stay active', btn:'Start', g:['#020B66','#010533'] },
+  legacy:  { top:'Legacy Access', mid:'Legacy Mode', sub:'€12/yr · plan of Margaret Johnson', btn:'Manage', g:['#826B96','#41354B'] }
+};
+const PAYGROUPS = [
+  ['Плаща сам', ['self','selfp','family','familyp']],
+  ['Покрит от семейството', ['seat','seatp']],
+  ['Покрит от организация', ['sponsored','spie','spip','spfe','spfp']],
+  ['Подарък', ['gifted']],
+  ['Проблем с плащането', ['grace']],
+  ['Без план', ['free','invited']],
+  ['След смърт', ['legacy']]
+];
+const PAYLABEL = {
+  self:'Individual Essential · сам', selfp:'Individual Premium · сам',
+  family:'Family Essential · платец', familyp:'Family Premium · платец',
+  seat:'място в Family Essential', seatp:'място в Family Premium',
+  sponsored:'място, платено от организация', spie:'Individual Essential от организация',
+  spip:'Individual Premium от организация', spfe:'Family Essential от организация',
+  spfp:'Family Premium от организация', gifted:'подарен план',
+  grace:'неуспешно плащане · grace', free:'безплатен, без роли',
+  invited:'безплатен, с роли', legacy:'Legacy Mode · €12/год.'
+};
+
+// ── who: accounts + the screens each one has ──
+const WHO = [
+  { id:'sarah', name:'Sarah Johnson', sub:'PlanOwner · Executor за Robert', pay:'familyp',
+    s:{ mail:null, reg:['g','onboarding/sign-up.html'], payx:['g','onboarding/payment.html'],
+        code:['g','onboarding/verification.html'], wel:['g','onboarding/success.html'],
+        sign:['g','onboarding/sign-in.html'], dash:['o','index.html'],
+        set:['o','settings.html'], prof:['o','profile.html'] } },
+  { id:'john', name:'John Johnson', sub:'Executor + Beneficiary при Sarah', pay:'seatp',
+    s:{ mail:['o','accounts/john/inbox.html'], reg:['o','accounts/john/register.html'], payx:null,
+        code:['o','accounts/john/verify.html'], wel:['o','accounts/john/welcome.html'],
+        sign:['o','accounts/john/sign-in.html'], dash:['o','accounts/john/dashboard.html'],
+        set:null, prof:['o','accounts/john/profile.html'] } },
+  { id:'emma', name:'Emma Johnson', sub:'Contributor при Sarah', pay:'invited',
+    s:{ mail:['o','accounts/emma/inbox.html'], reg:['o','accounts/emma/register.html'], payx:null,
+        code:['o','accounts/emma/verify.html'], wel:['o','accounts/emma/welcome.html'],
+        sign:['o','accounts/emma/sign-in.html'], dash:['o','accounts/emma/dashboard.html'],
+        set:null, prof:null } },
+  { id:'noah', name:'Noah Johnson', sub:'Beneficiary при Sarah', pay:'invited',
+    s:{ mail:['o','accounts/noah/inbox.html'], reg:['o','accounts/noah/register.html'], payx:null,
+        code:['o','accounts/noah/verify.html'], wel:['o','accounts/noah/welcome.html'],
+        sign:['o','accounts/noah/sign-in.html'], dash:['o','accounts/noah/dashboard.html'],
+        set:null, prof:null } },
+  { id:'robert', name:'Robert Smith', sub:'PlanOwner', pay:'gifted',
+    s:{ mail:['o','accounts/robert/inbox.html'], reg:['o','accounts/robert/register.html'], payx:null,
+        code:['o','accounts/robert/verify.html'], wel:['o','accounts/robert/welcome.html'],
+        sign:['o','accounts/robert/sign-in.html'], dash:['o','accounts/robert/dashboard.html'],
+        set:null, prof:null } }
+];
+const STEPS = [['mail','1 · Мейл'],['reg','2 · Регистрация'],['payx','3 · Плащане'],['code','4 · Код'],
+  ['wel','5 · Welcome'],['sign','6 · Sign in'],['dash','7 · Dashboard'],['set','8 · Settings'],['prof','9 · Профил']];
+
+const $ = s => document.querySelector(s);
+let who = localStorage.getItem(K_VIEW) || 'sarah';
+let pay = localStorage.getItem(K_STATE) || 'familyp';
+
+function sponsor() {
+  try { const v = JSON.parse(localStorage.getItem(K_SPON)); if (v && v.name) return v; } catch(e) {}
+  return { name:'Allianz Insurance', seats:5 };
+}
+function paint(cfg) {                                   // same substitution as PA.applyStrip
+  const sp = sponsor(), first = (sp.name||'Allianz').split(' ')[0];
+  const f = t => (t||'').split('Allianz Insurance').join(sp.name).split('Allianz').join(first)
+      .replace('— 5 seats','— '+sp.seats+' seats');
+  const seats = parseInt(localStorage.getItem(K_SEATS)||'3',10);
+  let sub = f(cfg.sub);
+  if (cfg.mid==='Family Essential'&&cfg.top==='My Plan') sub = seats+' seats';
+  if (cfg.mid==='Family Premium'&&cfg.top==='My Plan')   sub = seats+' seats';
+  return { top:f(cfg.top), mid:f(cfg.mid), sub, btn:cfg.btn, g:cfg.g };
+}
+
+function renderWho() {
+  $('#who').innerHTML = WHO.map(w =>
+    '<button class="opt'+(w.id===who?' on':'')+'" data-who="'+w.id+'">'
+    +'<div class="o-name">'+w.name+'</div><div class="o-sub">'+w.sub+'</div></button>').join('')
+    + '<div class="grp">Още не са построени</div>'
+    + ['Mark Davis · Individual Premium','Grace Miller · Individual Essential','Lucy Chen · Promo',
+       'Peter Novak · спонсориран от член','Anna Ruiz · спонсориран от PlanOwner',
+       'Tom Becker · спонсориран от фирма','Meridian Corp · корпоративен','Ден-първи (test)']
+      .map(t => '<button class="opt dis" disabled><div class="o-name">'+t.split(' · ')[0]+'</div>'
+        +'<div class="o-sub">'+(t.split(' · ')[1]||'')+'</div></button>').join('');
+}
+function renderPay() {
+  $('#pay').innerHTML = PAYGROUPS.map(([g,keys]) =>
+    '<div class="grp">'+g+'</div>' + keys.map(k => {
+      const c = paint(STRIP[k]);
+      return '<div class="pv'+(k===pay?' on':'')+'" data-pay="'+k+'" '
+        +'style="background:linear-gradient(135deg,'+c.g[0]+','+c.g[1]+');">'
+        +'<div class="pv-top">'+c.top+'</div><div class="pv-mid">'+c.mid+'</div>'
+        +(c.sub?'<div class="pv-sub">'+c.sub+'</div>':'')
+        +'<div class="pv-btn">'+c.btn+'</div></div>';
+    }).join('')).join('');
+}
+function renderGo() {
+  const w = WHO.find(x => x.id === who);
+  $('#go').innerHTML = STEPS.map(([k,lbl]) => {
+    const c = w.s[k];
+    if (!c) return '<span class="go">'+lbl+' — не е построено</span>';
+    return '<a class="go'+(c[0]==='g'?' gen':'')+'" href="'+c[1]+'" target="_blank">'
+      +'<span><span class="go-name">'+lbl+'</span><span class="go-file">'+c[1]+'</span></span>'
+      +'<span class="go-tag">'+(c[0]==='g'?'общ':'негов')+'</span></a>';
+  }).join('');
+}
+function renderNow() {
+  const w = WHO.find(x => x.id === who);
+  $('#nowWho').textContent = w ? w.name : who;
+  $('#nowPay').textContent = PAYLABEL[pay] || pay;
+  $('#nowKey').textContent = K_STATE + ' = "' + pay + '"';
+}
+function all() { renderWho(); renderPay(); renderGo(); renderNow(); }
+
+document.addEventListener('click', e => {
+  const bw = e.target.closest('[data-who]');
+  if (bw) { who = bw.dataset.who; localStorage.setItem(K_VIEW, who);
+            const w = WHO.find(x=>x.id===who);
+            if (w && w.pay) { pay = w.pay; localStorage.setItem(K_STATE, pay); }
+            all(); return; }
+  const bp = e.target.closest('[data-pay]');
+  if (bp) { pay = bp.dataset.pay; localStorage.setItem(K_STATE, pay); all(); }
+});
+$('#spName').addEventListener('input', e => {
+  const s = sponsor(); s.name = e.target.value || 'Allianz Insurance';
+  localStorage.setItem(K_SPON, JSON.stringify(s)); renderPay(); });
+$('#spSeats').addEventListener('input', e => {
+  const s = sponsor(); s.seats = parseInt(e.target.value,10) || 5;
+  localStorage.setItem(K_SPON, JSON.stringify(s)); renderPay(); });
+$('#famSeats').addEventListener('input', e => {
+  localStorage.setItem(K_SEATS, String(parseInt(e.target.value,10) || 3)); renderPay(); });
+
+const sp0 = sponsor();
+$('#spName').value = sp0.name; $('#spSeats').value = sp0.seats;
+$('#famSeats').value = parseInt(localStorage.getItem(K_SEATS)||'3',10);
+all();
+</script>
+</body></html>

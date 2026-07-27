@@ -7,8 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260720scope2">
-    <link rel="stylesheet" href="_mobile.css?v=20260622emc">
+    <link rel="stylesheet" href="_shared.css?v=20260727lex14">
+    <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
     <style>
     /* ── Entry-level Share / Request-update flow — Full Name (Essential Info) ──
        Page-local glue for the canonical components (.doc-menu ⋯ pad,
@@ -4193,6 +4193,66 @@ What would you like to know?</p>
                             </div>
                     </div></div></div>
 
+                    <!-- ═══ CARD: LIFE REFLECTIONS (Epic 6.2.1 — Year in Review / Time Capsule / Life reflection) ═══
+                         Guided questionnaire: pick a prompt, answer with text (Notes pad) + photos /
+                         video / voice (canonical Photos & Videos section). Answer yourself or send to
+                         someone (⋯ → Ask to contribute — keepsake-book flow). Time Capsule via the
+                         optional "Unlock In Year" field. Entries via the canonical ANEF machinery. -->
+                    <div class="accordion-section"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Life Reflections</div><div class="accordion-subtitle">Your voice — memories, answers and yearly reflections</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
+                        <div class="accordion-body"><div class="accordion-inner">
+                            <p class="section-desc">Answer guided questions about your life — in your own words, with photos, video or your voice. Answer them yourself, or send a question to someone you love and keep their answer here. Lock a reflection until a future date to leave a time capsule. Everything you capture enriches your Life Story.</p>
+
+                            <!-- LEXICON surface: a question is always waiting, answered in place.
+                                 No "Add New X" CTA here — the prompt itself is the invitation.
+                                 The hidden #reflAddBtn stays only as the canonical anchor the
+                                 empty-state/group-title machinery looks for. -->
+                            <div class="emc-add-entry-btn" id="reflAddBtn" style="display:none" onclick="paReflOpen()">
+                                <div class="emc-add-entry-label">Add New Reflection</div>
+                                <div class="emc-add-entry-row">
+                                    <div class="emc-add-entry-line"></div>
+                                    <div class="emc-add-entry-plus-wrap">
+                                        <div class="emc-add-entry-plus-inner"></div>
+                                        <svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+                                    </div>
+                                    <div class="emc-add-entry-line"></div>
+                                </div>
+                            </div>
+                            <div id="reflPromptHost" class="rq-prompt"></div>
+
+                            <div class="data-group-title">Yearly Reflections</div>
+                            <div class="data-group-title">Highlights</div>
+                            <div class="data-group-title">Memories</div>
+                            <div class="data-group-title">Personal Answers</div>
+                    </div></div></div>
+
+                    <!-- ═══ CARD: DREAMS & ASPIRATIONS (Epic 9.2 — long-term visions by category) ═══
+                         Entry = aspiration: title (Entry Name) + description (Notes) + category +
+                         attachments/media. Groups = the spec categories (vision-board axes). -->
+                    <div class="accordion-section"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Dreams &amp; Aspirations</div><div class="accordion-subtitle">Your long-term visions, organized by what matters</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
+                        <div class="accordion-body"><div class="accordion-inner">
+                            <p class="section-desc">Capture the dreams and long-term visions that guide you — personal, career, financial, family and lifestyle. Add the story behind each one, attach inspiration, and let the people you love understand what you are still reaching for.</p>
+
+                            <div class="emc-add-entry-btn" id="dreamsAddBtn" onclick="openEntryForm('dreams')">
+                                <div class="emc-add-entry-label">Add New Aspiration</div>
+                                <div class="emc-add-entry-row">
+                                    <div class="emc-add-entry-line"></div>
+                                    <div class="emc-add-entry-plus-wrap">
+                                        <div class="emc-add-entry-plus-inner"></div>
+                                        <svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+                                    </div>
+                                    <div class="emc-add-entry-line"></div>
+                                </div>
+                            </div>
+
+                            <div class="entry-form-wrap" id="dreamsEntryForm"></div>
+
+                            <div class="data-group-title">Personal</div>
+                            <div class="data-group-title">Career</div>
+                            <div class="data-group-title">Financial</div>
+                            <div class="data-group-title">Family</div>
+                            <div class="data-group-title">Lifestyle</div>
+                    </div></div></div>
+
                     <div class="accordion-section"><div class="accordion-header" onclick="toggleAccordion(this)"><div><div class="accordion-title">Roles & Access in Your Plan</div><div class="accordion-subtitle">The place to manage other roles and access to your plan</div></div><svg class="accordion-chevron" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0.5 0.5L4 3.5L7.5 0.5"/></svg></div>
                         <div class="accordion-body"><div class="accordion-inner">
                             <p class="section-desc">Manage who has access to your plan and what role they play. Assign executors, contributors, and beneficiaries to ensure your wishes are clearly defined and responsibilities are properly distributed.</p>
@@ -4431,6 +4491,8 @@ What would you like to know?</p>
 
                             <!-- Add New Share — canonical add CTA (+ circle, dotted lines) -->
                             <div class="emc-add-entry-btn" id="shareAddBtn" onclick="PA.openShareAdd && PA.openShareAdd(this)"><div class="emc-add-entry-label">Add New Share</div><div class="emc-add-entry-row"><div class="emc-add-entry-line"></div><div class="emc-add-entry-plus-wrap"><div class="emc-add-entry-plus-inner"></div><svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></div><div class="emc-add-entry-line"></div></div></div>
+                            <!-- Add New Share inline form mounts here (canonical .entry-form-wrap shell) -->
+                            <div id="paShareAddHost"></div>
 
                             <!-- LIVE Card X projection — entry-style share tiles from PA.assignments
                                  (who can access this record, what, when, how long). -->
@@ -4935,15 +4997,15 @@ What would you like to know?</p>
     <script src="_data/timeline.js?v=20260513f"></script>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260720nodup"></script>
-    <script src="_shared.js?v=20260721sep1"></script>
+    <script src="_shared.js?v=20260721vident2"></script>
     <!-- Family Timeline renderer — exposes window.paRenderLifeStory used by
          the Life Story tab to show Sarah's events (same events as Family
          Timeline page, filtered to events that include her). Edits write
          back to peopleStore so both surfaces stay in sync. -->
     <script src="_data/familyTimeline.js?v=20260519ftl51"></script>
-    <!-- Targeted injection of Sarah's ESSENTIAL Info entries only (Passport,
-         Driver's License, Birth Certificate). Medical / Education / Employment /
-         Beliefs cards retain their hardcoded rows on profile.html for now. SSOT
+    <!-- Targeted injection of Sarah's ESSENTIAL Info + Reflections + Dreams
+         entries (cards whose ONLY source is entriesStore). Medical / Education /
+         Employment / Beliefs cards retain their hardcoded rows on profile.html. SSOT
          is entriesStore — seed updates propagate via paInjectEntryRowFromStore. -->
     <script>
     (function() {
@@ -4951,7 +5013,7 @@ What would you like to know?</p>
             if (!Array.isArray(window.entriesStore)) return;
             if (typeof window.paInjectEntryRowFromStore !== 'function') return;
             var essentials = window.entriesStore.filter(function(e) {
-                return e && e.ownerId === 'sj' && e.cardKey === 'essential' && !e.archived;
+                return e && e.ownerId === 'sj' && (e.cardKey === 'essential' || e.cardKey === 'reflections' || e.cardKey === 'dreams') && !e.archived;
             });
             essentials.forEach(function(e) {
                 try { window.paInjectEntryRowFromStore(e); }

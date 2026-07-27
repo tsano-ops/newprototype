@@ -7392,6 +7392,14 @@
             beliefs: {
                 heading: 'No beliefs, hobbies or interests added yet',
                 body: 'Add what matters to you — spiritual practice, hobbies, causes — to enrich your Life Story and Memorial Page.'
+            },
+            reflections: {
+                heading: 'No reflections added yet',
+                body: 'Answer guided questions in your own words — or send them to someone who remembers. Each answer becomes part of your Life Story.'
+            },
+            dreams: {
+                heading: 'No dreams or aspirations added yet',
+                body: 'Capture your long-term visions — personal, career, financial, family or lifestyle — so what matters most is written down.'
             }
         };
 
@@ -7409,7 +7417,9 @@
                 'employment & affiliations': 'employment',
                 'employment': 'employment',
                 'beliefs, hobbies & interests': 'beliefs',
-                'beliefs & interests': 'beliefs'
+                'beliefs & interests': 'beliefs',
+                'life reflections': 'reflections',
+                'dreams & aspirations': 'dreams'
             };
             return TTC[title] || '';
         }
@@ -7566,7 +7576,7 @@
                     if (sect) rowCardKey = sect.getAttribute('data-card') || sect.getAttribute('data-section') || '';
                     if (!rowCardKey && sect) {
                         var accTitle = (sect.querySelector('.accordion-title')?.textContent || '').toLowerCase().trim();
-                        var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs' };
+                        var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'dreams & aspirations': 'dreams' };
                         rowCardKey = TTC[accTitle] || '';
                     }
                     if (storeEntry) {
@@ -7835,6 +7845,15 @@
                     icon: 'img/heart.png',
                     title: isPlanOwner ? 'No beliefs, hobbies or interests yet' : 'No beliefs, hobbies or interests added for ' + firstName + ' yet',
                     body: 'Sharing ' + poss + ' spiritual, cultural and personal interests guides loved ones in honoring ' + poss + ' wishes \u2014 and preserves ' + poss + ' Life Story for future generations.'
+                },
+                // No `reflections` entry on purpose \u2014 the Life Reflections card renders
+                // the lexicon prompt pad (a waiting question + an answer box) as its own
+                // empty state. A second empty-state pad below it would repeat the same
+                // invitation twice.
+                dreams: {
+                    icon: 'img/goal.png',
+                    title: isPlanOwner ? 'No dreams or aspirations added yet' : 'No dreams or aspirations added for ' + firstName + ' yet',
+                    body: 'Capture ' + poss + ' long-term visions \u2014 personal, career, financial, family or lifestyle. Writing them down turns them into a map ' + (isPlanOwner ? 'you' : firstName) + ' can act on, and shows loved ones what matters most.'
                 }
             };
             return META[cardKey];
@@ -7868,7 +7887,9 @@
                 'employment & affiliations':     'employment',
                 'employment':                    'employment',
                 'beliefs, hobbies & interests':  'beliefs',
-                'beliefs & interests':           'beliefs'
+                'beliefs & interests':           'beliefs',
+                'life reflections':              'reflections',
+                'dreams & aspirations':          'dreams'
             };
             var CARD_KEY_DEFAULT_GROUP = {
                 essential:  'Identity & Vital Documents',
@@ -8062,7 +8083,7 @@
             if (sect) rowCardKey = sect.getAttribute('data-card') || sect.getAttribute('data-section') || '';
             if (!rowCardKey && sect) {
                 var accTitle = (sect.querySelector('.accordion-title')?.textContent || '').toLowerCase().trim();
-                var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs' };
+                var TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'dreams & aspirations': 'dreams' };
                 rowCardKey = TTC[accTitle] || '';
             }
             // 1. Update entriesStore (canonical persistent state).
@@ -8313,22 +8334,55 @@
             + '<span class="dd-row-label">Info</span>'
             + '<div class="dd-row-icon"><img src="img/info.png" srcset="img/info.png 1x, img/info@2x.png 2x" width="20" height="20" alt=""></div>'
             + '</div>';
+        // Ask to contribute + Share — the two people-actions of every entry ⋯
+        // menu (spec: Edit · Ask to contribute · Share · Archive · Delete · Info).
+        // Link (People & Contacts) stays in the form; these two live ONLY here.
+        var SVG_CONTRIB_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg>';
+        var SVG_SHARE_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 10.6L16 5.9M7.2 13.4l8.8 4.7"/><circle cx="5" cy="12" r="2.5"/><circle cx="18.5" cy="5" r="2.5"/><circle cx="18.5" cy="19" r="2.5"/></svg>';
+        var CONTRIB_ROW_A = '<div class="entry-menu-item" data-contrib-row onclick="event.stopPropagation();paAskContribute(this)"><span class="entry-menu-item-text">Ask to contribute</span><div class="entry-menu-item-circle">' + SVG_CONTRIB_MENU + '</div></div>'
+            + '<div class="entry-menu-item" data-entryshare-row onclick="event.stopPropagation();paEntryShare(this)"><span class="entry-menu-item-text">Share</span><div class="entry-menu-item-circle">' + SVG_SHARE_MENU + '</div></div>';
+        var CONTRIB_ROW_B = '<div class="dd-row" data-contrib-row onclick="event.stopPropagation();paAskContribute(this)"><span class="dd-row-label">Ask to contribute</span><div class="dd-row-icon">' + SVG_CONTRIB_MENU + '</div></div>'
+            + '<div class="dd-row" data-entryshare-row onclick="event.stopPropagation();paEntryShare(this)"><span class="dd-row-label">Share</span><div class="dd-row-icon">' + SVG_SHARE_MENU + '</div></div>';
+        function paInjectContribShare(dd, pattern) {
+            // Inject ONLY "Ask to contribute" — the canonical Share row is added
+            // to every entry menu by the platform's own share injector (adding a
+            // second one here produced duplicates).
+            if (dd.querySelector('[data-contrib-row]')) return;
+            var contribOnly = pattern === 'A'
+                ? CONTRIB_ROW_A.split('<div class="entry-menu-item" data-entryshare-row')[0]
+                : CONTRIB_ROW_B.split('<div class="dd-row" data-entryshare-row')[0];
+            if (pattern === 'A') {
+                var editItem = Array.from(dd.querySelectorAll('.entry-menu-item')).find(function (it) {
+                    return /^Edit$/.test(((it.querySelector('.entry-menu-item-text') || {}).textContent || '').trim());
+                });
+                if (editItem) editItem.insertAdjacentHTML('afterend', contribOnly);
+                else dd.insertAdjacentHTML('afterbegin', contribOnly);
+            } else {
+                var editRow = Array.from(dd.querySelectorAll('.dd-row')).find(function (r) {
+                    return /^Edit$/.test(((r.querySelector('.dd-row-label') || {}).textContent || '').trim());
+                });
+                if (editRow) editRow.insertAdjacentHTML('afterend', contribOnly);
+                else dd.insertAdjacentHTML('afterbegin', contribOnly);
+            }
+        }
         function paInjectInfoIntoEntryMenus(root) {
             var scope = (root && root.querySelectorAll) ? root : document;
             // Pattern A — .entry-menu-dropdown (entry-menu-item rows)
             scope.querySelectorAll('.entry-menu-dropdown').forEach(function(dd) {
-                if (dd.querySelector('[data-info-row]')) return;
                 var hasArchive = Array.from(dd.querySelectorAll('.entry-menu-item .entry-menu-item-text'))
                     .some(function(t) { return /^Archive$|^Unarchive$/.test((t.textContent || '').trim()); });
                 if (!hasArchive) return;                  // contact/summary menus have no Archive → skip
+                paInjectContribShare(dd, 'A');
+                if (dd.querySelector('[data-info-row]')) return;
                 dd.insertAdjacentHTML('beforeend', INFO_ROW_A);
             });
             // Pattern B — .doc-dropdown (dd-row rows)
             scope.querySelectorAll('.doc-dropdown').forEach(function(dd) {
-                if (dd.querySelector('[data-info-row]')) return;
                 var hasArchive = Array.from(dd.querySelectorAll('.dd-row .dd-row-label'))
                     .some(function(l) { return /^Archive$|^Unarchive$/.test((l.textContent || '').trim()); });
                 if (!hasArchive) return;                  // photo/contact doc-dropdowns have no Archive → skip
+                paInjectContribShare(dd, 'B');
+                if (dd.querySelector('[data-info-row]')) return;
                 dd.insertAdjacentHTML('beforeend', INFO_ROW_B);
             });
         }
@@ -12880,6 +12934,10 @@
             // CI section in edit mode
             var ciSec = section.querySelector('.ci-section.ci-editing');
             if (ciSec) return ciHasChanges(ciSec.id);
+            // Card X — share tile inline edit OR Add-Share form in progress
+            if (section.querySelector('.lsc-expand-body.pa-editing')) return true;
+            var saf = section.querySelector('.pa-share-add-form');
+            if (saf && saf.getAttribute('data-picked-id')) return true;
             return false;
         }
 
@@ -12889,6 +12947,10 @@
             section.querySelectorAll('.ci-section.ci-editing').forEach(function(s) {
                 s.classList.remove('ci-editing');
             });
+            // Card X — discard share tile edit / open Add-Share form
+            var swEd = section.querySelector('.lsc-expand-body.pa-editing .pa-share-edit');
+            if (swEd && window.PA && PA.shareCancelEdit) { try { PA.shareCancelEdit(swEd); } catch (e) {} }
+            if (section.querySelector('.pa-share-add-form') && window.PA && PA.closeShareAdd) { try { PA.closeShareAdd(); } catch (e) {} }
             section.classList.remove('open');
         }
 
@@ -12902,6 +12964,11 @@
                 var fn = saveFns[ciSec.id];
                 if (fn) fn();
             }
+            // Card X — save share tile edit / open Add-Share form
+            var swEd = section.querySelector('.lsc-expand-body.pa-editing .pa-share-edit');
+            if (swEd && window.PA && PA.shareSaveEdit) { try { PA.shareSaveEdit(swEd.querySelector('.ei-save-btn-wrap') || swEd); } catch (e) {} }
+            var saf = section.querySelector('.pa-share-add-form');
+            if (saf && saf.getAttribute('data-picked-id') && window.PA && PA.shareAddSave) { try { PA.shareAddSave(saf); } catch (e) {} }
             section.classList.remove('open');
         }
 
@@ -13304,6 +13371,8 @@
         employment: { btn: 'empAddBtn',    form: 'employmentEntryForm' },
         beliefs:    { btn: 'belAddBtn',    form: 'beliefsEntryForm' },
         documents:  { btn: 'docsAddBtn',   form: 'docsEntryForm' },
+        reflections: { btn: 'reflAddBtn',  form: 'reflectionsEntryForm' },
+        dreams:      { btn: 'dreamsAddBtn', form: 'dreamsEntryForm' },
     };
 
     function openEntryForm(card) {
@@ -13575,7 +13644,7 @@
                         if (sect) cascadeCardKey = sect.getAttribute('data-card') || sect.getAttribute('data-section') || '';
                         if (!cascadeCardKey && sect) {
                             const accTitle = (sect.querySelector('.accordion-title')?.textContent || '').toLowerCase().trim();
-                            const TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs' };
+                            const TTC = { 'essential info': 'essential', 'medical info': 'medical', 'medical info & emergency': 'medical', 'education': 'education', 'employment & affiliations': 'employment', 'employment': 'employment', 'beliefs, hobbies & interests': 'beliefs', 'beliefs & interests': 'beliefs', 'life reflections': 'reflections', 'dreams & aspirations': 'dreams' };
                             cascadeCardKey = TTC[accTitle] || '';
                         }
                     }
@@ -14113,12 +14182,13 @@
             <!-- Documentation & Storage — section 3 of 4. View title only when data exists; edit title always -->
             <!-- Documentation & Storage section — always visible per Violetka 2026-05-11.
                  Empty fields render with "---" placeholder so user sees full structure. -->
+            ${(location || locDetails || (Array.isArray(d.files) && d.files.length) || file) ? `
             <div class="ee-section-title ee-view-only">Documentation &amp; Storage</div>
-            <div class="ee-section-title ee-edit-only">Documentation &amp; Storage</div>
             <div class="ee-field ee-view-only">
                 <div class="data-value">${location ? escHtml(location) : '—'}</div>
                 <div class="data-label">Location of the Original Document or File</div>
-            </div>
+            </div>` : ''}
+            <div class="ee-section-title ee-edit-only">Documentation &amp; Storage</div>
             <div class="ee-input-row ee-edit-only ee-contact-picker ee-location-picker">
                 <div class="ee-input-wrap" onclick="openContactPicker(this)">
                     <span class="ee-input-value ee-contact-picker-value">${escHtml(location || 'Select Location')}</span>
@@ -14141,10 +14211,11 @@
                 </div>
                 <div class="ee-input-label">Other Location</div>
             </div>
-            <!-- Location Details — always visible in view mode with "---" if empty. -->
-            <div class="ee-pad ee-view-only"><div class="data-value">${locDetails ? escHtml(locDetails) : '—'}</div></div>
+            <!-- Location Details — view only when POPULATED (post style: no empty "—" pads). -->
+            ${locDetails ? `<div class="ee-pad ee-view-only"><div class="data-value">${escHtml(locDetails)}</div></div>` : ''}
             <div class="ee-pad ee-pad-textarea ee-edit-only"><textarea class="ee-pad-textarea-input" rows="4" placeholder="Enter details…">${escHtml(locDetails)}</textarea></div>
-            <div class="data-label ee-pad-below-lbl">Location Details</div>
+            ${locDetails ? '<div class="data-label ee-pad-below-lbl ee-view-only">Location Details</div>' : ''}
+            <div class="data-label ee-pad-below-lbl ee-edit-only">Location Details</div>
             ${(() => {
             const list = Array.isArray(d.files) && d.files.length ? d.files : (file ? [file] : []);
             return list.map((f, idx) => `
@@ -14205,20 +14276,66 @@
                 </div>
                 <div class="ee-upload-callout-body">All files are encrypted with AES-256. Not even PlanAfter staff can see them.</div>
             </div>
+            ${(() => {
+                // ── Photos & Videos — media → the record's ALBUM (never the Vault).
+                // Never affects the entry status colour (that stays derived from
+                // Documentation & Storage: hasFile + hasLocation). View = gallery
+                // (post style); edit = dashed add-row + caption/trash per item.
+                const media = Array.isArray(d.media) ? d.media : [];
+                const hints = window.PA_MEDIA_HINTS || {};
+                const hint = hints[subcat] || hints.default || 'Add photos or videos from this moment.';
+                const thumbInner = m => m.url
+                    ? (m.kind === 'video' ? `<video src="${escHtml(m.url)}" muted onerror="paMediaImgFail(this)"></video>` : `<img src="${escHtml(m.url)}" alt="" onerror="paMediaImgFail(this)">`)
+                    : `<span class="pa-media-ph">${m.kind === 'video'
+                        ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="8 5 19 12 8 19 8 5"/></svg>'
+                        : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>'}</span>`;
+                // VIEW mode (post style): gallery ONLY when media exists — with no
+                // media the section is hidden entirely. Adding happens ONLY in
+                // edit mode (Violetka 2026-07-20).
+                const viewGallery = media.length ? `
+                <div class="ee-section-title ee-view-only pa-media-title">Photos &amp; Videos<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip">${escHtml(hint)}</span></span></div>
+                <div class="pa-media-gallery ee-view-only">${media.map((m, i) => `
+                    <div class="pa-media-thumb" data-mi="${i}" onclick="event.stopPropagation();paMediaLightbox(this)">${thumbInner(m)}${m.caption ? `<span class="pa-media-cap">${escHtml(m.caption)}</span>` : ''}</div>`).join('')}
+                </div>` : '';
+                const editRows = media.map((m, i) => `
+                    <div class="pa-media-edit-row" data-mi="${i}">
+                        <span class="pa-media-edit-thumb">${thumbInner(m)}</span>
+                        <input class="pa-media-cap-input" type="text" placeholder="Add a caption…" value="${escHtml(m.caption || '')}" oninput="paMediaCapSync(this)" onclick="event.stopPropagation()">
+                        <span class="pa-media-del" onclick="event.stopPropagation();paMediaRemove(this)" aria-label="Remove"><svg viewBox="0 0 19.723 21.5" width="16" height="18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></span>
+                    </div>`).join('');
+                return viewGallery + `
+                <div class="ee-section-title ee-edit-only pa-media-title">Photos &amp; Videos<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip">${escHtml(hint)}</span></span></div>
+                <div class="pa-media-section ee-edit-only" data-media="${escHtml(JSON.stringify(media))}">
+                    <div class="pa-media-edit-list">${editRows}</div>
+                    <div class="kyc-upload-zone pa-media-upload-zone" data-state="default" onclick="event.stopPropagation();if(event.target.tagName!=='INPUT')this.querySelector('.pa-media-file-input').click()" ondragover="event.preventDefault()" ondrop="paMediaDrop(event,this)">
+                        <input type="file" class="pa-media-file-input" accept=".jpg,.jpeg,.png,.gif,.heic,.mp4,.mov" multiple style="display:none" onchange="paMediaAdd(this)">
+                        <span class="kyc-upload-hitzone kyc-upload-hitzone--upload" aria-hidden="true"></span>
+                        <span class="kyc-upload-hitzone kyc-upload-hitzone--drag" aria-hidden="true"></span>
+                        <span class="kyc-upload-circle"></span>
+                        <span class="kyc-upload-icon" aria-hidden="true"></span>
+                        <span class="kyc-upload-label">Upload File</span>
+                        <span class="kyc-upload-or-line-1"></span>
+                        <span class="kyc-upload-or-text">Or</span>
+                        <span class="kyc-upload-or-line-2"></span>
+                        <span class="kyc-upload-drag">Drag and Drop<br>File Here</span>
+                    </div>
+                    <p class="kyc-upload-formats pa-media-formats">Accepted formats: JPG, PNG, GIF, HEIC, MP4, MOV. Max size: 25 Mb.<br>Media added here goes to the record's Album — not the Vault.</p>
+                </div>`;
+            })()}
             <!-- People & Contacts — canonical .anef-people-section pattern.
                  Same DOM shape as the +Add Entry form, so the SAME helpers work
                  (selectContact, linkPersonToAnefSection, renderAnefPeopleSection).
                  View mode hides the picker + per-card ⋯ menus via CSS (see _shared.css).
                  Edit mode shows everything (cards + picker + Add New Contact).
                  Per Violetka 2026-05-11: universal across all entry forms. -->
+            ${(!relatedIds.length && ((Array.isArray(d.files) && d.files.length) || file || (Array.isArray(d.media) && d.media.length))) ? '<div class="pa-people-nudge ee-edit-only">Add the people connected to this — so your loved ones know who to reach.</div>' : ''}
             ${relatedIds.length ? '<div class="ee-section-title ee-view-only">People &amp; Contacts</div>' : ''}
             <div class="ee-section-title ee-edit-only">People &amp; Contacts</div>
             <div class="anef-people-section" data-linked-ids="${escHtml(relatedIds.join(','))}"></div>
-            <!-- Notes & Instructions — view title only when notes exist; edit title always -->
-            <!-- Notes & Instructions — always visible with "---" if empty. -->
-            <div class="ee-section-title ee-view-only">Notes &amp; Instructions</div>
+            <!-- Notes & Instructions — view only when notes exist (post style); edit always -->
+            ${notes ? `<div class="ee-section-title ee-view-only">Notes &amp; Instructions</div>
+            <div class="ee-pad ee-view-only"><div class="data-value">${escHtml(notes)}</div></div>` : ''}
             <div class="ee-section-title ee-edit-only">Notes &amp; Instructions</div>
-            <div class="ee-pad ee-view-only"><div class="data-value">${notes ? escHtml(notes) : '—'}</div></div>
             <div class="ee-pad ee-pad-textarea ee-edit-only"><textarea class="ee-pad-textarea-input" rows="4" placeholder="Add notes or instructions…">${escHtml(notes)}</textarea></div>
             <div class="data-label ee-pad-below-lbl ee-edit-only">Notes &amp; Instructions</div>
             <div class="ee-hide-details ee-view-only" onclick="event.stopPropagation();toggleEntryExpand(this.closest('.entry-expand-body').previousElementSibling)">
@@ -14508,6 +14625,24 @@
             // Clean up legacy single-person field (no longer the source of truth).
             if ('person' in data) delete data.person;
             if ('linkedContactIds' in data) data.linkedContactIds = linkedIds;
+        }
+
+        // ── Photos & Videos — media list (captions live-synced onto data-media).
+        // Routes to the record's ALBUM, never the Vault; never affects the entry
+        // status colour (that stays hasFile + hasLocation only).
+        const mediaSection = body.querySelector('.pa-media-section');
+        if (mediaSection) {
+            let mlist = [];
+            try { mlist = JSON.parse(mediaSection.getAttribute('data-media') || '[]'); } catch (e) {}
+            data.media = mlist;
+            try {
+                const albumOwner = data.ownerId || (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
+                const albumPerson = (window.peopleStore || []).find(p => p && p.id === albumOwner);
+                if (albumPerson) {
+                    if (!Array.isArray(albumPerson.album)) albumPerson.album = [];
+                    mlist.forEach(m => { if (m.url && m.kind === 'image' && albumPerson.album.indexOf(m.url) === -1) albumPerson.album.push(m.url); });
+                }
+            } catch (e) {}
         }
 
         // Location — if Other selected, take the custom free-text value
@@ -15763,7 +15898,53 @@
               options: ['Travel','Cooking','Music','Reading','Gaming','Gardening','Fitness','Photography','Collecting','DIY','Cars','Tech','Volunteering','Other'] },
             { label: 'Name', required: false, placeholder: 'Interest name', options: [] },
             { label: 'Description', required: false, placeholder: 'Brief details\u2026', options: [] }
-        ]
+        ],
+        // \u2500\u2500 LIFE REFLECTIONS (Epic 6.2.1 \u2014 Year in Review / Time Capsule) \u2500\u2500
+        // Prompt (guided question, Other \u2192 own question) \u00b7 Year tag \u00b7 Life Area
+        // tag (spec: family, career, health, milestones) \u00b7 optional Time-Capsule
+        // unlock year. The answer itself = the Notes pad; voice/photo/video = the
+        // canonical Photos & Videos section.
+        'Yearly Reflection': [
+            { label: 'Prompt', required: true, placeholder: 'Select Prompt',
+              options: ['What defined this year for you?','What are you most grateful for this year?','What did this year teach you?','What would you tell yourself a year ago?','Other'] },
+            { label: 'Year', required: true, placeholder: 'Select Year',
+              options: ['2026','2025','2024','2023','2022','2021','2020','2015','2010','2005','2000','1995','1990'] },
+            { label: 'Life Area', required: false, placeholder: 'Select Life Area',
+              options: ['Family','Career','Health','Milestones'] },
+            { label: 'Unlock In Year', required: false, placeholder: 'Not locked',
+              options: ['Not locked','2027','2028','2029','2030','2031','2032','2035','2040','2045','2050'] }
+        ],
+        'Highlight': [
+            { label: 'Prompt', required: true, placeholder: 'Select Prompt',
+              options: ['What was the happiest moment this year?','Which achievement made you proud?','What surprised you the most?','Other'] },
+            { label: 'Year', required: true, placeholder: 'Select Year',
+              options: ['2026','2025','2024','2023','2022','2021','2020','2015','2010','2005','2000','1995','1990'] },
+            { label: 'Life Area', required: false, placeholder: 'Select Life Area',
+              options: ['Family','Career','Health','Milestones'] },
+            { label: 'Unlock In Year', required: false, placeholder: 'Not locked',
+              options: ['Not locked','2027','2028','2029','2030','2031','2032','2035','2040','2045','2050'] }
+        ],
+        'Memory': [
+            { label: 'Prompt', required: true, placeholder: 'Select Prompt',
+              options: ['What memory do you want to keep forever?','Tell about a moment with your family.','What song or smell takes you back \u2014 and where?','Other'] },
+            { label: 'Year', required: false, placeholder: 'Select Year',
+              options: ['2026','2025','2024','2023','2022','2021','2020','2015','2010','2005','2000','1995','1990','1985','1980'] },
+            { label: 'Life Area', required: false, placeholder: 'Select Life Area',
+              options: ['Family','Career','Health','Milestones'] },
+            { label: 'Unlock In Year', required: false, placeholder: 'Not locked',
+              options: ['Not locked','2027','2028','2029','2030','2031','2032','2035','2040','2045','2050'] }
+        ],
+        'Personal Answer': [
+            { label: 'Prompt', required: true, placeholder: 'Select Prompt',
+              options: ['What do you want your loved ones to know?','What advice would you give the next generation?','What does love mean to you?','What are you most proud of in life?','Other'] },
+            { label: 'Life Area', required: false, placeholder: 'Select Life Area',
+              options: ['Family','Career','Health','Milestones'] },
+            { label: 'Unlock In Year', required: false, placeholder: 'Not locked',
+              options: ['Not locked','2027','2028','2029','2030','2031','2032','2035','2040','2045','2050'] }
+        ],
+        // \u2500\u2500 DREAMS & ASPIRATIONS (Epic 9.2 \u2014 title + description + category +
+        // attachments; no extra fields per spec; description = the Notes pad) \u2500\u2500
+        'Personal': [], 'Career': [], 'Financial': [], 'Family': [], 'Lifestyle': []
     };
     // Helper: is the first field value a confirmed-negative "No Known X" marker?
     // Matches both first-person ("I have no known allergies") and 3rd-person legacy
@@ -16325,6 +16506,29 @@
                     <div class="ee-upload-callout-body">All uploaded files are encrypted using AES-256 and stored securely. Access is limited strictly to individuals explicitly authorised by you, in accordance with your sharing and permission settings.</div>
                 </div>
 
+                <!-- Photos & Videos — between Documentation & Storage and People &
+                     Contacts on EVERY entry (spec 2026-07-20). Media → the record's
+                     ALBUM, never the Vault; never affects the status colour. The (i)
+                     tooltip text is re-pointed per category by selectAnefCategory
+                     (#anefMediaHint) — defaults to the generic hint. -->
+                <div class="ee-section-title pa-media-title">Photos &amp; Videos<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip" id="anefMediaHint">Add photos or videos from this moment.</span></span></div>
+                <div class="pa-media-section" data-media="[]">
+                    <div class="pa-media-edit-list"></div>
+                    <div class="kyc-upload-zone pa-media-upload-zone" data-state="default" onclick="event.stopPropagation();if(event.target.tagName!=='INPUT')this.querySelector('.pa-media-file-input').click()" ondragover="event.preventDefault()" ondrop="paMediaDrop(event,this)">
+                        <input type="file" class="pa-media-file-input" accept=".jpg,.jpeg,.png,.gif,.heic,.mp4,.mov" multiple style="display:none" onchange="paMediaAdd(this)">
+                        <span class="kyc-upload-hitzone kyc-upload-hitzone--upload" aria-hidden="true"></span>
+                        <span class="kyc-upload-hitzone kyc-upload-hitzone--drag" aria-hidden="true"></span>
+                        <span class="kyc-upload-circle"></span>
+                        <span class="kyc-upload-icon" aria-hidden="true"></span>
+                        <span class="kyc-upload-label">Upload File</span>
+                        <span class="kyc-upload-or-line-1"></span>
+                        <span class="kyc-upload-or-text">Or</span>
+                        <span class="kyc-upload-or-line-2"></span>
+                        <span class="kyc-upload-drag">Drag and Drop<br>File Here</span>
+                    </div>
+                    <p class="kyc-upload-formats pa-media-formats">Accepted formats: JPG, PNG, GIF, HEIC, MP4, MOV. Max size: 25 Mb.<br>Media added here goes to the record's Album — not the Vault.</p>
+                </div>
+
                 <div class="ee-section-title">People &amp; Contacts</div>
                 <!-- People section: linked Summary Cards stack on top, fresh picker on bottom.
                      Rendered by renderAnefPeopleSection() — single source of truth from data-linked-ids. -->
@@ -16477,7 +16681,8 @@
                     <input class="ee-contact-picker-input" type="text" aria-label="Add contact">
                     <span class="ee-input-chevron"></span>
                 </div>
-                <div class="ee-input-label">Link Related People</div>
+                <div class="ee-input-label">Add a Related Contact</div>
+                <div class="pa-people-helper">This entry will also appear on their contact record.</div>
                 <div class="ee-contact-suggestions" role="listbox">
                     ${groupHtml('My Family', family)}
                     ${groupHtml('My Network', network)}
@@ -18965,6 +19170,10 @@
     const EDUCATION_CATEGORIES  = ['Educational Qualification', 'Professional Certification', 'Other Education'];
     const EMPLOYMENT_CATEGORIES = ['Employment Entry', 'Membership / Affiliation'];
     const BELIEFS_CATEGORIES    = ['Belief', 'Hobby', 'Interest'];
+    // Life Reflections (Epic 6.2.1 — Year in Review / Time Capsule / Life
+    // reflection) + Dreams & Aspirations (Epic 9.2 — spec-exact categories).
+    const REFLECTIONS_CATEGORIES = ['Yearly Reflection', 'Highlight', 'Memory', 'Personal Answer'];
+    const DREAMS_CATEGORIES      = ['Personal', 'Career', 'Financial', 'Family', 'Lifestyle'];
     // Map subcategory \u2192 group title shown in the card's data-group-title (per
     // existing markup). Used by saveCanonicalEntry to find the correct anchor.
     const SUBCAT_TO_GROUP = {
@@ -18975,7 +19184,18 @@
         'Membership / Affiliation':   'Memberships & Affiliations',
         'Belief':                     'Beliefs',
         'Hobby':                      'Hobbies',
-        'Interest':                   'Interests'
+        'Interest':                   'Interests',
+        // Life Reflections groups (per reflection type)
+        'Yearly Reflection':          'Yearly Reflections',
+        'Highlight':                  'Highlights',
+        'Memory':                     'Memories',
+        'Personal Answer':            'Personal Answers',
+        // Dreams & Aspirations groups = the spec categories (vision-board axes)
+        'Personal':                   'Personal',
+        'Career':                     'Career',
+        'Financial':                  'Financial',
+        'Family':                     'Family',
+        'Lifestyle':                  'Lifestyle'
     };
     // Map form ID \u2192 { cardKey, categories, sectionTitle } so refresh + save can
     // route on the open form id without if/else chains.
@@ -18984,7 +19204,9 @@
         educationEntryForm:  { cardKey: 'education',  categories: EDUCATION_CATEGORIES,  sectionTitle: 'About this Education',                  pickerLabel: 'Category',      pickerPlaceholder: 'Select Category' },
         employmentEntryForm: { cardKey: 'employment', categories: EMPLOYMENT_CATEGORIES, sectionTitle: 'About this Employment',                 pickerLabel: 'Category',      pickerPlaceholder: 'Select Category' },
         beliefsEntryForm:    { cardKey: 'beliefs',    categories: BELIEFS_CATEGORIES,    sectionTitle: 'About this Belief / Hobby',             pickerLabel: 'Category',      pickerPlaceholder: 'Select Category' },
-        docsEntryForm:       { cardKey: 'documents',  categories: ['Contract','Bank Statement','Service Agreement','ID Document','Notarial Deed','Other'], sectionTitle: 'About This Document Entry', pickerLabel: 'Document Type', pickerPlaceholder: 'Select Document Type', entryNameLabel: 'Document Entry Name', description: 'You can upload a digital file, register the location of a paper or digital original, or both. This ensures your loved ones can find everything.' }
+        docsEntryForm:       { cardKey: 'documents',  categories: ['Contract','Bank Statement','Service Agreement','ID Document','Notarial Deed','Other'], sectionTitle: 'About This Document Entry', pickerLabel: 'Document Type', pickerPlaceholder: 'Select Document Type', entryNameLabel: 'Document Entry Name', description: 'You can upload a digital file, register the location of a paper or digital original, or both. This ensures your loved ones can find everything.' },
+        reflectionsEntryForm: { cardKey: 'reflections', categories: REFLECTIONS_CATEGORIES, sectionTitle: 'About this Reflection',  pickerLabel: 'Reflection Type', pickerPlaceholder: 'Select Reflection Type' },
+        dreamsEntryForm:      { cardKey: 'dreams',      categories: DREAMS_CATEGORIES,      sectionTitle: 'About this Aspiration', pickerLabel: 'Category',        pickerPlaceholder: 'Select Category' }
     };
     // After the form is built, swap the Medical category options with Essential
     // ones for the Essential Info entry form. Same UI, different category set.
@@ -19153,6 +19375,16 @@
         // "where the original is stored" rationale and is identical across categories.
         const upTip = document.getElementById('anefUploadTooltip');
         if (upTip) upTip.textContent = ANEF_DOC_TOOLTIP[category] || ANEF_DOC_TOOLTIP['Other Medical Info'];
+        // Photos & Videos (i) — warm category-specific hint (PA_MEDIA_HINTS map).
+        // Scoped to THIS form (each card's form carries its own hint span).
+        {
+            const hintForm = optionEl.closest('.entry-form-wrap');
+            const mediaTip = hintForm && hintForm.querySelector('.pa-media-title .ee-info-tooltip');
+            if (mediaTip) {
+                const hints = window.PA_MEDIA_HINTS || {};
+                mediaTip.textContent = hints[category] || hints.default || 'Add photos or videos from this moment.';
+            }
+        }
         const upZone = document.getElementById('anefUploadZone');
         if (upZone) upZone.setAttribute('title', ANEF_UPLOAD_HOVER_TOOLTIP);
         // Detect which form this option lives in and use the matching cardKey
@@ -19313,7 +19545,11 @@
         const file = files.length ? files[0] : (form._anefCurrentFile || null);
         // Adaptive Timeline Builder — collect populated date entries
         const timeline = (typeof tlReadValues === 'function') ? tlReadValues(form) : [];
-        return { category, entryName, fields, location, locationDetails, cloudLink, notes, file, files, timeline, invalid, isNoKnown };
+        // Photos & Videos — media list from the form's .pa-media-section
+        // (→ the record's Album, never the Vault; never affects status colour).
+        let media = [];
+        try { media = JSON.parse(form.querySelector('.pa-media-section')?.getAttribute('data-media') || '[]'); } catch (e) {}
+        return { category, entryName, fields, location, locationDetails, cloudLink, notes, file, files, timeline, media, invalid, isNoKnown };
     }
     // Wire each .ee-input-wrap.is-error so it clears its red border as soon as
     // the user provides a value (typing in the inner input, or picking an
@@ -19380,7 +19616,11 @@
             if (catWrap) errorWraps.push(catWrap);
         }
         if (data.invalid && data.invalid.length) {
-            const fieldRows = form.querySelectorAll('.anef-field');
+            // Scope to the CONDITIONAL container — data.invalid indexes refer to
+            // the per-category fields only. The form-wide query also caught the
+            // Entry Name row (.anef-field too) → every marker landed one row up
+            // (e.g. empty Country of Issue underlined the filled Entry Name).
+            const fieldRows = form.querySelectorAll('.anef-conditional .anef-field');
             data.invalid.forEach(id => {
                 const i = parseInt(id.replace('field-', ''), 10);
                 const row = fieldRows[i];
@@ -19520,6 +19760,7 @@
             notes: data.notes,
             timeline: data.timeline,
             fields: data.fields,
+            media: data.media,
             linkedContactIds: linkedContactIds
         });
         // Close form
@@ -19610,6 +19851,8 @@
         if (form.id === 'educationEntryForm')  return saveCanonicalEntry(form, data, { cardKey: 'education' });
         if (form.id === 'employmentEntryForm') return saveCanonicalEntry(form, data, { cardKey: 'employment' });
         if (form.id === 'beliefsEntryForm')    return saveCanonicalEntry(form, data, { cardKey: 'beliefs' });
+        if (form.id === 'reflectionsEntryForm') return saveCanonicalEntry(form, data, { cardKey: 'reflections' });
+        if (form.id === 'dreamsEntryForm')      return saveCanonicalEntry(form, data, { cardKey: 'dreams' });
         // Validation — mark every required-but-empty field with .is-error
         // (red bottom border). Errors persist until the user fills the field;
         // anefWireErrorClears attaches listeners that clear .is-error on input.
@@ -19621,7 +19864,10 @@
             if (catWrap) errorWraps.push(catWrap);
         }
         if (data.invalid && data.invalid.length) {
-            const fieldRows = form.querySelectorAll('.anef-field');
+            // Scope to the CONDITIONAL container — data.invalid indexes refer to
+            // the per-category fields only. The form-wide query also caught the
+            // Entry Name row (.anef-field too) → every marker landed one row up.
+            const fieldRows = form.querySelectorAll('.anef-conditional .anef-field');
             data.invalid.forEach(id => {
                 const i = parseInt(id.replace('field-', ''), 10);
                 const row = fieldRows[i];
@@ -19781,6 +20027,7 @@
             ...(data.locationDetails ? { locationDetails: data.locationDetails } : {}),
             ...(data.file ? { file: { type: data.file.type, name: data.file.name, uploaded: data.file.uploaded } } : {}),
             ...(Array.isArray(data.files) && data.files.length ? { files: data.files.map(f => ({ type: f.type, name: f.name, uploaded: f.uploaded })) } : {}),
+            ...(Array.isArray(data.media) && data.media.length ? { media: data.media } : {}),
             ...(Array.isArray(data.timeline) && data.timeline.length ? { timeline: data.timeline } : {}),
             ...(data.notes ? { notes: data.notes } : {})
         };
@@ -20932,6 +21179,11 @@
         if (card === 'employment') { ensureAnefBuilt('employmentEntryForm');  refreshEmploymentCategoryOptions(); }
         if (card === 'beliefs')    { ensureAnefBuilt('beliefsEntryForm');     refreshBeliefsCategoryOptions(); }
         if (card === 'documents')  { ensureAnefBuilt('docsEntryForm'); refreshDocumentsCategoryOptions(); customizeDocsForm(); }
+        // Reflections are QUESTIONNAIRES (Violetka 2026-07-27) — not the generic
+        // ANEF category form. The questionnaire builder mounts its own canonical
+        // components into the same .entry-form-wrap; ANEF stays as fallback.
+        if (card === 'reflections') { if (window.paReflQuizMount) { window.paReflQuizMount(); } else { ensureAnefBuilt('reflectionsEntryForm'); refreshAnefCategoryOptionsByForm('reflectionsEntryForm'); } }
+        if (card === 'dreams')      { ensureAnefBuilt('dreamsEntryForm');      refreshAnefCategoryOptionsByForm('dreamsEntryForm'); }
         if (typeof _origOpenEntryForm === 'function') _origOpenEntryForm(card);
         // Hide the per-card empty-state pad while the entry form is open —
         // once the user has clicked "+ Add X", the empty-state CTA copy
@@ -24086,8 +24338,10 @@ window.paUpdateEntryNameAutoFill = function paUpdateEntryNameAutoFill() {
     const distLabel = ESSENTIAL_DISTINGUISHERS[category];
     let distValue = '';
     if (distLabel) {
-        // Find the conditional field matching this label and read its current value
-        const fieldWraps = form.querySelectorAll('.anef-field');
+        // Find the conditional field matching this label and read its current value.
+        // Scoped to .anef-conditional — the Entry Name row is ALSO .anef-field, so a
+        // form-wide query shifted every index one row up (read the wrong field).
+        const fieldWraps = form.querySelectorAll('.anef-conditional .anef-field');
         const fieldDefs = (window.ANEF_CONDITIONAL && window.ANEF_CONDITIONAL[category]) || [];
         const idx = fieldDefs.findIndex(d => d.label === distLabel);
         if (idx >= 0 && fieldWraps[idx]) {
@@ -32589,6 +32843,47 @@ fr: {
 })();
 
 
+/* ═══ VIEWER-AWARE IDENTITY LAYER ═══════════════════════════════════════════
+   Every shared page renders the Plan Owner (Sarah) by default. When the active
+   viewer is someone else (John/Emma/Noah/Robert — set by /accounts/<id>/ path
+   or localStorage paViewer), rewrite the ACCOUNT-HOLDER identity to that
+   account: name, email, avatar→initials (these accounts have no photos), and
+   the identity role. References to Sarah AS PAYER/SPONSOR (plan strips, "covered
+   by Sarah", roster) are deliberately left untouched — they are correct.
+   Gated: viewer==='sarah' → no-op, so Sarah's pages are byte-for-byte unchanged
+   (zero blast radius). One layer, all pages; a page missing an anchor is a
+   silent no-op there. ═══════════════════════════════════════════════════════ */
+(function(){
+  if(window.__paViewerIdentity) return; window.__paViewerIdentity=true;
+  function emailOf(name){ return name.toLowerCase().replace(/[^a-z ]+/g,'').trim().split(/\s+/).join('.')+'@email.com'; }
+  function roleOf(a){ if(a.plan&&a.plan.role==='owner') return 'Plan Owner'; if(a.plan&&a.plan.coveredBy) return 'Family member'; if(a.roles&&a.roles[0]) return a.roles[0].role; return 'Free account'; }
+  function setText(sel,val){ [].slice.call(document.querySelectorAll(sel)).forEach(function(e){ if((e.textContent||'').trim()!==val) e.textContent=val; }); }
+  function apply(){
+    if(!window.PA_ACCOUNTS||!window.paCurrentViewer) return;
+    var v=paCurrentViewer(); if(v==='sarah') return;                 // default identity — untouched
+    var a=PA_ACCOUNTS.model()[v]; if(!a) return;
+    var name=a.name, initials=a.initials||name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase(), email=emailOf(name), role=roleOf(a);
+    // 1) NAME — account-holder anchors only (NOT payer/sponsor references)
+    setText('.identity-name', name);
+    setText('.profile-dropdown-name', name);
+    setText('#setLgNameRead', name);
+    // 2) ROLE subtitle + EMAIL (header dropdown only)
+    setText('.identity-role', role);
+    [].slice.call(document.querySelectorAll('.profile-dropdown-email')).forEach(function(e){ if((e.textContent||'').trim()!==email) e.textContent=email; });
+    // 3) AVATAR → initials (no photos for these accounts): hide photo, show initials
+    ['sidebarPhotoImg','headerAvatarImg','profileAvatarImg','identityAvatarImg','settingsAvatarImg','dropdownAvatarImg','eiReadAvatar'].forEach(function(id){ var img=document.getElementById(id); if(img&&img.tagName==='IMG'){ img.style.display='none'; } });
+    ['headerInitials','identityInitials','settingsAvatarInitials','profileAvatarInitials','sidebarPhotoInitials','dropdownAvatarInitials','sidebarMonogram'].forEach(function(id){ var el=document.getElementById(id); if(el){ if((el.textContent||'').trim()!==initials) el.textContent=initials; if(getComputedStyle(el).display==='none') el.style.display='flex'; } });
+    // 4) AI greeting — "Hi <b>Sarah</b>!" → viewer first name (owner-first-name only)
+    var ownerFirst=((PA_ACCOUNTS.model().sarah||{}).name||'Sarah').split(' ')[0], viewerFirst=name.split(' ')[0];
+    [].slice.call(document.querySelectorAll('.ai-bubble b, .ai-bubble strong, .ai-message b, .ai-message strong')).forEach(function(e){ if((e.textContent||'').trim()===ownerFirst && e.textContent!==viewerFirst) e.textContent=viewerFirst; });
+  }
+  window.paApplyViewerIdentity=apply;
+  var iv=null; function boot(){ apply(); if(iv)clearInterval(iv); iv=setInterval(apply,1000); }
+  window.addEventListener('storage', function(e){ if(e.key==='paViewer'||e.key==='paAcctModel') apply(); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,750); }); else setTimeout(boot,750);
+})();
+
+
 /* ═══ Shared family workspace banner — Me/Family/Network are co-edited in a Family plan ═══ */
 (function(){
   if(window.__paFamShare) return; window.__paFamShare=true;
@@ -32754,8 +33049,10 @@ fr: {
     PA.quickShare = function (ctx) {
         ctx = ctx || {};
         try { sessionStorage.setItem('paQuickShareCtx', JSON.stringify(ctx)); } catch (e) {}
+        // The canonical inline Add-Share form (Card X) is the share flow.
+        if (document.getElementById('paShareAddHost') && PA.openShareAdd) { PA.openShareAdd(); return; }
         if (typeof window.paOpenShareFlow === 'function') { window.paOpenShareFlow(ctx); return; }
-        // Shared With add-flow not present on this page yet → route to profile.
+        // Shared With add-flow not present on this page → route to profile.
         if (typeof navigateTo === 'function') navigateTo('profile'); else window.location.href = 'profile.html';
     };
 
@@ -32846,9 +33143,15 @@ fr: {
     // ── Card X share tile — header + expandable config summary (read view) ──
     function field(v, l) { return v ? '<div class="ee-field ee-view-only"><div class="data-value">' + esc(v) + '</div><div class="data-label">' + esc(l) + '</div></div>' : ''; }
     function padField(v, l) { return v ? '<div class="ee-pad ee-view-only"><div class="data-value">' + esc(v) + '</div></div><div class="data-label ee-pad-below-lbl">' + esc(l) + '</div>' : ''; }
+    function fmtShort(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
     function timingLabel(a) {
         if (a.timing === 'postmortem') return 'Post-Mortem Activation';
-        if (a.timing === 'date') return a.timingValue ? fmtDate(a.timingValue) : 'On a Specific Date';
+        if (a.timing === 'date') return 'On a Specific Date' + (a.timingValue ? ' - ' + fmtShort(a.timingValue) : '');
         if (a.timing === 'event') return a.timingValue || 'On a Specific Event';
         return 'Immediately';
     }
@@ -32856,24 +33159,51 @@ fr: {
         var s = (a.invitation || {}).status;
         if (s === 'accepted') return { t: 'Accepted', c: 'green' };
         if (s === 'rejected') return { t: 'Rejected', c: 'red' };
-        if (s === 'pending')  return { t: 'Pending Acceptance', c: 'amber' };
+        if (s === 'pending')  return { t: 'Pending', c: 'amber' };
         return { t: 'Not sent', c: 'grey' };
+    }
+    // Invitation Status row — pending gets the canonical Resend pill (XD).
+    function invRowHtml(a) {
+        var inv = invLabel(a);
+        var resend = (a.invitation || {}).status === 'pending'
+            ? '<button type="button" class="td-resend" onclick="event.stopPropagation();PA.shareResend(this)">Resend Invitation</button>' : '';
+        return '<div class="ee-field ee-view-only"><div class="td-reject-row"><div class="data-value pa-inv-' + inv.c + '">' + esc(inv.t) + '</div>' + resend + '</div><div class="data-label">Invitation Status</div></div>';
+    }
+    // Data Access Scope read display — hierarchical (XD): cards bold, their
+    // entries as normal-weight lines beneath. Full access = single line.
+    function scopeDisplayHtml(scope) {
+        if (scope && scope.full) return '<div class="data-value">Full Record Access</div>';
+        var items = (scope && scope.items) || [];
+        if (!items.length) return '<div class="data-value">—</div>';
+        var entrySet = {};
+        Object.keys(SCOPE_ENTRIES).forEach(function (c) { (SCOPE_ENTRIES[c] || []).forEach(function (e) { entrySet[e] = 1; }); });
+        return items.map(function (it) {
+            return '<div class="data-value' + (entrySet[it] ? ' pa-scope-entry-line' : '') + '">' + esc(it) + '</div>';
+        }).join('');
     }
     function shareConfigSummaryHtml(a) {
         var tag = PA.assignments.accessTag(a);
-        var scope = (a.scope && a.scope.full) ? 'Full Record Access' : (((a.scope && a.scope.items) || []).join(', ') || '—');
-        var inv = invLabel(a);
         var h = '<div class="lsc-expand-inner">';
         h += field(tag.label, 'Access Level');
         if (a.accessLevel === 'release-task') h += padField(a.specificTask, 'Specific Task');
-        h += field(scope, 'Data Access Scope');
+        h += '<div class="ee-field ee-view-only">' + scopeDisplayHtml(a.scope) + '<div class="data-label">Data Access Scope</div></div>';
         h += field(timingLabel(a), 'Access Granted');
         h += field(fmtDate(a.expiresAt), 'Access Expiration Date');
-        h += '<div class="ee-field ee-view-only"><div class="data-value pa-inv-' + inv.c + '">' + esc(inv.t) + '</div><div class="data-label">Invitation Status</div></div>';
+        h += invRowHtml(a);
         h += padField(a.notes, 'Notes & Instructions');
         h += '</div>';
         return h;
     }
+    PA.shareResend = function (el) {
+        var card = el.closest('.linked-summary-card');
+        var a = card ? PA.assignments.get(card.getAttribute('data-assignment-id')) : null;
+        var person = a && typeof window.peopleById === 'function' ? window.peopleById(a.personId) : null;
+        var nm = person && person.name ? person.name : 'this person';
+        if (typeof window.showSystemPopup === 'function') {
+            window.showSystemPopup({ title: 'Invitation Resent', discardLabel: 'OK', body: 'Invitation successfully resent to ' + nm + ' with a fresh link. They can accept or decline.' });
+        }
+        if (a) PA.assignments.upsert({ id: a.id, invitation: { status: 'pending', sentAt: new Date().toISOString().slice(0, 10) } });
+    };
     PA.buildShareRow = function (a) {
         var wrap = baseCard(a); if (!wrap) return '';
         var card = wrap.querySelector('.linked-summary-card');
@@ -32934,7 +33264,9 @@ fr: {
     function scopeTreeHtml(scope) {
         var sel = (scope && scope.items) || [];
         var full = !!(scope && scope.full);
-        function on(label) { return full || sel.indexOf(label) !== -1; }
+        // XD: Full Record Access renders with ONLY the master row checked —
+        // children stay visually unchecked (the master speaks for the whole).
+        function on(label) { return full ? label === 'Full Record Access' : sel.indexOf(label) !== -1; }
         function row(label, level, extra) {
             return '<div class="ta-row ta-level-' + level + '" data-ta="' + esc(label) + '">'
                 + '<span class="ta-check' + (on(label) ? ' checked' : '') + '" onclick="event.stopPropagation();PA.scopeToggle(this)"></span>'
@@ -32982,16 +33314,28 @@ fr: {
                     + '<div class="ei-radio-circle"><div class="ei-radio-dot"></div></div><div class="ei-radio-label">' + esc(o.label) + '</div></div>';
             }).join('') + '</div>';
     }
-    function dateDD(field, val, opts) {
+    function dateDD(field, val, opts, ph) {
+        // ph = XD placeholder ("Year *" …) — bold black per the global placeholder
+        // canon, NOT greyed. readDateRow treats non-option text as empty.
+        var shown = val || ph || opts[0];
         return '<div class="ee-input-wrap pa-date-dd" data-pa-date="' + field + '" data-options=\'' + JSON.stringify(opts) + '\' onclick="event.stopPropagation();eeOpenFieldDropdown(this)">'
-            + '<span class="ee-input-value' + (val ? '' : ' taf-placeholder') + '">' + esc(val || opts[0]) + '</span><span class="ee-input-chevron"></span></div>';
+            + '<span class="ee-input-value' + (val || ph ? '' : ' taf-placeholder') + '">' + esc(shown) + '</span><span class="ee-input-chevron"></span></div>';
+    }
+    function dateOpts() {
+        var years = []; for (var yy = 2026; yy <= 2056; yy++) years.push(String(yy));
+        var days = []; for (var dd = 1; dd <= 31; dd++) days.push(String(dd));
+        return { years: years, days: days };
     }
     function dateRow(iso) {
         var y = '', m = '', d = '';
         if (iso) { var p = iso.split('-'); y = p[0]; m = MONTHS[parseInt(p[1], 10) - 1] || ''; d = String(parseInt(p[2], 10) || ''); }
-        var years = []; for (var yy = 2026; yy <= 2056; yy++) years.push(String(yy));
-        var days = []; for (var dd = 1; dd <= 31; dd++) days.push(String(dd));
-        return '<div class="pa-date-row">' + dateDD('year', y, years) + dateDD('month', m, MONTHS) + dateDD('day', d, days) + '</div>';
+        var o = dateOpts();
+        return '<div class="pa-date-row">' + dateDD('year', y, o.years) + dateDD('month', m, MONTHS) + dateDD('day', d, o.days) + '</div>';
+    }
+    // XD Add-Share date row: empty state shows "Year * / Month * / Day *".
+    function dateRowPh() {
+        var o = dateOpts();
+        return '<div class="pa-date-row">' + dateDD('year', '', o.years, 'Year *') + dateDD('month', '', MONTHS, 'Month *') + dateDD('day', '', o.days, 'Day *') + '</div>';
     }
     PA.buildShareEditHtml = function (a) {
         var lvl = a.accessLevel || 'contributor';
@@ -33012,11 +33356,10 @@ fr: {
         h += '<div class="pa-edit-event ee-input-row" ' + (timing === 'event' ? '' : 'hidden') + '>'
             + '<div class="ee-input-wrap"><input class="ee-input-value pa-edit-event-desc" type="text" value="' + esc(timing === 'event' ? (a.timingValue || '') : '') + '" placeholder="Describe the event"></div>'
             + '<div class="ee-input-label">Event Description</div></div>';
-        // Access Expiration Date
-        h += '<div class="taf-section-label">Access Expiration Date</div>' + dateRow(a.expiresAt);
-        // Invitation Status (read)
-        var inv = invLabel(a);
-        h += '<div class="ee-field ee-view-only"><div class="data-value pa-inv-' + inv.c + '">' + esc(inv.t) + '</div><div class="data-label">Invitation Status</div></div>';
+        // Access Expiration Date — label sits BELOW the fields, left-aligned (XD)
+        h += dateRow(a.expiresAt) + '<div class="data-label pa-date-lbl">Access Expiration Date</div>';
+        // Invitation Status (read; pending → Resend pill, per XD also in edit)
+        h += invRowHtml(a);
         // Notes
         h += '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-notes" rows="3" placeholder="Brief details…">' + esc(a.notes || '') + '</textarea></div>'
             + '<div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>';
@@ -33038,6 +33381,8 @@ fr: {
         if (name === 'timing') {
             var gd = form.querySelector('.pa-edit-grant-date'); if (gd) gd.hidden = (val !== 'date');
             var ev = form.querySelector('.pa-edit-event'); if (ev) ev.hidden = (val !== 'event');
+            // Add-Share form (XD): Post-Mortem hides the expiration date entirely.
+            var ex = form.querySelector('.pa-add-exp-row'); if (ex) ex.hidden = (val === 'postmortem');
         }
     };
     function resolveShareCard(el) {
@@ -33053,7 +33398,17 @@ fr: {
         var body = wrap.querySelector('.lsc-expand-body');
         body.innerHTML = PA.buildShareEditHtml(a);
         body.classList.add('open', 'pa-editing');
-        card.classList.add('expanded');
+        card.classList.add('expanded', 'pa-tile-editing');
+        // Edit state: the ⋯ is replaced by the CANONICAL card Edit button
+        // (.edit-btn — same component as Essential Info / F&R), in its
+        // .editing state so the white circle stays solid (XD).
+        var menu = card.querySelector('.entry-menu'); if (menu) menu.style.display = 'none';
+        if (!card.querySelector('.pa-tile-editbtn')) {
+            var eb = document.createElement('div');
+            eb.className = 'pa-tile-editbtn';
+            eb.innerHTML = '<div class="edit-btn editing"><span>Edit</span><div class="edit-btn-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></div></div>';
+            card.appendChild(eb);
+        }
     };
     PA.shareCancelEdit = function (el) {
         var wrap = el.closest('.linked-summary-wrap'); if (!wrap) return;
@@ -33061,9 +33416,17 @@ fr: {
         var a = PA.assignments.get(card.getAttribute('data-assignment-id'));
         var body = wrap.querySelector('.lsc-expand-body');
         body.classList.remove('pa-editing');
+        card.classList.remove('pa-tile-editing');
+        var eb = card.querySelector('.pa-tile-editbtn'); if (eb) eb.remove();
+        var menu = card.querySelector('.entry-menu'); if (menu) menu.style.display = '';
         body.innerHTML = shareConfigSummaryHtml(a)
             + '<div class="ee-hide-details" onclick="event.stopPropagation();toggleLinkedCardExpand(this.closest(\'.linked-summary-wrap\').querySelector(\'.linked-summary-card\'))"><div class="ee-hide-bar"></div><div class="ee-hide-text">Hide Details</div></div>';
     };
+    // Expose the canonical Year/Month/Day row so other surfaces (Life Reflections
+    // Time Capsule) reuse it instead of inventing another date control.
+    PA.dateRow = dateRow;
+    PA.dateRowPh = dateRowPh;
+    PA.readDateRow = function (el) { return readDateRow(el); };
     function readDateRow(rowEl) {
         if (!rowEl) return '';
         var vals = [].slice.call(rowEl.querySelectorAll('.pa-date-dd .ee-input-value')).map(function (v) { return (v.textContent || '').trim(); });
@@ -33101,9 +33464,195 @@ fr: {
         if (timing === 'event') patch.timingValue = (form.querySelector('.pa-edit-event-desc') || {}).value || '';
         PA.assignments.upsert(patch);   // fires pa-assignments-change → full re-render (read view)
     };
-    // Add New Share — full modal flow (spec 3.5) is a separate build; for now
-    // the CTA is present and inert (no-op) so the card matches the design.
-    PA.openShareAdd = function () { /* TODO: Add New Share modal (spec 3.5) */ };
+    // ── ADD NEW SHARE — inline canonical form (XD 2026-07-20) ────────────────
+    // Shell = .entry-form-wrap (same as Add Task): "About This Share" + grey ⊗.
+    // Progressive disclosure: Select Contact first; Level/Scope/Granted/Notes
+    // reveal after a contact is picked (canonical picker → Linked Summary Card).
+    // Timing logic: Immediately → Expiration only · Post-Mortem → no dates ·
+    // On a Specific Date → grant date ("Select a Date When Access Will be
+    // Granted") + Expiration. Save → PA.assignments.upsert (invitation pending).
+    function shareContactOptionsHtml() {
+        var all = (window.peopleStore || [])
+            .filter(function (p) { return p && p.id && p.id !== 'sj' && p.name && !p._isNew; })
+            .slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+        function grp(label, list) {
+            if (!list.length) return '';
+            return '<div class="ee-contact-group"><div class="ee-contact-group-label">' + label + '</div>'
+                + list.map(function (p) {
+                    var r = p.roleLayer2 || p.role || p.roleLayer1 || '';
+                    return '<div class="ee-contact-option" data-person-id="' + esc(p.id) + '" onclick="PA.sharePickContact(this)">'
+                        + '<span class="ee-contact-option-name">' + esc(p.name) + '</span>'
+                        + (r ? '<span class="ee-contact-option-role">(' + esc(r) + ')</span>' : '') + '</div>';
+                }).join('') + '</div>';
+        }
+        var fam = all.filter(function (p) { return (p.categories || []).indexOf('network') === -1; });
+        var net = all.filter(function (p) { return (p.categories || []).indexOf('network') !== -1; });
+        return grp('My Family', fam) + grp('My Network', net)
+            + '<div class="ee-contact-option anef-add-new-contact" onclick="PA.shareCreateContact(this)"><span class="ee-contact-option-name">Create New Profile</span></div>';
+    }
+    var REQ_CONTACT_LBL = '<div class="ee-input-label pa-shareadd-req"><span class="ee-input-required">*</span> Select Contact to Share With</div>';
+    PA.openShareAdd = function () {
+        var host = document.getElementById('paShareAddHost');
+        if (!host) { if (typeof navigateTo === 'function') navigateTo('profile'); return; }
+        if (host.querySelector('.pa-share-add-form')) return;   // open-guard
+        var h = '<div class="entry-form-wrap pa-share-add-form open">'
+            + '<button type="button" class="ef-form-close" aria-label="Cancel" onclick="event.stopPropagation();PA.closeShareAdd()"></button>'
+            + '<div class="ef-form-header"><div class="ef-form-title">About This Share</div></div>'
+            // Contact zone — canonical picker ↔ picked Linked Summary Card
+            + '<div class="pa-shareadd-contact">'
+            +   '<div class="ee-input-row ee-contact-picker pa-shareadd-picker">'
+            +     '<div class="ee-input-wrap" onclick="openContactPicker(this)">'
+            +       '<span class="ee-input-value ee-contact-picker-value">Select Contact</span>'
+            +       '<input class="ee-contact-picker-input" type="text" aria-label="Select contact">'
+            +       '<span class="ee-input-chevron"></span>'
+            +     '</div>'
+            +     REQ_CONTACT_LBL
+            +     '<div class="ee-contact-suggestions" role="listbox">' + shareContactOptionsHtml() + '</div>'
+            +   '</div>'
+            +   '<div class="pa-shareadd-card" hidden></div>'
+            +   '<div class="pa-shareadd-create"></div>'
+            + '</div>'
+            // Step 2 — hidden until a contact is picked (progressive disclosure, XD)
+            + '<div class="pa-share-edit pa-shareadd-step2" hidden>'
+            +   '<div class="taf-section-label">Access Level</div>'
+            +   radios('level', [{ val: 'readonly', label: 'Read Only' }, { val: 'contributor', label: 'Contributor Suggestive Access' }, { val: 'release-task', label: 'Release Task Access' }], null)
+            +   '<div class="pa-edit-task-row" hidden>'
+            +     '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-task" rows="4" placeholder="Specify Task..."></textarea></div>'
+            +     '<div class="data-label ee-pad-below-lbl">Specific Task</div></div>'
+            +   '<div class="taf-section-label">Data Access Scope</div>' + scopeTreeHtml(null)
+            +   '<div class="taf-section-label">Access Granted</div>'
+            +   radios('timing', [{ val: 'immediate', label: 'Immediately' }, { val: 'postmortem', label: 'Post-Mortem' }, { val: 'date', label: 'On a Specific Date' }], null)
+            +   '<div class="pa-edit-grant-date" hidden>' + dateRowPh() + '<div class="data-label pa-date-lbl">Select a Date When Access Will be Granted</div></div>'
+            +   '<div class="pa-add-exp-row">' + dateRowPh() + '<div class="data-label pa-date-lbl">Access Expiration Date</div></div>'
+            +   '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-notes" rows="4" placeholder="Brief details…"></textarea></div>'
+            +   '<div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>'
+            +   '<div class="taf-actions"><div class="ei-save-btn-wrap" onclick="event.stopPropagation();PA.shareAddSave(this)"><span class="ei-save-btn-label">Save</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div></div>'
+            + '</div>'
+            + '</div>';
+        host.innerHTML = h;
+        var btn = document.getElementById('shareAddBtn');
+        if (btn) { var r = btn.querySelector('.emc-add-entry-row'); if (r) r.style.display = 'none'; }
+        host.scrollIntoView({ block: 'center' });
+    };
+    PA.closeShareAdd = function () {
+        var host = document.getElementById('paShareAddHost'); if (host) host.innerHTML = '';
+        var btn = document.getElementById('shareAddBtn');
+        if (btn) { var r = btn.querySelector('.emc-add-entry-row'); if (r) r.style.display = ''; }
+    };
+    PA.sharePickContact = function (el) {
+        var pid = el.getAttribute('data-person-id');
+        var picker = el.closest('.ee-contact-picker');
+        if (picker && typeof closeContactPicker === 'function') closeContactPicker(picker);
+        var form = document.querySelector('.pa-share-add-form'); if (!form) return;
+        var person = (typeof window.peopleById === 'function') ? window.peopleById(pid) : null;
+        if (!person) return;
+        form.setAttribute('data-picked-id', pid);
+        // Swap picker → canonical Linked Summary Card + repeated required label.
+        var pk = form.querySelector('.pa-shareadd-picker'); if (pk) pk.hidden = true;
+        var cardHost = form.querySelector('.pa-shareadd-card');
+        cardHost.innerHTML = (typeof window.buildLinkedCardHtml === 'function' ? window.buildLinkedCardHtml(person) : '') + REQ_CONTACT_LBL;
+        cardHost.hidden = false;
+        var card = cardHost.querySelector('.linked-summary-card');
+        if (card) {
+            [].slice.call(card.querySelectorAll('.entry-menu-dropdown .entry-menu-item')).forEach(function (it) {
+                var txt = (it.textContent || '').trim().toLowerCase();
+                if (txt.indexOf('edit') === 0 || txt.indexOf('view record') === 0) { it.remove(); return; }
+                if (txt.indexOf('remove') === 0) it.setAttribute('onclick', 'event.stopPropagation();PA.shareRemovePicked(this)');
+            });
+        }
+        var s2 = form.querySelector('.pa-shareadd-step2'); if (s2) s2.hidden = false;
+    };
+    PA.shareRemovePicked = function (el) {
+        if (typeof window.closeAllEntryMenus === 'function') { try { window.closeAllEntryMenus(); } catch (e) {} }
+        var form = document.querySelector('.pa-share-add-form'); if (!form) return;
+        form.removeAttribute('data-picked-id');
+        var cardHost = form.querySelector('.pa-shareadd-card'); cardHost.innerHTML = ''; cardHost.hidden = true;
+        var pk = form.querySelector('.pa-shareadd-picker'); if (pk) pk.hidden = false;
+        var s2 = form.querySelector('.pa-shareadd-step2'); if (s2) s2.hidden = true;
+    };
+    // Create New Profile — canonical person create form (same flow as EMC/task).
+    PA.shareCreateContact = function (el) {
+        var picker = el.closest('.ee-contact-picker');
+        if (picker && typeof closeContactPicker === 'function') closeContactPicker(picker);
+        var form = document.querySelector('.pa-share-add-form'); if (!form) return;
+        var chost = form.querySelector('.pa-shareadd-create');
+        if (!chost || chost.querySelector('.taf-create-wrap')) return;
+        if (typeof window.buildContactEditFormHtml !== 'function') return;
+        var stubId = 'share_new_' + Date.now().toString(36);
+        var stub = { id: stubId, firstName: '', familyName: '', name: '', roleLayer1: '', roleLayer2: '', photo: '', dob: '', categories: ['network'], emails: [], phones: [], socials: [], notes: '', relationships: [], sharedTo: [], alive: true, lifeStatus: 'Living', _isNew: true };
+        if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
+        window.peopleStore.push(stub);
+        var formHtml = window.buildContactEditFormHtml(stub, { startExpanded: true, saveOnclick: 'PA.shareSaveNewContact(this)' });
+        chost.innerHTML = '<div class="lsc-create-wrap linked-summary-wrap taf-create-wrap" data-create-mode="true" data-edit-mode="true">'
+            + '<div class="lsc-create-title">Create New Profile</div>'
+            + '<button type="button" class="anef-close lsc-create-close" aria-label="Cancel" onclick="event.stopPropagation();PA.shareCancelCreate(this)"></button>'
+            + formHtml + '</div>';
+        var innerForm = chost.querySelector('.lsc-edit-form');
+        if (innerForm) innerForm.setAttribute('data-create-mode', 'true');
+        var pk = form.querySelector('.pa-shareadd-picker'); if (pk) pk.hidden = true;
+        setTimeout(function () {
+            var netBtn = chost.querySelector('.lsc-edit-dir-btn[data-dir="network"]');
+            if (netBtn && typeof window.lscEditDir === 'function') window.lscEditDir(netBtn, 'network');
+            var fn = chost.querySelector('.lsc-edit-firstname'); if (fn) fn.focus();
+            chost.scrollIntoView({ block: 'center' });
+        }, 0);
+    };
+    PA.shareSaveNewContact = function (btn) {
+        var inner = btn.closest('.lsc-edit-form'); if (!inner) return;
+        var pid = inner.getAttribute('data-person-id');
+        try { window.saveContactEdit(btn); } catch (e) { return; }
+        var person = (window.peopleStore || []).find(function (p) { return p && p.id === pid; });
+        if (!person || person._isNew) return;   // validation failed — canonical error UI shown
+        PA.shareTeardownCreate();
+        // Auto-pick the newly created person.
+        var opt = document.createElement('div'); opt.setAttribute('data-person-id', pid);
+        PA.sharePickContact(opt);
+    };
+    PA.shareCancelCreate = function (el) {
+        var wrap = el.closest('.taf-create-wrap');
+        var inner = wrap && wrap.querySelector('.lsc-edit-form');
+        var pid = inner && inner.getAttribute('data-person-id');
+        if (pid) { var i = (window.peopleStore || []).findIndex(function (p) { return p && p.id === pid && p._isNew; }); if (i >= 0) window.peopleStore.splice(i, 1); }
+        PA.shareTeardownCreate();
+    };
+    PA.shareTeardownCreate = function () {
+        var form = document.querySelector('.pa-share-add-form'); if (!form) return;
+        var chost = form.querySelector('.pa-shareadd-create'); if (chost) chost.innerHTML = '';
+        if (!form.getAttribute('data-picked-id')) { var pk = form.querySelector('.pa-shareadd-picker'); if (pk) pk.hidden = false; }
+    };
+    PA.shareAddSave = function (el) {
+        var form = document.querySelector('.pa-share-add-form'); if (!form) return;
+        var pid = form.getAttribute('data-picked-id');
+        if (!pid) { var pk = form.querySelector('.pa-shareadd-picker'); if (pk) { pk.hidden = false; pk.scrollIntoView({ block: 'center' }); } return; }
+        var levelSel = form.querySelector('.ei-radio-group[data-radio="level"] .ei-radio-item.selected');
+        var timingSel = form.querySelector('.ei-radio-group[data-radio="timing"] .ei-radio-item.selected');
+        var level = levelSel ? levelSel.getAttribute('data-val') : 'contributor';
+        var timing = timingSel ? timingSel.getAttribute('data-val') : 'immediate';
+        var full = false, items = [];
+        [].slice.call(form.querySelectorAll('.ta-tree .ta-row')).forEach(function (r) {
+            if (!r.querySelector('.ta-check.checked')) return;
+            var lbl = r.getAttribute('data-ta');
+            if (lbl === 'Full Record Access') { full = true; return; }
+            if (lbl === 'Overview (All Cards)') return;
+            items.push(lbl);
+        });
+        var today = new Date().toISOString().slice(0, 10);
+        var patch = {
+            personId: pid, recordId: (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj'),
+            source: 'share', accessLevel: level,
+            scope: { full: full, items: full ? [] : items },
+            timing: timing,
+            expiresAt: timing === 'postmortem' ? '' : readDateRow(form.querySelector('.pa-add-exp-row .pa-date-row')),
+            notes: (form.querySelector('.pa-edit-notes') || {}).value || '',
+            invitation: { status: 'pending', sentAt: today }
+        };
+        if (level === 'release-task') patch.specificTask = (form.querySelector('.pa-edit-task') || {}).value || '';
+        if (timing === 'date') patch.timingValue = readDateRow(form.querySelector('.pa-edit-grant-date .pa-date-row'));
+        var existing = PA.assignments.findFor(pid, patch.recordId);
+        if (existing) patch.id = existing.id;   // no-duplication rule — extend, don't duplicate
+        PA.assignments.upsert(patch);           // fires change → tiles re-render
+        PA.closeShareAdd();
+    };
     // Demo seed — Dr. Emily White (Release Task → Executor) + Attorney Mark Davis
     // (Contributor Suggestive → Contributor). Only when the store is empty.
     PA.seedDemoAssignments = function () {
@@ -33144,3 +33693,725 @@ fr: {
     else setTimeout(PA.mountAccessSurfaces, 300);
 })();
 
+
+/* ════════════════════════════════════════════════════════════════════
+   PHOTOS & VIDEOS on every entry + entry people-actions (⋯ menu)
+   Spec 2026-07-20 ("GROUND RULES"): media → Album (never Vault), status
+   colour untouched; ⋯ = Edit · Ask to contribute · Share · Archive ·
+   Delete · Info. Reuses canonical paOpenInviteModal + PA.quickShare.
+   ════════════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    // Category-specific motivational hints for the (i) on Photos & Videos.
+    window.PA_MEDIA_HINTS = {
+        'Birth Certificate': 'Add photos or a video from this day — the first moments, the family.',
+        'Marriage Certificate': 'Add photos and video from the wedding.',
+        'Educational Qualification': 'Add photos and video from your graduation — the ceremony, the celebration.',
+        'Educational Qualifications': 'Add photos and video from your graduation — the ceremony, the celebration.',
+        'Employment Entry': 'A photo from your first day or a milestone at work?',
+        'Employment': 'A photo from your first day or a milestone at work?',
+        'Passport': 'Photos from trips with this passport?',
+        'default': 'Add photos or videos from this moment.'
+    };
+    var MEDIA_MAX = 25 * 1024 * 1024;
+    function mediaList(sec) { try { return JSON.parse(sec.getAttribute('data-media') || '[]'); } catch (e) { return []; } }
+    function setMedia(sec, list) { sec.setAttribute('data-media', JSON.stringify(list)); }
+    // Album routing — ONE sink for every path that stores media on an entry
+    // (create via addEntry + edit via saveEntryEdit). Images only for now.
+    window.paRouteMediaToAlbum = function (media, ownerId) {
+        try {
+            var oid = ownerId || (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
+            var person = (window.peopleStore || []).find(function (p) { return p && p.id === oid; });
+            if (!person) return;
+            if (!Array.isArray(person.album)) person.album = [];
+            (media || []).forEach(function (m) {
+                if (m && m.url && m.kind === 'image' && person.album.indexOf(m.url) === -1) person.album.push(m.url);
+            });
+        } catch (e) {}
+    };
+    // Wrap the canonical addEntry sink so CREATED entries route media → Album
+    // (saveEntryEdit already routes on edit). Idempotent.
+    function wrapAddEntry() {
+        if (typeof window.addEntry !== 'function' || window.addEntry.__paMediaWrapped) return;
+        var orig = window.addEntry;
+        window.addEntry = function (partial) {
+            var out = orig.apply(this, arguments);
+            try { if (partial && Array.isArray(partial.media) && partial.media.length) window.paRouteMediaToAlbum(partial.media, partial.ownerId); } catch (e) {}
+            return out;
+        };
+        window.addEntry.__paMediaWrapped = true;
+    }
+    wrapAddEntry();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wrapAddEntry);
+    // Broken media (persisted blob: urls die after reload; HEIC can't render) →
+    // swap to the neutral placeholder tile instead of a broken image.
+    window.paMediaImgFail = function (el) {
+        var kind = el.tagName === 'VIDEO' ? 'video' : 'image';
+        var ph = document.createElement('span');
+        ph.className = 'pa-media-ph';
+        ph.innerHTML = kind === 'video'
+            ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="8 5 19 12 8 19 8 5"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>';
+        if (el.parentElement) el.parentElement.replaceChild(ph, el);
+    };
+    // Voice answers (spec 6.2.1: "text + images + videos + voice") render as a
+    // mic glyph thumb — never a broken <img>. Playback happens in the lightbox.
+    var SVG_MIC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>';
+    function thumbInner(m) {
+        if (m.kind === 'audio') return '<span class="pa-media-ph pa-media-ph-audio">' + SVG_MIC + '</span>';
+        if (m.url) return m.kind === 'video' ? '<video src="' + esc(m.url) + '" muted onerror="paMediaImgFail(this)"></video>' : '<img src="' + esc(m.url) + '" alt="" onerror="paMediaImgFail(this)">';
+        return '<span class="pa-media-ph">' + (m.kind === 'video'
+            ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="8 5 19 12 8 19 8 5"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>') + '</span>';
+    }
+    function renderEditList(sec) {
+        var list = mediaList(sec);
+        var host = sec.querySelector('.pa-media-edit-list');
+        if (!host) return;
+        host.innerHTML = list.map(function (m, i) {
+            return '<div class="pa-media-edit-row" data-mi="' + i + '">'
+                + '<span class="pa-media-edit-thumb">' + thumbInner(m) + '</span>'
+                + '<input class="pa-media-cap-input" type="text" placeholder="Add a caption…" value="' + esc(m.caption || '') + '" oninput="paMediaCapSync(this)" onclick="event.stopPropagation()">'
+                + '<span class="pa-media-del" onclick="event.stopPropagation();paMediaRemove(this)" aria-label="Remove"><svg viewBox="0 0 19.723 21.5" width="16" height="18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></span>'
+                + '</div>';
+        }).join('');
+    }
+    // Single source of truth for media kind. Audio = voice answers (spec 6.2.1).
+    function mediaKind(f) {
+        if (/audio/.test(f.type) || /\.(mp3|wav|m4a|aac|ogg|webm)$/i.test(f.name)) return 'audio';
+        if (/video/.test(f.type) || /\.(mp4|mov)$/i.test(f.name)) return 'video';
+        return 'image';
+    }
+    window.paMediaAdd = function (input) {
+        var sec = input.closest('.pa-media-section'); if (!sec) return;
+        var list = mediaList(sec);
+        [].slice.call(input.files || []).forEach(function (f) {
+            if (f.size > MEDIA_MAX) return;   // max 25 MB each
+            var url = ''; try { url = URL.createObjectURL(f); } catch (e) {}
+            list.push({ name: f.name, kind: mediaKind(f), caption: '', url: url });
+        });
+        setMedia(sec, list);
+        renderEditList(sec);
+        input.value = '';
+    };
+    // Adding media happens ONLY in edit mode (Violetka 2026-07-20) — view mode
+    // renders the gallery alone (or nothing when the entry has no media).
+    function intake(files, list) {
+        [].slice.call(files || []).forEach(function (f) {
+            if (f.size > MEDIA_MAX) return;
+            var ok = /image|video|audio/.test(f.type) || /\.(jpe?g|png|gif|heic|mp4|mov|mp3|wav|m4a|aac|ogg)$/i.test(f.name);
+            if (!ok) return;
+            var url = ''; try { url = URL.createObjectURL(f); } catch (e) {}
+            list.push({ name: f.name, kind: mediaKind(f), caption: '', url: url });
+        });
+        return list;
+    }
+    function galleryHtml(list) {
+        return list.map(function (m, i) {
+            return '<div class="pa-media-thumb" data-mi="' + i + '" onclick="event.stopPropagation();paMediaLightbox(this)">' + thumbInner(m)
+                + (m.caption ? '<span class="pa-media-cap">' + esc(m.caption) + '</span>' : '') + '</div>';
+        }).join('');
+    }
+    // Drag-and-drop onto the canonical upload zone → same intake as the picker.
+    window.paMediaDrop = function (ev, zone) {
+        ev.preventDefault(); ev.stopPropagation();
+        var sec = zone.closest('.pa-media-section'); if (!sec) return;
+        var list = intake((ev.dataTransfer && ev.dataTransfer.files) || [], mediaList(sec));
+        setMedia(sec, list);
+        renderEditList(sec);
+    };
+    window.paMediaCapSync = function (inp) {
+        var sec = inp.closest('.pa-media-section'); var row = inp.closest('.pa-media-edit-row');
+        if (!sec || !row) return;
+        var list = mediaList(sec); var i = +row.getAttribute('data-mi');
+        if (list[i]) { list[i].caption = inp.value; setMedia(sec, list); }
+    };
+    window.paMediaRemove = function (el) {
+        var sec = el.closest('.pa-media-section'); var row = el.closest('.pa-media-edit-row');
+        if (!sec || !row) return;
+        var list = mediaList(sec); list.splice(+row.getAttribute('data-mi'), 1);
+        setMedia(sec, list); renderEditList(sec);
+    };
+    // Re-render an edit list from the section's data-media attribute. Used by
+    // the Reflections questionnaire wizard to restore a question's media when
+    // navigating Back (state is harvested per question on nav).
+    window.paMediaRenderEdit = renderEditList;
+    // Full-screen lightbox (view mode): image full-screen / video plays inline.
+    window.paMediaLightbox = function (thumb) {
+        var body = thumb.closest('.entry-expand-body');
+        var sec = body && body.querySelector('.pa-media-section');
+        var list = sec ? mediaList(sec) : [];
+        var m = list[+thumb.getAttribute('data-mi')];
+        if (!m) return;
+        var ov = document.createElement('div');
+        ov.className = 'pa-lightbox';
+        ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('pa-lightbox-close')) ov.remove(); });
+        ov.innerHTML = '<button type="button" class="pa-lightbox-close" aria-label="Close"></button>'
+            + (m.url
+                ? (m.kind === 'video' ? '<video src="' + esc(m.url) + '" controls autoplay></video>'
+                :  m.kind === 'audio' ? '<div class="pa-lightbox-audio">' + SVG_MIC + '<span class="pa-lightbox-audio-name">' + esc(m.name || 'Voice answer') + '</span><audio src="' + esc(m.url) + '" controls></audio></div>'
+                : '<img src="' + esc(m.url) + '" alt="">')
+                : '<div class="pa-lightbox-empty">' + esc(m.name || 'Media') + '</div>')
+            + (m.caption ? '<div class="pa-lightbox-cap">' + esc(m.caption) + '</div>' : '');
+        document.body.appendChild(ov);
+    };
+    // ── Entry ⋯ people-actions ──────────────────────────────────────────
+    function resolveEntryRow(el) {
+        if (!el || !el.closest) return null;
+        var row = el.closest('.doc-row') || el.closest('.entry-row');
+        if (!row) {
+            var dd = el.closest('.doc-dropdown') || el.closest('.entry-menu-dropdown');
+            var trig = dd && dd._trigger;
+            if (trig) row = trig.closest('.doc-row') || trig.closest('.entry-row');
+        }
+        return row;
+    }
+    function closeMenus() {
+        if (typeof window.closeAllEntryMenus === 'function') { try { window.closeAllEntryMenus(); } catch (e) {} }
+        if (typeof window.closeAllDD === 'function') { try { window.closeAllDD(); } catch (e) {} }
+    }
+    // Share — passive access (Beneficiary/Executor · view · Now/Date/Post-mortem).
+    // Routes to the canonical Shared With Add-Share flow (single access model).
+    window.paEntryShare = function (el) {
+        closeMenus();
+        if (window.PA && PA.quickShare) PA.quickShare({});
+    };
+    // Ask to contribute — active help: canonical Send-Invitation modal; on send
+    // the entry carries a "Contribution Pending" chip (Pending → Submitted →
+    // Approve → Added lifecycle simulated in the prototype).
+    window.paAskContribute = function (el) {
+        closeMenus();
+        var row = resolveEntryRow(el);
+        var title = '';
+        if (row) {
+            var t = row.querySelector('.entry-title, .doc-row-title, .file-list-name');
+            title = t ? t.textContent.trim() : '';
+        }
+        var open = function () {
+            window.paOpenInviteModal({
+                person: { name: 'your contact', emails: [] },
+                title: 'Ask to Contribute',
+                subtitle: 'Invite someone to help complete this entry. They only suggest — you approve everything before it becomes part of your record.',
+                subject: 'PlanAfter — Help complete “' + (title || 'this entry') + '”',
+                contextLine: title ? 'Entry: ' + title : '',
+                kind: 'contribution',
+                onSend: function (payload) {
+                    if (row) {
+                        var data = {}; try { data = JSON.parse(row.getAttribute('data-entry') || '{}'); } catch (e) {}
+                        data.contrib = { status: 'Pending', to: (payload && payload.email) || '', date: new Date().toISOString().slice(0, 10) };
+                        row.setAttribute('data-entry', JSON.stringify(data));
+                        window.paContribChip(row, 'Pending');
+                    }
+                }
+            });
+        };
+        if (typeof window.paOpenInviteModal === 'function') open();
+    };
+    // Status chip on the entry row: Pending → Submitted → Approve → Added.
+    window.paContribChip = function (row, status) {
+        if (!row) return;
+        var chip = row.querySelector('.pa-contrib-chip');
+        if (!chip) {
+            chip = document.createElement('span');
+            chip.className = 'pa-contrib-chip';
+            var tt = row.querySelector('.entry-title, .doc-row-title');
+            if (tt && tt.parentElement) tt.parentElement.insertBefore(chip, tt.nextSibling); else row.appendChild(chip);
+        }
+        chip.textContent = 'Contribution ' + status;
+        chip.setAttribute('data-status', status);
+    };
+})();
+
+
+// ═════════════════════════════════════════════════════════════════════════
+// Life Reflections — the LEXICON surface (Violetka 2026-07-27)
+//
+// NOT a questionnaire. The first build asked the user to configure a set,
+// edit a question list and walk a "Question 3 of 6" wizard — that turns a
+// memory into homework. A lexicon (лексикон) works the other way round:
+// you open it and a question is already waiting; you answer; done.
+//
+//   · ONE question on screen, never a list to configure
+//   · answer inline — text and/or voice/photos/video (spec 6.2.1)
+//   · themes are a FILTER for which question comes next, not a setup step,
+//     and they map 1:1 onto the card's four existing groups
+//   · Time Capsule is decoration on a finished answer, not a precondition
+//   · "Ask someone this" is per question, never a package of six
+//   · answers auto-save as drafts, so nothing is lost on collapse
+//
+// Built from locked components only: canonical tab spec · .ee-pad textarea ·
+// .pa-media-section + .kyc-upload-zone · .ei-save-btn-wrap arrow button ·
+// .ee-contact-picker · paOpenInviteModal · addEntry/paInjectEntryRowFromStore.
+// ═════════════════════════════════════════════════════════════════════════
+(function () {
+    // Themes ARE the card's four groups — no second taxonomy to keep in sync.
+    var THEMES = [
+        { key: 'year', label: 'This Year', group: 'Yearly Reflections', type: 'Yearly Reflection', questions: [
+            'What made this year different from the years before it?',
+            'What are you most proud of from this year?',
+            'What was the hardest part of this year, and how did you get through it?',
+            'Who mattered most to you this year?',
+            'What did this year teach you about yourself?',
+            'What do you want to carry with you into next year?'
+        ] },
+        { key: 'high', label: 'Highlights', group: 'Highlights', type: 'Highlight', questions: [
+            'What moment changed the direction of your life?',
+            'What achievement means the most to you?',
+            'When in your life did you feel truly happy?',
+            'What decision are you glad you made?',
+            'What risk turned out to be worth taking?'
+        ] },
+        { key: 'mem', label: 'Memories', group: 'Memories', type: 'Memory', questions: [
+            'What is your earliest memory?',
+            'What did your childhood home look, sound and smell like?',
+            'Which family tradition do you want remembered?',
+            'What story from your family should never be lost?',
+            'Which place holds the most memories for you?'
+        ] },
+        { key: 'val', label: 'Values & Advice', group: 'Personal Answers', type: 'Personal Answer', questions: [
+            'What do you believe in, beyond everything else?',
+            'What advice do you want your loved ones to keep?',
+            'What should people know about you that they never ask?',
+            'What does a good life mean to you?',
+            'What are you still curious about?'
+        ] }
+    ];
+    var DRAFT_KEY   = 'planafter:refldraft:v1';
+    var PENDING_KEY = 'planafter:reflq:v1';
+
+    // `ask` is the basket: null = answering mode, object = composing an ask.
+    // picked = [{ q, t }] so questions from DIFFERENT themes can go to the same
+    // person in ONE send (e.g. several questions for your daughter's teacher).
+    var S = { t: 0, q: 0, own: false, ownQ: '', media: false, lock: false, unlock: '', ask: null };
+
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function host() { return document.getElementById('reflPromptHost'); }
+    function theme() { return THEMES[S.t]; }
+    function question() { return S.own ? (S.ownQ || '') : (theme().questions[S.q] || ''); }
+
+    // ── Drafts (auto-save per question — nothing is lost on collapse) ──
+    function drafts() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch (e) { return {}; } }
+    function saveDraft(q, d) {
+        if (!q) return;
+        var all = drafts();
+        if (!d || (!(d.answer || '').trim() && !(d.media || []).length)) delete all[q]; else all[q] = d;
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(all)); } catch (e) {}
+    }
+    function draftFor(q) { return drafts()[q] || { answer: '', media: [] }; }
+    function loadPending() { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) { return []; } }
+    function savePending(p) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(p)); } catch (e) {} }
+
+    // Questions already answered on this record drop out of the rotation.
+    function isAnswered(q) {
+        return (window.entriesStore || []).some(function (e) {
+            return e && e.cardKey === 'reflections' && !e.archived
+                && (e.fields || []).some(function (f) {
+                    // 'Prompt' = answered by the Plan Owner; 'Question' = already
+                    // asked of someone else and awaiting their answer. Both drop
+                    // the question out of the rotation.
+                    return (f.label === 'Prompt' || f.label === 'Question') && f.value === q;
+                });
+        });
+    }
+    function nextUnanswered(step) {
+        var qs = theme().questions, n = qs.length;
+        for (var i = 1; i <= n; i++) {
+            var idx = ((S.q + i * (step || 1)) % n + n) % n;
+            if (!isAnswered(qs[idx])) return idx;
+        }
+        return (S.q + 1) % n;   // everything answered — cycle anyway
+    }
+
+    // ── Render ──
+    // Canonical .anef-close X (top:20 right:20, 50px reveal circle) — EVERY form
+    // pad carries one, and it is the only Cancel. Built once so no render branch
+    // can ship without it (the ask branch did, and Cancel leaked to the bottom).
+    function closeX() {
+        return '<button type="button" class="anef-close" aria-label="Close" onclick="paReflDismiss()"></button>';
+    }
+    function render() {
+        var h = host(); if (!h) return;
+        var q = question();
+        var d = draftFor(q);
+        var tabs = THEMES.map(function (t, i) {
+            return '<button type="button" class="rq-theme' + (i === S.t ? ' active' : '') + '" onclick="paReflPickTheme(' + i + ')">' + esc(t.label) + '</button>';
+        }).join('');
+        // Canonical tab VALUES (400 -> 600 active, 2px black underline, gap 30),
+        // but LOCAL class names on purpose: `.record-tab*` is claimed globally —
+        // paFamShareRender injects the family banner before the first
+        // `[class*="record-tab"]` on the page, and the page's own tab controller
+        // moves `.active` between them. Reusing the class here hijacked both.
+        var html = '<div class="rq-themes">' + tabs + '</div>';
+
+        // ── ASK MODE — compose a set of questions for ONE person ──
+        // Reached from "Ask someone this". The current question is pre-picked;
+        // tick as many more as you like (switching themes keeps your picks), then
+        // send once. The whole set arrives back as ONE entry, not N loose rows.
+        if (S.ask) { h.innerHTML = closeX() + html + askHtml(); applyArrows(h); unscrollCard(h); return; }
+
+        if (S.own) {
+            html += '<div class="ee-input-row rq-own-row">'
+                +     '<div class="ee-input-wrap">'
+                +       '<input class="ee-input-value rq-own-input" type="text" maxlength="200" placeholder="Type your own question…" value="' + esc(S.ownQ) + '" aria-label="Your own question" oninput="paReflOwnSync(this)">'
+                +     '</div>'
+                +     '<div class="ee-input-label">Your Own Question</div>'
+                +   '</div>';
+        } else {
+            html += '<div class="rq-prompt-q">' + esc(q) + '</div>';
+        }
+        html += '<div class="rq-prompt-actions">'
+            +     (S.own
+                    ? '<span class="rq-alt-link" onclick="paReflSuggested()">Back to suggested questions</span>'
+                    : '<span class="rq-alt-link" onclick="paReflAnother()">Another question</span>'
+                      + '<span class="rq-alt-link" onclick="paReflOwn()">Write my own</span>')
+            +     '<span class="rq-alt-link" onclick="paReflAskThis()">Ask someone this</span>'
+            +   '</div>';
+
+        // Answer — always open, never behind a step.
+        html += '<div class="ee-pad ee-pad-textarea rq-answer-pad">'
+            +     '<textarea class="ee-pad-textarea-input rq-answer-input" rows="4" placeholder="Write your answer…" oninput="paReflAnswerSync(this)">' + esc(d.answer || '') + '</textarea>'
+            +   '</div>'
+            +   '<div class="data-label ee-pad-below-lbl">Your Answer</div>';
+
+        // Media — progressive disclosure; voice is a first-class answer (spec 6.2.1).
+        var showMedia = S.media || (d.media || []).length;
+        html += '<div class="rq-answer-links">'
+            +     (showMedia ? '' : '<span class="rq-alt-link" onclick="paReflShowMedia()">Add photos, video or voice</span>')
+            +     (S.lock || S.unlock ? '' : '<span class="rq-alt-link" onclick="paReflShowLock()">Lock until a date</span>')
+            +   '</div>';
+        if (showMedia) {
+            html += '<div class="ee-section-title pa-media-title">Photos, Videos &amp; Voice<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip">Answer in your own voice, or add photos and video. Media goes to your Album — not the Vault.</span></span></div>'
+                +   '<div class="pa-media-section" data-media="[]">'
+                +     '<div class="pa-media-edit-list"></div>'
+                +     '<div class="kyc-upload-zone pa-media-upload-zone" data-state="default" onclick="event.stopPropagation();if(event.target.tagName!==\'INPUT\')this.querySelector(\'.pa-media-file-input\').click()" ondragover="event.preventDefault()" ondrop="paMediaDrop(event,this)">'
+                +       '<input type="file" class="pa-media-file-input" accept=".jpg,.jpeg,.png,.gif,.heic,.mp4,.mov,.mp3,.wav,.m4a,.aac,.ogg" multiple style="display:none" onchange="paMediaAdd(this);paReflMediaSync()">'
+                +       '<span class="kyc-upload-hitzone kyc-upload-hitzone--upload" aria-hidden="true"></span>'
+                +       '<span class="kyc-upload-hitzone kyc-upload-hitzone--drag" aria-hidden="true"></span>'
+                +       '<span class="kyc-upload-circle"></span>'
+                +       '<span class="kyc-upload-icon" aria-hidden="true"></span>'
+                +       '<span class="kyc-upload-label">Upload File</span>'
+                +       '<span class="kyc-upload-or-line-1"></span>'
+                +       '<span class="kyc-upload-or-text">Or</span>'
+                +       '<span class="kyc-upload-or-line-2"></span>'
+                +       '<span class="kyc-upload-drag">Drag and Drop<br>File Here</span>'
+                +     '</div>'
+                +     '<p class="kyc-upload-formats pa-media-formats">Accepted formats: JPG, PNG, GIF, HEIC, MP4, MOV, MP3, WAV, M4A. Max size: 25 Mb.<br>Media added here goes to your Album — not the Vault.</p>'
+                +   '</div>';
+        }
+        // Time Capsule — a DATE, not a year (Violetka 2026-07-27). Reuses the
+        // canonical Year/Month/Day row from Shared With (PA.dateRow), so this is
+        // the same date control as every other date on the platform.
+        if (S.lock || S.unlock) {
+            var rowHtml = (window.PA && PA.dateRow)
+                ? (S.unlock ? PA.dateRow(S.unlock) : PA.dateRowPh())
+                : '';
+            html += '<div class="rq-unlock-row">' + rowHtml
+                +   '<div class="data-label pa-date-lbl">Unlock On (Time Capsule)</div>'
+                + '</div>';
+        }
+        html += '<div class="ee-save-row rq-save-row">'
+            +     '<div class="ei-save-btn-wrap rq-arrow" onclick="event.stopPropagation();paReflSave()">'
+            +       '<span class="ei-save-btn-label">Save Reflection</span>'
+            +       '<span class="ei-save-btn-dash"></span>'
+            +       '<span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>'
+            +     '</div>'
+            +   '</div>';
+
+        h.innerHTML = closeX() + html;
+        if (showMedia) {
+            var sec = h.querySelector('.pa-media-section');
+            if (sec && (d.media || []).length) {
+                sec.setAttribute('data-media', JSON.stringify(d.media));
+                if (window.paMediaRenderEdit) window.paMediaRenderEdit(sec);
+            }
+        }
+        applyArrows(h);
+        unscrollCard(h);
+    }
+
+    // Canonical arrow-button formula — JS only measures the label; the geometry
+    // lives in CSS (--rq-lw) so the mobile !important blocks can't freeze it.
+    function applyArrows(root) {
+        root.querySelectorAll('.rq-arrow.ei-save-btn-wrap').forEach(function (btn) {
+            var label = btn.querySelector('.ei-save-btn-label');
+            if (!label) return;
+            var lw = Math.round(label.getBoundingClientRect().width);
+            if (lw) btn.style.setProperty('--rq-lw', lw + 'px');
+        });
+    }
+    // The card is overflow:hidden with an animated max-height → programmatically
+    // scrollable. Anything that scrolls it leaves the header clipped above its
+    // own top edge, so pin its internal scroll at 0 after every render.
+    function unscrollCard(el) {
+        var sec = el && el.closest && el.closest('.accordion-section');
+        if (!sec) return;
+        sec.scrollTop = 0;
+        ['.accordion-body', '.accordion-inner'].forEach(function (sel) {
+            var n = sec.querySelector(sel); if (n) n.scrollTop = 0;
+        });
+    }
+
+    // ── Question-level actions ──
+    window.paReflPickTheme = function (i) { S.t = i; S.q = 0; S.own = false; if (isAnswered(theme().questions[0])) S.q = nextUnanswered(1); render(); };
+    window.paReflAnother   = function () { S.q = nextUnanswered(1); render(); };
+    window.paReflOwn       = function () { S.own = true; render(); var i = host().querySelector('.rq-own-input'); if (i) i.focus(); };
+    window.paReflSuggested = function () { S.own = false; render(); };
+    window.paReflOwnSync   = function (inp) { S.ownQ = inp.value; };
+    window.paReflShowMedia = function () { S.media = true; render(); };
+    window.paReflShowLock  = function () { S.lock = true; render(); };
+    function readUnlock() {
+        var h = host(); if (!h) return '';
+        var row = h.querySelector('.rq-unlock-row .pa-date-row');
+        if (!row || !window.PA || !PA.readDateRow) return '';
+        return PA.readDateRow(row) || '';
+    }
+
+    // ── Answer state (auto-saved) ──
+    window.paReflAnswerSync = function (ta) {
+        var q = question(); if (!q) return;
+        var d = draftFor(q); d.answer = ta.value; saveDraft(q, d);
+        toggleSaveRow();
+    };
+    window.paReflMediaSync = function () {
+        var h = host(); if (!h) return;
+        var sec = h.querySelector('.pa-media-section'); if (!sec) return;
+        var list = []; try { list = JSON.parse(sec.getAttribute('data-media') || '[]'); } catch (e) {}
+        var q = question(); var d = draftFor(q); d.media = list; saveDraft(q, d);
+        toggleSaveRow();
+    };
+    // Save is ALWAYS visible (canonical form behaviour) — it validates on click.
+    function toggleSaveRow() { if (host()) applyArrows(host()); }
+
+    // ── Save — one answer = one entry, titled by the ANSWER, not the question ──
+    window.paReflSave = function () {
+        var q = question();
+        var h = host(); if (!h || !q) return;
+        var answer = (h.querySelector('.rq-answer-input') || {}).value || '';
+        answer = answer.trim();
+        var sec = h.querySelector('.pa-media-section');
+        var media = [];
+        if (sec) { try { media = JSON.parse(sec.getAttribute('data-media') || '[]'); } catch (e) {} }
+        if (!answer && !media.length) { flash('Write an answer, or add a photo, video or voice note first.', true); return; }
+        var t = theme();
+        // Row title = the first words of the ANSWER (a lexicon reads as answers,
+        // not as a list of questions). The question is kept as the Prompt field
+        // and shown as the row's second line. Voice-only answers fall back to it.
+        var words = answer.split(/\s+/).filter(Boolean);
+        var title = words.length
+            ? words.slice(0, 6).join(' ').replace(/[.,;:!?]+$/, '') + (words.length > 6 ? '…' : '')
+            : q.replace(/\?+\s*$/, '');
+        var fields = [
+            { label: 'Prompt', value: q },
+            { label: 'Theme', value: t.label },
+            { label: 'Year', value: String(new Date().getFullYear()) }
+        ];
+        var unlockDate = readUnlock();
+        if (unlockDate) fields.push({ label: 'Unlock On', value: unlockDate });
+        var entry = window.addEntry({
+            ownerId: (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj'),
+            cardKey: 'reflections',
+            groupTitle: t.group,
+            title: title,
+            subcategory: t.type,
+            dateLabel: 'Added',
+            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            notes: answer,
+            fields: fields,
+            media: media
+        });
+        if (window.paInjectEntryRowFromStore) window.paInjectEntryRowFromStore(entry);
+        // Canonical persistence — every store mutation ends with paAutoSave(),
+        // otherwise the entry lives only in memory and dies on reload.
+        try { if (window.paAutoSave) window.paAutoSave(); } catch (e) {}
+        saveDraft(q, null);                       // draft consumed
+        S.own = false; S.ownQ = ''; S.media = false; S.lock = false; S.unlock = '';
+        S.q = nextUnanswered(1);
+        render();
+        flash('Saved to ' + t.group);
+        try { if (window.paHideEmptyCardGroups) window.paHideEmptyCardGroups(); } catch (e) {}
+        try { if (window.paUpdateAllEmptyStates) window.paUpdateAllEmptyStates(); } catch (e) {}
+    };
+    function flash(msg, isError) {
+        var h = host(); if (!h) return;
+        h.querySelectorAll('.rq-flash').forEach(function (x) { x.remove(); });
+        var n = document.createElement('div');
+        n.className = 'rq-flash' + (isError ? ' err' : ''); n.textContent = msg;
+        h.insertBefore(n, h.firstChild);
+        setTimeout(function () { n.classList.add('out'); }, 1600);
+        setTimeout(function () { n.remove(); }, 2100);
+    }
+
+    // ── ASK: several questions → ONE person → ONE entry ──────────────────
+    function picked(q) { return S.ask.picked.some(function (p) { return p.q === q; }); }
+    function askHtml() {
+        var t = theme();
+        // Canonical selection list — the same .ta-tree / .ta-row / .ta-check used
+        // by the Data Access Scope tree in Shared With (approved pixel-perfect).
+        var rows = t.questions.map(function (q) {
+            return '<div class="ta-row ta-level-1" data-ta="' + esc(q) + '">'
+                +    '<span class="ta-check' + (picked(q) ? ' checked' : '') + '" onclick="event.stopPropagation();paReflAskToggle(this)"></span>'
+                +    '<span class="ta-label">' + esc(q) + '</span>'
+                + '</div>';
+        }).join('');
+        // Picks made in OTHER themes stay in the basket — show them so the set is
+        // always visible, whichever theme tab you are looking at.
+        var others = S.ask.picked.filter(function (p) { return p.t !== S.t; });
+        var otherRows = others.length
+            ? '<div class="ta-row ta-level-0 rq-ask-others-head"><span class="ta-label">Also asking, from other themes</span></div>'
+              + others.map(function (p) {
+                    return '<div class="ta-row ta-level-1" data-ta="' + esc(p.q) + '">'
+                        +    '<span class="ta-check checked" onclick="event.stopPropagation();paReflAskToggle(this)"></span>'
+                        +    '<span class="ta-label">' + esc(p.q) + '</span>'
+                        + '</div>';
+                }).join('')
+            : '';
+        var n = S.ask.picked.length;
+        return '<div class="rq-ask-title">Ask someone — pick the questions'
+            +    '<span class="ee-input-info" aria-label="Info"><span class="ee-info-tooltip">Everything you tick goes to one person in a single message, and comes back as one entry. Switch themes to add questions from anywhere.</span></span>'
+            +  '</div>'
+            +  '<div class="taf-ta-pad pa-scope-pad"><div class="ta-tree pa-scope-tree">' + rows + otherRows + '</div></div>'
+            +  '<div class="ee-input-row rq-own-row">'
+            +    '<div class="ee-input-wrap">'
+            +      '<input class="ee-input-value rq-askown-input" type="text" maxlength="200" placeholder="Type another question for them…" aria-label="Add a question" onkeydown="paReflAskOwnKey(event,this)">'
+            +    '</div>'
+            +    '<div class="ee-input-label">Add Your Own Question — press Enter to add</div>'
+            +  '</div>'
+            +  '<div class="rq-ask-count">' + (n ? n + (n === 1 ? ' question' : ' questions') + ' selected' : 'Nothing selected yet') + '</div>'
+            +  '<div class="ee-save-row rq-save-row">'
+            +    '<div class="ei-save-btn-wrap rq-arrow' + (n ? '' : ' rq-disabled') + '" onclick="event.stopPropagation();paReflAskSend()">'
+            +      '<span class="ei-save-btn-label">Choose Recipient</span>'
+            +      '<span class="ei-save-btn-dash"></span>'
+            +      '<span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>'
+            +    '</div>'
+            +  '</div>';
+    }
+    window.paReflAskThis = function () {
+        var q = question();
+        S.ask = { picked: q ? [{ q: q, t: S.t }] : [] };
+        render();
+    };
+    window.paReflAskCancel = function () { S.ask = null; render(); };
+    // X closes the authoring surface. The canonical "Add New Reflection" button
+    // takes its place, so the card can also be read as a plain list of entries.
+    window.paReflOpen = function () {
+        var h = host(); if (h) h.style.display = '';
+        var b = document.getElementById('reflAddBtn'); if (b) b.style.display = 'none';
+        render();
+    };
+    function closePad() {
+        var h = host(); if (h) h.style.display = 'none';
+        var b = document.getElementById('reflAddBtn'); if (b) b.style.display = '';
+    }
+    window.paReflDismiss = function () {
+        if (S.ask) { S.ask = null; render(); return; }          // X in ask mode = cancel
+        var q = question(); var d = draftFor(q);
+        var dirty = !!((d.answer || '').trim() || (d.media || []).length);
+        if (dirty && typeof window.showSystemPopup === 'function') {
+            window.showSystemPopup({
+                title: 'Discard Answer',
+                discardLabel: 'Cancel',
+                body: 'You have written an answer that is not saved yet. Closing now will discard it.',
+                actionLabel: 'Discard',
+                onAction: function () { saveDraft(q, null); closePad(); },
+                onDiscard: function () { /* keep writing */ }
+            });
+            return;
+        }
+        closePad();
+    };
+    window.paReflAskToggle = function (chk) {
+        var row = chk.closest('.ta-row'); if (!row) return;
+        var q = row.getAttribute('data-ta');
+        if (picked(q)) S.ask.picked = S.ask.picked.filter(function (p) { return p.q !== q; });
+        else S.ask.picked.push({ q: q, t: S.t });
+        render();
+    };
+    window.paReflAskOwnKey = function (ev, inp) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        var v = (inp.value || '').trim(); if (!v) return;
+        S.ask.picked.push({ q: v, t: S.t });
+        inp.value = '';
+        render();
+        var i = host().querySelector('.rq-askown-input'); if (i) i.focus();
+    };
+    window.paReflAskSend = function () {
+        if (!S.ask || !S.ask.picked.length || typeof window.paOpenInviteModal !== 'function') return;
+        var qs = S.ask.picked.slice();
+        var n = qs.length;
+        var t = THEMES[qs[0].t] || theme();
+        var list = qs.map(function (p, i) { return (i + 1) + '. ' + p.q; }).join('\n');
+        window.paOpenInviteModal({
+            person: { name: 'your contact', emails: [] },
+            title: n === 1 ? 'Ask Someone This Question' : 'Ask Someone ' + n + ' Questions',
+            subtitle: 'They answer in their own words, with photos, video or voice. Their answers arrive as suggestions you approve before they become part of this record.',
+            subject: 'PlanAfter — ' + (n === 1 ? '“' + qs[0].q + '”' : n + ' questions for you'),
+            contextLine: n === 1 ? 'Question: ' + qs[0].q : n + ' questions:\n' + list,
+            kind: 'contribution',
+            onSend: function (payload) {
+                var who = (payload && (payload.name || payload.email)) || 'someone';
+                // ONE entry for the whole set — the questions live inside it and
+                // each answer fills in as it arrives (contribution → approve).
+                var fields = qs.map(function (p) { return { label: 'Question', value: p.q }; });
+                fields.push({ label: 'Asked', value: who });
+                fields.push({ label: 'Theme', value: t.label });
+                fields.push({ label: 'Year', value: String(new Date().getFullYear()) });
+                var entry = window.addEntry({
+                    ownerId: (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj'),
+                    cardKey: 'reflections',
+                    groupTitle: t.group,
+                    title: (n === 1 ? 'Question for ' : n + ' questions for ') + who,
+                    subcategory: t.type,
+                    dateLabel: 'Asked',
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                    notes: '',
+                    fields: fields,
+                    media: []
+                });
+                if (window.paInjectEntryRowFromStore) window.paInjectEntryRowFromStore(entry);
+                var row = document.querySelector('.entry-row[data-entry-id="' + (entry.id || '') + '"]')
+                       || [].slice.call(document.querySelectorAll('.entry-row')).filter(function (r) {
+                              return (r.querySelector('.doc-title') || {}).textContent === entry.title; }).pop();
+                if (row && window.paContribChip) window.paContribChip(row, 'Pending');
+                try { if (window.paAutoSave) window.paAutoSave(); } catch (e) {}
+                S.ask = null;
+                S.q = nextUnanswered(1);
+                render();
+                flash('Sent to ' + who + ' — their answers will arrive here');
+                // BOTH passes: paHideEmptyCardGroups always re-shows every group
+                // title (by design), and paUpdateAllEmptyStates is the one that
+                // hides the ones with no rows. Calling only the first leaves the
+                // empty group headings floating.
+                try { if (window.paHideEmptyCardGroups) window.paHideEmptyCardGroups(); } catch (e) {}
+                try { if (window.paUpdateAllEmptyStates) window.paUpdateAllEmptyStates(); } catch (e) {}
+            }
+        });
+    };
+
+    // Rows injected on page load carry no chip (paContribChip only runs at send
+    // time), so a sent-and-unanswered ask would look like a normal entry after a
+    // reload. Re-apply the Pending chip from the stored fields.
+    function restoreContribChips() {
+        if (!window.paContribChip) return;
+        (window.entriesStore || []).forEach(function (e) {
+            if (!e || e.cardKey !== 'reflections' || e.archived) return;
+            var asked = (e.fields || []).some(function (f) { return f.label === 'Asked'; });
+            if (!asked || (e.notes || '').trim()) return;      // answered → no chip
+            var row = document.querySelector('.entry-row[data-entry-id="' + (e.id || '') + '"]')
+                   || [].slice.call(document.querySelectorAll('.entry-row')).filter(function (r) {
+                          return (r.querySelector('.doc-title') || {}).textContent === e.title; }).pop();
+            if (row && !row.querySelector('.pa-contrib-chip')) window.paContribChip(row, 'Pending');
+        });
+    }
+    function boot() {
+        if (!host()) return;
+        if (isAnswered(theme().questions[S.q])) S.q = nextUnanswered(1);
+        render();
+        restoreContribChips();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+    // Entries seeded after this module runs (profile.html injector) → re-evaluate.
+    setTimeout(boot, 800);
+})();
