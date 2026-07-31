@@ -2554,9 +2554,9 @@
             dd.className = 'doc-dropdown pa-photo-dd';
             var MOVE = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>';
             var html = '<div class="dd-row dd-row-edit" data-act="change"><span class="dd-row-label">' +
-                       (hasPhoto ? 'Change Photo' : 'Upload Photo') + '</span><div class="dd-row-icon"></div></div>';
+                       (hasPhoto ? 'Edit Photo' : 'Upload Photo') + '</span><div class="dd-row-icon"></div></div>';
             if (hasPhoto) html += '<div class="dd-row" data-act="reposition"><span class="dd-row-label">Move &amp; Scale</span><div class="dd-row-icon">' + MOVE + '</div></div>';
-            if (hasPhoto) html += '<div class="dd-row" data-act="delete"><span class="dd-row-label">Delete Photo</span><div class="dd-row-icon">' + TRASH + '</div></div>';
+            if (hasPhoto) html += '<div class="dd-row" data-act="delete"><span class="dd-row-label">Delete</span><div class="dd-row-icon">' + TRASH + '</div></div>';
             dd.innerHTML = html;
             document.body.appendChild(dd);
             // Transparent backdrop — outside tap closes (same as other body-appended menus).
@@ -3435,8 +3435,29 @@
                 'health':      { parentSub: 'plan-sub', label: 'Body & Health' },
                 'goals':       { parentSub: 'plan-sub', label: 'Goals & Aspirations' },
                 'legacy':      { parentSub: 'plan-sub', label: 'Emotional Legacy' },
-                'will':        { parentSub: 'plan-sub', label: 'Will & Legal Actions' }
+                'will':        { parentSub: 'plan-sub', label: 'Will & Legal Actions' },
+                /* Post-Loss Support — the whole family was missing from this map,
+                   so every one of its sub-pages collapsed the section and bolded
+                   nothing (Violetka 2026-07-30). Every page of the journey maps
+                   back to the sub-row it belongs to. */
+                'post-loss':                 { parentSub: 'support-sub', label: 'Personalized Plan' },
+                'post-loss-plan':            { parentSub: 'support-sub', label: 'Personalized Plan' },
+                'post-loss-step':            { parentSub: 'support-sub', label: 'Personalized Plan' },
+                'post-loss-flow':            { parentSub: 'support-sub', label: 'Personalized Plan' },
+                'post-loss-article':         { parentSub: 'support-sub', label: 'Personalized Plan' },
+                'post-loss-meditation':      { parentSub: 'support-sub', label: 'Emotional Support' },
+                'post-loss-directory':       { parentSub: 'support-sub', label: 'Practical Support' },
+                'post-loss-obituary':        { parentSub: 'support-sub', label: 'Obituary' },
+                'post-loss-memorial':        { parentSub: 'support-sub', label: 'Memorial Page' },
+                'post-loss-memorial-create': { parentSub: 'support-sub', label: 'Memorial Page' }
             };
+            /* Support & Guidance is one page serving two sub-rows — the ?cat=
+               parameter decides which one is the active row. */
+            if (page === 'post-loss-directory') {
+                var cat = new URLSearchParams(window.location.search).get('cat');
+                if (cat === 'emotional') map[page].label = 'Emotional Support';
+                else if (cat === 'practical') map[page].label = 'Practical Support';
+            }
             // Clear any stale .open / .active state first (so unmapped pages — e.g. family-tree —
             // start fresh, and toggleNav's `isOpen` check is reliable on first click)
             document.querySelectorAll('.sub-items.open').forEach(function (s) {
@@ -5131,6 +5152,7 @@
                         onAfter: null
                     });
                 } else {
+                    if (typeof window.paDiscardPendingDeath === 'function') window.paDiscardPendingDeath();
                     card.classList.remove('editing');
                     releaseEditMode('essential-info');
                 }
@@ -5207,6 +5229,7 @@
                 discardLabel: "Don't Save",
                 onAction: context.saveFn,
                 onDiscard: function() {
+                    if (typeof window.paDiscardPendingDeath === 'function') window.paDiscardPendingDeath();
                     if (context.type === 'essential') {
                         var eiCard = document.getElementById('essentialInfoCard');
                         if (eiCard) eiCard.classList.remove('editing');
@@ -5664,6 +5687,10 @@
         })();
 
         function saveEssentialInfo() {
+            /* Death fields are STAGED while editing (Violetka 2026-07-30:
+               „нека попълва датата на маркиране, но докато не се запази нищо
+               не се сменя“) — commit them here, with the rest of the card. */
+            if (typeof window.paCommitPendingDeath === 'function') window.paCommitPendingDeath();
             // Pet branch: Pet Name (single) + Species + Breed.
             // Detect pet from body class — same gate as the .pa-pet-only fields.
             const __isPet = document.body.classList.contains('pa-record-pet');
@@ -8388,6 +8415,68 @@
             });
         }
         window.paInjectInfoIntoEntryMenus = paInjectInfoIntoEntryMenus;
+
+        // ── "Add to my Life Story" — MEDICAL entries only, one at a time ────────
+        // Health facts are never derived automatically: the Life Story is what you
+        // print, share and leave behind, and the tab is visible to contributors and
+        // beneficiaries. A diagnosis reaching it must be one deliberate decision
+        // per entry (Violetka 2026-07-28). The toggle writes `inLifeStory` on the
+        // entry; the timeline reads only entries carrying that flag.
+        var SVG_LS_ROW = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v13"/><path d="M4 5v14a2 2 0 0 0 2 2h11"/><path d="M8 9h7M8 13h5"/></svg>';
+        function paEntryFromRow(row) {
+            if (!row) return null;
+            var id = row.getAttribute('data-entry-id');
+            if (!id) { try { id = (JSON.parse(row.getAttribute('data-entry') || '{}') || {}).id; } catch (e) {} }
+            if (!id || !Array.isArray(window.entriesStore)) return null;
+            return window.entriesStore.filter(function (x) { return x && x.id === id; })[0] || null;
+        }
+        window.paToggleEntryInLifeStory = function (el) {
+            if (typeof window.closeAllDD === 'function') window.closeAllDD();
+            var row = el.closest('.doc-row') || el.closest('.entry-row');
+            if (!row) {
+                var dd = el.closest('.doc-dropdown'); var trig = dd && dd._trigger;
+                row = trig && (trig.closest('.doc-row') || trig.closest('.entry-row'));
+            }
+            var entry = paEntryFromRow(row);
+            if (!entry) return;
+            entry.inLifeStory = !entry.inLifeStory;
+            try { if (window.paAutoSave) window.paAutoSave(); } catch (e) {}
+            // refresh the label in place + the timeline if it is on screen
+            row.querySelectorAll('[data-ls-row] .dd-row-label, [data-ls-row] .entry-menu-item-text').forEach(function (l) {
+                l.textContent = entry.inLifeStory ? 'Remove from Life Story' : 'Add to my Life Story';
+            });
+            try {
+                var stream = document.getElementById('lifeStoryStream');
+                if (stream && window.paRenderLifeStory) window.paRenderLifeStory(window.__paViewedPersonRealId || 'sj', stream);
+            } catch (e) {}
+            if (window.showToast) window.showToast(entry.inLifeStory ? 'Added to your Life Story' : 'Removed from your Life Story');
+        };
+        function paInjectLifeStoryRow(root) {
+            var scope = (root && root.querySelectorAll) ? root : document;
+            scope.querySelectorAll('.accordion-section').forEach(function (sec) {
+                var title = (sec.querySelector('.accordion-title') || {}).textContent || '';
+                if (!/^medical info/i.test(title.trim())) return;    // medical card only
+                sec.querySelectorAll('.doc-row, .entry-row').forEach(function (row) {
+                    var dd = row.querySelector('.doc-dropdown, .entry-menu-dropdown');
+                    if (!dd || dd.querySelector('[data-ls-row]')) return;
+                    var entry = paEntryFromRow(row);
+                    // Only where there is a real entry to flag. Some cards still
+                    // carry hardcoded seed rows with no entriesStore record —
+                    // offering the action there would be a dead menu item.
+                    if (!entry) return;
+                    var on = !!entry.inLifeStory;
+                    var label = on ? 'Remove from Life Story' : 'Add to my Life Story';
+                    var isA = dd.classList.contains('entry-menu-dropdown');
+                    dd.insertAdjacentHTML('beforeend', isA
+                        ? '<div class="entry-menu-item" data-ls-row onclick="event.stopPropagation();paToggleEntryInLifeStory(this)"><span class="entry-menu-item-text">' + label + '</span><div class="entry-menu-item-circle">' + SVG_LS_ROW + '</div></div>'
+                        : '<div class="dd-row" data-ls-row onclick="event.stopPropagation();paToggleEntryInLifeStory(this)"><span class="dd-row-label">' + label + '</span><div class="dd-row-icon">' + SVG_LS_ROW + '</div></div>');
+                });
+            });
+        }
+        window.paInjectLifeStoryRow = paInjectLifeStoryRow;
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(paInjectLifeStoryRow, 600); });
+        else setTimeout(paInjectLifeStoryRow, 600);
+        setTimeout(paInjectLifeStoryRow, 1600);
 
         function paFmtInfoDate(d) {
             if (!d) return '—';
@@ -14277,52 +14366,6 @@
                 </div>
                 <div class="ee-upload-callout-body">All files are encrypted with AES-256. Not even PlanAfter staff can see them.</div>
             </div>
-            ${(() => {
-                // ── Photos & Videos — media → the record's ALBUM (never the Vault).
-                // Never affects the entry status colour (that stays derived from
-                // Documentation & Storage: hasFile + hasLocation). View = gallery
-                // (post style); edit = dashed add-row + caption/trash per item.
-                const media = Array.isArray(d.media) ? d.media : [];
-                const hints = window.PA_MEDIA_HINTS || {};
-                const hint = hints[subcat] || hints.default || 'Add photos or videos from this moment.';
-                const thumbInner = m => m.url
-                    ? (m.kind === 'video' ? `<video src="${escHtml(m.url)}" muted onerror="paMediaImgFail(this)"></video>` : `<img src="${escHtml(m.url)}" alt="" onerror="paMediaImgFail(this)">`)
-                    : `<span class="pa-media-ph">${m.kind === 'video'
-                        ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="8 5 19 12 8 19 8 5"/></svg>'
-                        : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>'}</span>`;
-                // VIEW mode (post style): gallery ONLY when media exists — with no
-                // media the section is hidden entirely. Adding happens ONLY in
-                // edit mode (Violetka 2026-07-20).
-                const viewGallery = media.length ? `
-                <div class="ee-section-title ee-view-only pa-media-title">Photos &amp; Videos<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip">${escHtml(hint)}</span></span></div>
-                <div class="pa-media-gallery ee-view-only">${media.map((m, i) => `
-                    <div class="pa-media-thumb" data-mi="${i}" onclick="event.stopPropagation();paMediaLightbox(this)">${thumbInner(m)}${m.caption ? `<span class="pa-media-cap">${escHtml(m.caption)}</span>` : ''}</div>`).join('')}
-                </div>` : '';
-                const editRows = media.map((m, i) => `
-                    <div class="pa-media-edit-row" data-mi="${i}">
-                        <span class="pa-media-edit-thumb">${thumbInner(m)}</span>
-                        <input class="pa-media-cap-input" type="text" placeholder="Add a caption…" value="${escHtml(m.caption || '')}" oninput="paMediaCapSync(this)" onclick="event.stopPropagation()">
-                        <span class="pa-media-del" onclick="event.stopPropagation();paMediaRemove(this)" aria-label="Remove"><svg viewBox="0 0 19.723 21.5" width="16" height="18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></span>
-                    </div>`).join('');
-                return viewGallery + `
-                <div class="ee-section-title ee-edit-only pa-media-title">Photos &amp; Videos<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip">${escHtml(hint)}</span></span></div>
-                <div class="pa-media-section ee-edit-only" data-media="${escHtml(JSON.stringify(media))}">
-                    <div class="pa-media-edit-list">${editRows}</div>
-                    <div class="kyc-upload-zone pa-media-upload-zone" data-state="default" onclick="event.stopPropagation();if(event.target.tagName!=='INPUT')this.querySelector('.pa-media-file-input').click()" ondragover="event.preventDefault()" ondrop="paMediaDrop(event,this)">
-                        <input type="file" class="pa-media-file-input" accept=".jpg,.jpeg,.png,.gif,.heic,.mp4,.mov" multiple style="display:none" onchange="paMediaAdd(this)">
-                        <span class="kyc-upload-hitzone kyc-upload-hitzone--upload" aria-hidden="true"></span>
-                        <span class="kyc-upload-hitzone kyc-upload-hitzone--drag" aria-hidden="true"></span>
-                        <span class="kyc-upload-circle"></span>
-                        <span class="kyc-upload-icon" aria-hidden="true"></span>
-                        <span class="kyc-upload-label">Upload File</span>
-                        <span class="kyc-upload-or-line-1"></span>
-                        <span class="kyc-upload-or-text">Or</span>
-                        <span class="kyc-upload-or-line-2"></span>
-                        <span class="kyc-upload-drag">Drag and Drop<br>File Here</span>
-                    </div>
-                    <p class="kyc-upload-formats pa-media-formats">Accepted formats: JPG, PNG, GIF, HEIC, MP4, MOV. Max size: 25 Mb.<br>Media added here goes to the record's Album — not the Vault.</p>
-                </div>`;
-            })()}
             <!-- People & Contacts — canonical .anef-people-section pattern.
                  Same DOM shape as the +Add Entry form, so the SAME helpers work
                  (selectContact, linkPersonToAnefSection, renderAnefPeopleSection).
@@ -16505,29 +16548,6 @@
                         <span class="ee-upload-callout-title">Important!</span>
                     </div>
                     <div class="ee-upload-callout-body">All uploaded files are encrypted using AES-256 and stored securely. Access is limited strictly to individuals explicitly authorised by you, in accordance with your sharing and permission settings.</div>
-                </div>
-
-                <!-- Photos & Videos — between Documentation & Storage and People &
-                     Contacts on EVERY entry (spec 2026-07-20). Media → the record's
-                     ALBUM, never the Vault; never affects the status colour. The (i)
-                     tooltip text is re-pointed per category by selectAnefCategory
-                     (#anefMediaHint) — defaults to the generic hint. -->
-                <div class="ee-section-title pa-media-title">Photos &amp; Videos<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip" id="anefMediaHint">Add photos or videos from this moment.</span></span></div>
-                <div class="pa-media-section" data-media="[]">
-                    <div class="pa-media-edit-list"></div>
-                    <div class="kyc-upload-zone pa-media-upload-zone" data-state="default" onclick="event.stopPropagation();if(event.target.tagName!=='INPUT')this.querySelector('.pa-media-file-input').click()" ondragover="event.preventDefault()" ondrop="paMediaDrop(event,this)">
-                        <input type="file" class="pa-media-file-input" accept=".jpg,.jpeg,.png,.gif,.heic,.mp4,.mov" multiple style="display:none" onchange="paMediaAdd(this)">
-                        <span class="kyc-upload-hitzone kyc-upload-hitzone--upload" aria-hidden="true"></span>
-                        <span class="kyc-upload-hitzone kyc-upload-hitzone--drag" aria-hidden="true"></span>
-                        <span class="kyc-upload-circle"></span>
-                        <span class="kyc-upload-icon" aria-hidden="true"></span>
-                        <span class="kyc-upload-label">Upload File</span>
-                        <span class="kyc-upload-or-line-1"></span>
-                        <span class="kyc-upload-or-text">Or</span>
-                        <span class="kyc-upload-or-line-2"></span>
-                        <span class="kyc-upload-drag">Drag and Drop<br>File Here</span>
-                    </div>
-                    <p class="kyc-upload-formats pa-media-formats">Accepted formats: JPG, PNG, GIF, HEIC, MP4, MOV. Max size: 25 Mb.<br>Media added here goes to the record's Album — not the Vault.</p>
                 </div>
 
                 <div class="ee-section-title">People &amp; Contacts</div>
@@ -28362,7 +28382,7 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></div>'
              +       '</div>'
              +       '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frDelete(\'' + idEsc + '\')">'
-             +         '<span class="fr-dropdown-item-text">Delete record</span>'
+             +         '<span class="fr-dropdown-item-text">Delete</span>'
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div>'
              +       '</div>'
              +     '</div>'
@@ -29438,8 +29458,8 @@ if (typeof document !== 'undefined'
             +     '<input id="fmFilterName" type="text" placeholder="Search by name…" autocomplete="off" spellcheck="false" />'
             +   '</div>'
             +   '<div class="fm-filter-divider"></div>'
-            +   '<div class="fm-filter-section">'
-            +     '<div class="fm-filter-section-title">View</div>'
+            +   '<div class="fm-filter-section" id="fmViewSection">'
+            +     '<div class="fm-filter-section-title" id="fmViewTitle">View</div>'
             +     '<div class="fm-filter-views">'
             +       '<button class="fm-view-btn" data-fm-view="gallery" type="button">'
             +         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'
@@ -29463,10 +29483,16 @@ if (typeof document !== 'undefined'
             +     '<div class="fm-filter-row" data-fm-filter="deceased"><span>In memory</span><span class="fm-filter-count" data-count></span></div>'
             +   '</div>'
             +   '<div class="fm-filter-divider"></div>'
+            +   '<div class="fm-filter-section" id="fmGenSection">'
+            +     '<div class="fm-filter-section-title">By generation</div>'
+            +   '</div>'
+            +   '<div class="fm-filter-divider"></div>'
             +   '<div class="fm-filter-section">'
             +     '<div class="fm-filter-section-title">By data</div>'
             +     '<div class="fm-filter-row" data-fm-filter="no-photo"><span>Missing photo</span><span class="fm-filter-count" data-count></span></div>'
             +   '</div>'
+            +   '<div class="fm-filter-divider"></div>'
+            +   '<button class="fm-filter-clear" id="fmFilterClear" type="button">Clear filters</button>'
             + '</div>';
     }
 
@@ -29494,7 +29520,7 @@ if (typeof document !== 'undefined'
     }
 
     function countCards(filter) {
-        var cards = document.querySelectorAll('[data-fm-mount] .pd-card');
+        var cards = document.querySelectorAll('[data-fm-mount] .pd-card, [data-fm-mount] .pd-trow');
         var count = 0;
         cards.forEach(function (c) {
             if (filterMatches(c, filter)) count++;
@@ -29507,6 +29533,22 @@ if (typeof document !== 'undefined'
     function filterMatches(card, filter) {
         // Category-based filter
         var passes = true;
+        if (filter && filter.indexOf('gen:') === 0) {
+            var want = Number(filter.slice(4));
+            var pid = card.getAttribute('data-person-id') || card.getAttribute('data-person') || '';
+            if (!pid) {
+                var link = card.getAttribute('onclick') || '';
+                var m = link.match(/record\.html#([a-z0-9_-]+)/i);
+                pid = m ? m[1] : '';
+            }
+            var genMap = (typeof window.paGenerationMap === 'function') ? window.paGenerationMap() : {};
+            if (genMap[pid] !== want) return false;
+            if (__fmNameQuery) {
+                var nEl = card.querySelector('.pd-card-name') || card.querySelector('.pd-name');
+                if (((nEl ? nEl.textContent : '') || '').toLowerCase().indexOf(__fmNameQuery) === -1) return false;
+            }
+            return true;
+        }
         if (filter && filter !== 'all') {
             var life = (card.getAttribute('data-life-status') || '').toLowerCase();
             if (filter === 'living')        passes = life === 'living' || life === '';
@@ -29527,7 +29569,7 @@ if (typeof document !== 'undefined'
     }
 
     function applyFilter(filter) {
-        var cards = document.querySelectorAll('[data-fm-mount] .pd-card');
+        var cards = document.querySelectorAll('[data-fm-mount] .pd-card, [data-fm-mount] .pd-trow');
         cards.forEach(function (c) {
             var keep = filterMatches(c, filter);
             var host = c.parentNode;
@@ -29561,11 +29603,18 @@ if (typeof document !== 'undefined'
         if (typeof window.renderFamilyDirectory === 'function') {
             try { window.renderFamilyDirectory(); } catch (e) {}
         }
+        /* re-apply the active filter to the fresh markup */
+        var panel = document.getElementById('fmFilterPanel');
+        if (panel) {
+            var activeRow = panel.querySelector('[data-fm-filter].is-active');
+            applyFilter(activeRow ? activeRow.getAttribute('data-fm-filter') : 'all');
+        }
     }
 
     function updateCounts() {
         var panel = document.getElementById('fmFilterPanel');
         if (!panel) return;
+        buildGenerationRows();
         panel.querySelectorAll('[data-fm-filter]').forEach(function (row) {
             var filter = row.getAttribute('data-fm-filter');
             var el = row.querySelector('[data-count]');
@@ -29584,11 +29633,160 @@ if (typeof document !== 'undefined'
         }
     }
 
+    function buildGenerationRows() {
+        var host = document.getElementById('fmGenSection');
+        if (!host || typeof window.paGenerationMap !== 'function') return;
+        var gen = window.paGenerationMap();
+        var buckets = {};
+        Object.keys(gen).forEach(function (id) {
+            if (id === 'sj') return;                      // the Plan Owner is not a filter row
+            var g = gen[id];
+            buckets[g] = (buckets[g] || 0) + 1;
+        });
+        var offsets = Object.keys(buckets).map(Number).sort(function (a, b) { return a - b; });
+        host.querySelectorAll('[data-fm-filter^="gen:"]').forEach(function (n) { n.remove(); });
+        offsets.forEach(function (off) {
+            var row = document.createElement('div');
+            row.className = 'fm-filter-row';
+            row.setAttribute('data-fm-filter', 'gen:' + off);
+            row.innerHTML = '<span>' + window.paGenerationLabel(off) + '</span>'
+                          + '<span class="fm-filter-count" data-count></span>';
+            host.appendChild(row);
+        });
+    }
+
+    /* The tab decides what "view" means: the directory switches layout,
+       the tree switches how many generations are drawn (Violetka 2026-07-31:
+       "когато съм в Family Tree таба, тук трябва да показва другите опции"). */
+    function activeTabKey() {
+        var t = document.querySelector('.profile-tab.active, .pd-tab.active');
+        var label = t ? t.textContent.trim().toLowerCase() : '';
+        if (label.indexOf('tree') > -1) return 'tree';
+        if (label.indexOf('timeline') > -1) return 'timeline';
+        return 'members';
+    }
+
+    /* One quiet line under the view buttons: what this view shows and what
+       it is good for. Copy says what you get — never mood words. */
+    var VIEW_NOTES = {
+        family:   'Everyone around you — parents, partners, children and pets, with every link drawn.',
+        pedigree: 'Ancestors only, two parents per person. Empty cards show who is still missing.',
+        gallery:  'Cards side by side with photos — quickest way to scan faces.',
+        list:     'One row per person, with role and date of birth.',
+        table:    'Columns you can compare — relationship, born, age, status.',
+        lifebars: 'Each life as a bar across the years — who overlapped with whom.',
+        events:   'Births, marriages and losses in the order they happened.'
+    };
+    function setViewNote(key) {
+        var host = document.getElementById('fmViewSection');
+        if (!host) return;
+        var note = host.querySelector('.fm-view-note');
+        if (!note) {
+            note = document.createElement('div');
+            note.className = 'fm-view-note';
+            host.appendChild(note);
+        }
+        note.textContent = VIEW_NOTES[key] || '';
+    }
+    window.paSetViewNote = setViewNote;
+
+    function renderViewSection() {
+        var host = document.getElementById('fmViewSection');
+        var title = document.getElementById('fmViewTitle');
+        if (!host || !title) return;
+        var tab = activeTabKey();
+        var views = host.querySelector('.fm-filter-views');
+        if (!views) return;
+        if (tab === 'tree') {
+            /* the tree has its own renderings — Family / Pedigree / Fan —
+               and generations depth is a separate control below them */
+            title.textContent = 'View';
+            var mode = window.__paTreeView || 'family';
+            views.innerHTML =
+                  '<button class="fm-view-btn' + (mode === 'family' ? ' is-active' : '') + '" data-fm-tree="family" type="button">'
+                +   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.4v5m0 0H5v4.2m7-4.2h7v4.2"/></svg>'
+                +   '<span>Family</span></button>'
+                + '<button class="fm-view-btn' + (mode === 'pedigree' ? ' is-active' : '') + '" data-fm-tree="pedigree" type="button">'
+                +   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="12" r="2.2"/><circle cx="20" cy="6" r="2.2"/><circle cx="20" cy="18" r="2.2"/><path d="M6.2 12h4.3V6h7.3m-11.6 6h4.3v6h7.3"/></svg>'
+                +   '<span>Pedigree</span></button>'
+                ;
+            /* generations depth — its own row under the view buttons */
+            var depthHost = host.querySelector('.fm-tree-depth');
+            if (!depthHost) {
+                depthHost = document.createElement('div');
+                depthHost.className = 'fm-tree-depth';
+                host.appendChild(depthHost);
+            }
+            var gens = window.__paTreeGens || 5;
+            depthHost.innerHTML = '<span class="fm-tree-depth-label">Generations</span>'
+                + [1,2,3,5].map(function (d) {
+                    return '<button class="fm-depth-btn' + (gens === d ? ' is-active' : '') + '" data-fm-depth="' + d + '" type="button">'
+                         + (d === 5 ? 'All' : d + 1) + '</button>';
+                }).join('');
+        } else if (tab === 'timeline') {
+            setViewNote('lifebars');
+            title.textContent = 'Show';
+            views.innerHTML =
+                  '<button class="fm-view-btn is-active" data-fm-tl="lifebars" type="button"><span>Lifelines</span></button>'
+                + '<button class="fm-view-btn" data-fm-tl="events" type="button"><span>Events</span></button>';
+        } else if (!views.querySelector('[data-fm-view]')) {
+            setViewNote(document.body.classList.contains('fm-view-gallery') ? 'gallery'
+                      : document.body.classList.contains('fm-view-table') ? 'table' : 'list');
+            title.textContent = 'View';
+            views.innerHTML =
+                  '<button class="fm-view-btn" data-fm-view="gallery" type="button"><span>Gallery</span></button>'
+                + '<button class="fm-view-btn is-active" data-fm-view="list" type="button"><span>List</span></button>'
+                + '<button class="fm-view-btn" data-fm-view="table" type="button"><span>Table</span></button>';
+        }
+    }
+
+    /* depth control for the tree */
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-fm-depth]');
+        if (btn) {
+            var panel0 = document.getElementById('fmFilterPanel');
+            if (panel0) panel0.querySelectorAll('[data-fm-depth]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+            var d = Number(btn.getAttribute('data-fm-depth'));
+            window.__paTreeGens = d;                       /* canonical depth state */
+            if (typeof window.paFamilyTreeMount === 'function') {
+                try { window.paFamilyTreeMount(window.__paTreeFocusId || 'sj', { depthUp: d, depthDown: d }); } catch (err) {}
+            }
+            return;
+        }
+        /* re-render the view section whenever the tab changes */
+        var tab = e.target.closest('.profile-tab, .pd-tab');
+        if (tab) setTimeout(renderViewSection, 50);
+    });
+
+    function wireClear(panel) {
+        var btn = panel.querySelector('#fmFilterClear');
+        if (!btn || btn.__wired) return;
+        btn.__wired = true;
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var nameInput = document.getElementById('fmFilterName');
+            if (nameInput) nameInput.value = '';
+            __fmNameQuery = '';
+            panel.querySelectorAll('[data-fm-filter]').forEach(function (r) {
+                r.classList.toggle('is-active', r.getAttribute('data-fm-filter') === 'all');
+            });
+            applyFilter('all');
+            updateBadge('all');
+            if (typeof window.paTreeApplyFilter === 'function') window.paTreeApplyFilter('all', '');
+            panel.hidden = true;
+            var b = document.getElementById('fmFilterBtn');
+            if (b) b.classList.remove('is-open');
+        });
+    }
+
     function wireControls() {
         var panel = ensureControls();
         if (!panel || panel.__fmWired) return;
         panel.__fmWired = true;
         applyView('list');
+        wireClear(panel);
+        renderViewSection();
+        buildGenerationRows();
         updateCounts();
         // Toggle panel via button
         var btn = document.getElementById('fmFilterBtn');
@@ -29625,6 +29823,14 @@ if (typeof document !== 'undefined'
         panel.addEventListener('click', function (e) {
             var row = e.target.closest('[data-fm-filter]');
             if (row) {
+                /* choosing a filter closes the panel — you asked for a subset,
+                   you want to see it (view + depth keep the panel open, they
+                   are settings you tune while looking) */
+                setTimeout(function () {
+                    panel.hidden = true;
+                    var b = document.getElementById('fmFilterBtn');
+                    if (b) b.classList.remove('is-open');
+                }, 180);
                 panel.querySelectorAll('[data-fm-filter]').forEach(function (r) { r.classList.remove('is-active'); });
                 row.classList.add('is-active');
                 var f = row.getAttribute('data-fm-filter');
@@ -29634,6 +29840,7 @@ if (typeof document !== 'undefined'
             }
             var viewBtn = e.target.closest('[data-fm-view]');
             if (viewBtn) {
+                setViewNote(viewBtn.getAttribute('data-fm-view'));
                 panel.querySelectorAll('[data-fm-view]').forEach(function (b) { b.classList.remove('is-active'); });
                 viewBtn.classList.add('is-active');
                 applyView(viewBtn.getAttribute('data-fm-view'));
@@ -30161,6 +30368,13 @@ if (typeof document !== 'undefined'
     }
     function defaultSubtitle(name, kind) {
         var k = kind || 'task';
+        // A thank-you assigns nothing and grants no access — it is only a
+        // letter. Saying "we will send an invitation so they can securely
+        // access this" would be untrue, and the recipient would expect a door
+        // that does not open.
+        if (k === 'thanks') {
+            return 'You are sending ' + name + ' a thank-you note. Nothing is shared and no access changes — this is only a message.';
+        }
         return 'You are assigning this ' + k + ' to ' + name +
                '. We will send an email invitation so they can securely access this ' +
                k + ' in PlanAfter.';
@@ -30203,10 +30417,14 @@ if (typeof document !== 'undefined'
                 "I'm putting together a memory that includes you — and I'd love your help " +
                 "remembering the details. Anything you remember — a photo, a voice memo, or " +
                 "just a few lines — would mean a lot.";
+            // TRUTHFUL per Epic 18.1: a contributor DOES register — free, no
+            // payment, scoped to what was shared. The old copy promised "no
+            // account required, no set-up steps", which the product does not do.
             instructions =
-                "Use the secure link below to add what you remember. It takes you straight " +
-                "to a simple page on <strong>PlanAfter</strong> — no account required, no " +
-                "set-up steps. Whatever you share goes only to me.";
+                "Use the secure link below to add what you remember. If you already have a " +
+                "<strong>PlanAfter</strong> account it opens straight there. If not, you&rsquo;ll set up a " +
+                "<strong>free contributor account</strong> — it takes a minute, there is nothing to pay, and it " +
+                "gives you access to this one request only. Whatever you share comes only to me.";
         } else {
             introBody =
                 "As part of keeping my records complete, I need your assistance with a task" +
@@ -30219,7 +30437,7 @@ if (typeof document !== 'undefined'
                 "secure setup process.";
         }
         return '' +
-            '<p><strong>Hi ' + safeName + ',</strong></p>' +
+            '<p><strong>Hi ' + (safeName || 'there') + ',</strong></p>' +
             '<p>I hope this email finds you well.</p>' +
             '<p>I&rsquo;m currently using <strong>PlanAfter</strong>, a platform that helps me securely organize ' +
               'and manage important aspects of my life planning. It provides valuable guidance and ensures ' +
@@ -30383,9 +30601,11 @@ if (typeof document !== 'undefined'
             cursor += 12;
             if (subjectField) subjectField.style.top = cursor + 'px';
             cursor += 60; // subject field height
-            if (subjectLabel) subjectLabel.style.top = (cursor - 12) + 'px';
-            // 30px gap to message pad
-            cursor += 18;
+            // The label goes 4px BELOW the underline — the same rhythm the
+            // Recipients label above uses (cursor + 4). It was at cursor - 12,
+            // which printed it ON the line. (Violetka 2026-07-28.)
+            if (subjectLabel) subjectLabel.style.top = (cursor + 4) + 'px';
+            cursor += 22;   // label height + gap, matching the recipients block
             if (messagePad) {
                 messagePad.style.top = cursor + 'px';
                 // Resize message pad to fill remaining height (modal 800,
@@ -33361,6 +33581,28 @@ fr: {
         var o = dateOpts();
         return '<div class="pa-date-row">' + dateDD('year', '', o.years, 'Year *') + dateDD('month', '', MONTHS, 'Month *') + dateDD('day', '', o.days, 'Day *') + '</div>';
     }
+    // ── PAST dates ─────────────────────────────────────────────────────────
+    // dateOpts() runs 2026→2056 because it was built for access-expiry dates,
+    // which are always ahead of today. A life moment is behind us: with the
+    // forward list you cannot enter 1980, or any year you actually lived.
+    // Same control, same chrome, same read function — only the year list is
+    // reversed. Use this for anything that already happened.
+    function dateOptsPast() {
+        var thisYear = new Date().getFullYear();
+        var years = []; for (var yy = thisYear; yy >= 1900; yy--) years.push(String(yy));
+        var days = []; for (var dd = 1; dd <= 31; dd++) days.push(String(dd));
+        return { years: years, days: days };
+    }
+    function dateRowPast(iso) {
+        var y = '', m = '', d = '';
+        if (iso) { var p = String(iso).split('-'); y = p[0]; m = MONTHS[parseInt(p[1], 10) - 1] || ''; d = String(parseInt(p[2], 10) || ''); }
+        var o = dateOptsPast();
+        return '<div class="pa-date-row">'
+             + dateDD('year', y, o.years, y ? '' : 'Year *')
+             + dateDD('month', m, MONTHS, m ? '' : 'Month *')
+             + dateDD('day', d, o.days, d ? '' : 'Day *')
+             + '</div>';
+    }
     PA.buildShareEditHtml = function (a) {
         var lvl = a.accessLevel || 'contributor';
         var timing = a.timing || 'immediate';
@@ -33450,6 +33692,7 @@ fr: {
     // Time Capsule) reuse it instead of inventing another date control.
     PA.dateRow = dateRow;
     PA.dateRowPh = dateRowPh;
+    PA.dateRowPast = dateRowPast;
     PA.readDateRow = function (el) { return readDateRow(el); };
     function readDateRow(rowEl) {
         if (!rowEl) return '';
@@ -33914,7 +34157,7 @@ fr: {
         }
         var open = function () {
             window.paOpenInviteModal({
-                person: { name: 'your contact', emails: [] },
+                person: { name: '', emails: [] },
                 title: 'Ask to Contribute',
                 subtitle: 'Invite someone to help complete this entry. They only suggest — you approve everything before it becomes part of your record.',
                 subject: 'PlanAfter — Help complete “' + (title || 'this entry') + '”',
@@ -33948,510 +34191,213 @@ fr: {
 })();
 
 
+
 // ═════════════════════════════════════════════════════════════════════════
-// Life Reflections — the LEXICON surface (Violetka 2026-07-27)
+// LIFE STORY POST COMPOSER (Violetka 2026-07-28)
 //
-// NOT a questionnaire. The first build asked the user to configure a set,
-// edit a question list and walk a "Question 3 of 6" wizard — that turns a
-// memory into homework. A lexicon (лексикон) works the other way round:
-// you open it and a question is already waiting; you answer; done.
+// A Life Story entry is a POST — Facebook-shaped: your own words and media,
+// and underneath, the memories other people add to it (canonical .ftl-contrib-*
+// flow: awaiting → submitted → Accept/Decline → accepted).
 //
-//   · ONE question on screen, never a list to configure
-//   · answer inline — text and/or voice/photos/video (spec 6.2.1)
-//   · themes are a FILTER for which question comes next, not a setup step,
-//     and they map 1:1 onto the card's four existing groups
-//   · Time Capsule is decoration on a finished answer, not a precondition
-//   · "Ask someone this" is per question, never a package of six
-//   · answers auto-save as drafts, so nothing is lost on collapse
+// One post can carry MORE THAN ONE QUESTION. Each question can be:
+//   · answered by you right here,
+//   · sent to someone else to answer,
+//   · or BOTH (you write what you know, they add what you don't).
 //
-// Built from locked components only: canonical tab spec · .ee-pad textarea ·
-// .pa-media-section + .kyc-upload-zone · .ei-save-btn-wrap arrow button ·
-// .ee-contact-picker · paOpenInviteModal · addEntry/paInjectEntryRowFromStore.
+// Saved as a custom Life Story event (localStorage `paCustomEvents`), so the
+// existing timeline renders it natively, in date order, with the contributor
+// strip. Nothing about the contribution flow is reinvented.
+//
+// Overview cards were REMOVED from records for this: Overview is a register
+// (what is true now), Life Story is a chronicle (who someone is over time).
+// Dreams, memories and voice are time-stamped — they only mean something in
+// order. Spec 5.3 puts facts and reflections in one chronological experience.
 // ═════════════════════════════════════════════════════════════════════════
 (function () {
-    // Themes ARE the card's four groups — no second taxonomy to keep in sync.
     var THEMES = [
-        { key: 'year', label: 'This Year', group: 'Yearly Reflections', type: 'Yearly Reflection', questions: [
+        { key: 'year', label: 'This Year', questions: [
             'What made this year different from the years before it?',
             'What are you most proud of from this year?',
             'What was the hardest part of this year, and how did you get through it?',
             'Who mattered most to you this year?',
-            'What did this year teach you about yourself?',
-            'What do you want to carry with you into next year?'
+            'What did this year teach you about yourself?'
         ] },
-        { key: 'high', label: 'Highlights', group: 'Highlights', type: 'Highlight', questions: [
-            'What moment changed the direction of your life?',
-            'What achievement means the most to you?',
-            'When in your life did you feel truly happy?',
-            'What decision are you glad you made?',
-            'What risk turned out to be worth taking?'
+        { key: 'child', label: 'Growing Up', questions: [
+            'What do they dream of becoming right now?',
+            'What are they afraid of this year?',
+            'Who is their best friend, and why?',
+            'What made them laugh hardest this year?',
+            'What did they learn to do for the first time?'
         ] },
-        { key: 'mem', label: 'Memories', group: 'Memories', type: 'Memory', questions: [
-            'What is your earliest memory?',
-            'What did your childhood home look, sound and smell like?',
+        { key: 'mem', label: 'Memories', questions: [
+            'What is your earliest memory of them?',
+            'What did our home look, sound and smell like back then?',
             'Which family tradition do you want remembered?',
-            'What story from your family should never be lost?',
-            'Which place holds the most memories for you?'
+            'What story about them should never be lost?',
+            'Which place holds the most memories for you both?'
         ] },
-        { key: 'val', label: 'Values & Advice', group: 'Personal Answers', type: 'Personal Answer', questions: [
+        { key: 'heritage', label: 'Heritage', questions: [
+            'Who is in this photograph, and what were they like?',
+            'Where did our family come from, and why did they leave?',
+            'Whose name do I carry, and why?',
+            'What recipe should stay in this family?',
+            'What did your parents teach you that you still keep?'
+        ] },
+        { key: 'values', label: 'Values', questions: [
             'What do you believe in, beyond everything else?',
             'What advice do you want your loved ones to keep?',
             'What should people know about you that they never ask?',
-            'What does a good life mean to you?',
-            'What are you still curious about?'
+            'What does a good life mean to you?'
         ] }
     ];
-    var DRAFT_KEY   = 'planafter:refldraft:v1';
-    var PENDING_KEY = 'planafter:reflq:v1';
-
-    // `ask` is the basket: null = answering mode, object = composing an ask.
-    // picked = [{ q, t }] so questions from DIFFERENT themes can go to the same
-    // person in ONE send (e.g. several questions for your daughter's teacher).
-    var S = { t: 0, q: 0, own: false, ownQ: '', media: false, lock: false, unlock: '', ask: null };
+    var DRAFT_KEY = 'planafter:lspost:draft:v1';
+    var S = null;   // { t, picked:[{q, answer, media[], ask:bool}], media:[], title, people:[] }
 
     function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function host() { return document.getElementById('reflPromptHost'); }
-    function theme() { return THEMES[S.t]; }
-    function question() { return S.own ? (S.ownQ || '') : (theme().questions[S.q] || ''); }
+    function theme() { return THEMES[S.t] || THEMES[0]; }
+    function isPicked(q) { return S.picked.some(function (p) { return p.q === q; }); }
 
-    // ── Drafts (auto-save per question — nothing is lost on collapse) ──
-    function drafts() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch (e) { return {}; } }
-    function saveDraft(q, d) {
-        if (!q) return;
-        var all = drafts();
-        if (!d || (!(d.answer || '').trim() && !(d.media || []).length)) delete all[q]; else all[q] = d;
-        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(all)); } catch (e) {}
-    }
-    function draftFor(q) { return drafts()[q] || { answer: '', media: [] }; }
-    function loadPending() { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) { return []; } }
-    function savePending(p) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(p)); } catch (e) {} }
+    function fresh() { return { t: 0, picked: [], media: [], title: '', open: false }; }
 
-    // Questions already answered on this record drop out of the rotation.
-    function isAnswered(q) {
-        return (window.entriesStore || []).some(function (e) {
-            return e && e.cardKey === 'reflections' && !e.archived
-                && (e.fields || []).some(function (f) {
-                    // 'Prompt' = answered by the Plan Owner; 'Question' = already
-                    // asked of someone else and awaiting their answer. Both drop
-                    // the question out of the rotation.
-                    return (f.label === 'Prompt' || f.label === 'Question') && f.value === q;
-                });
-        });
-    }
-    function nextUnanswered(step) {
-        var qs = theme().questions, n = qs.length;
-        for (var i = 1; i <= n; i++) {
-            var idx = ((S.q + i * (step || 1)) % n + n) % n;
-            if (!isAnswered(qs[idx])) return idx;
-        }
-        return (S.q + 1) % n;   // everything answered — cycle anyway
-    }
-
-    // ── Render ──
-    // Canonical .anef-close X (top:20 right:20, 50px reveal circle) — EVERY form
-    // pad carries one, and it is the only Cancel. Built once so no render branch
-    // can ship without it (the ask branch did, and Cancel leaked to the bottom).
-    function closeX() {
-        return '<button type="button" class="anef-close" aria-label="Close" onclick="paReflDismiss()"></button>';
-    }
-    function render() {
-        var h = host(); if (!h) return;
-        var q = question();
-        var d = draftFor(q);
-        var tabs = THEMES.map(function (t, i) {
-            return '<button type="button" class="rq-theme' + (i === S.t ? ' active' : '') + '" onclick="paReflPickTheme(' + i + ')">' + esc(t.label) + '</button>';
-        }).join('');
-        // Canonical tab VALUES (400 -> 600 active, 2px black underline, gap 30),
-        // but LOCAL class names on purpose: `.record-tab*` is claimed globally —
-        // paFamShareRender injects the family banner before the first
-        // `[class*="record-tab"]` on the page, and the page's own tab controller
-        // moves `.active` between them. Reusing the class here hijacked both.
-        var html = '<div class="rq-themes">' + tabs + '</div>';
-
-        // ── ASK MODE — compose a set of questions for ONE person ──
-        // Reached from "Ask someone this". The current question is pre-picked;
-        // tick as many more as you like (switching themes keeps your picks), then
-        // send once. The whole set arrives back as ONE entry, not N loose rows.
-        if (S.ask) { h.innerHTML = closeX() + html + askHtml(); applyArrows(h); unscrollCard(h); return; }
-
-        if (S.own) {
-            html += '<div class="ee-input-row rq-own-row">'
-                +     '<div class="ee-input-wrap">'
-                +       '<input class="ee-input-value rq-own-input" type="text" maxlength="200" placeholder="Type your own question…" value="' + esc(S.ownQ) + '" aria-label="Your own question" oninput="paReflOwnSync(this)">'
-                +     '</div>'
-                +     '<div class="ee-input-label">Your Own Question</div>'
-                +   '</div>';
-        } else {
-            html += '<div class="rq-prompt-q">' + esc(q) + '</div>';
-        }
-        html += '<div class="rq-prompt-actions">'
-            +     (S.own
-                    ? '<span class="rq-alt-link" onclick="paReflSuggested()">Back to suggested questions</span>'
-                    : '<span class="rq-alt-link" onclick="paReflAnother()">Another question</span>'
-                      + '<span class="rq-alt-link" onclick="paReflOwn()">Write my own</span>')
-            +     '<span class="rq-alt-link" onclick="paReflAskThis()">Ask someone this</span>'
-            +   '</div>';
-
-        // Answer — always open, never behind a step.
-        html += '<div class="ee-pad ee-pad-textarea rq-answer-pad">'
-            +     '<textarea class="ee-pad-textarea-input rq-answer-input" rows="4" placeholder="Write your answer…" oninput="paReflAnswerSync(this)">' + esc(d.answer || '') + '</textarea>'
-            +   '</div>'
-            +   '<div class="data-label ee-pad-below-lbl">Your Answer</div>';
-
-        // Media — progressive disclosure; voice is a first-class answer (spec 6.2.1).
-        var showMedia = S.media || (d.media || []).length;
-        html += '<div class="rq-answer-links">'
-            +     (showMedia ? '' : '<span class="rq-alt-link" onclick="paReflShowMedia()">Add photos, video or voice</span>')
-            +     (S.lock || S.unlock ? '' : '<span class="rq-alt-link" onclick="paReflShowLock()">Lock until a date</span>')
-            +   '</div>';
-        if (showMedia) {
-            html += '<div class="ee-section-title pa-media-title">Photos, Videos &amp; Voice<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip">Answer in your own voice, or add photos and video. Media goes to your Album — not the Vault.</span></span></div>'
-                +   '<div class="pa-media-section" data-media="[]">'
-                +     '<div class="pa-media-edit-list"></div>'
-                +     '<div class="kyc-upload-zone pa-media-upload-zone" data-state="default" onclick="event.stopPropagation();if(event.target.tagName!==\'INPUT\')this.querySelector(\'.pa-media-file-input\').click()" ondragover="event.preventDefault()" ondrop="paMediaDrop(event,this)">'
-                +       '<input type="file" class="pa-media-file-input" accept=".jpg,.jpeg,.png,.gif,.heic,.mp4,.mov,.mp3,.wav,.m4a,.aac,.ogg" multiple style="display:none" onchange="paMediaAdd(this);paReflMediaSync()">'
-                +       '<span class="kyc-upload-hitzone kyc-upload-hitzone--upload" aria-hidden="true"></span>'
-                +       '<span class="kyc-upload-hitzone kyc-upload-hitzone--drag" aria-hidden="true"></span>'
-                +       '<span class="kyc-upload-circle"></span>'
-                +       '<span class="kyc-upload-icon" aria-hidden="true"></span>'
-                +       '<span class="kyc-upload-label">Upload File</span>'
-                +       '<span class="kyc-upload-or-line-1"></span>'
-                +       '<span class="kyc-upload-or-text">Or</span>'
-                +       '<span class="kyc-upload-or-line-2"></span>'
-                +       '<span class="kyc-upload-drag">Drag and Drop<br>File Here</span>'
-                +     '</div>'
-                +     '<p class="kyc-upload-formats pa-media-formats">Accepted formats: JPG, PNG, GIF, HEIC, MP4, MOV, MP3, WAV, M4A. Max size: 25 Mb.<br>Media added here goes to your Album — not the Vault.</p>'
-                +   '</div>';
-        }
-        // Time Capsule — a DATE, not a year (Violetka 2026-07-27). Reuses the
-        // canonical Year/Month/Day row from Shared With (PA.dateRow), so this is
-        // the same date control as every other date on the platform.
-        if (S.lock || S.unlock) {
-            var rowHtml = (window.PA && PA.dateRow)
-                ? (S.unlock ? PA.dateRow(S.unlock) : PA.dateRowPh())
-                : '';
-            html += '<div class="rq-unlock-row">' + rowHtml
-                +   '<div class="data-label pa-date-lbl">Unlock On (Time Capsule)</div>'
-                + '</div>';
-        }
-        html += '<div class="ee-save-row rq-save-row">'
-            +     '<div class="ei-save-btn-wrap rq-arrow" onclick="event.stopPropagation();paReflSave()">'
-            +       '<span class="ei-save-btn-label">Save Reflection</span>'
-            +       '<span class="ei-save-btn-dash"></span>'
-            +       '<span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>'
-            +     '</div>'
-            +   '</div>';
-
-        h.innerHTML = closeX() + html;
-        if (showMedia) {
-            var sec = h.querySelector('.pa-media-section');
-            if (sec && (d.media || []).length) {
-                sec.setAttribute('data-media', JSON.stringify(d.media));
-                if (window.paMediaRenderEdit) window.paMediaRenderEdit(sec);
-            }
-        }
-        applyArrows(h);
-        unscrollCard(h);
-    }
-
-    // Canonical arrow-button formula — JS only measures the label; the geometry
-    // lives in CSS (--rq-lw) so the mobile !important blocks can't freeze it.
-    function applyArrows(root) {
-        root.querySelectorAll('.rq-arrow.ei-save-btn-wrap').forEach(function (btn) {
-            var label = btn.querySelector('.ei-save-btn-label');
-            if (!label) return;
-            var lw = Math.round(label.getBoundingClientRect().width);
-            if (lw) btn.style.setProperty('--rq-lw', lw + 'px');
-        });
-    }
-    // The card is overflow:hidden with an animated max-height → programmatically
-    // scrollable. Anything that scrolls it leaves the header clipped above its
-    // own top edge, so pin its internal scroll at 0 after every render.
-    function unscrollCard(el) {
-        var sec = el && el.closest && el.closest('.accordion-section');
-        if (!sec) return;
-        sec.scrollTop = 0;
-        ['.accordion-body', '.accordion-inner'].forEach(function (sel) {
-            var n = sec.querySelector(sel); if (n) n.scrollTop = 0;
-        });
-    }
-
-    // ── Question-level actions ──
-    window.paReflPickTheme = function (i) { S.t = i; S.q = 0; S.own = false; if (isAnswered(theme().questions[0])) S.q = nextUnanswered(1); render(); };
-    window.paReflAnother   = function () { S.q = nextUnanswered(1); render(); };
-    window.paReflOwn       = function () { S.own = true; render(); var i = host().querySelector('.rq-own-input'); if (i) i.focus(); };
-    window.paReflSuggested = function () { S.own = false; render(); };
-    window.paReflOwnSync   = function (inp) { S.ownQ = inp.value; };
-    window.paReflShowMedia = function () { S.media = true; render(); };
-    window.paReflShowLock  = function () { S.lock = true; render(); };
-    function readUnlock() {
-        var h = host(); if (!h) return '';
-        var row = h.querySelector('.rq-unlock-row .pa-date-row');
-        if (!row || !window.PA || !PA.readDateRow) return '';
-        return PA.readDateRow(row) || '';
-    }
-
-    // ── Answer state (auto-saved) ──
-    window.paReflAnswerSync = function (ta) {
-        var q = question(); if (!q) return;
-        var d = draftFor(q); d.answer = ta.value; saveDraft(q, d);
-        toggleSaveRow();
-    };
-    window.paReflMediaSync = function () {
-        var h = host(); if (!h) return;
-        var sec = h.querySelector('.pa-media-section'); if (!sec) return;
-        var list = []; try { list = JSON.parse(sec.getAttribute('data-media') || '[]'); } catch (e) {}
-        var q = question(); var d = draftFor(q); d.media = list; saveDraft(q, d);
-        toggleSaveRow();
-    };
-    // Save is ALWAYS visible (canonical form behaviour) — it validates on click.
-    function toggleSaveRow() { if (host()) applyArrows(host()); }
-
-    // ── Save — one answer = one entry, titled by the ANSWER, not the question ──
-    window.paReflSave = function () {
-        var q = question();
-        var h = host(); if (!h || !q) return;
-        var answer = (h.querySelector('.rq-answer-input') || {}).value || '';
-        answer = answer.trim();
-        var sec = h.querySelector('.pa-media-section');
-        var media = [];
-        if (sec) { try { media = JSON.parse(sec.getAttribute('data-media') || '[]'); } catch (e) {} }
-        if (!answer && !media.length) { flash('Write an answer, or add a photo, video or voice note first.', true); return; }
-        var t = theme();
-        // Row title = the first words of the ANSWER (a lexicon reads as answers,
-        // not as a list of questions). The question is kept as the Prompt field
-        // and shown as the row's second line. Voice-only answers fall back to it.
-        var words = answer.split(/\s+/).filter(Boolean);
-        var title = words.length
-            ? words.slice(0, 6).join(' ').replace(/[.,;:!?]+$/, '') + (words.length > 6 ? '…' : '')
-            : q.replace(/\?+\s*$/, '');
-        var fields = [
-            { label: 'Prompt', value: q },
-            { label: 'Theme', value: t.label },
-            { label: 'Year', value: String(new Date().getFullYear()) }
-        ];
-        var unlockDate = readUnlock();
-        if (unlockDate) fields.push({ label: 'Unlock On', value: unlockDate });
-        var entry = window.addEntry({
-            ownerId: (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj'),
-            cardKey: 'reflections',
-            groupTitle: t.group,
-            title: title,
-            subcategory: t.type,
-            dateLabel: 'Added',
-            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-            notes: answer,
-            fields: fields,
-            media: media
-        });
-        if (window.paInjectEntryRowFromStore) window.paInjectEntryRowFromStore(entry);
-        // Canonical persistence — every store mutation ends with paAutoSave(),
-        // otherwise the entry lives only in memory and dies on reload.
-        try { if (window.paAutoSave) window.paAutoSave(); } catch (e) {}
-        saveDraft(q, null);                       // draft consumed
-        S.own = false; S.ownQ = ''; S.media = false; S.lock = false; S.unlock = '';
-        S.q = nextUnanswered(1);
-        render();
-        flash('Saved to ' + t.group);
-        try { if (window.paHideEmptyCardGroups) window.paHideEmptyCardGroups(); } catch (e) {}
-        try { if (window.paUpdateAllEmptyStates) window.paUpdateAllEmptyStates(); } catch (e) {}
-        syncGroups();
-    };
-    function flash(msg, isError) {
-        var h = host(); if (!h) return;
-        h.querySelectorAll('.rq-flash').forEach(function (x) { x.remove(); });
-        var n = document.createElement('div');
-        n.className = 'rq-flash' + (isError ? ' err' : ''); n.textContent = msg;
-        h.insertBefore(n, h.firstChild);
-        setTimeout(function () { n.classList.add('out'); }, 1600);
-        setTimeout(function () { n.remove(); }, 2100);
-    }
-
-    // ── ASK: several questions → ONE person → ONE entry ──────────────────
-    function picked(q) { return S.ask.picked.some(function (p) { return p.q === q; }); }
-    function askHtml() {
-        var t = theme();
-        // Canonical selection list — the same .ta-tree / .ta-row / .ta-check used
-        // by the Data Access Scope tree in Shared With (approved pixel-perfect).
-        var rows = t.questions.map(function (q) {
-            return '<div class="ta-row ta-level-1" data-ta="' + esc(q) + '">'
-                +    '<span class="ta-check' + (picked(q) ? ' checked' : '') + '" onclick="event.stopPropagation();paReflAskToggle(this)"></span>'
-                +    '<span class="ta-label">' + esc(q) + '</span>'
-                + '</div>';
-        }).join('');
-        // Picks made in OTHER themes stay in the basket — show them so the set is
-        // always visible, whichever theme tab you are looking at.
-        var others = S.ask.picked.filter(function (p) { return p.t !== S.t; });
-        var otherRows = others.length
-            ? '<div class="ta-row ta-level-0 rq-ask-others-head"><span class="ta-label">Also asking, from other themes</span></div>'
-              + others.map(function (p) {
-                    return '<div class="ta-row ta-level-1" data-ta="' + esc(p.q) + '">'
-                        +    '<span class="ta-check checked" onclick="event.stopPropagation();paReflAskToggle(this)"></span>'
-                        +    '<span class="ta-label">' + esc(p.q) + '</span>'
-                        + '</div>';
-                }).join('')
-            : '';
-        var n = S.ask.picked.length;
-        return '<div class="rq-ask-title">Ask someone — pick the questions'
-            +    '<span class="ee-input-info" aria-label="Info"><span class="ee-info-tooltip">Everything you tick goes to one person in a single message, and comes back as one entry. Switch themes to add questions from anywhere.</span></span>'
-            +  '</div>'
-            +  '<div class="taf-ta-pad pa-scope-pad"><div class="ta-tree pa-scope-tree">' + rows + otherRows + '</div></div>'
-            +  '<div class="ee-input-row rq-own-row">'
-            +    '<div class="ee-input-wrap">'
-            +      '<input class="ee-input-value rq-askown-input" type="text" maxlength="200" placeholder="Type another question for them…" aria-label="Add a question" onkeydown="paReflAskOwnKey(event,this)">'
-            +    '</div>'
-            +    '<div class="ee-input-label">Add Your Own Question — press Enter to add</div>'
-            +  '</div>'
-            +  '<div class="rq-ask-count">' + (n ? n + (n === 1 ? ' question' : ' questions') + ' selected' : 'Nothing selected yet') + '</div>'
-            +  '<div class="ee-save-row rq-save-row">'
-            +    '<div class="ei-save-btn-wrap rq-arrow' + (n ? '' : ' rq-disabled') + '" onclick="event.stopPropagation();paReflAskSend()">'
-            +      '<span class="ei-save-btn-label">Choose Recipient</span>'
-            +      '<span class="ei-save-btn-dash"></span>'
-            +      '<span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>'
-            +    '</div>'
-            +  '</div>';
-    }
-    window.paReflAskThis = function () {
-        var q = question();
-        S.ask = { picked: q ? [{ q: q, t: S.t }] : [] };
-        render();
-    };
-    window.paReflAskCancel = function () { S.ask = null; render(); };
-    // X closes the authoring surface. The canonical "Add New Reflection" button
-    // takes its place, so the card can also be read as a plain list of entries.
+    // ── Mount ────────────────────────────────────────────────────────────
     window.paReflOpen = function () {
-        var h = host(); if (h) h.style.display = '';
+        var h = host(); if (!h) return;
+        h.style.display = '';
         var b = document.getElementById('reflAddBtn'); if (b) b.style.display = 'none';
+        if (!S) S = fresh();
+        S.open = true;
         render();
     };
+    window.paReflQuizMount = function () { S = fresh(); S.open = true; render(); };
+
     function closePad() {
-        var h = host(); if (h) h.style.display = 'none';
+        var h = host(); if (h) { h.style.display = 'none'; h.innerHTML = ''; }
         var b = document.getElementById('reflAddBtn'); if (b) b.style.display = '';
+        S = null;
     }
     window.paReflDismiss = function () {
-        if (S.ask) { S.ask = null; render(); return; }          // X in ask mode = cancel
-        var q = question(); var d = draftFor(q);
-        var dirty = !!((d.answer || '').trim() || (d.media || []).length);
+        var dirty = !!(S && (S.title || S.picked.some(function (p) { return (p.answer || '').trim() || (p.media || []).length; }) || S.media.length));
         if (dirty && typeof window.showSystemPopup === 'function') {
             window.showSystemPopup({
-                title: 'Discard Answer',
-                discardLabel: 'Cancel',
-                body: 'You have written an answer that is not saved yet. Closing now will discard it.',
+                title: 'Discard Post', discardLabel: 'Cancel',
+                body: 'You have written something that is not saved yet. Closing now will discard it.',
                 actionLabel: 'Discard',
-                onAction: function () { saveDraft(q, null); closePad(); },
-                onDiscard: function () { /* keep writing */ }
+                onAction: closePad, onDiscard: function () {}
             });
             return;
         }
         closePad();
     };
-    window.paReflAskToggle = function (chk) {
-        var row = chk.closest('.ta-row'); if (!row) return;
-        var q = row.getAttribute('data-ta');
-        if (picked(q)) S.ask.picked = S.ask.picked.filter(function (p) { return p.q !== q; });
-        else S.ask.picked.push({ q: q, t: S.t });
-        render();
-    };
-    window.paReflAskOwnKey = function (ev, inp) {
-        if (ev.key !== 'Enter') return;
-        ev.preventDefault();
-        var v = (inp.value || '').trim(); if (!v) return;
-        S.ask.picked.push({ q: v, t: S.t });
-        inp.value = '';
-        render();
-        var i = host().querySelector('.rq-askown-input'); if (i) i.focus();
-    };
-    window.paReflAskSend = function () {
-        if (!S.ask || !S.ask.picked.length || typeof window.paOpenInviteModal !== 'function') return;
-        var qs = S.ask.picked.slice();
-        var n = qs.length;
-        var t = THEMES[qs[0].t] || theme();
-        var list = qs.map(function (p, i) { return (i + 1) + '. ' + p.q; }).join('\n');
-        window.paOpenInviteModal({
-            person: { name: 'your contact', emails: [] },
-            title: n === 1 ? 'Ask Someone This Question' : 'Ask Someone ' + n + ' Questions',
-            subtitle: 'They answer in their own words, with photos, video or voice. Their answers arrive as suggestions you approve before they become part of this record.',
-            subject: 'PlanAfter — ' + (n === 1 ? '“' + qs[0].q + '”' : n + ' questions for you'),
-            contextLine: n === 1 ? 'Question: ' + qs[0].q : n + ' questions:\n' + list,
-            kind: 'contribution',
-            onSend: function (payload) {
-                var who = (payload && (payload.name || payload.email)) || 'someone';
-                // ONE entry for the whole set — the questions live inside it and
-                // each answer fills in as it arrives (contribution → approve).
-                var fields = qs.map(function (p) { return { label: 'Question', value: p.q }; });
-                fields.push({ label: 'Asked', value: who });
-                fields.push({ label: 'Theme', value: t.label });
-                fields.push({ label: 'Year', value: String(new Date().getFullYear()) });
-                var entry = window.addEntry({
-                    ownerId: (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj'),
-                    cardKey: 'reflections',
-                    groupTitle: t.group,
-                    title: (n === 1 ? 'Question for ' : n + ' questions for ') + who,
-                    subcategory: t.type,
-                    dateLabel: 'Asked',
-                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                    notes: '',
-                    fields: fields,
-                    media: []
-                });
-                if (window.paInjectEntryRowFromStore) window.paInjectEntryRowFromStore(entry);
-                var row = document.querySelector('.entry-row[data-entry-id="' + (entry.id || '') + '"]')
-                       || [].slice.call(document.querySelectorAll('.entry-row')).filter(function (r) {
-                              return (r.querySelector('.doc-title') || {}).textContent === entry.title; }).pop();
-                if (row && window.paContribChip) window.paContribChip(row, 'Pending');
-                try { if (window.paAutoSave) window.paAutoSave(); } catch (e) {}
-                S.ask = null;
-                S.q = nextUnanswered(1);
-                render();
-                flash('Sent to ' + who + ' — their answers will arrive here');
-                // BOTH passes: paHideEmptyCardGroups always re-shows every group
-                // title (by design), and paUpdateAllEmptyStates is the one that
-                // hides the ones with no rows. Calling only the first leaves the
-                // empty group headings floating.
-                try { if (window.paHideEmptyCardGroups) window.paHideEmptyCardGroups(); } catch (e) {}
-                try { if (window.paUpdateAllEmptyStates) window.paUpdateAllEmptyStates(); } catch (e) {}
-                syncGroups();
-            }
-        });
-    };
 
-    // Rows injected on page load carry no chip (paContribChip only runs at send
-    // time), so a sent-and-unanswered ask would look like a normal entry after a
-    // reload. Re-apply the Pending chip from the stored fields.
-    function restoreContribChips() {
-        if (!window.paContribChip) return;
-        (window.entriesStore || []).forEach(function (e) {
-            if (!e || e.cardKey !== 'reflections' || e.archived) return;
-            var asked = (e.fields || []).some(function (f) { return f.label === 'Asked'; });
-            if (!asked || (e.notes || '').trim()) return;      // answered → no chip
-            var row = document.querySelector('.entry-row[data-entry-id="' + (e.id || '') + '"]')
-                   || [].slice.call(document.querySelectorAll('.entry-row')).filter(function (r) {
-                          return (r.querySelector('.doc-title') || {}).textContent === e.title; }).pop();
-            if (row && !row.querySelector('.pa-contrib-chip')) window.paContribChip(row, 'Pending');
+    // ── Render ───────────────────────────────────────────────────────────
+    function closeX() {
+        return '<button type="button" class="anef-close" aria-label="Close" onclick="paReflDismiss()"></button>';
+    }
+    function render() {
+        var h = host(); if (!h || !S) return;
+        var tabs = THEMES.map(function (t, i) {
+            return '<button type="button" class="rq-theme' + (i === S.t ? ' active' : '') + '" onclick="paLsPickTheme(' + i + ')">' + esc(t.label) + '</button>';
+        }).join('');
+        var qRows = theme().questions.map(function (q) {
+            return '<div class="ta-row ta-level-1" data-ta="' + esc(q) + '">'
+                +    '<span class="ta-check' + (isPicked(q) ? ' checked' : '') + '" onclick="event.stopPropagation();paLsToggleQ(this)"></span>'
+                +    '<span class="ta-label">' + esc(q) + '</span>'
+                + '</div>';
+        }).join('');
+
+        // Each picked question becomes an answer block: answer it, ask someone,
+        // or both. This is the whole point — one post, many questions, two paths.
+        var blocks = S.picked.map(function (p, i) {
+            var mediaCount = (p.media || []).length;
+            return '<div class="ls-qa" data-qi="' + i + '">'
+                +    '<div class="ls-qa-head">'
+                +      '<span class="ls-qa-q">' + esc(p.q) + '</span>'
+                +      '<span class="ls-qa-drop" role="button" aria-label="Remove question" onclick="paLsDropQ(' + i + ')"><img src="img/Cancel.png" width="20" height="20" alt=""></span>'
+                +    '</div>'
+                +    '<div class="ee-pad ee-pad-textarea">'
+                +      '<textarea class="ee-pad-textarea-input ls-qa-answer" rows="3" placeholder="Answer it yourself…" oninput="paLsAnswerSync(this)">' + esc(p.answer || '') + '</textarea>'
+                +    '</div>'
+                +    '<div class="ls-qa-links">'
+                +      '<span class="rq-alt-link' + (p.ask ? ' is-on' : '') + '" onclick="paLsToggleAsk(' + i + ')">'
+                +        (p.ask ? '✓ Will be sent to someone' : 'Also ask someone this') + '</span>'
+                +    '</div>'
+                + '</div>';
+        }).join('');
+
+        var askCount = S.picked.filter(function (p) { return p.ask; }).length;
+        var html = closeX()
+            + '<div class="ee-section-title">Add to the story</div>'
+            + '<div class="ee-input-row">'
+            +   '<div class="ee-input-wrap"><input class="ee-input-value ls-title-input" type="text" maxlength="120" placeholder="What is this about?" value="' + esc(S.title || '') + '" oninput="paLsTitleSync(this)"></div>'
+            +   '<div class="ee-input-label"><span class="ee-input-required">*</span>Title</div>'
+            + '</div>'
+            + '<div class="rq-themes">' + tabs + '</div>'
+            + '<div class="ee-section-title rq-ask-title">Pick the questions for this post'
+            +   '<span class="ee-input-info" aria-label="Info"><span class="ee-info-tooltip">A post can hold several questions. Answer them yourself, send them to someone who remembers, or both — their answers arrive underneath as contributions you approve.</span></span>'
+            + '</div>'
+            + '<div class="taf-ta-pad pa-scope-pad"><div class="ta-tree pa-scope-tree">' + qRows + '</div></div>'
+            + '<div class="ee-input-row rq-own-row">'
+            +   '<div class="ee-input-wrap"><input class="ee-input-value ls-own-input" type="text" maxlength="200" placeholder="Type your own question…" aria-label="Add your own question" onkeydown="paLsOwnKey(event,this)"></div>'
+            +   '<div class="ee-input-label">Add Your Own Question — press Enter to add</div>'
+            + '</div>'
+            + (blocks ? '<div class="ls-qa-list">' + blocks + '</div>' : '')
+            // Post-level media — the photos of the moment itself (spec 6.2.1: text,
+            // images, videos and voice recordings).
+            + '<div class="ee-section-title pa-media-title">Photos, Videos &amp; Voice<span class="ee-input-info pa-media-info" aria-label="Info"><span class="ee-info-tooltip">Photos and video of the moment, or your voice telling it. Media goes to the Album — not the Vault.</span></span></div>'
+            + '<div class="pa-media-section" data-media="' + esc(JSON.stringify(S.media || [])) + '">'
+            +   '<div class="pa-media-edit-list"></div>'
+            +   '<div class="kyc-upload-zone pa-media-upload-zone" data-state="default" onclick="event.stopPropagation();if(event.target.tagName!==\'INPUT\')this.querySelector(\'.pa-media-file-input\').click()" ondragover="event.preventDefault()" ondrop="paMediaDrop(event,this)">'
+            +     '<input type="file" class="pa-media-file-input" accept=".jpg,.jpeg,.png,.gif,.heic,.mp4,.mov,.mp3,.wav,.m4a" multiple style="display:none" onchange="paMediaAdd(this);paLsMediaSync()">'
+            +     '<span class="kyc-upload-hitzone kyc-upload-hitzone--upload" aria-hidden="true"></span>'
+            +     '<span class="kyc-upload-hitzone kyc-upload-hitzone--drag" aria-hidden="true"></span>'
+            +     '<span class="kyc-upload-circle"></span>'
+            +     '<span class="kyc-upload-icon" aria-hidden="true"></span>'
+            +     '<span class="kyc-upload-label">Upload File</span>'
+            +     '<span class="kyc-upload-or-line-1"></span>'
+            +     '<span class="kyc-upload-or-text">Or</span>'
+            +     '<span class="kyc-upload-or-line-2"></span>'
+            +     '<span class="kyc-upload-drag">Drag and Drop<br>File Here</span>'
+            +   '</div>'
+            +   '<p class="kyc-upload-formats pa-media-formats">Accepted formats: JPG, PNG, GIF, HEIC, MP4, MOV, MP3, WAV, M4A. Max size: 25 Mb.</p>'
+            + '</div>'
+            // When it happened — the canonical Y/M/D row. Without it a post can't
+            // take its place in the timeline.
+            + '<div class="ls-when-row">'
+            +   ((window.PA && PA.dateRowPast) ? PA.dateRowPast(S.dateStr || '') : '')
+            +   '<div class="data-label pa-date-lbl">When did this happen</div>'
+            + '</div>'
+            + (askCount
+                ? '<div class="ls-ask-note">' + askCount + (askCount === 1 ? ' question will be sent' : ' questions will be sent') + ' — you pick who on the next step. Their answers arrive under this post for you to approve.</div>'
+                : '')
+            + '<div class="ee-save-row rq-save-row">'
+            +   '<div class="ei-save-btn-wrap rq-arrow" onclick="event.stopPropagation();paLsSave()">'
+            +     '<span class="ei-save-btn-label">' + (askCount ? 'Save &amp; Send' : 'Post to Story') + '</span>'
+            +     '<span class="ei-save-btn-dash"></span>'
+            +     '<span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>'
+            +   '</div>'
+            + '</div>';
+
+        h.innerHTML = html;
+        var sec = h.querySelector('.pa-media-section');
+        if (sec && (S.media || []).length && window.paMediaRenderEdit) window.paMediaRenderEdit(sec);
+        applyArrows(h);
+        unscrollCard(h);
+        watchSize();
+    }
+
+    function applyArrows(root) {
+        root.querySelectorAll('.rq-arrow.ei-save-btn-wrap').forEach(function (btn) {
+            var label = btn.querySelector('.ei-save-btn-label'); if (!label) return;
+            var lw = Math.round(label.getBoundingClientRect().width);
+            if (lw) btn.style.setProperty('--rq-lw', lw + 'px');
         });
     }
-    // Outside an accordion card (the Life Story tab) the platform's empty-state
-    // machinery doesn't run, so hide theme headings that have no rows here.
-    function syncGroups() {
-        var block = document.getElementById('lsReflBlock');
-        if (!block) return;
-        [].slice.call(block.querySelectorAll('.data-group-title')).forEach(function (t) {
-            var n = t.nextElementSibling, has = false;
-            while (n && !n.classList.contains('data-group-title')) {
-                if (n.classList.contains('entry-row') || n.classList.contains('doc-row')) { has = true; break; }
-                n = n.nextElementSibling;
-            }
-            t.style.display = has ? '' : 'none';
-        });
-    }
-    window.paReflSyncGroups = syncGroups;
-    // The pad can be mounted inside a HIDDEN tab (Life Story) — every measurement
-    // is then 0, so the arrow button falls back to its default width and the label
-    // runs under the circle. Re-measure whenever the pad actually gets a width
-    // (tab shown, viewport resized) and once webfonts have loaded.
+    // The card/tab can be hidden when the pad mounts → every measurement is 0 and
+    // the arrow button falls back to its default width (label under the circle).
     function watchSize() {
-        var h = host(); if (!h || h.__rqObserved) return;
-        h.__rqObserved = true;
+        var h = host(); if (!h || h.__lsObserved) return;
+        h.__lsObserved = true;
         if (typeof ResizeObserver === 'function') {
             var last = 0;
             new ResizeObserver(function () {
@@ -34459,20 +34405,1059 @@ fr: {
                 if (w && w !== last) { last = w; applyArrows(h); }
             }).observe(h);
         }
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(function () { applyArrows(h); });
-        }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { applyArrows(h); });
     }
-    function boot() {
-        if (!host()) return;
-        if (isAnswered(theme().questions[S.q])) S.q = nextUnanswered(1);
+    // The accordion card is overflow:hidden with an animated max-height, so it is
+    // programmatically scrollable — anything that scrolls it clips the header.
+    function unscrollCard(el) {
+        var sec = el && el.closest && el.closest('.accordion-section'); if (!sec) return;
+        sec.scrollTop = 0;
+        ['.accordion-body', '.accordion-inner'].forEach(function (s) { var n = sec.querySelector(s); if (n) n.scrollTop = 0; });
+    }
+
+    // ── Composer actions ─────────────────────────────────────────────────
+    window.paLsPickTheme = function (i) { S.t = i; render(); };
+    window.paLsToggleQ = function (chk) {
+        var row = chk.closest('.ta-row'); if (!row) return;
+        var q = row.getAttribute('data-ta');
+        if (isPicked(q)) S.picked = S.picked.filter(function (p) { return p.q !== q; });
+        else S.picked.push({ q: q, answer: '', media: [], ask: false });
         render();
-        restoreContribChips();
-        syncGroups();
-        watchSize();
+    };
+    window.paLsDropQ = function (i) { S.picked.splice(i, 1); render(); };
+    window.paLsToggleAsk = function (i) { S.picked[i].ask = !S.picked[i].ask; render(); };
+    window.paLsOwnKey = function (ev, inp) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        var v = (inp.value || '').trim(); if (!v) return;
+        S.picked.push({ q: v, answer: '', media: [], ask: false });
+        inp.value = ''; render();
+        var n = host().querySelector('.ls-own-input'); if (n) n.focus();
+    };
+    window.paLsTitleSync = function (inp) { S.title = inp.value; };
+    window.paLsAnswerSync = function (ta) {
+        var blk = ta.closest('.ls-qa'); if (!blk) return;
+        var i = +blk.getAttribute('data-qi');
+        if (S.picked[i]) S.picked[i].answer = ta.value;
+    };
+    window.paLsMediaSync = function () {
+        var sec = host() && host().querySelector('.pa-media-section'); if (!sec) return;
+        try { S.media = JSON.parse(sec.getAttribute('data-media') || '[]'); } catch (e) {}
+    };
+
+    // ── Save → a Life Story post ─────────────────────────────────────────
+    function harvest() {
+        var h = host(); if (!h) return;
+        var t = h.querySelector('.ls-title-input'); if (t) S.title = t.value;
+        h.querySelectorAll('.ls-qa').forEach(function (blk) {
+            var i = +blk.getAttribute('data-qi');
+            var ta = blk.querySelector('.ls-qa-answer');
+            if (S.picked[i] && ta) S.picked[i].answer = ta.value;
+        });
+        var sec = h.querySelector('.pa-media-section');
+        if (sec) { try { S.media = JSON.parse(sec.getAttribute('data-media') || '[]'); } catch (e) {} }
+    }
+    function readWhen() {
+        var h = host(); if (!h || !window.PA || !PA.readDateRow) return '';
+        return PA.readDateRow(h.querySelector('.ls-when-row .pa-date-row')) || '';
+    }
+    window.paLsSave = function () {
+        harvest();
+        if (!(S.title || '').trim()) { flash('Give the post a title first.', true); return; }
+        if (!S.picked.length && !(S.media || []).length) { flash('Add a question, or a photo, video or voice note.', true); return; }
+        var when = readWhen() || new Date().toISOString().slice(0, 10);
+        var asked = S.picked.filter(function (p) { return p.ask; });
+        var post = {
+            id: 'ls' + Date.now().toString(36),
+            dateStr: when,
+            title: S.title.trim(),
+            // notes = what the timeline shows as the post's own words
+            notes: S.picked.filter(function (p) { return (p.answer || '').trim(); })
+                           .map(function (p) { return p.q + '\n' + p.answer.trim(); }).join('\n\n'),
+            qa: S.picked.map(function (p) { return { q: p.q, answer: (p.answer || '').trim(), asked: !!p.ask }; }),
+            media: S.media || [],
+            peopleIds: ['sj'],
+            contributors: []
+        };
+        var finish = function () {
+            var list = [];
+            try { list = JSON.parse(localStorage.getItem('paCustomEvents') || '[]'); } catch (e) {}
+            list.push(post);
+            try { localStorage.setItem('paCustomEvents', JSON.stringify(list)); } catch (e) {}
+            closePad();
+            // paRenderLifeStory(personId, root) — BOTH args are required; calling
+            // it bare returns immediately and the stream never refreshes.
+            try {
+                var stream = document.getElementById('lifeStoryStream');
+                var pid = window.__paViewedPersonRealId || 'sj';
+                if (stream && typeof window.paRenderLifeStory === 'function') window.paRenderLifeStory(pid, stream);
+            } catch (e) {}
+        };
+        if (asked.length && typeof window.paOpenInviteModal === 'function') {
+            var n = asked.length;
+            window.paOpenInviteModal({
+                person: { name: '', emails: [] },
+                title: n === 1 ? 'Ask Someone This Question' : 'Ask Someone ' + n + ' Questions',
+                subtitle: 'They answer in their own words, with photos, video or voice. Their answers arrive under this post as contributions you approve.',
+                subject: 'PlanAfter — “' + post.title + '”',
+                contextLine: asked.map(function (p, i) { return (i + 1) + '. ' + p.q; }).join('\n'),
+                kind: 'contribution',
+                onSend: function (payload) {
+                    var who = (payload && (payload.name || payload.email)) || 'someone';
+                    // Canonical contributor record — the timeline renders it as an
+                    // "Awaiting reply" item with Resend, then Accept/Decline once
+                    // they submit. Nothing here reinvents that flow.
+                    post.contributors.push({
+                        personId: who,
+                        status: 'awaiting',
+                        sentAt: new Date().toISOString(),
+                        questions: asked.map(function (p) { return p.q; }),
+                        contribution: {}
+                    });
+                    finish();
+                }
+            });
+            return;
+        }
+        finish();
+    };
+    function flash(msg, isError) {
+        var h = host(); if (!h) return;
+        h.querySelectorAll('.rq-flash').forEach(function (x) { x.remove(); });
+        var n = document.createElement('div');
+        n.className = 'rq-flash' + (isError ? ' err' : '');
+        n.textContent = msg;
+        h.insertBefore(n, h.firstChild);
+        setTimeout(function () { n.classList.add('out'); }, 2200);
+        setTimeout(function () { n.remove(); }, 2700);
+    }
+
+    function boot() {
+        var h = host(); if (!h) return;
+        // Closed by default — the canonical "Add" button opens the composer, the
+        // same as every other entry surface on the platform.
+        h.style.display = 'none';
+        var b = document.getElementById('reflAddBtn'); if (b) b.style.display = '';
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
-    // Entries seeded after this module runs (profile.html injector) → re-evaluate.
-    setTimeout(boot, 800);
+    setTimeout(boot, 600);
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LOSS RECENCY + "UPDATE LIFE STATUS" ENTRY POINT
+   Violetka 2026-07-30.
+
+   1. The empathy banner inside the Death Information block is for a REAL
+      moment of loss. Marking a grandparent who died in 2007 as deceased is
+      record-keeping, not grief — condolences there are wrong. The banner now
+      shows ONLY while the entered Date of Death is within the last 12 months
+      (body.pa-recent-loss); the factual fields are unaffected.
+   2. The header action "Update Life Status" called openLifeStatusModal(),
+      which never existed → the button did nothing. It now routes to the
+      canonical control: opens Essential Info, enters edit mode and brings the
+      Life Status group into view (page-level scroll — never scrollIntoView
+      inside an animated card).
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+
+    function monthsSinceISO(iso) {
+        if (!iso) return null;
+        var p = String(iso).split('-');
+        if (p.length !== 3) return null;
+        var then = new Date(+p[0], +p[1] - 1, +p[2]);
+        if (isNaN(then.getTime())) return null;
+        var now = new Date();
+        return (now.getFullYear() - then.getFullYear()) * 12 + (now.getMonth() - then.getMonth());
+    }
+
+    /* Toggle body.pa-recent-loss from the Date of Death the user is actually
+       looking at. Reading the hidden input alone was wrong: it is only written
+       once all three parts are picked, so choosing just the year (e.g. 2024)
+       left the prefilled "today" in place and the condolences kept showing.
+       An incomplete date counts as recent ONLY while the chosen year is the
+       current one — anything earlier is, by definition, not a fresh loss. */
+    window.paSyncLossRecency = function paSyncLossRecency(isoOverride) {
+        var recent = false;
+        var parts = (typeof window.paGetDodParts === 'function') ? window.paGetDodParts() : null;
+        if (!isoOverride && parts && parts.y != null) {
+            if (parts.m != null && parts.d != null) {
+                var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+                var m1 = monthsSinceISO(parts.y + '-' + pad(parts.m + 1) + '-' + pad(parts.d));
+                recent = (m1 !== null && m1 >= 0 && m1 <= 12);
+            } else {
+                recent = (parts.y >= new Date().getFullYear());
+            }
+        } else {
+            var iso = isoOverride;
+            if (!iso) {
+                var hid = document.getElementById('eiDeathDate');
+                iso = hid && hid.value;
+            }
+            if (!iso && typeof window.peopleById === 'function') {
+                var p = window.peopleById('sj');
+                iso = p && p.dod;
+            }
+            var m2 = monthsSinceISO(iso);
+            recent = (m2 !== null && m2 >= 0 && m2 <= 12);
+        }
+        document.body.classList.toggle('pa-recent-loss', recent);
+    };
+
+    /* ── THE "In Memory" MESSAGE — one definition, used everywhere ──────────
+       Violetka 2026-07-30: the empathy + the Post-Loss navigation belong to the
+       moment the record is SAVED, as a popup — never inline inside the form.
+       Fired from: paCommitPendingDeath() (record page, status changed to
+       Deceased) and _data/addRecord.js (a new record created as deceased).
+       Shows ONLY for a recent loss (≤ 12 months) — an old death is
+       record-keeping, not grief.
+       Copy is written from docs/spec/3_post_loss_support.md: Post-Loss Support
+       is a personalized Care Plan with Emotional · Practical · Legal &
+       Administrative steps plus obituary / memorial tools — never "paperwork". */
+    window.paShowInMemoryPopup = function paShowInMemoryPopup(name, isoDod, personId) {
+        var months = (function () {
+            if (!isoDod) return null;
+            var p = String(isoDod).split('-');
+            if (p.length !== 3) return null;
+            var then = new Date(+p[0], +p[1] - 1, +p[2]);
+            if (isNaN(then.getTime())) return null;
+            var now = new Date();
+            return (now.getFullYear() - then.getFullYear()) * 12 + (now.getMonth() - then.getMonth());
+        })();
+        if (months === null || months < 0 || months > 12) return false;   // not a recent loss
+
+        /* Never nag: once "Not now" was chosen for this person, the offer is not
+           raised again on every later save. Post-Loss Support stays one click
+           away in the sidebar. */
+        var KEY = 'planafter:inMemoryOffer:dismissed';
+        var who = personId || name || '';
+        var dismissed = [];
+        try { dismissed = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+        if (who && dismissed.indexOf(who) !== -1) return false;
+
+        var ov = document.getElementById('unsavedOverlay');
+        if (!ov || typeof window.showSystemPopup !== 'function') return false;
+
+        var first = String(name || '').trim().split(/\s+/)[0] || 'This person';
+        function esc(t) {
+            return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function remember() {
+            if (!who) return;
+            if (dismissed.indexOf(who) === -1) dismissed.push(who);
+            try { localStorage.setItem(KEY, JSON.stringify(dismissed)); } catch (e) {}
+        }
+
+        /* The person themself, not a system dialog: portrait with the red life
+           dot, name, and the memorial dates line. Then the canonical empathy
+           voice from .pa-empathy-callout — heart + muted red #B62818 — and a
+           body with real emphasis on the words that carry the meaning. */
+        var person = null;
+        if (personId && Array.isArray(window.peopleStore)) {
+            person = window.peopleStore.filter(function (p) { return p.id === personId; })[0] || null;
+        }
+        var photo = person && typeof window.peoplePhoto === 'function' ? window.peoplePhoto(person) : '';
+        var initials = person && typeof window.peopleInitials === 'function'
+            ? window.peopleInitials(person)
+            : (String(name || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); })
+                .slice(0, 2).join('').toUpperCase());
+        var byear = person && person.dob ? String(person.dob).slice(0, 4) : '';
+        var dyear = isoDod ? String(isoDod).slice(0, 4) : '';
+        var years = (byear && dyear) ? byear + ' – ' + dyear : (dyear ? dyear : '');
+
+        var portrait = '<div class="par-mem-head">'
+            + '<span class="par-mem-avatar">'
+            +   (photo ? '<img src="' + esc(photo) + '" alt="">'
+                       : '<span class="par-mem-initials">' + esc(initials) + '</span>')
+            +   '<span class="par-mem-dot"></span>'
+            + '</span>'
+            + '<span class="par-mem-id">'
+            +   '<span class="par-mem-name">' + esc(name || '') + '</span>'
+            +   (years ? '<span class="par-mem-years">' + esc(years) + '</span>' : '')
+            + '</span>'
+            + '</div>';
+
+        window.showSystemPopup({
+            title: 'In Memory',
+            discardLabel: 'Not now',
+            /* Three short lines, one voice, ONE red line. The earlier version
+               had three paragraphs and seven bold spans — five of them a feature
+               list (emotional / practical / legal / obituary / memorial). A
+               condolence is not the place for a product list: what is inside
+               Post-Loss Support belongs to Post-Loss Support. Volume was the
+               problem, not the alignment (Violetka 2026-07-30). */
+            bodyHtml: portrait
+                + '<p class="par-pop-sorry">'
+                +   '<span class="par-pop-heart"><svg width="20" height="18" viewBox="0 0 24 22" '
+                +   'fill="none" stroke="#B62818" stroke-width="1.5" stroke-linecap="round" '
+                +   'stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 '
+                +   '5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg></span>'
+                +   'We\u2019re deeply sorry for your loss.'
+                + '</p>'
+                + '<p class="par-pop-soft">' + esc(first) + '\u2019s details are saved. '
+                + 'Nothing more is needed today.</p>'
+                /* The care plan is FOR THE USER, not for the deceased (Violetka
+                   2026-07-30: „care plan не е за Джон, а за теб"). It is only
+                   ANCHORED to the person record (spec §3.2 person-based); the
+                   support — grief, practical, legal — is carried by the living. */
+                + '<p class="par-pop-soft">When you\u2019re ready, we can build a care plan '
+                + 'for <b>you</b> \u2014 support through the grief, and help with the practical '
+                + 'and legal steps, at your pace.</p>',
+            actionLabel: 'Create a Care Plan',
+            onAction: function () {
+                remember();
+                window.location.href = 'post-loss.html'
+                    + (personId ? '?person=' + encodeURIComponent(personId) : '');
+            },
+            onDiscard: remember
+        });
+        ov.classList.add('is-info');
+        ov.classList.add('is-memory');
+        var circ = ov.querySelector('.unsaved-save-circle');
+        if (circ && !circ.querySelector('.par-arrow-black')) {
+            circ.insertAdjacentHTML('beforeend', '<svg class="par-arrow-black" width="9" height="16" '
+                + 'viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" '
+                + 'stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg>');
+        }
+        /* Effortless exit: Esc and click-outside also close it (an offer must be
+           easier to leave than to take). */
+        function close() {
+            remember();
+            if (typeof window.closeUnsavedPopup === 'function') window.closeUnsavedPopup();
+            else ov.classList.remove('open');
+            cleanup();
+        }
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        function onClick(e) { if (e.target === ov) close(); }
+        function cleanup() {
+            ov.classList.remove('is-info');
+            ov.classList.remove('is-memory');
+            document.removeEventListener('keydown', onKey);
+            ov.removeEventListener('mousedown', onClick);
+            ov.removeEventListener('click', afterAction);
+        }
+        function afterAction(e) {
+            if (e.target.closest('.unsaved-save-btn, .unsaved-dont-save, .unsaved-popup-close')) cleanup();
+        }
+        document.addEventListener('keydown', onKey);
+        ov.addEventListener('mousedown', onClick);
+        ov.addEventListener('click', afterAction);
+        return true;
+    };
+
+    /* Header action → the canonical Life Status control in Essential Info.
+       Sequencing matters: opening the accordion and entering edit mode in the
+       same tick collapses the body (the edit-mode re-render resets it), so each
+       step waits for the previous one to actually land. */
+    window.openLifeStatusModal = function openLifeStatusModal() {
+        var card = document.getElementById('essentialInfoCard');
+        if (!card) return;
+        var body = card.querySelector('.accordion-body');
+
+        function waitFor(test, done, tries) {
+            tries = tries || 0;
+            if (test() || tries > 120) { done(); return; }
+            requestAnimationFrame(function () { waitFor(test, done, tries + 1); });
+        }
+
+        function enterEdit() {
+            if (!card.classList.contains('editing') && typeof window.toggleEssentialEdit === 'function') {
+                window.toggleEssentialEdit(true);
+            }
+            /* Wait until the Life Status group stops moving (2 identical frames)
+               before scrolling — a position measured mid-animation lies. Page-level
+               scroll only; never scrollIntoView, which would scroll the card's own
+               overflow box and cut its header (locked hazard). */
+            var last = null, stable = 0, tries = 0;
+            (function settle() {
+                /* The Life Status group specifically — .ei-radio-group also
+                   matches Gender, which sits higher in the same card. */
+                var item = card.querySelector('.ei-radio-item[onclick*="selectLifeStatus"]');
+                var group = item && item.closest('.ei-radio-group');
+                if (!group || tries++ > 120) return;
+                var top = Math.round(group.getBoundingClientRect().top);
+                stable = (top === last) ? stable + 1 : 0;
+                last = top;
+                if (stable < 2) { requestAnimationFrame(settle); return; }
+                var sc = document.getElementById('scroll-container');
+                if (sc && sc.scrollHeight > sc.clientHeight) {
+                    sc.scrollTo({ top: sc.scrollTop + top - sc.getBoundingClientRect().top - 120, behavior: 'smooth' });
+                } else {
+                    window.scrollTo({ top: Math.max(0, top + window.pageYOffset - 160), behavior: 'smooth' });
+                }
+                group.classList.add('par-just-added');
+                setTimeout(function () { group.classList.remove('par-just-added'); }, 2400);
+            })();
+        }
+
+        if (!card.classList.contains('open')) {
+            var head = card.querySelector('.accordion-header');
+            if (head) head.click();                       // canonical accordion open
+            waitFor(function () { return body && body.getBoundingClientRect().height > 100; }, enterEdit);
+        } else {
+            enterEdit();
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { window.paSyncLossRecency(); });
+    } else {
+        window.paSyncLossRecency();
+    }
+    setTimeout(function () { window.paSyncLossRecency(); }, 600);
+})();
+
+/* ── Canonical arrow-button auto-measure (components.html §8.1) ──
+   Label width W → wrap W+90, dash at W+10, circle at W+30. Add class
+   .auto-w to the .ei-save-btn-wrap and call this once the DOM is ready. */
+window.paSizeArrowButtons = function (root) {
+    (root || document).querySelectorAll('.ei-save-btn-wrap.auto-w').forEach(function (w) {
+        var lab = w.querySelector('.ei-save-btn-label');
+        if (!lab) return;
+        var lw = Math.ceil(lab.getBoundingClientRect().width);
+        w.style.setProperty('--par-btnw', (lw + 90) + 'px');
+        w.style.setProperty('--par-dashl', (lw + 10) + 'px');
+        w.style.setProperty('--par-circlel', (lw + 30) + 'px');
+    });
+};
+
+/* ── Closing note — shared component, two flavours (2026-07-31) ──
+   data-context="planning": green "Thank you." + subtext.
+   data-context="grief":    "We're with you." + three glass chips; the answer
+   fades to a quiet response and persists per page (paContentFeedback).
+   No exclamation marks anywhere. */
+window.paClosingNote = function (host, opts) {
+    if (!host) return;
+    opts = opts || {};
+    var ctx = opts.context || 'grief';
+    var pageId = opts.pageId || (location.pathname.split('/').pop() + location.search);
+    var KEY = 'paContentFeedback';
+    function all() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+
+    var wrap = document.createElement('div');
+    wrap.className = 'pa-closing-note';
+    wrap.setAttribute('data-context', ctx);
+
+    if (ctx === 'planning') {
+        wrap.innerHTML = '<div class="pa-cnote-h">Thank you.</div>'
+            + (opts.subtext ? '<div class="pa-cnote-sub">' + opts.subtext + '</div>' : '');
+        host.appendChild(wrap);
+        return wrap;
+    }
+
+    var RESP = {
+        little:    'We’re glad. This space stays with you — come back whenever you need it.',
+        notreally: 'Thank you for telling us. If today feels heavy, you don’t have to carry it alone.',
+        okay:      'Good. We’re here when you need us.'
+    };
+    wrap.innerHTML = '<div class="pa-cnote-h">We’re with you.</div>'
+        + '<div class="pa-cnote-sub">Take whatever helped — and leave the rest. Did this ease things, even a little?</div>'
+        + '<div class="pa-cnote-chips">'
+        +   '<button class="pa-cnote-chip" data-a="little">A little</button>'
+        +   '<button class="pa-cnote-chip" data-a="notreally">Not really</button>'
+        +   '<button class="pa-cnote-chip" data-a="okay">I’m okay for now</button>'
+        + '</div>'
+        + '<div class="pa-cnote-resp"></div>';
+    host.appendChild(wrap);
+
+    var chips = wrap.querySelector('.pa-cnote-chips');
+    var resp = wrap.querySelector('.pa-cnote-resp');
+    function show(a, instant) {
+        chips.classList.add('is-gone');
+        var done = function () { chips.style.display = 'none'; };
+        instant ? done() : setTimeout(done, 250);
+        var html = RESP[a];
+        if (a === 'notreally') html += ' <a href="#" class="pa-cnote-link" onclick="paSupportLinesMenu(this); return false;">Support lines</a>';
+        resp.innerHTML = html;
+        setTimeout(function () { resp.classList.add('is-in'); }, instant ? 0 : 200);
+    }
+    var prev = all()[pageId];
+    if (prev && prev.answer && RESP[prev.answer]) show(prev.answer, true);
+    chips.addEventListener('click', function (e) {
+        var b = e.target.closest('.pa-cnote-chip'); if (!b) return;
+        var a = b.getAttribute('data-a');
+        var m = all();
+        m[pageId] = { pageId: pageId, answer: a, ts: new Date().toISOString() };
+        localStorage.setItem(KEY, JSON.stringify(m));
+        show(a);
+    });
+    return wrap;
+};
+
+/* Support lines — canonical doc-dropdown (210) anchored to the link */
+window.paSupportLinesMenu = function (anchor) {
+    var old = document.querySelector('.doc-dropdown.pa-support-lines'); if (old) { old.remove(); return; }
+    var pad = document.createElement('div');
+    pad.className = 'doc-dropdown pa-support-lines open';
+    pad.style.width = '230px';
+    pad.innerHTML = '<div class="doc-dropdown-trigger-row"><span class="doc-menu-inner"><span class="doc-menu-dots"><span></span><span></span><span></span></span></span></div>'
+        + '<a class="dd-row" href="tel:+1800273825" style="text-decoration:none;"><span class="dd-row-label">24/7 Crisis Helpline</span><span class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></a>'
+        + '<a class="dd-row" href="post-loss-directory.html?cat=emotional" style="text-decoration:none;"><span class="dd-row-label">Find a Counselor</span><span class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></a>'
+        + '<a class="dd-row" href="post-loss.html" style="text-decoration:none;"><span class="dd-row-label">Your Care Team</span><span class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></a>';
+    document.body.appendChild(pad);
+    var r = anchor.getBoundingClientRect();
+    pad.style.top = (r.bottom + 8) + 'px';
+    pad.style.left = Math.max(10, r.right - 230) + 'px';
+    pad.querySelector('.doc-dropdown-trigger-row').addEventListener('click', function () { pad.remove(); });
+    var onDoc = function (e) { if (!pad.contains(e.target)) { pad.remove(); document.removeEventListener('click', onDoc, true); } };
+    setTimeout(function () { document.addEventListener('click', onDoc, true); }, 0);
+};
+
+
+/* Delete a person from the DIRECTORY card menu — same cascade as the record
+   bar delete, but stays on the page and re-renders the directory. */
+window.frDeletePerson = function (personId) {
+    var person = (window.peopleStore || []).find(function (p) { return p.id === personId; });
+    if (!person || personId === 'sj') return;
+    var name = (person.name || person.firstName || 'this person').trim() || 'this person';
+    if (typeof window.showSystemPopup !== 'function') return;
+    window.showSystemPopup({
+        title: 'Delete Record',
+        discardLabel: 'Cancel',
+        body: 'Are you sure you want to delete ' + name + '? This will permanently remove their record and unlink them from all entries. This action cannot be undone.',
+        actionLabel: 'Delete',
+        onAction: function () {
+            var idx = (window.peopleStore || []).findIndex(function (p) { return p.id === personId; });
+            if (idx !== -1) window.peopleStore.splice(idx, 1);
+            if (typeof window.paCleanupOrphanRelationships === 'function') {
+                try { window.paCleanupOrphanRelationships(); } catch (e) {}
+            }
+            try {
+                Object.keys(window.entriesStore || {}).forEach(function (cat) {
+                    var arr = window.entriesStore[cat];
+                    if (!Array.isArray(arr)) return;
+                    arr.forEach(function (e) {
+                        if (Array.isArray(e.relatedTo)) e.relatedTo = e.relatedTo.filter(function (x) { return x !== personId; });
+                        if (Array.isArray(e.linkedContactIds)) e.linkedContactIds = e.linkedContactIds.filter(function (x) { return x !== personId; });
+                    });
+                });
+            } catch (e) {}
+            if (typeof window.paSaveAll === 'function') { try { window.paSaveAll(); } catch (e) {} }
+            else if (typeof window.paAutoSave === 'function') window.paAutoSave();
+            if (typeof window.renderFamilyDirectory === 'function') { try { window.renderFamilyDirectory(); } catch (e) {} }
+            if (typeof window.renderNetworkDirectory === 'function') { try { window.renderNetworkDirectory(); } catch (e) {} }
+        }
+    });
+};
+
+
+/* record tabs overflow behaviour: mark scrollable pads, keep the active
+   tab in view when tapped */
+(function () {
+    function auditTabs() {
+        document.querySelectorAll('.profile-tabs').forEach(function (pad) {
+            pad.classList.toggle('is-scrollable', pad.scrollWidth > pad.clientWidth + 2);
+        });
+    }
+    document.addEventListener('click', function (e) {
+        var tab = e.target.closest('.profile-tabs .profile-tab');
+        if (tab && tab.scrollIntoView) tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    });
+    window.addEventListener('resize', auditTabs);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(auditTabs, 300); });
+    else setTimeout(auditTabs, 300);
+})();
+
+/* ── Generations (relative to the Plan Owner) ──────────────────────────────
+   Sarah is generation 0; her parents −1, grandparents −2, children +1,
+   grandchildren +2. Spouses, former spouses and siblings sit on the same
+   level as the person they are attached to; pets follow their owner.
+   Computed by walking the relationship graph, so it stays correct as the
+   family changes. Used by the filter panel on Family Members, Timeline and
+   the Family Tree (Violetka 2026-07-31 — "поколенията и в трите таба"). */
+window.paGenerationMap = function paGenerationMap() {
+    var store = window.peopleStore || [];
+    var STEP = {
+        'parent': -1, 'step-parent': -1, 'guardian': -1,
+        'grandparent': -2,
+        'child': 1, 'step-child': 1,
+        'grandchild': 2,
+        'spouse': 0, 'former-spouse': 0, 'sibling': 0, 'step-sibling': 0,
+        'pet-of': 0, 'relative': 0
+    };
+    var gen = { sj: 0 };
+    var queue = ['sj'];
+    var guard = 0;
+    while (queue.length && guard++ < 5000) {
+        var id = queue.shift();
+        var person = store.find(function (p) { return p && p.id === id; });
+        if (!person) continue;
+        (person.relationships || []).forEach(function (r) {
+            if (!r || !r.toId) return;
+            var delta = STEP[r.type];
+            if (delta === undefined) return;
+            if (gen[r.toId] === undefined) {
+                gen[r.toId] = gen[id] + delta;
+                queue.push(r.toId);
+            }
+        });
+    }
+    return gen;
+};
+
+/* Human label for a generation offset */
+window.paGenerationLabel = function paGenerationLabel(offset) {
+    return ({
+        '-3': 'Great-grandparents', '-2': 'Grandparents', '-1': 'Parents',
+        '0': 'Your generation', '1': 'Children', '2': 'Grandchildren'
+    })[String(offset)] || ('Generation ' + offset);
+};
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CANONICAL ⋯ MENU — order, separators, pad size (Violetka 2026-07-31)
+   Grouped by intent, never alphabetical; the destructive pair sits alone at
+   the bottom behind a rule, so it is never clicked by momentum:
+     1 Edit / Add        2 Share / Ask to contribute / Assign
+     3 Favorite / Pin / Add to Care Plan / Mark as Read
+     4 Download / Print  5 Info / View Source / Activity
+     ─────────────────── 6 Archive → Delete
+   Vocabulary: Remove = drops a link (object survives) · Delete = destroys the
+   object (red) · Edit = opens the object's form · Update … = one field via
+   its own flow.
+   ══════════════════════════════════════════════════════════════════════════ */
+window.PA_MENU_ORDER = [
+    /* 1 */ 'Edit', 'Edit Photo', 'Upload Photo', 'Reposition', 'Move & Scale', 'Add',
+    /* 2 */ 'Share', 'Send to Someone', 'Ask to contribute', 'Resend invitation',
+            'Cancel request', 'Undo decline', 'Say thank you', 'Ask for more',
+            'Request update', 'Assign', 'Assign to Someone',
+    /* 3 */ 'Favorite', 'Unfavorite', 'Pin', 'Unpin', 'Add to Care Plan', 'Add to Plan',
+            'Mark as Read', 'Mark as Unread', 'Add a Reminder', 'Update Relationship',
+            'Update Life Status', 'Add Family', 'Hide from Life Story',
+    /* 4 */ 'Download', 'Print', 'Export', 'Preview',
+    /* 5 */ 'Info', 'View Source', 'Activity', 'Report an Issue',
+    /* 6 */ 'Remove', 'Remove from Plan', 'Restore to Plan', 'Archive', 'Unarchive', 'Delete'
+];
+/* group boundaries — a rule is drawn before the first item of each group */
+window.PA_MENU_GROUPS = [
+    ['Edit', 'Edit Photo', 'Upload Photo', 'Reposition', 'Move & Scale', 'Add'],
+    ['Share', 'Send to Someone', 'Ask to contribute', 'Resend invitation', 'Cancel request',
+     'Undo decline', 'Say thank you', 'Ask for more', 'Request update', 'Assign', 'Assign to Someone'],
+    ['Favorite', 'Unfavorite', 'Pin', 'Unpin', 'Add to Care Plan', 'Add to Plan', 'Mark as Read',
+     'Mark as Unread', 'Add a Reminder', 'Update Relationship', 'Update Life Status',
+     'Add Family', 'Hide from Life Story'],
+    ['Download', 'Print', 'Export', 'Preview'],
+    ['Info', 'View Source', 'Activity', 'Report an Issue'],
+    ['Remove', 'Remove from Plan', 'Restore to Plan', 'Archive', 'Unarchive', 'Delete']
+];
+
+window.paMenuGroupOf = function (label) {
+    var l = (label || '').trim();
+    for (var i = 0; i < window.PA_MENU_GROUPS.length; i++) {
+        if (window.PA_MENU_GROUPS[i].indexOf(l) > -1) return i;
+    }
+    return 2;   /* unknown actions sit with the state group, never with delete */
+};
+
+/* Sort rows into canonical order, insert group rules, size the pad.
+   Call on any .doc-dropdown after its rows are in the DOM. */
+window.paNormalizeMenu = function paNormalizeMenu(pad) {
+    if (!pad) return;
+    var rows = [].slice.call(pad.querySelectorAll('.dd-row'));
+    if (!rows.length) return;
+    /* menus get their rows appended in stages — re-normalise whenever the
+       row count changes, otherwise a pad sorted while half-built stays wrong */
+    if (pad.__paNormalizedCount === rows.length) return;
+    pad.__paNormalizedCount = rows.length;
+    var order = window.PA_MENU_ORDER;
+    function labelOf(r) { var l = r.querySelector('.dd-row-label'); return l ? l.textContent.trim() : ''; }
+    rows.sort(function (a, b) {
+        var ia = order.indexOf(labelOf(a)), ib = order.indexOf(labelOf(b));
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    });
+    pad.querySelectorAll('.dd-rule').forEach(function (n) { n.remove(); });
+    var lastGroup = null, rules = 0;
+    rows.forEach(function (r) {
+        var g = window.paMenuGroupOf(labelOf(r));
+        if (lastGroup !== null && g !== lastGroup) {
+            var rule = document.createElement('div');
+            rule.className = 'dd-rule';
+            pad.appendChild(rule); rules++;
+        }
+        lastGroup = g;
+        pad.appendChild(r);
+        /* destructive rows carry the canonical red */
+        r.classList.toggle('is-destructive', labelOf(r) === 'Delete');
+    });
+    /* width: 150 / 210 / 240 by the longest label. The pad is usually hidden
+       when this runs, so a rect measures 0 — fall back to a text metric. */
+    var longest = 0;
+    var ctx = window.__paTextCtx || (window.__paTextCtx = document.createElement('canvas').getContext('2d'));
+    ctx.font = "400 12px Inter, sans-serif";
+    rows.forEach(function (r) {
+        var l = r.querySelector('.dd-row-label');
+        if (!l) return;
+        /* a hidden pad collapses its labels to a few px — trust whichever
+           measurement is larger, the rect or the text metric */
+        var w = Math.max(l.getBoundingClientRect().width, ctx.measureText(l.textContent || '').width);
+        longest = Math.max(longest, w);
+    });
+    var w = longest > 128 ? 240 : (longest > 78 ? 210 : 150);
+    pad.style.width = w + 'px';
+    /* height: 10 + trigger 50 + rows×50 + rules×11 + 10 */
+    var hasTrigger = !!pad.querySelector('.doc-dropdown-trigger-row');
+    pad.style.height = (10 + (hasTrigger ? 50 : 0) + rows.length * 50 + rules * 11 + 10) + 'px';
+};
+
+/* Normalize every dropdown: the ones already in the markup, the ones added
+   later, and again right after any click that may have opened one. */
+(function () {
+    function sweep() {
+        document.querySelectorAll('.doc-dropdown').forEach(function (pad) {
+            try { window.paNormalizeMenu(pad); } catch (e) {}
+        });
+    }
+    document.addEventListener('click', function () { setTimeout(sweep, 30); }, true);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(sweep, 200); });
+    else setTimeout(sweep, 200);
+
+    var mo = new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            [].slice.call(m.addedNodes).forEach(function (n) {
+                if (n.nodeType !== 1) return;
+                if (n.classList && n.classList.contains('doc-dropdown')) window.paNormalizeMenu(n);
+                if (n.querySelectorAll) n.querySelectorAll('.doc-dropdown').forEach(window.paNormalizeMenu);
+            });
+        });
+    });
+    function start() { mo.observe(document.body, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   FAMILY TREE — filters dim, never hide (Violetka 2026-07-31).
+   Hiding a node breaks the connecting lines and the structure starts lying.
+   Matches keep full opacity; everything else drops to 0.33 together with the
+   lines. Search focuses rather than filters: the matched card is highlighted
+   and scrolled into view.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+
+    function treeCards() { return [].slice.call(document.querySelectorAll('.ftree-canvas .ftree-card')); }
+
+    function matches(card, filter, query) {
+        var pid = card.getAttribute('data-person') || '';
+        var person = (window.peopleStore || []).find(function (p) { return p && p.id === pid; });
+        if (query) {
+            var nm = ((person && (person.name || person.firstName)) || '').toLowerCase();
+            if (nm.indexOf(query) === -1) return false;
+        }
+        if (!filter || filter === 'all') return true;
+        if (filter.indexOf('gen:') === 0) {
+            var want = Number(filter.slice(4));
+            var map = (typeof window.paGenerationMap === 'function') ? window.paGenerationMap() : {};
+            return map[pid] === want;
+        }
+        var deceased = card.classList.contains('ftree-card-deceased')
+                    || (person && (person.alive === false || person.dod));
+        if (filter === 'living')   return !deceased;
+        if (filter === 'deceased') return !!deceased;
+        if (filter === 'no-photo') return !(person && person.photo);
+        return true;
+    }
+
+    window.paTreeApplyFilter = function paTreeApplyFilter(filter, query) {
+        var canvas = document.querySelector('.ftree-canvas');
+        if (!canvas) return;
+        query = (query || '').toLowerCase().trim();
+        var active = (filter && filter !== 'all') || !!query;
+        canvas.classList.toggle('ftree-filtering', active);
+        var firstMatch = null;
+        treeCards().forEach(function (card) {
+            var ok = matches(card, filter, query);
+            card.classList.toggle('ftree-dimmed', active && !ok);
+            card.classList.toggle('ftree-matched', active && ok);
+            if (active && ok && !firstMatch) firstMatch = card;
+        });
+        if (query && firstMatch && firstMatch.scrollIntoView) {
+            firstMatch.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+        }
+    };
+
+    /* keep the tree in sync with the shared filter panel */
+    document.addEventListener('click', function (e) {
+        var row = e.target.closest('#fmFilterPanel [data-fm-filter]');
+        if (!row) return;
+        var input = document.getElementById('fmFilterName');
+        setTimeout(function () {
+            window.paTreeApplyFilter(row.getAttribute('data-fm-filter'), input ? input.value : '');
+        }, 0);
+    });
+    document.addEventListener('input', function (e) {
+        if (!e.target || e.target.id !== 'fmFilterName') return;
+        var panel = document.getElementById('fmFilterPanel');
+        var activeRow = panel && panel.querySelector('[data-fm-filter].is-active');
+        window.paTreeApplyFilter(activeRow ? activeRow.getAttribute('data-fm-filter') : 'all', e.target.value);
+    });
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TREE VIEWS — Family · Pedigree · Fan (Violetka 2026-07-31, MyHeritage
+   reference). Family is the existing canvas. Pedigree draws ancestors only,
+   left→right, with "+ Add father / + Add mother" in every empty slot — the
+   growth affordance lives inside the structure. Fan is the radial ancestor
+   chart, coloured by branch (paternal / maternal), depth = generations.
+   Both reuse paBuildTreeForAnchor, so they follow the same data.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+    window.__paTreeView = window.__paTreeView || 'family';
+
+    function parentsOf(id) {
+        var store = window.peopleStore || [];
+        var p = store.find(function (x) { return x && x.id === id; });
+        if (!p) return { father: null, mother: null };
+        var out = { father: null, mother: null };
+        (p.relationships || []).forEach(function (r) {
+            if (!r || (r.type !== 'parent' && r.type !== 'step-parent')) return;
+            var other = store.find(function (x) { return x && x.id === r.toId; });
+            if (!other) return;
+            var role = (r.specificRole || other.role || '').toLowerCase();
+            var g = (other.gender || '').toLowerCase();
+            if (!out.father && (role.indexOf('father') > -1 || g === 'male')) out.father = other;
+            else if (!out.mother && (role.indexOf('mother') > -1 || g === 'female')) out.mother = other;
+        });
+        return out;
+    }
+
+    /* Pedigree reuses the CANONICAL family-view card and placeholder — one
+       card language across every tree view (Violetka 2026-07-31). */
+    function nodeHtml(person, slotLabel, parentId, seed) {
+        if (!person) {
+            return (typeof window.paTreePlaceholderHtml === 'function')
+                ? window.paTreePlaceholderHtml(slotLabel === 'father' ? 'Father' : 'Mother', parentId || '', seed || ('ped-' + Math.random().toString(36).slice(2)))
+                : '';
+        }
+        var role = (typeof window.paTreeRoleFor === 'function')
+            ? window.paTreeRoleFor(person, 'self') : (person.role || '');
+        return (typeof window.paTreeCardHtml === 'function')
+            ? window.paTreeCardHtml(person, role, {})
+            : '';
+    }
+
+    /* white right-angle connectors, same language as the family view */
+    function drawPedigreeLines(host) {
+        var svg = host.querySelector('.ftree-ped-lines');
+        if (!svg) {
+            svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'ftree-ped-lines');
+            host.insertBefore(svg, host.firstChild);
+        }
+        var box = host.getBoundingClientRect();
+        svg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+        svg.setAttribute('width', box.width);
+        svg.setAttribute('height', box.height);
+        var paths = '';
+        host.querySelectorAll('.ftree-ped-pair').forEach(function (pair) {
+            var childSel = pair.getAttribute('data-child');
+            var child = host.querySelector('[data-ped-slot="' + childSel + '"]');
+            if (!child) return;
+            var cr = child.getBoundingClientRect();
+            var x1 = cr.right - box.left, y1 = cr.top + cr.height / 2 - box.top;
+            [].slice.call(pair.children).forEach(function (node) {
+                var nr = node.getBoundingClientRect();
+                var x2 = nr.left - box.left, y2 = nr.top + nr.height / 2 - box.top;
+                var mid = x1 + (x2 - x1) / 2;
+                paths += '<path d="M' + x1 + ',' + y1 + ' H' + mid + ' V' + y2 + ' H' + x2 + '"'
+                       + ' fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>';
+            });
+        });
+        svg.innerHTML = paths;
+    }
+
+    window.paRenderPedigree = function paRenderPedigree(anchorId, depth) {
+        var mount = document.getElementById('ftreeMount');
+        if (!mount) return;
+        anchorId = anchorId || window.__paTreeFocusId || 'sj';
+        depth = depth || window.__paTreeGens || 3;
+        var store = window.peopleStore || [];
+        var anchor = store.find(function (p) { return p && p.id === anchorId; });
+        if (!anchor) return;
+
+        var cols = [[{ person: anchor, slot: 'self', parentId: null, key: 'p0-0' }]];
+        for (var d = 0; d < depth; d++) {
+            var next = [];
+            cols[d].forEach(function (cell, i) {
+                var par = cell.person ? parentsOf(cell.person.id) : { father: null, mother: null };
+                next.push({ person: par.father, slot: 'father', parentId: cell.person ? cell.person.id : null, key: 'p' + (d+1) + '-' + (i*2) });
+                next.push({ person: par.mother, slot: 'mother', parentId: cell.person ? cell.person.id : null, key: 'p' + (d+1) + '-' + (i*2+1) });
+            });
+            if (next.every(function (c) { return !c.person; }) && d > 0) break;
+            cols.push(next);
+        }
+
+        var html = '<div class="ftree-pedigree">';
+        cols.forEach(function (col, ci) {
+            html += '<div class="ftree-ped-col" data-gen="' + ci + '">';
+            for (var i = 0; i < col.length; i += (ci === 0 ? 1 : 2)) {
+                if (ci === 0) {
+                    html += '<div class="ftree-ped-slot" data-ped-slot="' + col[i].key + '">'
+                          + nodeHtml(col[i].person, col[i].slot, col[i].parentId, col[i].key) + '</div>';
+                } else {
+                    var childKey = 'p' + (ci - 1) + '-' + (i / 2);
+                    html += '<div class="ftree-ped-pair" data-child="' + childKey + '">';
+                    [col[i], col[i + 1]].forEach(function (cell) {
+                        if (!cell) return;
+                        html += '<div class="ftree-ped-slot" data-ped-slot="' + cell.key + '">'
+                              + nodeHtml(cell.person, cell.slot, cell.parentId, cell.key) + '</div>';
+                    });
+                    html += '</div>';
+                }
+            }
+            html += '</div>';
+        });
+        html += '</div>';
+        mount.innerHTML = html;
+        var host = mount.querySelector('.ftree-pedigree');
+        if (host) {
+            var draw = function () { try { drawPedigreeLines(host); } catch (e) { console.warn('[pedigree lines]', e); } };
+            requestAnimationFrame(draw);
+            setTimeout(draw, 120);
+            setTimeout(draw, 400);
+            window.removeEventListener('resize', window.__paPedLineRedraw || function(){});
+            window.__paPedLineRedraw = draw;
+            window.addEventListener('resize', draw);
+        }
+    };
+
+    window.paRenderFan = function paRenderFan(anchorId, depth) {
+        var mount = document.getElementById('ftreeMount');
+        if (!mount) return;
+        anchorId = anchorId || window.__paTreeFocusId || 'sj';
+        depth = Math.min(depth || window.__paTreeGens || 4, 5);
+        var store = window.peopleStore || [];
+        var anchor = store.find(function (p) { return p && p.id === anchorId; });
+        if (!anchor) return;
+
+        var rings = [[anchor]];
+        for (var d = 0; d < depth; d++) {
+            var next = [];
+            rings[d].forEach(function (p) {
+                var par = p ? parentsOf(p.id) : { father: null, mother: null };
+                next.push(par.father, par.mother);
+            });
+            if (next.every(function (x) { return !x; })) break;
+            rings.push(next);
+        }
+
+        var SIZE = 560, cx = SIZE / 2, cy = SIZE - 40, R0 = 74, RING = 62;
+        var TINT = ['#E9E3F6', '#F6DADD', '#DDE6DA', '#EADDCB', '#EDF1F4'];
+        function polar(r, a) { return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+        function sector(r1, r2, a1, a2) {
+            var p1 = polar(r1, a1), p2 = polar(r2, a1), p3 = polar(r2, a2), p4 = polar(r1, a2);
+            var large = (a2 - a1) > Math.PI ? 1 : 0;
+            return 'M' + p1[0] + ',' + p1[1] + 'L' + p2[0] + ',' + p2[1]
+                 + 'A' + r2 + ',' + r2 + ' 0 ' + large + ' 1 ' + p3[0] + ',' + p3[1]
+                 + 'L' + p4[0] + ',' + p4[1]
+                 + 'A' + r1 + ',' + r1 + ' 0 ' + large + ' 0 ' + p1[0] + ',' + p1[1] + 'Z';
+        }
+        var svg = '<svg class="ftree-fan" viewBox="0 0 ' + SIZE + ' ' + SIZE + '" width="100%" height="100%">';
+        for (var ri = 1; ri < rings.length; ri++) {
+            var count = rings[ri].length;
+            var span = Math.PI / count;
+            for (var i = 0; i < count; i++) {
+                var person = rings[ri][i];
+                var a1 = Math.PI + i * span, a2 = a1 + span;
+                var r1 = R0 + (ri - 1) * RING, r2 = r1 + RING;
+                var fill = person ? TINT[(ri - 1) % TINT.length] : 'rgba(255,255,255,0.35)';
+                svg += '<path class="ftree-fan-seg' + (person ? '' : ' is-empty') + '"'
+                     + (person ? ' data-person="' + person.id + '"' : '')
+                     + ' d="' + sector(r1, r2, a1, a2) + '" fill="' + fill + '"'
+                     + ' stroke="#FFFFFF" stroke-width="1.5"></path>';
+                if (person) {
+                    var mid = (a1 + a2) / 2, rm = (r1 + r2) / 2;
+                    var pt = polar(rm, mid);
+                    var deg = mid * 180 / Math.PI + 90;
+                    svg += '<text class="ftree-fan-label" x="' + pt[0] + '" y="' + pt[1] + '"'
+                         + ' transform="rotate(' + deg + ' ' + pt[0] + ' ' + pt[1] + ')"'
+                         + ' text-anchor="middle" dominant-baseline="middle">'
+                         + (person.firstName || person.name || '') + '</text>';
+                }
+            }
+        }
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R0 - 4) + '" fill="#FFFFFF" stroke="rgba(0,0,0,0.06)"/>';
+        if (anchor.photo) {
+            svg += '<clipPath id="fanClip"><circle cx="' + cx + '" cy="' + cy + '" r="' + (R0 - 14) + '"/></clipPath>'
+                 + '<image href="' + anchor.photo + '" x="' + (cx - R0 + 14) + '" y="' + (cy - R0 + 14) + '"'
+                 + ' width="' + (2 * (R0 - 14)) + '" height="' + (2 * (R0 - 14)) + '" clip-path="url(#fanClip)" preserveAspectRatio="xMidYMid slice"/>';
+        }
+        svg += '<text class="ftree-fan-anchor" x="' + cx + '" y="' + (cy + R0 + 18) + '" text-anchor="middle">'
+             + (anchor.name || '') + '</text>';
+        svg += '</svg>';
+        mount.innerHTML = '<div class="ftree-fan-wrap">' + svg + '</div>';
+    };
+
+    window.paSetTreeView = function paSetTreeView(mode) {
+        window.__paTreeView = mode;
+        var canvas = document.querySelector('.ftree-canvas');
+        if (canvas) {
+            canvas.classList.toggle('ftree-mode-pedigree', mode === 'pedigree');
+            canvas.classList.toggle('ftree-mode-fan', mode === 'fan');
+        }
+        var d = window.__paTreeGens || 3;
+        if (mode === 'pedigree') window.paRenderPedigree(window.__paTreeFocusId || 'sj', d);
+        else if (mode === 'fan') window.paRenderFan(window.__paTreeFocusId || 'sj', d);
+        else if (typeof window.paFamilyTreeMount === 'function') {
+            window.paFamilyTreeMount(window.__paTreeFocusId || 'sj', { depthUp: d, depthDown: d });
+        }
+    };
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-fm-tree]');
+        if (!btn) return;
+        var panel = document.getElementById('fmFilterPanel');
+        if (panel) panel.querySelectorAll('[data-fm-tree]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        var mode = btn.getAttribute('data-fm-tree');
+        if (window.paSetViewNote) window.paSetViewNote(mode);
+        window.paSetTreeView(mode);
+    });
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   TREE LINES — light up on interaction (Violetka 2026-07-31: "да светкат").
+   Hover a person → their own connections light up.
+   Hover a legend row → every line of that kind lights up, so the legend
+   teaches the encoding instead of just declaring it.
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+    'use strict';
+    function svgEl() { return document.getElementById('ftreeLines'); }
+
+    function hotByPerson(personId, on) {
+        var svg = svgEl(); if (!svg) return;
+        svg.querySelectorAll('[data-link-role="paint"]').forEach(function (p) {
+            var from = p.getAttribute('data-link-from'), to = p.getAttribute('data-link-to');
+            if (from === personId || to === personId) p.classList.toggle('ftree-link-hot', on);
+        });
+    }
+
+    function hotByStyle(kind, on) {
+        var svg = svgEl(); if (!svg) return;
+        svg.querySelectorAll('[data-link-role="paint"]').forEach(function (p) {
+            var dash = p.getAttribute('stroke-dasharray') || '';
+            var isSolid = !dash;
+            var match = (kind === 'solid'  && isSolid)
+                     || (kind === 'dashed' && dash === '6 6')
+                     || (kind === 'dotted' && dash === '0 8')
+                     || (kind === 'step'   && dash === '12 5');
+            if (match) p.classList.toggle('ftree-link-hot', on);
+        });
+    }
+
+    document.addEventListener('mouseover', function (e) {
+        var card = e.target.closest('.ftree-card[data-person]');
+        if (card) { hotByPerson(card.getAttribute('data-person'), true); return; }
+        var row = e.target.closest('.ftree-legend-item[data-legend]');
+        if (row) hotByStyle(row.getAttribute('data-legend'), true);
+    });
+    document.addEventListener('mouseout', function (e) {
+        var card = e.target.closest('.ftree-card[data-person]');
+        if (card) { hotByPerson(card.getAttribute('data-person'), false); return; }
+        var row = e.target.closest('.ftree-legend-item[data-legend]');
+        if (row) hotByStyle(row.getAttribute('data-legend'), false);
+    });
 })();

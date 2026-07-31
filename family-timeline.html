@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260728move2">
+    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body class="page-family-timeline">
@@ -294,7 +294,7 @@
                             </div>
                         </div>
                         <div class="dd-row dd-row-edit" onclick="event.stopPropagation();changePhoto()">
-                            <span class="dd-row-label">Change Photo</span>
+                            <span class="dd-row-label">Edit Photo</span>
                             <div class="dd-row-icon"><svg viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();startReposition()">
@@ -302,7 +302,7 @@
                             <div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();deletePhoto()">
-                            <span class="dd-row-label">Delete Photo</span>
+                            <span class="dd-row-label">Delete</span>
                             <div class="dd-row-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 19.722 21.5"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
                         </div>
                     </div>
@@ -581,7 +581,7 @@
             </div>
             <!-- Post-Loss Support -->
             <div>
-                <button class="nav-item" onclick="toggleNav(this, 'support-sub')">
+                <button class="nav-item" onclick="window.location.href='post-loss.html'">
                     <div class="circle-bg"></div>
                     <div class="active-bar"></div>
                     <div class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 21.5 19.5"><path d="M23,8.659A5.066,5.066,0,0,0,17.791,3.75,5.224,5.224,0,0,0,13,6.731,5.225,5.225,0,0,0,8.208,3.75,5.066,5.066,0,0,0,3,8.659C3,16.535,13,21.75,13,21.75S23,16.535,23,8.659Z" transform="translate(-2.25 -3)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
@@ -867,11 +867,11 @@ What would you like to know?</p>
                         <div class="pd-tabs-dropdown">
                             <div class="pd-tabs-dd-item" onclick="window.openAddFamilyForm && window.openAddFamilyForm()">
                                 <span class="pd-tabs-dd-label">Add Family</span>
-                                <span class="pd-tabs-dd-icon"><img src="img/user-plus.svg" alt="" width="20" height="20"></span>
+                                <span class="pd-tabs-dd-icon"><img src="img/user-plus-black.svg" alt="" width="20" height="20"></span>
                             </div>
                             <div class="pd-tabs-dd-item" onclick="window.print && window.print()">
                                 <span class="pd-tabs-dd-label">Download</span>
-                                <span class="pd-tabs-dd-icon"><img src="img/download.svg" alt="" width="20" height="20"></span>
+                                <span class="pd-tabs-dd-icon"><img src="img/download-black.svg" alt="" width="20" height="20"></span>
                             </div>
                             <div class="pd-tabs-dd-item" onclick="window.print && window.print()">
                                 <span class="pd-tabs-dd-label">Print</span>
@@ -889,7 +889,7 @@ What would you like to know?</p>
                          Hidden by default; revealed via the Legend button in
                          the .ftree-controls bar below (Violetka 2026-05-13). -->
                     <div class="ftree-legend" id="ftreeLegend" aria-label="Family tree relationship lines legend">
-                        <div class="ftree-legend-item"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Biological</span></div>
+                        <div class="ftree-legend-item" data-legend="solid"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Biological</span></div>
                         <div class="ftree-legend-item"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/></svg><span>Step</span></div>
                         <div class="ftree-legend-item"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4"/></svg><span>Half</span></div>
                         <div class="ftree-legend-item"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg><span>Marriage</span></div>
@@ -904,9 +904,7 @@ What would you like to know?</p>
                         <svg class="ftree-lines" id="ftreeLines" aria-hidden="true"></svg>
 
                         <!-- PHASE 1 (Violetka 2026-05-18): tree is now data-driven from peopleStore.
-                             familyTree.js renders rows into #ftreeMount in canonical genealogy direction:
-                             ancestors UP (grandparents, parents) → anchor row → descendants DOWN (children, grandchildren).
-                             Anchor defaults to Plan Owner ('sj'); click-to-recenter (Phase 2) re-renders around clicked person. -->
+                             renders here. -->
                         <div id="ftreeMount" class="ftree-mount" aria-live="polite"></div>
                     </div>
 
@@ -1056,7 +1054,7 @@ What would you like to know?</p>
                                 </div>
                                 <!-- + Add event — opens the new-event creation modal -->
                                 <div class="lsc-add-inline-btn ftl-add-event-btn" id="ftlAddEventBtn">
-                                    <span class="lsc-add-inline-text">Add event</span>
+                                    <span class="lsc-add-inline-text">Add moment</span>
                                     <span class="lsc-add-inline-circle">
                                         <img src="img/plus-circle.svg" alt="">
                                     </span>
@@ -1187,20 +1185,20 @@ What would you like to know?</p>
     </div>
 
     <script src="_data/entryRules.js"></script>
-    <script src="_data/peopleStore.js?v=20260518ft52"></script>
-    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
+    <script src="_data/peopleStore.js?v=20260728seed1"></script>
+    <script src="_data/entriesStore.js?v=20260728seed1"></script>
     <!-- Family Tree renderer (Phase 1) — must load AFTER peopleStore.js so
          paBuildTreeForAnchor can traverse the relationship graph at init. -->
-    <script src="_data/familyTree.js?v=20260519ftl71"></script>
+    <script src="_data/familyTree.js?v=20260731lines"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
-    <script src="_data/persistence.js"></script>
+    <script src="_data/persistence.js?v=20260731session"></script>
     <script src="_data/timeline.js"></script>
     <script src="_data/peopleDirectory.js"></script>
     <!-- Family Timeline renderer — extracts events + auto-insights from peopleStore -->
-    <script src="_data/familyTimeline.js?v=20260519ftl51"></script>
+    <script src="_data/familyTimeline.js?v=20260729btn3"></script>
     <script src="_data/familyFindPerson.js?v=20260519ftl10"></script>
-    <script src="_shared.js?v=20260721cover2"></script>
+    <script src="_shared.js?v=20260731menu4"></script>
     <script>
     // ============ Family Tree card click → open Person Record ============
     // Per spec 3.4 Compact Linked Summary Card — clicking the card body opens
@@ -1514,9 +1512,7 @@ What would you like to know?</p>
 
     // ============ Generations selector (Violetka 2026-05-18) ============
     // Bottom-bar pill that toggles a popover with stops 1..5. The selected
-    // value is mirrored on window.__paTreeGens; familyTree.js's paBuildTreeForAnchor
-    // reads it and slices layout.ancestors / layout.descendants to that depth.
-    // 5 = "show 5+" → no slicing (everything we have).
+    // value is mirrored on window.__paTreeGens; familyTree.js reads it; "show 5+" → no slicing (everything we have).
     (function ftreeGensInit() {
         window.__paTreeGens = window.__paTreeGens || 1;
         var pop = document.getElementById('ftreeGensPopover');

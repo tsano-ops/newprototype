@@ -21,9 +21,22 @@
     const KEY_ENTRIES = 'planafter:entriesStore:v7';   // v7: + asset-bank-main documents (Violetka 2026-06-06)
     const KEY_PHOTO   = 'planafter:planOwnerPhoto:v1';
 
+    /* ── Demo-safe persistence (Violetka 2026-07-31) ───────────────────────
+       "трябва да мога да добавям и трия записи — но ако не ти кажа изрично,
+       не запомняй тези промени."
+       So: every change is written to sessionStorage — it survives reloads
+       while she works, and disappears when the browser session ends, leaving
+       Sarah's canonical example intact. localStorage is only written when she
+       explicitly keeps the changes (paKeepChanges()), which becomes the new
+       baseline from then on. */
+    const MODE_KEY = 'planafter:persistMode';
+    function isPermanent() {
+        try { return localStorage.getItem(MODE_KEY) === 'permanent'; } catch (e) { return false; }
+    }
+
     function loadJSON(key) {
         try {
-            const raw = localStorage.getItem(key);
+            const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
             if (!raw) return null;
             return JSON.parse(raw);
         } catch (e) {
@@ -34,7 +47,9 @@
 
     function saveJSON(key, val) {
         try {
-            localStorage.setItem(key, JSON.stringify(val));
+            const json = JSON.stringify(val);
+            sessionStorage.setItem(key, json);          // always: this session
+            if (isPermanent()) localStorage.setItem(key, json);   // only when kept
             return true;
         } catch (e) {
             // QuotaExceededError or serialization error — surface to user
@@ -56,6 +71,15 @@
             id: p.id,
             relationships: Array.isArray(p.relationships) ? p.relationships.map(r => ({ toId: r.toId, dates: r.dates ? Object.assign({}, r.dates) : null })) : []
         }));
+        /* FULL seed snapshot — lets paRestoreSeedPerson() bring back a canonical
+           record (with its relationship edges) after an accidental delete.
+           Violetka 2026-07-31: "изтрих рекорда на Джон — искам да ми го върнеш". */
+        try {
+            window.__paSeedPeople = JSON.parse(JSON.stringify(window.peopleStore || []));
+        } catch (e) { window.__paSeedPeople = []; }
+        try {
+            window.__paSeedEntries = JSON.parse(JSON.stringify(window.entriesStore || []));
+        } catch (e) { window.__paSeedEntries = []; }
         const people = loadJSON(KEY_PEOPLE);
         if (Array.isArray(people) && people.length) {
             // Mutate in place so any module that captured a reference to the
@@ -103,6 +127,162 @@
             window.planOwnerPhoto = photo;
             console.log('[PA persistence] loaded planOwnerPhoto');
         }
+    };
+
+    /* ── Restore a deleted canonical (seed) person ─────────────────────────
+       Re-inserts the record in its original position and rebuilds every edge
+       the seed had — both the person's own relationships and the ones other
+       people held toward them. Never touches unrelated user edits. */
+    window.paRestoreSeedPerson = function paRestoreSeedPerson(personId) {
+        const seed = window.__paSeedPeople || [];
+        const seedPerson = seed.find(p => p && p.id === personId);
+        if (!seedPerson) { console.warn('[PA restore] no seed record for', personId); return false; }
+        const store = window.peopleStore || [];
+        let clone = store.find(p => p && p.id === personId);
+        const wasPresent = !!clone;
+        if (!wasPresent) {
+            // Re-insert at the seed's original index so ordering stays canonical
+            const seedIndex = seed.findIndex(p => p && p.id === personId);
+            clone = JSON.parse(JSON.stringify(seedPerson));
+            if (seedIndex >= 0 && seedIndex <= store.length) store.splice(seedIndex, 0, clone);
+            else store.push(clone);
+        } else {
+            /* The record survived but its edges may have been stripped (a person
+               with no relationship to the Plan Owner disappears from My Family,
+               the tree and the timeline). Restore the seed edges it is missing. */
+            clone.relationships = Array.isArray(clone.relationships) ? clone.relationships : [];
+            (seedPerson.relationships || []).forEach(function (seedRel) {
+                if (!seedRel) return;
+                if (!clone.relationships.some(r => r && r.toId === seedRel.toId)) {
+                    clone.relationships.push(JSON.parse(JSON.stringify(seedRel)));
+                }
+            });
+        }
+
+        // Rebuild the edges OTHER people had toward this person (the delete
+        // cascade stripped them). Seed is the source of truth for those.
+        seed.forEach(seedOther => {
+            if (!seedOther || seedOther.id === personId) return;
+            const rels = Array.isArray(seedOther.relationships) ? seedOther.relationships : [];
+            const seedEdge = rels.find(r => r && r.toId === personId);
+            if (!seedEdge) return;
+            const liveOther = store.find(p => p && p.id === seedOther.id);
+            if (!liveOther) return;
+            liveOther.relationships = Array.isArray(liveOther.relationships) ? liveOther.relationships : [];
+            if (!liveOther.relationships.some(r => r && r.toId === personId)) {
+                liveOther.relationships.push(JSON.parse(JSON.stringify(seedEdge)));
+            }
+        });
+
+        // Drop any of the restored person's edges that point at people who no
+        // longer exist (they may have been deleted meanwhile).
+        clone.relationships = (clone.relationships || []).filter(r =>
+            r && store.some(p => p && p.id === r.toId));
+
+        /* ── Entries: bring back this person's own entries and re-link every
+           entry that used to mention them (the delete cascade stripped both). */
+        try {
+            const seedEntries = window.__paSeedEntries;
+            const live = window.entriesStore;
+            if (Array.isArray(seedEntries) && Array.isArray(live)) {
+                seedEntries.forEach(function (se) {
+                    if (!se) return;
+                    if (se.ownerId === personId && !live.some(e => e && e.id === se.id)) {
+                        live.push(JSON.parse(JSON.stringify(se)));           // his own entries
+                    }
+                    const mentions = (Array.isArray(se.relatedTo) && se.relatedTo.indexOf(personId) > -1)
+                                  || (Array.isArray(se.linkedContactIds) && se.linkedContactIds.indexOf(personId) > -1);
+                    if (!mentions) return;
+                    const liveEntry = live.find(e => e && e.id === se.id);
+                    if (!liveEntry) return;
+                    if (Array.isArray(se.relatedTo) && se.relatedTo.indexOf(personId) > -1) {
+                        liveEntry.relatedTo = Array.isArray(liveEntry.relatedTo) ? liveEntry.relatedTo : [];
+                        if (liveEntry.relatedTo.indexOf(personId) === -1) liveEntry.relatedTo.push(personId);
+                    }
+                    if (Array.isArray(se.linkedContactIds) && se.linkedContactIds.indexOf(personId) > -1) {
+                        liveEntry.linkedContactIds = Array.isArray(liveEntry.linkedContactIds) ? liveEntry.linkedContactIds : [];
+                        if (liveEntry.linkedContactIds.indexOf(personId) === -1) liveEntry.linkedContactIds.push(personId);
+                    }
+                });
+            }
+        } catch (e) { console.warn('[PA restore] entries restore failed', e); }
+
+        if (typeof window.paSaveAll === 'function') window.paSaveAll();
+        else if (typeof window.paSavePeople === 'function') window.paSavePeople();
+        if (typeof window.renderFamilyDirectory === 'function') { try { window.renderFamilyDirectory(); } catch (e) {} }
+        if (typeof window.renderNetworkDirectory === 'function') { try { window.renderNetworkDirectory(); } catch (e) {} }
+        console.log('[PA restore]', wasPresent ? 'repaired links for' : 'restored', personId, '(' + (clone.name || personId) + ')');
+        return true;
+    };
+
+    /* Where is this record? Reports store presence, every edge pointing at it,
+       and whether the Plan Owner still links to it (which is what makes it
+       visible in My Family / the tree / the timeline). */
+    window.paDiagnosePerson = function paDiagnosePerson(personId) {
+        const store = window.peopleStore || [];
+        const rec = store.find(p => p && p.id === personId);
+        const inbound = store
+            .filter(p => p && Array.isArray(p.relationships) && p.relationships.some(r => r && r.toId === personId))
+            .map(p => p.id + ' → ' + (p.relationships.find(r => r.toId === personId).type || '?'));
+        const owner = store.find(p => p && p.id === 'sj');
+        const ownerEdge = owner && (owner.relationships || []).find(r => r && r.toId === personId);
+        const report = {
+            id: personId,
+            inStore: !!rec,
+            name: rec ? (rec.name || rec.firstName) : null,
+            ownEdges: rec ? (rec.relationships || []).map(r => r.toId + ':' + r.type) : [],
+            inboundEdges: inbound,
+            planOwnerLinks: ownerEdge ? (ownerEdge.type + (ownerEdge.specificRole ? ' / ' + ownerEdge.specificRole : '')) : null,
+            visibleInDirectory: !!document.querySelector('[data-person-id="' + personId + '"]'),
+            ownEntries: (Array.isArray(window.entriesStore) ? window.entriesStore.filter(e => e && e.ownerId === personId).length : 0),
+            mentionedInEntries: (Array.isArray(window.entriesStore) ? window.entriesStore.filter(e => e && ((e.relatedTo || []).indexOf(personId) > -1 || (e.linkedContactIds || []).indexOf(personId) > -1)).length : 0),
+            inSavedStorage: (function () {
+                try { return (JSON.parse(localStorage.getItem(KEY_PEOPLE)) || []).some(p => p && p.id === personId); }
+                catch (e) { return false; }
+            })()
+        };
+        console.table ? console.table(report) : console.log(report);
+        return report;
+    };
+
+    /* Which canonical people are currently missing from the store */
+    window.paMissingSeedPeople = function paMissingSeedPeople() {
+        const store = window.peopleStore || [];
+        return (window.__paSeedPeople || [])
+            .filter(sp => sp && !store.find(p => p && p.id === sp.id))
+            .map(sp => ({ id: sp.id, name: sp.name || sp.firstName || sp.id }));
+    };
+
+    /* Keep the current state permanently — the explicit "remember this" */
+    window.paKeepChanges = function paKeepChanges() {
+        try {
+            localStorage.setItem(MODE_KEY, 'permanent');
+            localStorage.setItem(KEY_PEOPLE,  JSON.stringify(window.peopleStore  || []));
+            localStorage.setItem(KEY_ENTRIES, JSON.stringify(window.entriesStore || []));
+            localStorage.setItem(KEY_PHOTO,   JSON.stringify(window.planOwnerPhoto || ''));
+            console.log('[PA persistence] changes kept — this is the new baseline');
+            return true;
+        } catch (e) { console.warn('[PA persistence] keep failed', e); return false; }
+    };
+
+    /* Back to Sarah's canonical example — drops session edits and any kept baseline */
+    window.paResetDemo = function paResetDemo() {
+        try {
+            [KEY_PEOPLE, KEY_ENTRIES, KEY_PHOTO].forEach(function (k) {
+                sessionStorage.removeItem(k); localStorage.removeItem(k);
+            });
+            localStorage.removeItem(MODE_KEY);
+            console.log('[PA persistence] demo reset — reloading with the canonical example');
+            location.reload();
+        } catch (e) { console.warn('[PA persistence] reset failed', e); }
+    };
+
+    /* Drop only this session's experiments, keep the saved baseline */
+    window.paDiscardSessionChanges = function paDiscardSessionChanges() {
+        try {
+            [KEY_PEOPLE, KEY_ENTRIES, KEY_PHOTO].forEach(function (k) { sessionStorage.removeItem(k); });
+            location.reload();
+        } catch (e) {}
     };
 
     window.paSavePeople  = function() { return saveJSON(KEY_PEOPLE,  window.peopleStore  || []); };
@@ -197,9 +377,78 @@
     // Fire immediately if document is already past loading (this script may be
     // included with `defer` or at end of body); otherwise wait for DOM ready
     // so peopleStore.js / entriesStore.js have run their default seeds first.
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', window.paLoadAll);
-    } else {
+    /* Restore-by-URL: open any page with ?restore=<id> (or ?restore=all) to
+       bring back a canonical record deleted by mistake. Runs right after the
+       store loads, then cleans the parameter out of the address bar. */
+    function handleRestoreParam() {
+        var id;
+        try { id = new URLSearchParams(location.search).get('restore'); } catch (e) { return; }
+        if (!id) return;
+        var done = [];
+        if (id === 'all') {
+            (window.paMissingSeedPeople() || []).forEach(function (m) {
+                if (window.paRestoreSeedPerson(m.id)) done.push(m.name);
+            });
+        } else if (window.paRestoreSeedPerson(id)) {
+            var p = (window.peopleStore || []).find(function (x) { return x && x.id === id; });
+            done.push(p ? (p.name || id) : id);
+        }
+        if (done.length && typeof window.showSystemPopup === 'function') {
+            setTimeout(function () {
+                /* neutral confirmation flavour — not the destructive red one */
+                var ov = document.getElementById('unsavedOverlay');
+                if (ov) ov.classList.add('is-info');
+                window.showSystemPopup({
+                    title: 'Record restored',
+                    hideDiscard: true,
+                    body: done.join(', ') + (done.length === 1 ? ' is back in your family, with the original relationships.' : ' are back, with their original relationships.'),
+                    actionLabel: 'OK',
+                    onAction: function () {
+                        var o = document.getElementById('unsavedOverlay');
+                        if (o) o.classList.remove('is-info');
+                        location.reload();
+                    }
+                });
+            }, 600);
+        }
+        try {
+            var url = new URL(location.href);
+            url.searchParams.delete('restore');
+            history.replaceState({}, '', url.toString());
+        } catch (e) {}
+    }
+
+    /* ── Seed integrity pass ───────────────────────────────────────────────
+       The canonical demo family is the spine of the prototype: if one of those
+       records (or its Plan Owner link) went missing, every surface that groups
+       by relationship — My Family, the tree, the timeline — silently loses the
+       person. This pass restores what is missing on load. Records the user
+       created themselves are never touched. */
+    var CORE_FAMILY = ['sj', 'jj', 'em', 'li', 'ls', 'no', 'ms', 'rs', 'enzo'];
+    function ensureSeedIntegrity() {
+        if (typeof window.paRestoreSeedPerson !== 'function') return;
+        var store = window.peopleStore || [];
+        var owner = store.find(function (p) { return p && p.id === 'sj'; });
+        var healed = [];
+        CORE_FAMILY.forEach(function (id) {
+            if (id === 'sj') return;
+            var rec = store.find(function (p) { return p && p.id === id; });
+            var ownerLink = owner && (owner.relationships || []).some(function (r) { return r && r.toId === id; });
+            if (!rec || !ownerLink) {
+                if (window.paRestoreSeedPerson(id)) healed.push(id);
+            }
+        });
+        if (healed.length) console.log('[PA integrity] healed:', healed.join(', '));
+    }
+
+    function boot() {
         window.paLoadAll();
+        ensureSeedIntegrity();
+        handleRestoreParam();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
     }
 })();

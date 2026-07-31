@@ -576,6 +576,74 @@ body.client-mode .client-bar { display:flex; }
     transition:background 0.2s ease-out;
 }
 .deck-close:hover { background:#fff; }
+/* ============================================================
+   VARIANT 2 — layered, animated visual language
+   Documentary photo · slow drift · floating white product cards
+   ============================================================ */
+.slide-photo-side img, .slide-photo-full img { will-change: transform; }
+body.v2 .slide.on .slide-photo-side img,
+body.v2 .slide.on .slide-photo-full img {
+    animation: paDrift 22s ease-out both;
+}
+@keyframes paDrift {
+    from { transform: scale(1.06) translate3d(0,0,0); }
+    to   { transform: scale(1.14) translate3d(-1.2%, -1.6%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.v2 .slide .slide-photo-side img, body.v2 .slide .slide-photo-full img { animation:none; }
+}
+
+/* Floating product card over the photograph — Empathy's signature device,
+   our chrome: white glass, 30px radius, soft drop shadow. */
+.slide-float {
+    position:absolute; right:6%; bottom:9%; z-index:3;
+    width:min(330px, 30vw); padding:20px 22px;
+    background:rgba(255,255,255,0.94);
+    border:1px solid #fff; border-radius:26px;
+    box-shadow:0px 20px 50px rgba(0,0,0,0.28);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    font-family:'Inter',sans-serif; color:#000;
+    opacity:0; transform:translateY(18px);
+    transition:opacity 0.7s ease-out 0.35s, transform 0.7s ease-out 0.35s;
+}
+.slide.on .slide-float { opacity:1; transform:none; }
+.slide-float .fl-k { font-size:11px; letter-spacing:0.16em; text-transform:uppercase; opacity:0.45; margin-bottom:8px; }
+.slide-float .fl-t { font-family:'Source Serif 4',serif; font-weight:600; font-size:19px; line-height:25px; }
+.slide-float .fl-d { font-size:13px; line-height:19px; opacity:0.62; margin-top:6px; }
+.slide-float .fl-bar { height:4px; border-radius:4px; background:rgba(0,0,0,0.08); margin-top:14px; overflow:hidden; }
+.slide-float .fl-bar i {
+    display:block; height:100%; border-radius:4px; background:#61C553;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px #61C55380;
+    width:0; transition:width 1.1s ease-out 0.8s;
+}
+.slide.on .slide-float .fl-bar i { width:var(--fl-w, 60%); }
+.slide-float .fl-row { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:13px; }
+.slide-float .fl-dot { width:8px; height:8px; border-radius:50%; background:#61C553; flex:0 0 auto; }
+
+/* Depth: a soft pad behind the copy so text never fights the photograph */
+body.v2 .slide-copy { position:relative; }
+body.v2 .slide-copy::before {
+    content:''; position:absolute; inset:-34px -40px -30px -40px; z-index:-1;
+    background:radial-gradient(120% 100% at 0% 40%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.16) 55%, rgba(0,0,0,0) 100%);
+    border-radius:40px; pointer-events:none;
+}
+@media (max-width:900px) { .slide-float { display:none; } }
+
+/* Speaker script — hidden on screen until toggled, always printed */
+.slide-note {
+    display:none;
+    margin-top:22px; padding:16px 20px;
+    background:rgba(0,0,0,0.55); border-left:3px solid rgba(255,255,255,0.5); border-radius:0 14px 14px 0;
+    font-family:'Inter',sans-serif; font-size:14px; line-height:22px; color:rgba(255,255,255,0.9);
+    max-width:820px;
+}
+body.shownotes .slide-note { display:block; }
+.pnote {
+    margin-top:14px; padding:12px 16px;
+    background:#F4F1EC; border-left:3px solid #000; border-radius:0 10px 10px 0;
+    font-size:12px; line-height:19px; color:#000;
+}
+.pnote b { font-weight:700; }
 .deck-nav {
     position:absolute; bottom:30px; left:50%; transform:translateX(-50%); z-index:10;
     display:flex; align-items:center; gap:18px;
@@ -1193,9 +1261,9 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
 
     <!-- WHY THIS MATTERS -->
     <section class="sec navy-card sec-pad" id="secWhy" data-sec="why">
-        <div class="sec-kicker">Why this matters</div>
+        <div class="sec-kicker">Why a bank, and not someone else</div>
         <h2 class="sec-h2" id="whyH2">Loss is the moment people remember who stood beside them.</h2>
-        <p class="sec-lead" id="whyLead">How many of the people you serve will face a loss this year? More than one in three (MetLife, 2024). Most of them face it unprepared. The organizations that help before and after that moment earn a loyalty no campaign can buy.</p>
+        <p class="sec-lead" id="whyLead">A bank sees a life in order. The first salary that lands in an account someone opened themselves. The loan that turns a flat into a home. The account opened for a child who cannot yet write their own name on it. The pension that finally makes an ending look like a plan rather than a cliff. Very few institutions are invited into three generations of the same family — and fewer still are trusted with the whole picture rather than a part of it. <b>And then someone dies, and the bank becomes a form.</b> Not out of indifference: out of the absence of anything else to offer. The trust built across three generations should not end at the one event it was built for. That is the whole of this proposal. Everything after it is evidence.</p>
         <div class="stats-src" style="margin-top:16px;">Every figure below is sourced from the institution named beside it.</div>
     </section>
 
@@ -1257,8 +1325,8 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <!-- BARRIERS -->
     <section class="sec" data-sec="barriers">
         <div class="glass sec-pad">
-            <div class="sec-kicker">Why nobody plans</div>
-            <h2 class="sec-h2">Everyone knows. Almost nobody acts.</h2>
+            <div class="sec-kicker">The year nobody plans for</div>
+            <h2 class="sec-h2">Grieving and administering cannot be done well beside each other.</h2>
             <p class="sec-lead" id="barriersLead">People spend <b>months</b> planning weddings and vacations — and <b>no time at all</b> preparing for the <b>only certain event</b>. The barriers are known: <b>emotional avoidance</b>, <b>procrastination</b>, <b>cost and complexity</b> of traditional estate planning, <b>the myth</b> that a modest estate needs no plan, and <b>fragmented single-purpose tools</b>. For non-traditional families the gap is wider still — in many jurisdictions, unmarried partners are <b>not recognized by default</b>, and <b>only clear directives protect them</b> (ILGA-Europe). PlanAfter was designed against each one — <b>guided, affordable, and complete in one place</b>.</p>
         </div>
     </section>
@@ -1267,7 +1335,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <section class="sec" data-sec="platform">
         <div class="sec-pad glass">
             <div class="sec-kicker">The platform</div>
-            <h2 class="sec-h2">One secure place for everything that matters.</h2>
+            <h2 class="sec-h2">A plan made while everyone is alive — so that the day it is needed, nobody is searching.</h2>
             <p class="sec-lead">If something happened tonight, what would each of your people actually leave behind? PlanAfter is the family operating system: one secure place where people organize what they own, what they wish, and who matters — and decide exactly who receives what, and when. Three sets of services in one platform: life organization &amp; optimization, legacy planning, protection &amp; transfer, and post-loss support. Order before. Guidance through. A steady hand after.</p>
             <div class="pillars">
                 <div class="pillar">
@@ -1309,12 +1377,12 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <section class="sec" data-sec="whyus">
         <div class="glass sec-pad">
             <div class="sec-kicker">Why PlanAfter</div>
-            <h2 class="sec-h2">Elsewhere, this is four products. Here, it is one.</h2>
-            <p class="sec-lead">The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual. The category itself is proven: a €23B market growing to €41B by 2030 (Grand View Research; $25–45B), with €0.9B+ of venture capital in death-tech since 2020 ($1B+).</p>
+            <h2 class="sec-h2">Nothing hands the family off to someone else.</h2>
+            <p class="sec-lead">A vault here, estate documents there, post-loss support somewhere else, a memorial page somewhere else again — each one ending exactly where the next should begin, in English, under US law. PlanAfter is one guided journey from the first document to the last conversation, in your clients' language and under their jurisdiction. Nobody has to start over at the worst possible moment.</p>
             <div class="pillars" style="grid-template-columns:repeat(4,1fr); margin-top:26px;">
                 <div class="pillar"><div class="pillar-t" style="font-size:17px;">Life &amp; document vault</div><div class="pillar-d">What standalone vault apps charge €9–37/month for ($10–40) — included, with credentials and bulk export.</div></div>
                 <div class="pillar"><div class="pillar-t" style="font-size:17px;">Estate documents</div><div class="pillar-d">Will, POA, guardianship, directives — guided templates with versioning, where US tools stop at €185–550 one-offs ($199–599).</div></div>
-                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Post-loss care</div><div class="pillar-d">The structured after-loss support the category leader distributes only through US insurers — built in for every family.</div></div>
+                <div class="pillar"><div class="pillar-t" style="font-size:17px;">Post-loss care</div><div class="pillar-d">Structured support for the family when it happens — executor checklists, account closures, guided notifications. Included, not a separate service to find and buy.</div></div>
                 <div class="pillar"><div class="pillar-t" style="font-size:17px;">Memorial &amp; legacy</div><div class="pillar-d">Memorial pages, life stories, letters with future delivery — permanent, ad-free, part of the plan.</div></div>
             </div>
         </div>
@@ -1323,8 +1391,9 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <!-- DEVICE COMPOSITE (Brand Book product application) -->
     <section class="sec" data-sec="devices">
         <div class="glass devices-band" data-style-target>
-            <div class="sec-kicker">The product</div>
-            <h2 class="sec-h2">One platform. Every screen.</h2>
+            <div class="sec-kicker">Multi-Access, Secure Ecosystem</div>
+            <h2 class="sec-h2">Built for the day you make the plan — and the day someone else opens it.</h2>
+            <p class="sec-lead">Accessible through a mobile-first progressive web app, with full encryption, regional legal logic, and native apps in development — PlanAfter supports individuals and partners, wherever they are. The person who writes the plan uses it for years. The person who needs it uses it once, on the worst day of their life. It has to work for both.</p>
             <div class="devices-inner">
                 <div class="dev-laptop">
                     <div class="screen"><img src="img/partners/screens/index.png" alt=""></div>
@@ -1409,7 +1478,7 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
             <h2 class="sec-h2">Choose the plan for your <span id="prAud">clients</span>.</h2>
             <p class="sec-lead">What is one family that stays worth to you, per year? Hold that number while you read this one. List prices are per account, per year. Your volume discount and partner offer are already applied below. Select a plan and adjust the number of accounts — the total updates live.</p>
             <p class="sec-lead" id="audAngle" style="margin-top:8px; font-weight:600; opacity:0.85;"></p>
-            <p class="sec-lead" style="margin-top:8px;">You would not be first to bet on this category — €23B today, €41B by 2030 (Grand View Research), and major banks, insurers and wealth managers are already investing in integrated legacy platforms (PwC; Deloitte). You would be first in your market, and that is the only part no one can buy later.</p>
+            <p class="sec-lead" style="margin-top:8px;">You would not be first to believe in this — 67% of higher-wealth clients say a provider offering this would strengthen their trust in it, and 68% say they would be more likely to keep their assets there (Empathy × Censuswide, 2026; 6,001 consumers). You would be first in your market, and that is the only part no one can buy later.</p>
 
             <div class="plan-cards" id="planCards"></div>
 
@@ -1644,8 +1713,8 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
     <section class="sec navy-card sec-pad" id="secAccept" data-sec="accept">
         <div id="acceptLive">
             <div class="sec-kicker">Acceptance</div>
-            <h2 class="sec-h2">Ready when you are.</h2>
-            <p class="sec-lead" style="font-weight:600; opacity:0.9;">Loyalty no pricing can buy. Heirs you meet before your competitors do. A leadership position in a category with no incumbent.</p>
+            <h2 class="sec-h2">Ninety days. Three numbers. A date already in the calendar.</h2>
+            <p class="sec-lead" style="font-weight:600; opacity:0.9;">One department and one relationship-manager team. A fixed fee, credited in full against year one. Three metrics agreed in writing before we begin — and if they do not hold on day ninety, it ends and nothing rolls over. We are not asking you to launch a programme. We are asking for ninety days and one honest review.</p>
             <p class="sec-lead">Accepting reserves your account pool and your pricing — nothing is charged today. Our team follows up with the agreement within one business day, and your first families can be onboarded within the month.</p>
             <div class="accept-grid">
                 <div class="accept-summary" id="acceptSummary"></div>
@@ -1720,6 +1789,8 @@ body.client-mode .hero-plogo:not(.filled) { display:none; }
         <div class="deck-dots" id="deckDots"></div>
         <span class="deck-count" id="deckCount">1 / 10</span>
         <button class="deck-arrow" onclick="deckGo(1)" aria-label="Next">→</button>
+        <button class="deck-arrow" id="variantBtn" onclick="toggleVariant()" aria-label="Switch presentation variant" title="V1 Board · V2 Audience" style="width:auto; padding:0 18px; font-size:12px; font-weight:600;">V1 · Board</button>
+        <button class="deck-arrow" id="notesBtn" onclick="toggleNotes()" aria-label="Show speaker script" title="Show the speaker script on every slide" style="width:auto; padding:0 18px; font-size:12px; font-weight:600;">Script</button>
         <button class="deck-arrow" onclick="printDeck()" aria-label="Save as PDF" title="Save presentation as PDF" style="width:auto; padding:0 18px; font-size:12px; font-weight:600;">PDF</button>
     </div>
 </div>
@@ -1801,12 +1872,12 @@ var CONTENT = {
         indImg: 'img/partners/people/family-autumn.jpg',
         headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'Care for your people through life’s transitions — including the most challenging.', both: 'One benefit your clients and your people will never forget.' },
         kicker: 'Built for banks',
-        indH2: 'Nine in ten heirs walk away. Yours don\u2019t have to.',
+        indH2: 'Strengthen multigenerational relationships. Deepen lifetime engagement.',
         args: [
-            { t: 'Keep the family, not just the account', d: 'When a client dies, 90% of heirs move the money to their own bank (Empathy FI research) — deposits, investments and decades of relationship leave in one transfer. PlanAfter puts the family’s plan inside your ecosystem: heirs and executors are named, known and onboarded years before the money moves.' },
-            { t: '€68 trillion is changing hands across Europe', d: 'The largest wealth transfer in history is already flowing — 60% of families expect theirs within a decade, the average window is 7 years, and 1 in 5 transfers is in motion (Cerulli; Empathy). The bank positioned at the planning stage receives that flow; the bank that waits meets the heirs after they have chosen.' },
+            { t: 'Keep the family, not just the account', d: 'When a client dies, the relationship is re-decided by people you have never met. Fewer than half of heirs keep the same bank or adviser immediately after inheriting, and of those who stay only 30–40% remain two years later (Investec Wealth &amp; Investment) — roughly 15–20% after twenty-four months. Separately, 90% of heirs who inherit substantial wealth ultimately switch financial advisers (Empathy, 2026). PlanAfter puts the family’s plan inside your ecosystem: heirs and executors are named, known and onboarded years before the money moves.' },
+            { t: 'The transfer is already moving, and the window is seven years', d: '60% of families expect their transfer within a decade, the average timeline is 7 years, and 1 in 5 is already in motion (Empathy × Censuswide, 2026; n=6,556). Behind them: €17.05 trillion of deposits in EU banks (European Banking Federation, 2025) and 4.81 million deaths in the EU in 2024 (Eurostat). The bank present at the planning stage receives that flow; the bank that waits meets heirs who have already chosen.' },
             { t: 'A mapped estate arrives at your bank whole', d: 'Foreign accounts, crypto, digital assets and private claims sit in no registry — unclaimed digital assets alone are estimated at ≈ €0.9 trillion ($1T, 2025; McAfee, Chainalysis). What no one documents, no heir receives — and no bank ever holds. A PlanAfter estate is documented end to end, so payouts, balances and proceeds land in accounts you keep.' },
-            { t: 'A category of one — still unclaimed', d: 'Premium banking perks are interchangeable: lounges, discounts, personal bankers. No bank in the region offers legacy planning as a client benefit — while fewer than 3 in 100 deaths in Bulgaria leave a registered will (Нотариална камара). The first brand to claim “the bank that takes care of the after” owns it — and the US category leader has already entered planning (Empathy LifeVault, 2025). This window will not stay open.' },
+            { t: 'A category of one — still unclaimed', d: 'Premium banking perks are interchangeable: lounges, discounts, personal bankers. No bank in the region offers legacy planning as a client benefit — while fewer than 3 in 100 deaths in Bulgaria leave a registered will (Нотариална камара). The first brand to claim “the bank that takes care of the after” owns it. The timer is real: in May 2026 the category leader launched an enterprise portal for financial institutions and signed BMO, TD and iA. They are in North America. They are not here. This window will not stay open.' },
             { t: 'Your relationship managers get a reason to call — and a map', d: 'An annual planning review is a welcome conversation, not a sales call. The client’s asset map surfaces real needs — a new property, an unprotected business, a retirement gap — and adoption reporting shows your RMs exactly who is ready for which conversation.' }
         ]
     },
@@ -1816,7 +1887,7 @@ var CONTENT = {
         indImg: 'img/partners/scene-health.png',
         headline: { clients: 'Be there for your policyholders before the claim.', employees: 'Care for your people through life’s transitions — including the most challenging.', both: 'One benefit your policyholders and your people will never forget.' },
         kicker: 'Built for insurers',
-        indH2: 'A policy nobody can find protects nobody.',
+        indH2: 'Acquire new customers. Retain more of them. Earn more from them.',
         args: [
             { t: 'Fewer unclaimed policies, faster claims', d: 'Policies stored in the PlanAfter vault reach beneficiaries automatically — no more benefits that never find their people. Families arrive with documents complete, claim handling shortens, disputes get rarer, and carriers with structured post-loss care report 30–50% lower operational cost per death case (Empathy, carrier data).' },
             { t: 'Turn beneficiaries into clients instead of losing them', d: 'Across the industry, 98% of beneficiaries are never converted into policyholders, and up to 70% of inherited relationships are lost after the payout. Carriers that added beneficiary care report 3X more high-intent leads (Empathy, carrier data) — PlanAfter builds that care in years before the claim.' },
@@ -1831,7 +1902,7 @@ var CONTENT = {
         indImg: 'img/partners/scene-care.png',
         headline: { clients: 'Give your clients the clear line through unclear times.', employees: 'The benefit that shows up when everything else fails.', both: 'One benefit your people and their families will never forget.' },
         kicker: 'Built for employers',
-        indH2: 'Grief walks into the office every single week.',
+        indH2: 'Show you care — at every life stage.',
         args: [
             { t: 'Cut the cost of grief you already pay', d: 'Bereavement absence averages 20\u201330 days, work is impacted for ~100 business days, and companies give 5 days of leave for a process that takes 15 months (Empathy; Grief Tax 2025). Structure shortens all three \u2014 and prevention starts before the loss.' },
             { t: 'A benefit people actually feel', d: 'Wellness stipends blur together. Helping someone protect their family — and guiding them after a loss — is remembered for a lifetime, and told to colleagues.' },
@@ -1845,10 +1916,10 @@ var CONTENT = {
         indImg: 'img/partners/scene-finance.png',
         headline: { clients: 'Complete the plan behind every portfolio.', employees: 'Care for your people through life’s transitions — including the most challenging.', both: 'One benefit your clients and your people will never forget.' },
         kicker: 'Built for wealth managers',
-        indH2: 'The transfer window is 7 years. The plan takes 7 hours.',
+        indH2: 'Keep heirs close. Protect assets. Grow across generations.',
         args: [
-            { t: '90% of heirs fire their parents\u2019 advisor', d: 'That is the industry\u2019s own number (Empathy FI research). Heirs stay where they are known — and PlanAfter introduces them to you as trusted people years before the transfer.' },
-            { t: 'The window is shorter than your plans assume', d: '€68+ trillion is moving across Europe. 60% of families expect their transfer within a decade; the average timeline is 7 years; 18% arrive unpredictably, triggered by a health crisis (Empathy Wealth Transfer research).' },
+            { t: '90% of heirs change adviser', d: 'That is the industry\u2019s own number: 90% of heirs who inherit substantial wealth from their parents ultimately switch financial advisers (Empathy, 2026). Heirs stay where they are known — and PlanAfter introduces them to you as trusted people years before the transfer.' },
+            { t: 'The window is shorter than your plans assume', d: '60% of families expect their transfer within a decade; the average timeline is 7 years; 1 in 5 is already in motion and 18% arrive unpredictably, triggered by a health crisis. Meanwhile 83% of advisers believe fewer than half their clients will be affected within five years (Empathy × Censuswide, 2026).' },
             { t: 'Close the estate-readiness gap', d: 'Only ~30% of EU citizens have planned their estate (Eurobarometer 2024). Giving every client a structured plan deepens the advisory relationship far beyond the portfolio.' },
             { t: 'See the whole client, with consent', d: 'A client who maps every asset in one place understands their own position better — and consents to share the full picture with their advisor.' },
             { t: '73% of family businesses have no succession plan', d: 'PwC\u2019s Family Business Survey puts the number at 73% — operational continuity at risk in the very segment that holds your largest mandates. Business continuity planning is a pillar of every PlanAfter plan.' },
@@ -1914,6 +1985,7 @@ var AUD = {
 
 /* ---------- State ---------- */
 var S = {
+    deckVariant: 'board',   /* 'board' = V1 · C-suite/board · 'v2' = audience-first, animated */
     company: 'Bulgarian-American Credit Bank',
     industry: 'bank',
     audience: 'both',
@@ -2372,7 +2444,7 @@ var BG = {
 "Messages, wishes and instructions delivered to loved ones at the moment they are meant to arrive.":"Послания, желания и указания, които стигат до близките точно в мига, за който са предназначени.",
 "A calm, step-by-step companion for families after a death — practical tasks, documents, memorial tools.":"Спокоен водач за семейството след смърт — стъпка по стъпка: практическите задачи, документите, възпоменанието.",
 "Guides people through planning in plain language, so plans actually get finished — not abandoned.":"Превежда хората през планирането на ясен език — затова плановете се довършват, а не се изоставят.",
-"The product":"Продуктът","One platform. Every screen.":"Една платформа. На всеки екран.",
+
 "Who this is for":"За кого е това",
 "Every family is different. The need is the same.":"Всяко семейство е различно. Нуждата е една и съща.",
 "Young or grown, close or scattered, simple or complicated — every family below has something worth protecting, and someone who would be lost without a plan.":"Млади или улегнали, близо един до друг или пръснати по света — всяко от семействата по-долу има какво да опази и някого, който без план би останал в неизвестност.",
@@ -2642,7 +2714,7 @@ var BG_EXTRA = {
 "Every account covers a whole circle of trusted people — Legacy Mode for executors and beneficiaries is included in this offer at no extra cost.": "Всеки акаунт покрива цял кръг от доверени хора — Legacy Mode за изпълнители и наследници е включен в тази оферта без допълнителна цена.",
 "Every account covers a whole circle of trusted people — executors and beneficiaries join with controlled access.": "Всеки акаунт покрива цял кръг от доверени хора — изпълнителите и наследниците се включват с контролиран достъп.",
 "Why PlanAfter": "Защо PlanAfter",
-"Elsewhere, this is four products. Here, it is one.": "Другаде това са четири продукта. Тук е един.",
+"Nothing hands the family off to someone else.": "Нищо не подава семейството на някой друг.",
 "The market splits into document vaults, estate-document tools, post-loss care services and memorial pages. Your people would need a subscription to each — in English only, under US jurisdiction. PlanAfter covers all four, guided end to end, EU-native and multilingual. The category itself is proven: a €23B market growing to €41B by 2030 (Grand View Research; $25–45B), with €0.9B+ of venture capital in death-tech since 2020 ($1B+).": "Пазарът се дели на трезори за документи, инструменти за наследствени документи, услуги за грижа след загуба и възпоменателни страници. Вашите хора биха имали нужда от абонамент за всяко от тях — само на английски, под юрисдикцията на САЩ. PlanAfter покрива и четирите, с водене от край до край, роден за ЕС и многоезичен. Самата категория е доказана: пазар от €23 млрд, растящ към €41 млрд до 2030 г. (Grand View Research; 25–45 млрд долара), с над €0.9 млрд рисков капитал в death-tech от 2020 г. насам (над 1 млрд долара).",
 "Life & document vault": "Трезор за живота и документите",
 "Estate documents": "Наследствени документи",
@@ -2761,6 +2833,18 @@ var BG_EXTRA = {
 "A caption for this moment.": "Надпис за този момент."
 };
 Object.assign(BG, BG_EXTRA);
+/* --- full rewrite: identity-first argument --- */
+Object.assign(BG, {"Why a bank, and not someone else": "Защо на банка, а не на някой друг", "A bank sees a life in order. The first salary that lands in an account someone opened themselves. The loan that turns a flat into a home. The account opened for a child who cannot yet write their own name on it. The pension that finally makes an ending look like a plan rather than a cliff. Very few institutions are invited into three generations of the same family — and fewer still are trusted with the whole picture rather than a part of it. <b>And then someone dies, and the bank becomes a form.</b> Not out of indifference: out of the absence of anything else to offer. The trust built across three generations should not end at the one event it was built for. That is the whole of this proposal. Everything after it is evidence.": "Банката вижда един живот в ред. Първата заплата, която влиза в сметка, открита от самия човек. Кредитът, който превръща жилището в дом. Сметката, открита за дете, което още не може да напише името си върху нея. Пенсията, която най-накрая прави края на кариерата план, а не пропаст. Малко институции са поканени в три поколения на едно и също семейство — и още по-малко са тези, на които се доверява цялата картина, а не част от нея. <b>И после някой си отива, и банката се превръща във формуляр.</b> Не от безразличие: от липсата на каквото и да е друго, което да предложи. Доверието, градено през три поколения, не бива да свършва в единственото събитие, за което е градено. Това е цялото предложение. Всичко след него е доказателство.", "The year nobody plans for": "Годината, за която никой не планира", "Grieving and administering cannot be done well beside each other.": "Скръбта и администрирането не могат да се вършат добре едно до друго.", "A plan made while everyone is alive — so that the day it is needed, nobody is searching.": "План, направен докато всички са живи — за да не търси никой в деня, в който потрябва.", "Ninety days. Three numbers. A date already in the calendar.": "Деветдесет дни. Три числа. Дата, вече в календара.", "One department and one relationship-manager team. A fixed fee, credited in full against year one. Three metrics agreed in writing before we begin — and if they do not hold on day ninety, it ends and nothing rolls over. We are not asking you to launch a programme. We are asking for ninety days and one honest review.": "Един отдел и един екип банкери. Фиксирана такса, приспадната изцяло от първата година. Три показателя, договорени писмено, преди да започнем — и ако не се получат на деветдесетия ден, приключва и нищо не се прехвърля. Не искаме да пуснете програма. Искаме деветдесет дни и един честен преглед.", "You are there for everything that happens in a life.": "Вие сте там за всичко, което се случва в един живот.", "The first salary. The loan that turns a flat into a home. The account opened for a child who cannot yet write their name on it. The pension. Very few institutions are invited into three generations of the same family.": "Първата заплата. Кредитът, който превръща жилището в дом. Сметката, открита за дете, което още не може да напише името си върху нея. Пенсията. Малко институции са поканени в три поколения на едно и също семейство.", "And then": "И после", "Then someone dies, and the bank becomes a form.": "После някой си отива, и банката се превръща във формуляр.", "<b>The institution that knew this family for thirty years meets the next generation for the first time on the worst week of their lives — and meets them as a queue.</b>": "<b>Институцията, познавала това семейство трийсет години, среща следващото поколение за пръв път в най-лошата му седмица — и го среща като опашка.</b>", "The quiet part": "Тихата част", "The relationship is re-decided by people you have never met.": "Отношението се решава наново от хора, които никога не сте срещали.", "Two clocks": "Два часовника", "Two things are already moving. Neither waits for a budget cycle.": "Две неща вече се движат. Нито едно не чака бюджетен цикъл.", "<b>You are not being asked to be a pioneer. You are being asked not to be last.</b>": "<b>Не ви молим да сте пионери. Молим ви да не сте последни.</b>", "What your client does": "Какво прави вашият клиент", "Everything they own, owe, want said, and want decided.": "Всичко, което притежават, дължат, искат да бъде казано и искат да бъде решено.", "What happens on the day": "Какво се случва в деня", "The family arrives with documents instead of questions.": "Семейството идва с документи вместо с въпроси.", "Why it cannot simply be copied": "Защо не може просто да се копира", "Four decisions, not four features.": "Четири решения, не четири функции.", "What your clients say when asked": "Какво казват клиентите ви, когато ги попитат", "They already want this. They have simply never asked you for it.": "Вече го искат. Просто никога не са ви го поискали.", "Your side of it": "Вашата страна", "Your brand on the front. Your dashboard behind it. Never your clients’ content.": "Вашият бранд отпред. Вашето табло зад него. Никога съдържанието на клиентите ви.", "What we are asking for": "Какво искаме"});
+/* --- EPICS 24 / 27 / 18 / 19 additions --- */
+Object.assign(BG, {"<b>The certification path</b> — GDPR · eIDAS 2.0 with qualified electronic signatures · ISO 27001 &amp; 27701 · SOC 2 Type II · EU AI Act explainability": "<b>Пътят към сертификациите</b> — GDPR · eIDAS 2.0 с квалифициран електронен подпис · ISO 27001 и 27701 · SOC 2 Type II · обяснимост по EU AI Act", "<b>The AI runs on our own infrastructure</b> — on-premise by design, so client content never leaves the platform to reach a third-party model": "<b>AI-ят работи на собствената ни инфраструктура</b> — on-premise по замисъл, така че съдържанието на клиента никога не напуска платформата към чужд модел", "<b>An on-premise AI</b> — the assistant runs inside our own infrastructure; client content never travels to a third-party model": "<b>On-premise AI</b> — асистентът работи вътре в нашата инфраструктура; съдържанието на клиента никога не пътува към чужд модел", "<b>European by construction</b> — GDPR-native, jurisdiction-aware, multilingual, eIDAS 2.0 with qualified electronic signatures": "<b>Европейска по устройство</b> — GDPR-native, съобразена с юрисдикцията, многоезична, eIDAS 2.0 с квалифициран електронен подпис", "<b>Every account multiplies</b> — contributors and beneficiaries can upgrade to their own plan in-platform, so the seats you distribute keep acquiring": "<b>Всеки акаунт се умножава</b> — сътрудниците и бенефициентите могат да преминат към собствен план вътре в платформата, така че местата, които раздавате, продължават да привличат", "<b>Certification path</b> — GDPR · eIDAS 2.0 (QES) · ISO 27001 &amp; 27701 · SOC 2 Type II · EU AI Act": "<b>Път към сертификациите</b> — GDPR · eIDAS 2.0 (QES) · ISO 27001 и 27701 · SOC 2 Type II · EU AI Act"});
+/* --- board-level register (BG) --- */
+Object.assign(BG, {"The material fact": "Материалният факт", "This is not a wellbeing topic. It is a P&L topic.": "Това не е тема за благополучие. Това е тема за P&L.", "Four numbers your organisation is already paying, without the benefit of anyone having decided to.": "Четири числа, които организацията ви вече плаща, без някой изобщо да е решавал да ги плаща.", "The clock": "Часовникът", "The largest transfer of wealth in history has a seven-year window.": "Най-големият трансфер на богатство в историята има седемгодишен прозорец.", "It is already moving, and the people who will receive it are not your customers yet.": "Той вече тече, а хората, които ще го получат, още не са ваши клиенти.", "The position": "Позицията", "One institution in this market will own this. It is not decided yet.": "Една институция на този пазар ще притежава това. Още не е решено коя.", "The category is proven and funded. The European seat is still empty — and it is the only part of this that cannot be bought later.": "Категорията е доказана и финансирана. Европейското място още е празно — и е единственото, което не може да се купи по-късно.", "<b>May 2026</b> — the category leader launched an enterprise portal for financial institutions": "<b>Май 2026</b> — лидерът на категорията пусна корпоративен портал за финансови институции", "<b>Signed since 2025</b> — Voya, BMO, TD, iA Financial, Transamerica, Equitable": "<b>Подписани от 2025</b> — Voya, BMO, TD, iA Financial, Transamerica, Equitable", "<b>Their reach</b> — 50M+ people, 8 of the top 10 US life carriers, 1 in 5 US life claims": "<b>Техният обхват</b> — 50M+ души, 8 от топ 10 US животозастрахователи, 1 от 5 life claims в САЩ", "<b>Their limits</b> — North American distribution, no GDPR-native build, no eIDAS, no local language": "<b>Техните граници</b> — северноамериканска дистрибуция, без GDPR-native архитектура, без eIDAS, без местен език", "<b>No institution in this market offers it. Yet.</b>": "<b>Никоя институция на този пазар не го предлага. Още.</b>", "Why we built it": "Защо го създадохме", "We are not a feature. We are a category thesis.": "Ние не сме функция. Ние сме теза за цяла категория.", "What your client does": "Какво прави вашият клиент", "Every asset documented. Every heir named. Years early.": "Всеки актив документиран. Всеки наследник назован. Години по-рано.", "What your institution does": "Какво прави вашата институция", "The moment of truth, handled — by you.": "Моментът на истината — овладян, от вас.", "Why it cannot be copied": "Защо не може да се копира", "Four structural advantages. None of them buyable.": "Четири структурни предимства. Нито едно не се купува.", "<b>eID death verification</b> — activation against official registries, not guesswork": "<b>eID проверка на смъртта</b> — активиране срещу официални регистри, не по догадка", "<b>Single-author model</b> — one owner edits, every view audit-logged": "<b>Модел с един автор</b> — редактира само собственикът, всяко отваряне се записва", "<b>European by construction</b> — GDPR-native, eIDAS-ready, multilingual": "<b>Европейска по устройство</b> — GDPR-native, готова за eIDAS, многоезична", "<b>The whole lifecycle</b> — before, during and after, in one relationship": "<b>Целият цикъл</b> — преди, по време и след, в едно отношение", "Risk, control and the boundary": "Риск, контрол и границата", "What you are exposed to, and what you are not.": "На какво сте изложени и на какво не сте.", "The plans belong to the people, not to the sponsor. That line is technical, not contractual — there is no administrative view of plan content, for anyone, including us.": "Плановете принадлежат на хората, не на спонсора. Тази граница е техническа, не договорна — няма административен изглед към съдържанието на план, за никого, включително за нас.", "<b>GDPR-native, EU jurisdiction</b> — DPA signed in week one, not month six": "<b>GDPR-native, ЕС юрисдикция</b> — DPA подписан в първата седмица, не в шестия месец", "<b>You are sponsor and distributor, never author</b> — no editing rights, no liability for content": "<b>Вие сте спонсор и дистрибутор, никога автор</b> — без права за редакция, без отговорност за съдържанието", "<b>Regulatory tailwind</b> — AMLD6, dormancy as an AML signal, EBA ESG Guidelines from Jan 2026": "<b>Регулаторен попътен вятър</b> — AMLD6, спящите сметки като AML сигнал, EBA ESG Guidelines от януари 2026", "<b>The cost of doing nothing</b> — £40m FCA fine, Santander, for bereavement handling failures": "<b>Цената на бездействието</b> — £40 млн. глоба от FCA за Santander заради провали при обслужване на опечалени", "<b>No technical integration required</b> — no eligibility file, no data migration": "<b>Не се изисква техническа интеграция</b> — без файл с допустими лица, без миграция на данни", "The decision": "Решението", "Ninety days. Agreed metrics. A clean exit.": "Деветдесет дни. Договорени показатели. Чист изход.", "The most predictable event in your customer’s life is the one your institution is least prepared for. It costs you deposits, claims cost, and the next generation of clients.": "Най-предвидимото събитие в живота на вашия клиент е това, за което институцията ви е най-неподготвена. Струва ви депозити, разходи по claims и следващото поколение клиенти.", "The only platform in the world covering every dimension of life-continuity planning — and 3 of these pillars (Health, Legacy, Goals) have zero competitor equivalent.": "Единствената платформа в света, покриваща всяко измерение на планирането на приемствеността на живота — а 3 от тези стълба (Здраве, Наследство, Цели) нямат никакъв аналог у конкурентите.", "Empathy × Censuswide, January–February 2026 · 6,001 consumers and 555 advisers · US, Canada, UK.": "Empathy × Censuswide, януари–февруари 2026 · 6 001 потребители и 555 консултанти · САЩ, Канада, Великобритания.", "<b>Assets and liabilities</b> across every institution, including foreign and digital": "<b>Активи и задължения</b> през всички институции, включително чужди и дигитални", "<b>Roles and access</b> defined — nothing shared by accident": "<b>Роли и достъп</b> дефинирани — нищо не се споделя по погрешка", "<b>A step-by-step plan</b> for the family’s first days": "<b>План стъпка по стъпка</b> за първите дни на семейството", "<b>Every notification and closure</b> from one checklist": "<b>Всяко уведомяване и закриване</b> — от един списък", "<b>The executor and beneficiaries</b> already named, verified and onboarded": "<b>Изпълнителят и бенефициентите</b> вече назовани, проверени и въведени", "<b>Grief support</b> — the part no institution has ever been able to offer": "<b>Подкрепа в скръбта</b> — частта, която никоя институция досега не е могла да предложи"});
+/* --- short-form copy + speaker script (BG) --- */
+Object.assign(BG, {"Strengthen multigenerational relationships. Deepen lifetime engagement.": "Укрепете връзките през поколенията. Задълбочете ангажимента за цял живот.", "Acquire new customers. Retain more of them. Earn more from them.": "Печелете нови клиенти. Задържайте повече от тях. Изкарвайте повече от тях.", "Show you care — at every life stage.": "Покажете, че ви е грижа — на всеки етап от живота.", "Keep heirs close. Protect assets. Grow across generations.": "Задръжте наследниците близо. Защитете активите. Растете през поколенията.", "Six pillars. One plan. Zero guesswork.": "Шест стълба. Един план. Нула догадки.", "The only platform in the world that covers all dimensions of life-continuity planning — and 3 of these pillars (Health, Legacy, Goals) have zero competitor equivalent.": "Единствената платформа в света, която покрива всички измерения на планирането на приемствеността на живота — а 3 от тези стълба (Здраве, Наследство, Цели) нямат никакъв аналог у конкурентите.", "<b>Money &amp; Documents</b> · <b>Health &amp; Care</b> · <b>Messages &amp; Legacy</b>": "<b>Пари и документи</b> · <b>Здраве и грижа</b> · <b>Послания и наследство</b>", "<b>Goals &amp; Dreams</b> · <b>Your People</b> · <b>Post-Loss Support</b>": "<b>Цели и мечти</b> · <b>Вашите хора</b> · <b>Подкрепа след загуба</b>", "<b>PlanAfter doesn’t just store your legacy — it helps you build, protect, and seamlessly transfer it when it matters most.</b>": "<b>PlanAfter не просто съхранява наследството ви — помага ви да го изградите, защитите и предадете безпроблемно, когато има най-голямо значение.</b>", "Shape, secure and transfer your legacy. Live a fuller life today. Protect and empower your loved ones.": "Оформете, осигурете и предайте наследството си. Живейте по-пълноценно днес. Защитете и подкрепете близките си.", "Unprepared is expensive for everyone standing nearby.": "Неподготвеността е скъпа за всички наоколо.", "It does not stay in the family": "Не остава в семейството", "Everything that matters. Findable in a second.": "Всичко важно. Намираемо за секунда.", "Who gets what. Decided calmly. Years early.": "Кой какво получава. Решено спокойно. Години по-рано.", "Four things no one else has.": "Четири неща, които никой друг няма", "Your clients already want this. They have never asked you for it.": "Вашите клиенти вече го искат. Просто не са го поискали от вас.", "Not next month, when the shock has passed. That week — while arranging a funeral.": "Не следващия месец, когато шокът е отминал. Същата седмица — докато организира погребение.", "<b>12.5 months</b> · about 20 hours a week": "<b>12,5 месеца</b> · по около 20 часа седмично", "<b>€11,700</b> from the family’s own pocket": "<b>€11 700</b> от джоба на самото семейство", "<b>53%</b> find the documents incomplete, outdated or missing": "<b>53%</b> откриват документите непълни, остарели или липсващи", "A death is not a private event. It moves outward — through the employer, the institution, the estate.": "Смъртта не е частно събитие. Тя тръгва навън — през работодателя, институцията, наследството.", "Independent institutions, one conclusion: the largest wealth transfer in history is under way, and families are not ready.": "Независими институции, един извод: най-големият трансфер на богатство в историята е в ход, а семействата не са готови.", "<b>Emotional Avoidance &amp; Discomfort</b> — fear and taboo": "<b>Емоционално избягване и дискомфорт</b> — страх и табу", "<b>Procrastination</b> — “there is plenty of time”": "<b>Отлагане</b> — „има много време“", "<b>Complexity &amp; Cost</b> — expensive and overwhelming": "<b>Сложност и цена</b> — скъпо и затрупващо", "<b>Misconceptions About Wealth</b> — “my estate is too simple”": "<b>Заблуди за богатството</b> — „наследството ми е твърде просто“", "<b>Fragmented Solutions</b> — no platform covers it all": "<b>Разпокъсани решения</b> — няма платформа, която покрива всичко", "“For centuries, death has been a taboo topic — avoided in conversation, feared in thought, and neglected in planning. And yet, it’s the only certainty we all share.”": "„От векове смъртта е табу — избягвана в разговор, страшна в мисълта, пренебрегната в планирането. И въпреки това е единствената сигурност, която всички споделяме.“", "“<b>But what if embracing the reality of death was the key to living a better, more meaningful life?</b>”": "„<b>Ами ако приемането на реалността на смъртта е ключът към по-добър и по-смислен живот?</b>“", "“The bold vision of PlanAfter is to <b>change the way people think and act about life’s final transition</b>.”": "„Смелата визия на PlanAfter е да <b>промени начина, по който хората мислят и действат за последния преход в живота</b>.“", "One secure, <b>European-first</b> platform — finances, health, legacy, goals, relationships, and post-loss support.": "Една сигурна, <b>европейска по произход</b> платформа — финанси, здраве, наследство, цели, взаимоотношения и подкрепа след загуба.", "<b>Vision.</b> To become the global standard for proactive end-of-life planning, legacy management and professional post-loss support.": "<b>Визия.</b> Да станем световният стандарт за проактивно планиране на края на живота, управление на наследството и професионална подкрепа след загуба.", "<b>Mission.</b> To empower individuals and families to securely plan, protect, and pass on their legal, financial, digital, and emotional legacy.": "<b>Мисия.</b> Да дадем на хората и семействата сила сигурно да планират, защитят и предадат своето правно, финансово, дигитално и емоционално наследство.", "Open here, and let it land before you say anything else. This is the only sentence in the room nobody can argue with. Then: “I am not here to sell you software. I am here because one event will happen to every client you have, every employee you have, and to you — and almost nobody has prepared for it.” Pause. Move on.": "Започни оттук и остави изречението да легне, преди да кажеш каквото и да е друго. Това е единственото изречение в стаята, което никой не може да оспори. После: „Не съм тук да ви продам софтуер. Тук съм, защото едно събитие ще се случи на всеки ваш клиент, на всеки ваш служител и на вас — и почти никой не се е подготвил за него.“ Пауза. Продължавай.", "Make it a person, not a statistic. “Think of the last funeral you went to. Somebody in that family spent the next year on the phone — banks, insurers, notaries, utilities — while grieving. Twelve and a half months, twenty hours a week. That is a second job nobody applied for.” Then the numbers, quickly. Do not linger; the room already knows this one is true.": "Направи го човек, не статистика. „Помислете за последното погребение, на което сте били. Някой в онова семейство е прекарал следващата година по телефони — банки, застрахователи, нотариуси, комунални — докато скърби. Дванайсет месеца и половина, по двайсет часа седмично. Това е втора работа, за която никой не е кандидатствал.“ После числата, бързо. Не се задържай — стаята вече знае, че е вярно.", "This is the slide where they stop listening as people and start listening as a business. Say it plainly: “Everything I just described happens inside your organisation too. Nine colleagues feel it for every one employee. Ninety-eight percent of the people you pay out to never come back. This is not a wellbeing topic — it is a P&L topic that nobody has put on a slide before.”": "Това е слайдът, на който спират да слушат като хора и започват да слушат като бизнес. Кажи го направо: „Всичко, което описах, се случва и вътре във вашата организация. Девет колеги го усещат за всеки един служител. Деветдесет и осем процента от хората, на които изплащате, никога не се връщат. Това не е тема за благополучие — това е тема за P&L, която досега никой не е слагал на слайд.“", "These are not our numbers — Eurostat, the ECB, the national statistics office, the central bank. Say that out loud. “I have deliberately not used a single figure of our own on this slide.” Credibility here buys you permission for everything after it. $124 trillion changes hands by 2048 (Cerulli). Seven years is the average family window.": "Това не са наши числа — Евростат, ЕЦБ, НСИ, БНБ. Кажи го на глас: „На този слайд съзнателно не съм използвала нито едно наше число.“ Доверието тук ти купува разрешение за всичко след него. $124 трилиона сменят ръцете си до 2048 (Cerulli). Седем години е средният семеен прозорец.", "Deliver the wedding line slowly — it gets a reaction every time. Then take the blame off the room: “Nobody in this category is failing because they don’t care. Forty-two percent say they don’t know where to start. Forty-one say it’s too early. Almost nobody says they don’t care.” Land the last line as the turn: PlanAfter addresses all of these barriers with a single, guided, secure experience.": "Кажи изречението за сватбите бавно — реагират всеки път. После свали вината от стаята: „Никой в тази категория не се проваля, защото не му пука. Четирийсет и два процента казват, че не знаят откъде да започнат. Четирийсет и един — че е още рано. Почти никой не казва, че не му пука.“ Приземи последния ред като обрата: PlanAfter отговаря на всички тези бариери с едно водено, сигурно преживяване.", "Do not tour the interface. Pick one thing and show why it exists: “This progress bar is the whole product philosophy. Most people abandon planning because they cannot see the end of it. Here they can.” If they ask about the AI: it guides and drafts, it never sees the vault.": "Не развеждай из интерфейса. Избери едно нещо и покажи защо съществува: „Тази лента за напредък е цялата продуктова философия. Повечето хора се отказват от планирането, защото не виждат края му. Тук го виждат.“ Ако питат за AI-я: води и подготвя, но никога не вижда сейфа.", "This is the slide a bank or an insurer actually buys. Say it: “Everything on this screen is an asset that would otherwise be found by accident, or not at all. When it is documented, it reaches an heir. When it is not, it reaches nobody — and no institution ever holds it again.”": "Това е слайдът, който банка или застраховател реално купува. Кажи го: „Всичко на този екран е актив, който иначе би бил открит случайно или изобщо. Когато е документиран, стига до наследник. Когато не е — не стига до никого, и никоя институция повече не го държи.“", "Slow down. “When someone passes away, PlanAfter activates a smart, AI-supported sequence of administrative, legal and emotional support for survivors — guiding families, triggering tasks, and unlocking access to documents and wishes, all based on pre-defined permissions and verified identity.” Then the human half: executors get structured checklists, beneficiaries see only what they need, and the family gets grief tools rather than paperwork.": "Забави. „Когато някой си отиде, PlanAfter активира интелигентна, подпомогната от AI последователност от административна, правна и емоционална подкрепа за оставащите — води семействата, задейства задачи и отключва достъп до документи и желания, всичко по предварително зададени права и потвърдена самоличност.“ После човешката половина: изпълнителите получават структурирани списъци, бенефициентите виждат само това, което им трябва, а семейството получава инструменти за скръбта, а не документи.", "The eID point is the moat — say it exactly: “Unlike platforms that rely on passive signals, such as a lack of logins, or on trust circles to declare a user’s death, PlanAfter integrates national death registries and eID infrastructure. Real-time verification, accurate activation, less fraud, less delay, less stress. Nobody else in this category does this.” Then stop. Do not add a fifth thing.": "eID е ровът — кажи го точно: „За разлика от платформи, които разчитат на пасивни сигнали, като липса на влизания, или на кръгове от доверени хора, за да „обявят“ смъртта на потребител, PlanAfter интегрира националните регистри на смъртните случаи и eID инфраструктурата. Проверка в реално време, точно активиране, по-малко измами, по-малко забавяне, по-малко стрес. Никой друг в тази категория не го прави.“ После спри. Не добавяй пето нещо.", "The strongest slide in the deck, and it is not ours. “This is our competitor’s own research, published this year, six thousand people, three countries. They spent the money proving that your clients want this.” Then the killer: fifty-six percent want guidance; four percent are offered it. Finish on the word “Yet.” and let it sit.": "Най-силният слайд в презентацията — и не е наш. „Това е собственото изследване на конкурента ни, публикувано тази година, шест хиляди души, три държави. Те платиха, за да докажат, че вашите клиенти го искат.“ После убийственото: петдесет и шест процента искат насока; четири процента я получават. Завърши на думата „Още.“ и я остави да виси.", "Five lines, one sentence each, then stop talking. Do not read the proposal aloud — it is written to be read alone, afterwards. Pick the one argument that matches the most senior person in the room and expand only that one. Ask: “Which of these five is the one that matters here?” Their answer is your next meeting.": "Пет реда, по едно изречение, после спри да говориш. Не чети офертата на глас — тя е писана да се чете сама, после. Избери аргумента, който пасва на най-старшия в стаята, и разгърни само него. Попитай: „Кой от тези пет е този, който има значение тук?“ Отговорът им е следващата ти среща.", "Do not apologise for the price and do not explain the discount ladder. Say the number, then say what it buys: “Ninety days, a fixed fee, credited in full against year one. If the numbers do not hold at day ninety, it ends.” Then be quiet. The first person to speak after a price has lost.": "Не се извинявай за цената и не обяснявай стълбата с отстъпките. Кажи числото, после кажи какво купува: „Деветдесет дни, фиксирана такса, приспадната изцяло от първата година. Ако числата не се получат на деветдесетия ден, приключва.“ После мълчи. Първият, който проговори след цена, е загубил.", "Say nothing over this slide. Let them read it. Then: “Thank you.” End of presentation.": "Не казвай нищо над този слайд. Остави ги да го прочетат. После: „Благодаря ви.“ Край на презентацията.", "Read the two long forms only if the room is senior enough to want them. Otherwise say: “Trusted by families, adopted by institutions, recommended across generations. That is the whole ambition in one line.” Then stress European-first — this is the one thing the American category leader structurally cannot claim.": "Чети двете дълги форми само ако стаята е достатъчно старша, за да ги иска. Иначе кажи: „С доверието на семействата, приета от институциите, препоръчвана през поколенията. Това е цялата амбиция в един ред.“ После наблегни на европейска по произход — това е единственото, което американският лидер на категорията структурно не може да заяви.", "Speak this one, do not read it. Full text, in your words: “We know that end-of-life planning is not just about paperwork or asset distribution. It’s about making well-informed decisions, preserving your values, cherishing memories and ensuring your loved ones are supported when challenges arise. For centuries death has been a taboo topic — avoided in conversation, feared in thought, neglected in planning. And yet it’s the only certainty we all share. But what if embracing the reality of death was the key to living a better, more meaningful life? What if planning for the inevitable meant building stronger relationships, securing your legacy, optimizing your assets, and ensuring your loved ones are protected and supported long after you’re gone? The bold vision of PlanAfter is to change the way people think and act about life’s final transition — so they can embrace life more fully, foster stronger connections, and create, secure and leave a legacy of love, care, and impact. To achieve this we are building the most secure and comprehensive platform ever designed in this area — intuitive tools, role-based journeys, and zero-knowledge encryption, so your legacy is not only meaningful, but safe.”": "Това го изговори, не го чети. Пълният текст, с твоите думи: „Знаем, че планирането на края на живота не е само документи и разпределяне на активи. То е за информирани решения, за съхраняване на ценностите, за пазене на спомените и за това близките да бъдат подкрепени, когато дойдат трудностите. От векове смъртта е табу — избягвана в разговор, страшна в мисълта, пренебрегната в планирането. И въпреки това е единствената сигурност, която всички споделяме. Но ами ако приемането на реалността на смъртта е ключът към по-добър и по-смислен живот? Ами ако планирането на неизбежното означаваше по-силни връзки, осигурено наследство, оптимизирани активи и близки, които са защитени и подкрепени дълго след като си отишъл? Смелата визия на PlanAfter е да промени начина, по който хората мислят и действат за последния преход в живота — за да прегърнат живота по-пълно, да изградят по-силни връзки и да създадат, осигурят и оставят наследство от любов, грижа и въздействие. За да го постигнем, изграждаме най-сигурната и всеобхватна платформа, създавана някога в тази област — интуитивни инструменти, роля-базирани пътища и zero-knowledge криптиране, за да е наследството ви не само смислено, но и защитено.“", "Your definition, in full: “PlanAfter is a cutting-edge, highly secure, multilingual digital ecosystem combining advanced technology with human empathy to address the full spectrum of life planning. Built around six core pillars — Money & Documents, Health & Care, Messages & Legacy, Goals & Dreams, Post-Loss Support, and Your People — it is the only platform in the world that covers all dimensions of life continuity planning. Three of these pillars — Health, Legacy, Goals — have zero competitor equivalent. Unlike fragmented traditional tools or competitors focused on a single aspect, we integrate AI-driven guidance, interactive planning and secure vault technology into one experience. We transform chaotic transitions into moments of clarity, control, and dignified continuity.”": "Твоята дефиниция, изцяло: „PlanAfter е авангардна, изключително сигурна, многоезична дигитална екосистема, която съчетава напреднала технология с човешка емпатия, за да обхване целия спектър на планирането на живота. Изградена около шест основни стълба — Пари и документи, Здраве и грижа, Послания и наследство, Цели и мечти, Подкрепа след загуба и Вашите хора — тя е единствената платформа в света, която покрива всички измерения на планирането на приемствеността на живота. Три от тези стълба — Здраве, Наследство, Цели — нямат никакъв аналог у конкурентите. За разлика от разпокъсаните традиционни инструменти или конкуренти, фокусирани върху един аспект, ние интегрираме AI-водена насока, интерактивно планиране и сигурна vault технология в едно преживяване. Превръщаме хаотичните преходи в моменти на яснота, контрол и достойна приемственост.“"});
+/* --- verbatim from Violetka's master deck (DAHN9XjAapA) --- */
+Object.assign(BG, {"The Barriers": "Бариерите", "If It’s So Important, Why Don’t People Plan?": "Щом е толкова важно, защо хората не планират?", "We spend months planning weddings, birthdays, and vacations… Yet most people spend zero time preparing for the only event guaranteed to happen.": "Прекарваме месеци в организиране на сватби, рождени дни и почивки… А почти никой не отделя и миг за единственото събитие, което е гарантирано, че ще се случи.", "<b>Emotional Avoidance &amp; Discomfort</b> — many avoid discussing death due to fear and societal taboos.": "<b>Емоционално избягване и дискомфорт</b> — мнозина избягват разговора за смъртта заради страх и обществени табута.", "<b>Procrastination</b> — people often believe they have plenty of time or that their estate is too simple to warrant planning.": "<b>Отлагане</b> — хората често вярват, че имат много време или че наследството им е твърде просто, за да изисква планиране.", "<b>Complexity &amp; Cost</b> — traditional estate planning is expensive and overwhelming.": "<b>Сложност и цена</b> — традиционното планиране на наследство е скъпо и затрупващо.", "<b>Misconceptions About Wealth</b> — many mistakenly assume that a modest estate doesn’t need planning, even though clear directives can prevent conflicts.": "<b>Заблуди за богатството</b> — мнозина погрешно приемат, че скромното наследство не се нуждае от планиране, макар ясните разпореждания да предотвратяват конфликти.", "<b>Fragmented Solutions</b> — no single platform offers an integrated, comprehensive approach.": "<b>Разпокъсани решения</b> — няма нито една платформа с интегриран, всеобхватен подход.", "<b>PlanAfter addresses all of these barriers with a single, guided, secure experience.</b>": "<b>PlanAfter отговаря на всички тези бариери с едно водено, сигурно преживяване.</b>", "What if planning for the inevitable meant living more fully?": "Ами ако планирането на неизбежното означаваше да живееш по-пълноценно?", "“We know that end‑of‑life planning is not just about paperwork or asset distribution. It’s about making well‑informed decisions, preserving your values, cherishing memories and ensuring your loved ones are supported when challenges arise. For centuries, death has been a taboo topic, avoided in conversation, feared in thought, and neglected in planning. And yet, it’s the only certainty we all share.”": "„Знаем, че планирането на края на живота не е само документи и разпределяне на активи. То е за информирани решения, за съхраняване на ценностите, за пазене на спомените и за това близките ти да бъдат подкрепени, когато дойдат трудностите. От векове смъртта е табу — избягвана в разговор, страшна в мисълта, пренебрегната в планирането. И въпреки това е единствената сигурност, която всички споделяме.“", "“<b>But what if embracing the reality of death was the key to living a better, more meaningful life?</b> What if planning for the inevitable meant building stronger relationships, securing your legacy, optimizing your assets, and ensuring your loved ones are protected and supported long after you’re gone?”": "„<b>Ами ако приемането на реалността на смъртта е ключът към по-добър и по-смислен живот?</b> Ами ако планирането на неизбежното означаваше по-силни връзки, осигурено наследство, оптимизирани активи и близки, които са защитени и подкрепени дълго след като си отишъл?“", "“The bold vision of PlanAfter is to <b>change the way people think and act about life’s final transition</b> so that they can embrace life more fully, foster stronger connections, and create, secure and leave a legacy of love, care, and impact.”": "„Смелата визия на PlanAfter е да <b>промени начина, по който хората мислят и действат за последния преход в живота</b> — за да прегърнат живота по-пълно, да изградят по-силни връзки и да създадат, осигурят и оставят наследство от любов, грижа и въздействие.“", "<b>Violetka Alexieva</b> — CEO &amp; Founder": "<b>Виолетка Алексиева</b> — CEO и основател", "What is PlanAfter": "Какво е PlanAfter", "Comprehensive Life-Continuity Platform Built Around 6 Core Pillars": "Цялостна платформа за приемственост на живота, изградена около 6 основни стълба", "PlanAfter is a cutting-edge, highly secure, multilingual digital ecosystem combining advanced technology with human empathy to address the full spectrum of life planning. Built around 6 core pillars — Money &amp; Documents, Health &amp; Care, Messages &amp; Legacy, Goals &amp; Dreams, Post-Loss Support, and Your People — it is <b>the only platform in the world that covers all dimensions of life continuity planning</b>. 3 of these pillars (Health, Legacy, Goals) have zero competitor equivalent.": "PlanAfter е авангардна, изключително сигурна, многоезична дигитална екосистема, която съчетава напреднала технология с човешка емпатия, за да обхване целия спектър на планирането на живота. Изградена около 6 основни стълба — Пари и документи, Здраве и грижа, Послания и наследство, Цели и мечти, Подкрепа след загуба и Вашите хора — тя е <b>единствената платформа в света, която покрива всички измерения на планирането на приемствеността на живота</b>. 3 от тези стълба (Здраве, Наследство, Цели) нямат никакъв аналог у конкурентите.", "<b>Money &amp; Documents</b>": "<b>Пари и документи</b>", "<b>Health &amp; Care</b>": "<b>Здраве и грижа</b>", "<b>Messages &amp; Legacy</b>": "<b>Послания и наследство</b>", "<b>Goals &amp; Dreams</b>": "<b>Цели и мечти</b>", "<b>Your People</b>": "<b>Вашите хора</b>", "<b>Post-Loss Support</b>": "<b>Подкрепа след загуба</b>", "Vision &amp; Mission": "Визия и мисия", "Plan with clarity, compassion and control.": "Планирайте с яснота, състрадание и контрол.", "PlanAfter helps individuals organize, structure, and protect all dimensions of their life plan — finances, health, legacy, goals, relationships, and post-loss support — in one secure, <b>European-first</b> platform built around 6 core pillars.": "PlanAfter помага на хората да организират, структурират и защитят всички измерения на своя житейски план — финанси, здраве, наследство, цели, взаимоотношения и подкрепа след загуба — в една сигурна, <b>европейска по произход</b> платформа, изградена около 6 основни стълба.", "<b>Vision.</b> To become the global standard for proactive end-of-life planning, legacy management and professional post-loss support — trusted by families, adopted by institutions, and recommended across generations, empowering people to live with clarity, plan with confidence, and leave behind a lasting legacy of love, care, and positive impact.": "<b>Визия.</b> Да станем световният стандарт за проактивно планиране на края на живота, управление на наследството и професионална подкрепа след загуба — с доверието на семействата, приета от институциите и препоръчвана през поколенията, давайки на хората сила да живеят с яснота, да планират с увереност и да оставят трайно наследство от любов, грижа и положително въздействие.", "<b>Mission.</b> To empower individuals and families to securely plan, protect, and pass on their legal, financial, digital, and emotional legacy and navigate the complexities of life transitions with a greater sense of control, support, purpose, and peace of mind.": "<b>Мисия.</b> Да дадем на хората и семействата сила сигурно да планират, защитят и предадат своето правно, финансово, дигитално и емоционално наследство и да преминат през сложността на житейските преходи с повече контрол, подкрепа, смисъл и спокойствие.", "Multi-Access, Secure Ecosystem": "Многодостъпна, сигурна екосистема", "Built for the day you make the plan — and the day someone else opens it.": "Създадена за деня, в който правите плана — и за деня, в който някой друг го отваря.", "Accessible through a mobile-first progressive web app, with full encryption, regional legal logic, and native apps in development — PlanAfter supports individuals and partners, wherever they are. The person who writes the plan uses it for years. The person who needs it uses it once, on the worst day of their life. It has to work for both.": "Достъпна през mobile-first прогресивно уеб приложение, с пълно криптиране, регионална правна логика и нативни приложения в разработка — PlanAfter подкрепя хората и партньорите, където и да са. Човекът, който пише плана, го ползва години наред. Човекът, който има нужда от него, го отваря веднъж — в най-лошия ден от живота си. Трябва да работи и за двамата."});
+/* --- 2026 rewrite: new deck + document copy --- */
+Object.assign(BG, {"We all die. Almost none of us prepare.": "Всички умираме. Почти никой не се подготвя.", "We spend months planning weddings, birthdays and holidays. We spend no time at all on the one event that is certain.": "Прекарваме месеци в организиране на сватби, рождени дни и почивки. И нито миг за единственото сигурно събитие.", "The day it happens": "Денят, в който се случва", "Someone has to find everything.": "Някой трябва да намери всичко.", "Not in a month, when the shock has passed. That week — while arranging a funeral.": "Не след месец, когато шокът е отминал. Същата седмица — докато организира погребение.", "Passwords nobody knows. Policies nobody can find. Wishes nobody heard.": "Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул.", "<b>12.5 months</b>, at about 20 hours a week, to settle an ordinary estate": "<b>12,5 месеца</b>, по около 20 часа седмично, за уреждане на обикновено наследство", "<b>€11,700</b> out of the family’s own pocket, on average": "<b>€11 700</b> средно от джоба на самото семейство", "<b>53%</b> would find their documents incomplete, outdated or simply unfindable": "<b>53%</b> биха открили документите си непълни, остарели или просто ненамираеми", "It does not stay inside the family": "Не остава в семейството", "The cost lands on everyone standing nearby.": "Цената пада върху всички наоколо.", "A death is not a private event. It moves outward — through the employer, the institution, and the estate itself.": "Смъртта не е частно събитие. Тя тръгва навън — през работодателя, институцията и самото наследство.", "The need is measured, not imagined.": "Нуждата е измерена, не въобразена.", "Independent institutions, one conclusion: the largest wealth transfer in history is under way, and families are not ready for it.": "Независими институции, един извод: най-големият трансфер на богатство в историята е в ход, а семействата не са готови за него.", "Why nobody does it": "Защо никой не го прави", "It is not that people don’t care.": "Не е, че на хората не им пука.", "Five barriers, the same five everywhere — and not one of them is indifference. 42% say they do not know where to start. 41% say it is too early. Nobody says they don’t care.": "Пет бариери, едни и същи навсякъде — и нито една от тях не е безразличие. 42% казват, че не знаят откъде да започнат. 41% — че е още рано. Никой не казва, че не му пука.", "<b>Emotional avoidance</b> — death is still a taboo": "<b>Емоционално избягване</b> — смъртта още е табу", "<b>Procrastination</b> — “there is time”": "<b>Отлагане</b> — „има време“", "<b>Complexity and cost</b> — traditional planning overwhelms before it helps": "<b>Сложност и цена</b> — традиционното планиране затрупва, преди да помогне", "<b>The modest-estate myth</b> — “there is nothing to plan”": "<b>Митът за скромното наследство</b> — „няма какво да се планира“", "<b>Fragmented tools</b> — no single place covers it": "<b>Разпокъсани решения</b> — няма едно място, което покрива всичко", "From the founder": "От основателя", "What if preparing for it made life bigger?": "Ами ако подготовката за нея правеше живота по-голям?", "<b>Violetka Alexieva</b> — CEO &amp; Founder": "<b>Виолетка Алексиева</b> — CEO и основател", "What PlanAfter is": "Какво е PlanAfter", "One plan. Six parts of a life. One family.": "Един план. Шест части от един живот. Едно семейство.", "Not a vault. Not a will template. The whole of what a person leaves behind — organised while it is still easy. Three of these six have no equivalent anywhere in the market.": "Не е сейф. Не е шаблон за завещание. Цялото, което човек оставя след себе си — подредено, докато още е лесно. Три от тези шест нямат аналог никъде на пазара.", "<b>Money &amp; Documents</b> — assets, liabilities, wills, vault, credentials": "<b>Пари и документи</b> — активи, задължения, завещания, сейф, достъпи", "<b>Health &amp; Care</b> — medical wishes, directives, emergency card": "<b>Здраве и грижа</b> — медицински желания, директиви, спешна карта", "<b>Messages &amp; Legacy</b> — letters and memories, delivered at the right moment": "<b>Послания и наследство</b> — писма и спомени, доставени в точния момент", "<b>Goals &amp; Dreams</b> — plans for living, not only for leaving": "<b>Цели и мечти</b> — планове за живеене, не само за оставяне", "<b>Your People</b> — roles, access, executors, beneficiaries": "<b>Вашите хора</b> — роли, достъп, изпълнители, бенефициенти", "<b>Post-Loss Support</b> — step by step, for the people left behind": "<b>Подкрепа след загуба</b> — стъпка по стъпка, за оставащите", "The plan": "Планът", "Everything that matters, findable in a second.": "Всичко важно, намираемо за секунда.", "<b>Every document</b> organised and instantly findable": "<b>Всеки документ</b> подреден и намираем веднага", "<b>A living record</b> of every person in the family": "<b>Жив запис</b> за всеки човек от семейството", "<b>Clear progress</b> — what is done, what is left": "<b>Ясен напредък</b> — какво е готово и какво остава", "<b>An assistant</b> that explains in plain language, so plans get finished instead of abandoned": "<b>Асистент</b>, който обяснява на прост език, за да се завършват планове, а не да се изоставят", "The decisions": "Решенията", "Who gets what — decided calmly, years early.": "Кой какво получава — решено спокойно, години по-рано.", "<b>Assets and liabilities</b> mapped across every institution, including foreign and digital": "<b>Активи и задължения</b> описани през всички институции, включително чужди и дигитални", "<b>Each asset assigned</b> to a person, in writing": "<b>Всеки актив назначен</b> на конкретен човек, в писмен вид", "<b>A guided will</b> in plain words, ready for a notary": "<b>Водено завещание</b> на прост език, готово за нотариус", "<b>Roles defined</b> so nothing is ever shared by accident": "<b>Дефинирани роли</b>, за да не се сподели нищо по погрешка", "The day itself": "Самият ден", "When loss comes, no one is lost.": "Когато дойде загубата, никой не е изгубен.", "<b>A step-by-step plan</b> for the first days": "<b>План стъпка по стъпка</b> за първите дни", "<b>Every notification</b> handled from one checklist": "<b>Всяко уведомяване</b> — от един списък", "<b>Memorials</b> built together and kept": "<b>Мемориали</b> — създадени заедно и запазени", "<b>Grief support</b> for the whole family, not only the executor": "<b>Подкрепа в скръбта</b> за цялото семейство, не само за изпълнителя", "of administration for an unprepared family — here it is a checklist someone can actually follow": "администрация за неподготвено семейство — тук е списък, който човек наистина може да следва", "What cannot be copied": "Това, което не може да се копира", "Four things no one else in this category has.": "Четири неща, които никой друг в тази категория няма.", "<b>eID death verification</b> — confirmed against official registries, not guessed from inactivity": "<b>eID проверка на смъртта</b> — потвърдена срещу официални регистри, не отгатната по липса на активност", "<b>Single-author model</b> — only the owner edits; every view is logged": "<b>Модел с един автор</b> — само собственикът редактира; всяко отваряне се записва", "<b>EU-native by construction</b> — GDPR, EU jurisdiction, eIDAS-ready, multilingual": "<b>Европейска по устройство</b> — GDPR, ЕС юрисдикция, готова за eIDAS, многоезична", "<b>The whole lifecycle</b> — before, during and after. Nothing hands the family off to someone else.": "<b>Целият цикъл</b> — преди, по време и след. Нищо не подава семейството на някой друг.", "The demand": "Търсенето", "Your clients already want this. They have simply never asked you for it.": "Вашите клиенти вече го искат. Просто не са го поискали от вас.", "Empathy × Censuswide, January–February 2026 · 6,001 consumers and 555 advisers · US, Canada, UK. No institution in this market offers it. Yet.": "Empathy × Censuswide, януари–февруари 2026 · 6 001 потребители и 555 консултанти · САЩ, Канада, Великобритания. Никоя институция на този пазар не го предлага. Още.", "Now, the numbers.": "Сега — числата.", "One day a family will move through its most challenging transition with clarity, care and dignity instead of chaos — because you said yes today.": "Един ден едно семейство ще премине през най-трудния си преход с яснота, грижа и достойнство вместо с хаос — защото днес вие сте казали „да“.", "The transfer is already moving, and the window is seven years": "Трансферът вече е в ход, а прозорецът е седем години", "90% of heirs change adviser": "90% от наследниците сменят съветника си", "You would not be first to believe in this — 67% of higher-wealth clients say a provider offering this would strengthen their trust in it, and 68% say they would be more likely to keep their assets there (Empathy × Censuswide, 2026; 6,001 consumers). You would be first in your market, and that is the only part no one can buy later.": "Няма да сте първите, които вярват в това — 67% от по-заможните клиенти казват, че доставчик, който го предлага, би засилил доверието им, а 68% — че по-вероятно биха задържали активите си там (Empathy × Censuswide, 2026; 6 001 потребители). Ще бъдете първи на вашия пазар, а това е единственото, което никой не може да купи по-късно.", "Structured support for the family when it happens — executor checklists, account closures, guided notifications. Included, not a separate service to find and buy.": "Структурирана подкрепа за семейството, когато се случи — списъци за изпълнителя, закриване на сметки, водени уведомявания. Включена, а не отделна услуга, която трябва да откриеш и купиш.", "A vault here, estate documents there, post-loss support somewhere else, a memorial page somewhere else again — each one ending exactly where the next should begin, in English, under US law. PlanAfter is one guided journey from the first document to the last conversation, in your clients' language and under their jurisdiction. Nobody has to start over at the worst possible moment.": "Сейф тук, документи за наследство там, подкрепа след загубата някъде другаде, мемориална страница пак другаде — всяко свършва точно там, където следващото трябва да започне, на английски, по американско право. PlanAfter е един воден път от първия документ до последния разговор, на езика на вашите клиенти и по тяхната юрисдикция. Никой не започва отначало в най-лошия възможен момент."});
 Object.assign(BG, {"Read this proposal as an executive. Then read it once more as someone's child.": "Прочетете тази оферта като директор. После я прочетете още веднъж — като нечие дете.", "Loyalty no pricing can buy. Heirs you meet before your competitors do. A leadership position in a category with no incumbent.": "Лоялност, която никоя цена не може да купи. Наследници, които срещате преди конкурентите си. Лидерска позиция в категория без заето първо място."});
 Object.assign(BG, {"Why nobody plans": "Защо никой не планира", "Everyone knows. Almost nobody acts.": "Всички знаят. Почти никой не действа."});
 Object.assign(BG, {"When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.": "Когато човек си отиде неподготвен, семейството наследява хаос — и този хаос се разлива навън.", "<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard.":"<b>Моментът.</b> Пароли, които никой не знае. Полици, които никой не намира. Желания, които никой не е чул.", "<b>The family:</b> 420 hours, 15 months, ≈ €11,700 out of pocket":"<b>Семейството:</b> 420 часа, 15 месеца, ≈ €11 700 от джоба", "<b>The employer:</b> 100 working days of impact; 79% consider quitting":"<b>Работодателят:</b> 100 работни дни отражение; 79% обмислят напускане", "<b>The institution:</b> 90% of heirs walk away":"<b>Институцията:</b> 90% от наследниците си тръгват"});
@@ -3054,159 +3138,148 @@ function revealAll() {
 /* ============================================================
    PRESENTATION DECK — slides, live product screens, navigation
    ============================================================ */
-function deckSlides() {
+function deckSlidesBoard() {
     var c = CONTENT[S.industry] || CONTENT.other;
     var a = AUD[S.audience];
+    var M = MARKETS[S.market] || MARKETS.global;
     return [
+
+        /* ───────── I · WHO YOU ALREADY ARE ───────── */
+
         { type: 'cover', img: c.heroImg,
-          kicker: 'PlanAfter · Prepared for ' + S.company,
-          h: 'The Family Operating System.',
-          sub: 'A family’s life, wealth and wishes — organized through every transition.' },
+          kicker: 'PlanAfter · for ' + S.company,
+          h: 'You are there for everything that happens in a life.',
+          sub: 'The first salary. The loan that turns a flat into a home. The account opened for a child who cannot yet write their name on it. The pension. Very few institutions are invited into three generations of the same family.',
+          note: 'Do not rush this. Read the list slowly — salary, home, the child’s account, the pension — and let the room recognise itself in it. You are not describing a market. You are describing them. Say nothing about PlanAfter yet; the first mention is four slides away.' },
 
-        { type: 'photo', img: 'img/partners/violetka.jpg', photoStyle: 'portrait', rich: true,
-          kicker: 'From the founder',
-          h: 'Why PlanAfter exists.',
-          sub: '“The bold vision of PlanAfter is to <b>change the way people think and act</b> about life’s final transition.” — Violetka Alexieva, CEO & Founder',
+        { type: 'photo', img: 'img/partners/people/elderly-hands.jpg', rich: true,
+          kicker: 'And then',
+          h: 'Then someone dies, and the bank becomes a form.',
+          sub: 'Not out of indifference. Out of the absence of anything else to offer. There has never been a product for this moment, so the moment is handled as administration — a certificate of heirs, a frozen account, a family in a branch with a folder they found in a drawer.',
           bullets: [
-              '<b>Mission.</b> Securely plan, protect and pass on every legacy — <b>legal, financial, digital, emotional</b>.',
-              '<b>Vision.</b> <b>The global standard</b> — trusted by families, adopted by institutions, recommended across generations.'
-          ] },
+              '<b>The institution that knew this family for thirty years meets the next generation for the first time on the worst week of their lives — and meets them as a queue.</b>'
+          ],
+          note: 'This is the sentence the whole presentation exists to deliver, and it arrives second, before a single number. Say it, then stop talking. Count to three. Someone in the room has stood in that branch — as a customer, not as a banker — and that is the person you are now speaking to.' },
 
-        { type: 'photo', img: 'img/partners/people/mother-child-sky.jpg',
-          kicker: 'The reality',
-          h: 'Unprepared is the default.',
-          sub: 'When someone dies unprepared, the family inherits chaos — and the chaos cascades outward.',
-          bullets: [
-              '<b>The moment.</b> Passwords nobody knows. Policies nobody finds. Wishes nobody heard.',
-              '<b>The family:</b> 420 hours, 15 months, ≈ €11,700 out of pocket',
-              '<b>The employer:</b> 100 working days of impact; 79% consider quitting',
-              '<b>The institution:</b> 90% of heirs walk away'
-          ] },
+        /* ───────── II · WHAT LIVES IN THE GAP ───────── */
 
-        { type: 'photo', img: 'img/partners/people/mother-daughter-autumn.jpg', rich: true,
-          kicker: 'The barriers',
-          h: 'Everyone knows. Almost nobody acts.',
-          sub: 'Months planning weddings — no time for the only certain event. Five known barriers:',
+        { type: 'photo', img: 'img/partners/people/mother-kids-sofa.jpg', rich: true,
+          kicker: 'The year nobody plans for',
+          h: 'Grieving and administering cannot be done well beside each other.',
+          sub: 'A family settling an estate is doing both at once. They will spend close to a year on the second while trying to survive the first.',
           bullets: [
-              '<b>Emotional avoidance</b> — death is a taboo',
-              '<b>Procrastination</b> — “there is time”',
-              '<b>Complexity & cost</b> — traditional planning overwhelms',
-              '<b>The modest-estate myth</b> — “nothing to plan”',
-              '<b>Fragmented tools</b> — no platform covers it all'
-          ] },
+              '<b>12.5 months</b>, at about twenty hours a week',
+              '<b>€11,700</b> out of the family’s own pocket',
+              '<b>53%</b> find the documents incomplete, outdated, or simply not there',
+              '<b>90%</b> report anxiety while handling the paperwork — not sadness. Anxiety is what happens to someone who does not know what they are supposed to do next.'
+          ],
+          note: 'The last line is the one that matters, and the word to stress is anxiety. Sadness is not an operational problem and nobody can fix it. Anxiety is — it is what a person feels when they do not know the next step. That is precisely what a bank can remove.' },
 
         { type: 'data',
-          kicker: 'The impact',
-          h: 'Unprepared does not stay personal.',
-          sub: 'When there is no plan, everyone pays:',
-          img: 'img/partners/people/elderly-hands.jpg',
-          stats: [
-              { n: '73%', d: 'of people feel overwhelmed by funeral planning', d_bg: 'от хората се чувстват затрупани от организацията на погребение', s: 'NFDA' },
-              { n: '80%', d: 'of families experience conflict during the end-of-life phase', d_bg: 'от семействата преживяват конфликт във фазата на края на живота', s: 'NFDA; The Times' },
-              { n: '40%', d: 'face prolonged inheritance disputes and costly legal battles', d_bg: 'преминават през продължителни наследствени спорове и скъпи съдебни битки', s: 'AARP; National Will Register' },
-              { n: '3–10%', d: 'of an estate’s value can be consumed by probate fees', d_bg: 'от стойността на наследството може да отиде за такси по производството', s: 'LegalZoom' }
-          ] },
-
-        { type: 'data',
-          kicker: 'What the numbers say · ' + (MARKETS[S.market] || MARKETS.global).name,
-          h: 'The need is measured, not imagined.',
-          sub: 'Independent institutions, same conclusion: families face the largest wealth transfer in history — largely unprepared.',
+          kicker: 'The quiet part',
+          h: 'The relationship is re-decided by people you have never met.',
+          sub: 'Not in a meeting, not over a quarter. In a fortnight, under pressure, by heirs whose only experience of you is that week.',
           img: 'img/partners/people/family-autumn.jpg',
-          stats: (MARKETS[S.market] || MARKETS.global).stats },
+          stats: [
+              { n: '15–20%', d: 'of heirs are still with the same institution two years after inheriting', d_bg: 'от наследниците са още в същата институция две години след наследяването', s: 'Investec Wealth & Investment' },
+              { n: '25×', d: 'a customer’s whole lifetime value — what a single inheritance is worth (€83,300 against €3,120)', d_bg: 'цял клиентски живот — толкова струва едно наследство (€83 300 срещу €3 120)', s: 'EC Joint Research Centre, 2025' },
+              { n: '98%', d: 'of beneficiaries never become customers of the institution that paid them', d_bg: 'от бенефициентите никога не стават клиенти на институцията, която им е платила', s: 'Empathy, 2026' },
+              { n: '35%', d: 'of the operating cost of a death case is avoidable', d_bg: 'от оперативния разход по смъртен случай е избежим', s: 'Empathy, 2026' }
+          ],
+          note: 'Name the one number that belongs to this institution and leave the rest on the slide. Then the sentence that carries the whole deck: nothing done in the week of a death changes this — everything done three years earlier does. That is the pivot from problem to product, and it costs you nine words.' },
+
+        /* ───────── III · WHY NOW, AND WHY YOU ───────── */
 
         { type: 'photo', img: 'img/partners/scene-finance.png', rich: true,
-          kicker: 'The opportunity',
-          h: 'A proven category. An unclaimed market.',
-          sub: 'The world has already validated this — the region has not been claimed:',
+          kicker: 'Two clocks',
+          h: 'Two things are already moving. Neither waits for a budget cycle.',
+          sub: 'One is your regulator. The other is your market. You did not start either of them.',
           bullets: [
-              '<b>€23B → €41B</b> market by 2030 (Grand View Research)',
-              '<b>€0.9B+ venture capital</b> in death-tech since 2020',
-              '<b>€0.46B+ into legaltech</b> estate-planning startups ($500M+)',
-              '<b>Banks and insurers are already investing</b> (PwC; Deloitte)',
-              '<b>No one in the region offers it</b> as a client benefit — yet.'
-          ] },
+              '<b>The regulator.</b> AMLD6 in full application from 2027 · AMLA already supervising · dormant accounts a named money-laundering indicator · the EBA requiring a documented dormancy-risk methodology · Luxembourg’s 2022 law as the template',
+              '<b>The market.</b> Vanguard with Vanilla · Julius Baer with Euroclear · ABN AMRO with a death-notification form inside its online banking · Danske giving heirs digital access to the estate · TD, the first Canadian bank, in November 2025',
+              '<b>You are not being asked to be a pioneer. You are being asked not to be last.</b>'
+          ],
+          note: 'This slide exists to remove the two objections a board raises before it raises any others: why now, and who else. Do not argue either — just show them. The last line is the whole point and should be said exactly as written, then followed by silence.' },
+
+        /* ───────── IV · THE ANSWER ───────── */
 
         { type: 'photo', img: 'img/partners/scene-planning.png', rich: true,
-          kicker: 'What is PlanAfter',
-          h: 'The only platform in the world for complete life-continuity planning.',
-          sub: 'Six pillars — three of them (Health, Legacy, Goals) with zero competitor equivalent:',
+          kicker: 'What PlanAfter is',
+          h: 'A plan made while everyone is alive — so that the day it is needed, nobody is searching.',
+          sub: 'Not a document vault, a checklist tool, or an isolated legal service. A complete, guided, encrypted environment: legally sound, emotionally intelligent, operationally actionable.',
           bullets: [
-              '<b>Money & Documents</b> — assets, wills, vault, credentials',
-              '<b>Health & Care</b> — medical wishes, directives, emergency card',
-              '<b>Messages & Legacy</b> — letters, memories, future delivery',
-              '<b>Goals & Dreams</b> — plans for living, not only leaving',
-              '<b>Your People</b> — roles, access, executors and beneficiaries',
-              '<b>Post-Loss Support</b> — step-by-step guidance after a death'
-          ] },
+              '<b>Life organisation</b> — everything a person owns, owes, and would need found',
+              '<b>Legacy planning and transfer</b> — who receives what, in writing, years early',
+              '<b>Post-loss support</b> — for the people left behind, whether or not they ever used the platform'
+          ],
+          note: 'Your own opening, verbatim: “not a document vault, a checklist tool, or an isolated legal service.” Saying what you are not is the fastest way to be understood in a category full of vaults. Three service areas, one breath each, then move to the screens.' },
 
-        { type: 'screen', src: '../index.html', url: 'planafter.co/dashboard',
-          kicker: 'Family Operating System',
-          h: 'Everything that matters. One click away.',
+        { type: 'screen', src: '../assets.html', url: 'planafter.co/my-plan',
+          kicker: 'What your client does',
+          h: 'Everything they own, owe, want said, and want decided.',
           bullets: [
-              '<b>Every document</b> — organized, instantly findable',
-              '<b>A living record</b> of every family member',
-              '<b>Clear progress</b> — done, and still to do',
-              '<b>An AI assistant</b> — plain language, finished plans'
-          ] },
-
-        { type: 'screen', src: '../family-tree.html', url: 'planafter.co/family-tree',
-          kicker: 'Family Operating System',
-          h: 'Every branch. Every story.',
-          bullets: [
-              '<b>The family tree builds itself</b>',
-              '<b>A life story</b> for every person',
-              '<b>Memories, photos, letters</b> — preserved',
-              'Family history stops dying with its keeper'
-          ] },
-
-        { type: 'screen', src: '../assets.html', url: 'planafter.co/my-plan/assets',
-          kicker: 'My Plan',
-          h: 'Inheritance, organized while it is easy.',
-          bullets: [
-              '<b>Assets & liabilities</b> — mapped',
-              '<b>Who gets what</b> — assigned per asset',
-              '<b>Every role defined</b> — nothing shared by accident',
-              '<b>Tasks & reminders</b> keep the plan current'
-          ] },
-
-        { type: 'screen', src: '../will.html', url: 'planafter.co/my-plan/will',
-          kicker: 'My Plan',
-          h: 'A will people actually finish.',
-          bullets: [
-              '<b>Guided will preparation</b> — plain words',
-              '<b>Legacy letters</b> — delivered at the right moment',
-              '<b>Last wishes</b> — documented',
-              'Lawyer-ready documents from the plan'
-          ] },
+              '<b>Money &amp; Documents</b> — every account, property, wallet and loan, with the will beside them',
+              '<b>Health &amp; Care</b> — what a hospital needs to know in ninety seconds',
+              '<b>Messages &amp; Legacy</b> — letters delivered at the moment they were meant for',
+              '<b>Goals &amp; Dreams</b> — because this is a plan for living, not only for leaving',
+              '<b>Your People</b> — every person named, with exactly the access they were given'
+          ],
+          note: 'Do not read five bullets. Show the asset map and say the commercial sentence once: everything on this screen would otherwise be found by accident, or not at all. Documented, it reaches an heir who already knows you. Then mention Goals & Dreams deliberately last — it is the pillar that proves we understand people, not portfolios.' },
 
         { type: 'screen', src: '../post-loss.html', url: 'planafter.co/post-loss-support',
-          kicker: 'Post-Loss Support',
-          h: 'When loss comes, no one is lost.',
+          kicker: 'What happens on the day',
+          h: 'The family arrives with documents instead of questions.',
           bullets: [
-              '<b>A step-by-step plan</b> for the first days',
-              '<b>Notifications handled</b> — one checklist',
-              '<b>Memorials</b> — created together, kept forever',
-              '<b>Grief support</b> for the whole family'
+              '<b>The executor is already named, verified and onboarded</b> — before the death, not after',
+              '<b>Every institution that must be notified is identified</b>, with the letters already drafted',
+              '<b>Beneficiaries receive exactly what they were meant to</b> — and nothing else',
+              '<b>Grief support the person chose in advance</b>, for the people they left behind'
           ],
-          stat: { n: '420 hours', d: 'of estate administration — PlanAfter turns it into a guided checklist' } },
+          stat: { n: '12.5 months', d: 'of administration for an unprepared family — here, a checklist someone can follow' },
+          note: 'Slow right down; this is the emotional centre of the deck. Then one operational sentence for whoever runs the branches: your institution is on that notification list, and this is the version where it is already ticked and the family is not standing at a counter asking what to bring.' },
 
         { type: 'screen', src: '../vault.html', url: 'planafter.co/vault',
-          kicker: 'Security & Trust',
-          h: 'Bank-grade privacy for what matters most.',
+          kicker: 'Why it cannot simply be copied',
+          h: 'Four decisions, not four features.',
           bullets: [
-              '<b>Encryption</b> at rest and in transit',
-              '<b>Single-author model</b> — only the owner edits',
-              '<b>Audited access</b> — everything logged',
-              '<b>GDPR-native</b>, EU jurisdiction',
-              '<b>eID death verification</b> — no other platform has it'
-          ] },
+              '<b>Death confirmed against official registries by eID</b> — not guessed from failed logins, not declared by a trust circle',
+              '<b>Delivery without disclosure</b> — an executor can release a letter or a video without ever being able to open it',
+              '<b>A vault we cannot read</b> — client-side encryption that stays closed to our own staff, and to a court order',
+              '<b>European by construction</b> — GDPR-native, eIDAS 2.0 with qualified signatures, multilingual, with the AI running on our own infrastructure'
+          ],
+          note: 'Delivery without disclosure is the line that makes lawyers look up. Say it slowly: the executor confirms the event, the system delivers, the executor never sees it. That single capability is what allows a person to write something honest. If the board asks “why not build it ourselves” — eighteen months, and a compliance surface they do not want to own.' },
+
+        /* ───────── V · WHAT YOU ARE BEING ASKED ───────── */
+
+        { type: 'data',
+          kicker: 'What your clients say when asked',
+          h: 'They already want this. They have simply never asked you for it.',
+          sub: 'Empathy × Censuswide, January–February 2026 · 6,001 consumers and 555 advisers · US, Canada, UK. Our competitor’s research, cited as theirs.',
+          img: 'img/partners/people/family-field-walk.jpg',
+          stats: [
+              { n: '67%', d: 'of higher-wealth clients — it would strengthen their trust in the institution', d_bg: 'от по-заможните клиенти — това би засилило доверието им в институцията', s: 'Empathy × Censuswide, 2026' },
+              { n: '68%', d: 'would be more likely to keep their assets there', d_bg: 'по-вероятно биха задържали активите си там', s: 'Empathy × Censuswide, 2026' },
+              { n: '56% / 4%', d: 'want guidance and education — and are offered it', d_bg: 'искат насока и обучение — и толкова го получават', s: 'Empathy × Censuswide, 2026' },
+              { n: '53%', d: 'would find their own documents incomplete or unfindable', d_bg: 'биха открили документите си непълни или ненамираеми', s: 'Empathy × Censuswide, 2026' }
+          ],
+          note: 'Say whose research it is, out loud, first. It disarms the room completely — a supplier quoting a competitor’s study is a supplier who checked. Then the ratio that needs no explanation: fifty-six percent want guidance, four percent are offered it.' },
+
+        { type: 'photo', img: 'img/partners/advisor.png', rich: true,
+          kicker: 'Your side of it',
+          h: 'Your brand on the front. Your dashboard behind it. Never your clients’ content.',
+          sub: 'Activation, completion and engagement by cohort, all anonymised. Seats, invoices, renewals. White-label branding and your own attribution.',
+          bullets: [
+              '<b>No administrative view of plan content exists — for anyone, including us.</b>',
+              'That is not a limitation we apologise for. It is the reason people will use it: an institution that could read the plans would never be trusted to hold them.'
+          ],
+          note: 'This is the slide for whoever will actually own the programme, and the sentence that ends the compliance conversation is the one that sounds like a weakness. Say it plainly — you will never see inside a client’s plan — and then explain why that is the product rather than a constraint.' },
 
         { type: 'photo', img: c.indImg,
           kicker: c.kicker,
           h: c.indH2,
-          sub: (S.lang === 'bg' ? 'Защо това партньорство работи за ' : 'Why this partnership works for ') + S.company + ' — ' + (S.lang === 'bg' ? 'петте довода (пълните доказателства са в офертата):' : 'the five arguments (full evidence lives in the proposal):'),
-          /* slides carry the syllogism — one bold line per argument; the document carries the proof */
-          bullets: c.args.map(function (x) { return '<b>' + ((S.lang === 'bg' && BG[x.t]) ? BG[x.t] : x.t) + '</b>'; }) },
+          sub: (S.lang === 'bg' ? 'Какво носи това на ' : 'What this delivers for ') + S.company + ' — ' + (S.lang === 'bg' ? 'петте извода. Доказателствата са в офертата.' : 'the five conclusions. The evidence is in the proposal.'),
+          bullets: c.args.map(function (x) { return '<b>' + ((S.lang === 'bg' && BG[x.t]) ? BG[x.t] : x.t) + '</b>'; }),
+          note: 'Five lines, one sentence each, then stop. Expand only the one that belongs to the most senior person present. Close with the question that ends a presentation properly: which of these five is the one that matters here? Their answer names your sponsor.' },
 
     ].concat((S.extraSections || []).map(function (xs) {
         var el = document.querySelector('.sec[data-sec="' + xs.id + '"]');
@@ -3217,18 +3290,253 @@ function deckSlides() {
         return { type: 'photo', img: 'img/partners/people/family-autumn.jpg', kicker: 'From ' + S.by, h: t || 'Your section', sub: b || '' };
     })).concat([
         { type: 'cta', img: c.heroImg,
-          kicker: 'Your offer',
-          h: 'Now — the numbers.',
+          kicker: 'What we are asking for',
+          h: 'Ninety days. Three numbers. A date already in the calendar.',
           sub: S.lang === 'bg'
-            ? S.seats.toLocaleString('en-US') + ' акаунта за вашите ' + ({ clients: 'клиенти', employees: 'служители', both: 'клиенти и служители' })[S.audience] + ', с до −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% спрямо каталожната цена — с включени пилот, ко-брандиране и поддръжка.'
-            : S.seats.toLocaleString('en-US') + ' accounts for your ' + a.short + ', at up to −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% against list price, with pilot, co-branding and support included.' }
+            ? S.seats.toLocaleString('en-US') + ' акаунта за вашите ' + ({ clients: 'клиенти', employees: 'служители', both: 'клиенти и служители' })[S.audience] + ', с до −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% спрямо каталожната цена. Един отдел, един екип банкери, фиксирана такса, приспадната изцяло от първата година. Ако числата не се получат на деветдесетия ден, приключва.'
+            : S.seats.toLocaleString('en-US') + ' accounts for your ' + a.short + ', at up to −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% against list price. One department, one relationship-manager team, a fixed fee credited in full against year one. If the numbers do not hold on day ninety, it ends.',
+          note: 'Ask for something a committee can approve without a paper: a pilot with a named sponsor, three written metrics and a review date. Say the number once, say what it buys, then be quiet. If they ask for time, offer the date instead — shall we put the ninetieth day in the calendar now, and decide then?' },
+
+        { type: 'cta', img: 'img/partners/people/family-sunset-field.jpg',
+          kicker: '', h: PRIDE_LINE, sub: '',
+          note: 'Say nothing over this slide. Let them read it. Then: “Thank you.”' }
     ]);
+}
+
+/* ============================================================
+   VARIANT 2 — audience-first, animated
+   ============================================================ */
+function deckSlidesV2() {
+    var c = CONTENT[S.industry] || CONTENT.other;
+    var a = AUD[S.audience];
+    var M = MARKETS[S.market] || MARKETS.global;
+    var who = S.audience === 'employees' ? 'people' : (S.audience === 'both' ? 'clients and people' : 'clients');
+    return [
+
+        { type: 'cover', img: c.heroImg,
+          kicker: 'PlanAfter · Prepared for ' + S.company,
+          h: 'The Future of Life, End-of-Life and Legacy Planning & Post-Loss Support.',
+          sub: 'Shape, secure and transfer your legacy. Live a fuller life today. Protect and empower your loved ones.',
+          note: 'Read the three lines slowly — they are the whole company in fifteen words. Then place the meeting: “I am going to show you a product your ' + who + ' will thank you for, and a business case your finance director will approve. Those are the same slide.”' },
+
+        { type: 'photo', img: 'img/partners/people/mother-kids-sofa.jpg', rich: true,
+          kicker: 'The reality',
+          h: 'We all die. Almost none of us prepare.',
+          sub: 'End-of-life planning is one of the most avoided responsibilities in modern life. Despite being inevitable, most people delay it — or avoid it completely. Families are left with grief, legal and administrative chaos, financial burden, lost assets, and sometimes lasting conflict.',
+          float: { k: 'The family’s year', t: '12.5 months', d: 'about 20 hours a week to settle an ordinary estate', bar: 82 },
+          note: 'Your own words, and they do not need help. Deliver the last sentence — grief, chaos, burden, lost assets, lasting conflict — as five separate things, with a beat between each. Everyone in the room has watched at least one of them happen.' },
+
+        { type: 'photo', img: 'img/partners/people/mother-daughter-autumn.jpg', rich: true,
+          kicker: 'The Barriers',
+          h: 'If It’s So Important, Why Don’t People Plan?',
+          sub: 'We spend months planning weddings, birthdays, and vacations… Yet most people spend zero time preparing for the only event guaranteed to happen.',
+          bullets: [
+              '<b>Emotional Avoidance &amp; Discomfort</b> · <b>Procrastination</b> · <b>Complexity &amp; Cost</b>',
+              '<b>Misconceptions About Wealth</b> · <b>Fragmented Solutions</b>',
+              '<b>PlanAfter addresses all of these barriers with a single, guided, secure experience.</b>'
+          ],
+          note: 'The wedding line earns a reaction every time — let it. Then remove the blame: nobody fails here because they do not care. Forty-two percent do not know where to start. Land your own closing line as the turn.' },
+
+        { type: 'data',
+          kicker: 'What it costs you',
+          h: 'Every unprepared family costs your institution twice.',
+          sub: 'Once in operating cost, once in the relationship that quietly leaves with the money.',
+          img: 'img/partners/people/elderly-hands.jpg',
+          stats: [
+              { n: '98%', d: 'of beneficiaries never become customers of the institution that paid them', d_bg: 'от бенефициентите никога не стават клиенти на институцията, която им е платила', s: 'Empathy, 2026' },
+              { n: '15–20%', d: 'of heirs remain with the same institution two years on', d_bg: 'от наследниците остават в същата институция след две години', s: 'Investec Wealth & Investment' },
+              { n: '35%', d: 'of bereavement and claims operating cost is avoidable', d_bg: 'от разходите по загуба и claims са избежими', s: 'Empathy, 2026' },
+              { n: '9×', d: 'colleagues affected for every employee dealing with a loss', d_bg: 'колеги, засегнати за всеки служител, преживяващ загуба', s: 'Empathy, 2025' }
+          ],
+          note: 'Name the one number that belongs to this institution and leave the others on the slide. Bank: fifteen to twenty. Insurer: ninety-eight, and thirty-five. Employer: nine times. Then: “None of these are ours. One of them is our competitor’s own research.”' },
+
+        { type: 'photo', img: 'img/partners/scene-finance.png', rich: true,
+          kicker: 'The opportunity',
+          h: 'Turn the hardest moment of a family’s life into the moment they choose you.',
+          sub: 'Unlocking value with innovation, trust, structure and continuity — for institutions that want to be remembered for how they showed up, not only for what they paid out.',
+          bullets: [
+              '<b>Acquire</b> — the heirs are named, known and onboarded years before the transfer',
+              '<b>Retain</b> — the plan lives inside your ecosystem, and it is reviewed every year',
+              '<b>Monetise</b> — an asset map that surfaces real needs, raised by the client, not by a campaign',
+              '<b>Lead</b> — no institution in this market offers it. The European seat is still empty.'
+          ],
+          note: 'This is the thesis slide. Acquire, retain, monetise, lead — say all four, in that order, in under forty seconds. Then stop and ask which one their board cares about most this year. Everything after this slide should be aimed at that answer.' },
+
+        { type: 'photo', img: 'img/partners/scene-planning.png', rich: true,
+          kicker: 'What is PlanAfter',
+          h: '360-degree support, across three service areas.',
+          sub: 'Not a document vault, a checklist tool, or an isolated legal service. A complete, guided, encrypted planning environment — legally sound, emotionally intelligent, operationally actionable.',
+          bullets: [
+              '<b>Life Organisation &amp; Optimisation</b> — every legal, financial, medical, emotional and aspirational document in one encrypted, always-accessible place',
+              '<b>End-of-Life Planning &amp; Legacy Transfer</b> — beneficiary instructions, digital wills, letters to loved ones, role-based access for executors and family',
+              '<b>Post-Loss Support</b> — guided checklists, grief resources, institutional notifications, memorial pages, and access to the PlanOwner’s wishes'
+          ],
+          note: 'Use your own opening line verbatim: “PlanAfter is not a document vault, a checklist tool, or an isolated legal service.” Saying what you are not is the fastest way to be understood in a category full of vaults. Then the three service areas, one breath each.' },
+
+        { type: 'screen', src: '../family-tree.html', url: 'planafter.co/family-tree',
+          kicker: 'Me, Family & Network',
+          h: 'Every person who matters — documented while they are still here to ask.',
+          bullets: [
+              '<b>A Person Record for anyone</b> — a child, a parent, a pet, a solicitor — without them ever using the platform',
+              '<b>The Family Tree</b> builds itself as records are added; every node opens a full record',
+              '<b>My Network</b> — the solicitor, the accountant, the doctor, each linked to the assets they touch',
+              '<b>Family history stops dying with its keeper</b>'
+          ],
+          note: 'The distinction that surprises people, and it is the reason the platform works: a Person Record is not an account. Your client can document their entire family — details, documents, photographs, life stories — without involving a single one of them. That is why plans actually get finished here.' },
+
+        { type: 'screen', src: '../assets.html', url: 'planafter.co/my-plan',
+          kicker: 'My Plan — five pillars',
+          h: 'What you own, what you owe, what you want said, and who decides.',
+          bullets: [
+              '<b>Assets &amp; Liabilities</b> — every account, property, wallet and loan, with net worth and Executor notes',
+              '<b>Emotional Legacy</b> — reflections, values, an ethical will, letters delivered only after death',
+              '<b>Body &amp; Health</b> — an ICE-ready record, care preferences, end-of-life wishes',
+              '<b>Goals &amp; Aspirations</b> — because this is a plan for living, not only for leaving',
+              '<b>Will &amp; Legal Actions</b> — will, trust, power of attorney, guardianship, directives — versioned and Executor-accessible'
+          ],
+          note: 'Do not read five bullets. Pick Assets and Will, and say the commercial sentence: “Everything on this screen would otherwise be found by accident, or not at all. Documented, it reaches an heir who already knows you. Undocumented, it reaches nobody.” Mention Goals & Aspirations last, deliberately — it is the pillar that tells them we understand people.' },
+
+        { type: 'screen', src: '../vault.html', url: 'planafter.co/vault',
+          kicker: 'The Vault',
+          h: 'Bank-grade, and beyond our own reach.',
+          bullets: [
+              '<b>Document Entries</b> — digital file, physical location, or both. The signed original in a solicitor’s drawer is documented, not lost.',
+              '<b>Credential Entries</b> — stored, referenced in a password manager, or recorded as a physical location. Always the owner’s choice.',
+              '<b>Zero-Knowledge Vault</b> — client-side encryption that PlanAfter staff, administrators and AI cannot open, even under a court order',
+              '<b>Delivery Without Disclosure</b> — an Executor can release a letter or a video to a Beneficiary without ever being able to read or watch it'
+          ],
+          float: { k: 'Privacy boundary', t: 'Delivery Without Disclosure', d: 'The Executor confirms the event. The system delivers. Nobody in between reads it.' },
+          note: 'Delivery Without Disclosure is the line that makes lawyers sit up — nobody else in the category has it. Say it slowly: “The Executor confirms an event. The system delivers the content. The Executor never sees it.” That single capability is what lets a person write something honest.' },
+
+        { type: 'screen', src: '../post-loss.html', url: 'planafter.co/post-loss-support',
+          kicker: 'Post-Loss Support',
+          h: 'When loss comes, no one is lost.',
+          bullets: [
+              '<b>A personalised plan</b> for the specific loss — a parent, a partner, a child, a pet — prioritised by jurisdiction',
+              '<b>Practical support</b> — AI-assisted letters, jurisdiction-specific checklists, and identification of every institution that must be notified',
+              '<b>Emotional support</b> — grief resources the PlanOwner chose in advance, for the people they left behind',
+              '<b>Obituary and Memorial Page</b> — pre-drafted by the PlanOwner, published by the Executor, kept for good'
+          ],
+          float: { k: 'The first days', t: 'One checklist', d: 'Every notification, closure and deadline, in the order they must happen', bar: 45 },
+          note: 'This is the section that makes an institution look human, and it is the one nobody else can copy cheaply. Note the detail that lands with operations teams: the platform identifies which institutions must be notified and generates the closure letters. Your bank is one of those institutions — and this is the version where the family arrives with documents instead of questions.' },
+
+        { type: 'photo', img: 'img/partners/advisor.png', rich: true,
+          kicker: 'What ' + S.company + ' receives',
+          h: 'Your own dashboard. Your own brand. Never your clients’ content.',
+          sub: 'The corporate and white-label layer is what you actually operate — and the privacy boundary is enforced in the architecture, not in the contract.',
+          bullets: [
+              '<b>Activation and engagement</b> — invited, registered, active; onboarding and pillar completion; trends over time — all anonymised',
+              '<b>Seats and billing</b> — purchased against claimed against remaining, self-service reassignment, invoices, renewal dates',
+              '<b>White-label</b> — your brand on the experience, your promo codes, your attribution and conversion reporting',
+              '<b>Every account multiplies</b> — contributors and beneficiaries can upgrade to their own plan in-platform, so the seats you distribute keep acquiring',
+              '<b>Certification path</b> — GDPR · eIDAS 2.0 (QES) · ISO 27001 &amp; 27701 · SOC 2 Type II · EU AI Act',
+              '<b>What you never see</b> — names, documents, plan content. There is no administrative view. For anyone, including us.'
+          ],
+          float: { k: 'Your dashboard', t: 'Adoption, not content', d: 'Activation · completion · engagement — every figure anonymised by design', bar: 68 },
+          note: 'Show this slide to whoever will own the programme internally — it is the only slide about their day job. The sentence that closes compliance: “You will never see inside a client’s plan. That is not a policy we could change; there is no administrative view to grant.” Institutions relax audibly here.' },
+
+        { type: 'photo', img: 'img/partners/scene-health.png', rich: true,
+          kicker: 'What cannot be copied',
+          h: 'Four foundational capabilities. None of them a feature.',
+          sub: 'Each one is a design decision that defines what kind of platform this is — and each is why a fast follower cannot simply add it.',
+          bullets: [
+              '<b>Automated death verification via eID</b> — confirmed against national registries by API, not guessed from failed logins or declared by a trust circle',
+              '<b>Zero-Knowledge Vault</b> — unreadable by us, even under a court order',
+              '<b>Delivery Without Disclosure</b> — release without exposure',
+              '<b>An on-premise AI</b> — the assistant runs inside our own infrastructure; client content never travels to a third-party model',
+              '<b>European by construction</b> — GDPR-native, jurisdiction-aware, multilingual, eIDAS 2.0 with qualified electronic signatures'
+          ],
+          note: 'If the board asks “why not build it, or wait for the incumbent?”, this is the answer slide. Building it is eighteen months and a compliance surface they do not want. Waiting means the incumbent arrives with a North American product and they become its distribution channel rather than its alternative.' },
+
+        { type: 'data',
+          kicker: 'The demand',
+          h: 'Your clients already want this. They have never asked you for it.',
+          sub: 'Empathy × Censuswide, January–February 2026 · 6,001 consumers and 555 advisers · US, Canada, UK.',
+          img: 'img/partners/people/family-field-walk.jpg',
+          stats: [
+              { n: '67%', d: 'of higher-wealth clients — it would strengthen their trust in the institution', d_bg: 'от по-заможните клиенти — това би засилило доверието им в институцията', s: 'Empathy × Censuswide, 2026' },
+              { n: '68%', d: 'would be more likely to keep their assets there', d_bg: 'по-вероятно биха задържали активите си там', s: 'Empathy × Censuswide, 2026' },
+              { n: '56% / 4%', d: 'want guidance and education — and are offered it', d_bg: 'искат насока и обучение — и толкова го получават', s: 'Empathy × Censuswide, 2026' },
+              { n: '53%', d: 'would find their own documents incomplete or unfindable', d_bg: 'биха открили документите си непълни или ненамираеми', s: 'Empathy × Censuswide, 2026' }
+          ],
+          note: 'The strongest slide in the deck, and it belongs to the competitor. “Six thousand people, three markets, published this year. They spent the money proving your clients want this.” Then the ratio: fifty-six percent want guidance; four percent are offered it. End on the word “Yet.”' },
+
+        { type: 'photo', img: c.indImg,
+          kicker: c.kicker,
+          h: c.indH2,
+          sub: (S.lang === 'bg' ? 'Какво носи това на ' : 'What this delivers for ') + S.company + ' — ' + (S.lang === 'bg' ? 'петте извода. Доказателствата са в офертата.' : 'the five conclusions. The evidence is in the proposal.'),
+          bullets: c.args.map(function (x) { return '<b>' + ((S.lang === 'bg' && BG[x.t]) ? BG[x.t] : x.t) + '</b>'; }),
+          note: 'Five lines, one sentence each, then stop. Choose the one that belongs to the most senior person present and expand only that. Close with the question that ends a presentation properly: “Which of these five is the one that matters here?” Their answer is your sponsor.' },
+
+    ].concat((S.extraSections || []).map(function (xs) {
+        var el = document.querySelector('.sec[data-sec="' + xs.id + '"]');
+        var t = el ? (el.querySelector('.sec-h2, .quote-text') || {}).textContent : '';
+        var b = el ? (el.querySelector('.sec-lead, .quote-sub') || {}).textContent : '';
+        var im = el ? (el.querySelector('img') || {}).src : '';
+        if (xs.type === 'photo') return { type: 'photo', img: im || 'img/partners/people/family-sunset-field.jpg', kicker: 'From ' + S.by, h: t || 'A moment worth keeping.', sub: b || '' };
+        return { type: 'photo', img: 'img/partners/people/family-autumn.jpg', kicker: 'From ' + S.by, h: t || 'Your section', sub: b || '' };
+    })).concat([
+        { type: 'cta', img: c.heroImg,
+          kicker: 'The decision',
+          h: 'Ninety days. Agreed metrics. A clean exit.',
+          sub: S.lang === 'bg'
+            ? S.seats.toLocaleString('en-US') + ' акаунта за вашите ' + ({ clients: 'клиенти', employees: 'служители', both: 'клиенти и служители' })[S.audience] + ', с до −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% спрямо каталожната цена. Пилот с фиксирана такса, приспадната изцяло от първата година.'
+            : S.seats.toLocaleString('en-US') + ' accounts for your ' + a.short + ', at up to −' + Math.min(tierFor(S.seats).d + S.promo, 60) + '% against list price. A fixed-fee pilot, credited in full against year one.',
+          note: 'Ask for something a committee can approve: a pilot with a named sponsor, written metrics, a review date, and an exit that costs nothing. Say the number once, say what it buys, then be quiet.' },
+
+        { type: 'cta', img: 'img/partners/people/family-sunset-field.jpg',
+          kicker: '', h: PRIDE_LINE, sub: '',
+          note: 'Say nothing over this slide. Let them read it. Then: “Thank you.”' }
+    ]);
+}
+
+/* Which deck the studio is showing */
+function deckSlides() {
+    return (S.deckVariant === 'v2') ? deckSlidesV2() : deckSlidesBoard();
+}
+function applyVariant() {
+    document.body.classList.toggle('v2', S.deckVariant === 'v2');
+    var b = document.getElementById('variantBtn');
+    if (b) b.textContent = (S.deckVariant === 'v2') ? 'V2 · Audience' : 'V1 · Board';
+}
+function toggleVariant() {
+    S.deckVariant = (S.deckVariant === 'v2') ? 'board' : 'v2';
+    document.body.classList.toggle('v2', S.deckVariant === 'v2');
+    var b = document.getElementById('variantBtn');
+    if (b) b.textContent = (S.deckVariant === 'v2') ? 'V2 · Audience' : 'V1 · Board';
+    deckBuilt = false;
+    buildDeck();
+    deckShow(0);
+    save();
 }
 
 /* Pride finale — the deck's last sentence ends on pride, not fear */
 var PRIDE_LINE = 'One day a family will move through its most challenging transition with clarity, care and dignity instead of chaos — because you said yes today.';
 
 var deckIdx = 0, deckBuilt = false;
+/* Speaker script — one per slide, translated like any other string */
+function floatHtml(sl) {
+    if (!sl.float || S.deckVariant !== 'v2') return '';
+    var f = sl.float;
+    var tr = function (x) { return (S.lang === 'bg' && BG[x]) ? BG[x] : x; };
+    return '<div class="slide-float"' + (f.bar ? ' style="--fl-w:' + f.bar + '%"' : '') + '>' +
+        (f.k ? '<div class="fl-k">' + esc(tr(f.k)) + '</div>' : '') +
+        '<div class="fl-t">' + esc(tr(f.t)) + '</div>' +
+        (f.d ? '<div class="fl-d">' + esc(tr(f.d)) + '</div>' : '') +
+        (f.bar ? '<div class="fl-bar"><i></i></div>' : '<div class="fl-row"><span class="fl-dot"></span><span>Active</span></div>') +
+        '</div>';
+}
+function noteHtml(sl) {
+    if (!sl.note) return '';
+    var t = (S.lang === 'bg' && BG[sl.note]) ? BG[sl.note] : sl.note;
+    return '<div class="slide-note"><b>Script — </b>' + t + '</div>';
+}
+function toggleNotes() {
+    var on = !document.body.classList.contains('shownotes');
+    document.body.classList.toggle('shownotes', on);
+    var b = document.getElementById('notesBtn');
+    if (b) { b.textContent = on ? 'Script ON' : 'Script'; b.style.fontWeight = on ? '700' : '600'; }
+}
 function buildDeck() {
     var slides = deckSlides();
     var host = document.getElementById('deckSlides');
@@ -3242,9 +3550,9 @@ function buildDeck() {
                 (sl.type === 'cover' ? coverLogo : '') +
                 '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
                 '<div class="slide-h cover-h">' + esc(sl.h) + '</div>' +
-                '<div class="slide-sub" style="font-size:clamp(18px, 1.4vw, 25px); line-height:1.55;">' + esc(sl.sub) + '</div>' +
-                (sl.type === 'cta' ? '<div class="slide-sub" style="font-size:clamp(16px, 1.2vw, 21px); line-height:1.55; margin-top:18px; font-style:italic;">' + esc(PRIDE_LINE) + '</div>' : '') +
-                (sl.type === 'cta' ? '<button class="btn-deck-cta" onclick="deckToOffer()">See your offer</button>' : '') +
+                '<div class="slide-sub" style="font-size:clamp(18px, 1.4vw, 25px); line-height:1.55;">' + esc(sl.sub) + '</div>' + noteHtml(sl) +
+                '' +
+                (sl.type === 'cta' && sl.kicker ? '<button class="btn-deck-cta" onclick="deckToOffer()">See your offer</button>' : '') +
                 '</div></div></div>';
         }
         var bullets = sl.bullets ? '<ul class="slide-bullets">' + sl.bullets.map(function (b) { return '<li>' + ((S.lang === 'bg' && BG[b]) ? BG[b] : b) + '</li>'; }).join('') + '</ul>' : '';
@@ -3259,7 +3567,7 @@ function buildDeck() {
                 '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
                 '<div class="slide-h">' + esc(sl.h) + '</div>' +
                 '<div class="slide-sub">' + esc(sl.sub) + '</div>' +
-                '<div class="data-stats">' + ds + '</div>' +
+                '<div class="data-stats">' + ds + '</div>' + noteHtml(sl) +
                 '</div>' +
                 '<div class="slide-photo-side"><img src="' + sl.img + '" alt=""></div>' +
                 '</div></div>';
@@ -3283,8 +3591,8 @@ function buildDeck() {
             '<div class="slide-kicker">' + esc(sl.kicker) + '</div>' +
             '<div class="slide-h">' + esc(sl.h) + '</div>' +
             subHtml +
-            bullets + stat +
-            '</div>' + right + '</div></div>';
+            bullets + stat + noteHtml(sl) +
+            '</div>' + right + floatHtml(sl) + '</div></div>';
     }).join('');
 
     document.getElementById('deckDots').innerHTML = slides.map(function (_, i) {
@@ -3383,6 +3691,11 @@ var SCREEN_SHOTS = {
     '../post-loss.html': 'img/partners/screens/post-loss.png',
     '../vault.html': 'img/partners/screens/vault.png'
 };
+function pnote(sl) {
+    if (!sl.note) return '';
+    var t = (S.lang === 'bg' && BG[sl.note]) ? BG[sl.note] : sl.note;
+    return '<div class="pnote"><b>Script — </b>' + t + '</div>';
+}
 function buildDeckPrint() {
     var slides = deckSlides();
     var host = document.getElementById('deckPrint');
@@ -3400,7 +3713,7 @@ function buildDeckPrint() {
                 '<div class="pk">' + esc(sl.kicker) + '</div>' +
                 '<div class="ph2" style="font-size:46px; line-height:54px;">' + esc(sl.h) + '</div>' +
                 '<div class="psub" style="font-size:17px; line-height:27px;">' + esc(sl.sub) + '</div>' +
-                (sl.type === 'cta' ? '<div class="psub" style="font-style:italic;">' + esc(PRIDE_LINE) + '</div>' : '') +
+                pnote(sl) +
                 '</div>' + foot + '</div>';
         }
         var bullets = sl.bullets ? '<ul>' + sl.bullets.map(function (b) { return '<li>' + ((S.lang === 'bg' && BG[b]) ? BG[b] : b) + '</li>'; }).join('') + '</ul>' : '';
@@ -3412,7 +3725,7 @@ function buildDeckPrint() {
             return '<div class="pslide"><div class="pcopy" style="flex-basis:52%;">' +
                 '<div class="pk">' + esc(sl.kicker) + '</div>' +
                 '<div class="ph2">' + esc(sl.h) + '</div>' +
-                '<div class="psub">' + esc(sl.sub) + '</div>' + pds +
+                '<div class="psub">' + esc(sl.sub) + '</div>' + pds + pnote(sl) +
                 '</div><div class="pvis"><img src="' + sl.img + '" alt=""></div>' + foot + '</div>';
         }
         var visSrc = sl.type === 'screen' ? (SCREEN_SHOTS[sl.src] || sl.img) : sl.img;
@@ -3421,7 +3734,7 @@ function buildDeckPrint() {
             '<div class="pk">' + esc(sl.kicker) + '</div>' +
             '<div class="ph2">' + esc(sl.h) + '</div>' +
             psub +
-            bullets + stat +
+            bullets + stat + pnote(sl) +
             '</div><div class="pvis"><img src="' + visSrc + '" alt=""></div>' + foot + '</div>';
     }).join('');
 }
@@ -3471,6 +3784,7 @@ window.addEventListener('resize', sizeScreens);
         }
     }
     render();
+    applyVariant();
     applyMotion();
     renderExtraSections();
     applySecStyles();

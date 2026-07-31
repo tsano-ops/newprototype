@@ -232,6 +232,13 @@
                         <span class="fr-dropdown-item-text">Update Life Status</span>
                         <div class="fr-dropdown-item-circle">${lifeStatusSvg}</div>
                     </div>`;
+        /* Delete — canonical destructive row (red), Plan Owner card excluded */
+        const deleteSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF2C55" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+        const deleteItem = isSelf ? '' : `
+                    <div class="fr-dropdown-item is-destructive" onclick="event.stopPropagation();window.frDeletePerson && window.frDeletePerson('${idEsc}')">
+                        <span class="fr-dropdown-item-text">Delete</span>
+                        <div class="fr-dropdown-item-circle">${deleteSvg}</div>
+                    </div>`;
         /* View-aware rendering (Violetka 2026-05-26 "ВЕРНИ list view
            на сумари картите както си бяха - казах ти да промениш само
            galery view на Family Members"). DEFAULT (List view) keeps
@@ -322,7 +329,7 @@
                     </div>
                     <div class="fr-dropdown" id="fr-dd-${idEsc}" onclick="event.stopPropagation()">
                         <div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div>
-                        ${updateRelationshipItem}${addFamilyItem}${lifeStatusItem}
+                        ${updateRelationshipItem}${addFamilyItem}${lifeStatusItem}${deleteItem}
                     </div>
                 </div>
             `;
@@ -358,7 +365,7 @@
                 </div>
                 <div class="fr-dropdown" id="fr-dd-${idEsc}" onclick="event.stopPropagation()">
                     <div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div>
-                    ${updateRelationshipItem}${addFamilyItem}${lifeStatusItem}
+                    ${updateRelationshipItem}${addFamilyItem}${lifeStatusItem}${deleteItem}
                 </div>
             </div>
         `;
@@ -436,7 +443,50 @@
         const galleryGrid = (typeof document !== 'undefined'
             && document.body
             && document.body.classList.contains('fm-view-gallery'));
-        if (galleryGrid) {
+        const tableView = (typeof document !== 'undefined'
+            && document.body
+            && document.body.classList.contains('fm-view-table'));
+        if (tableView) {
+            /* TABLE VIEW — one canonical glass pad, real columns, full-bleed
+               row hover, row click opens the record. Filters keep working:
+               each row carries the same data hooks as a card
+               (data-life-status · img.pd-avatar · .pd-card-name). */
+            html += '<div class="pd-table-card">';
+            html += '<table class="pd-table"><thead><tr>'
+                 +  '<th>Member</th><th>Relationship</th><th>Born</th><th>Age</th><th>Status</th>'
+                 +  '</tr></thead><tbody>';
+            Object.keys(groups).forEach(groupName => {
+                groups[groupName].forEach(p => {
+                    const photo = p.photo || '';
+                    const nm = (p.name || ((p.firstName||'') + ' ' + (p.familyName||'')).trim());
+                    const initials = nm.split(/\s+/).map(x=>x.charAt(0)).join('').slice(0,2).toUpperCase();
+                    const life = (p.alive === false || p.dod) ? 'deceased' : 'living';
+                    const rel = p.relationshipLabel || p.relationship || groupName;
+                    const dob = p.dob ? new Date(p.dob) : null;
+                    const fmt = d => d && !isNaN(d) ? d.toLocaleDateString('en-GB', {year:'numeric', month:'short', day:'numeric'}) : '\u2014';
+                    let age = '\u2014';
+                    if (dob && !isNaN(dob)) {
+                        const end = p.dod ? new Date(p.dod) : new Date();
+                        age = Math.max(0, Math.floor((end - dob) / 31557600000));
+                    }
+                    html += '<tr class="pd-trow" data-life-status="' + life + '" onclick="window.location.href=\'record.html#' + p.id + '\'">'
+                         +  '<td><span class="pd-tmember">'
+                         +    '<span class="pd-tavatar">'
+                         +      (photo ? '<img class="pd-avatar" src="' + photo + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' : '')
+                         +      '<span class="pd-tinitials" style="display:' + (photo ? 'none' : 'flex') + '">' + initials + '</span>'
+                         +      '<span class="pd-tlife" data-life="' + life + '"></span>'
+                         +    '</span>'
+                         +    '<span class="pd-card-name">' + nm + '</span>'
+                         +  '</span></td>'
+                         +  '<td>' + rel + '</td>'
+                         +  '<td>' + fmt(dob) + '</td>'
+                         +  '<td>' + age + '</td>'
+                         +  '<td><span class="pd-tstatus" data-life="' + life + '">' + (life === 'deceased' ? 'In Memory' : 'Living') + '</span></td>'
+                         +  '</tr>';
+                });
+            });
+            html += '</tbody></table></div>';
+        } else if (galleryGrid) {
             html += '<div class="pd-tile-grid">';
             Object.keys(groups).forEach(groupName => {
                 const ppl = groups[groupName];
@@ -477,6 +527,13 @@
     // / role fields case-insensitively for keywords. Falls through to "Other"
     // when nothing matches.
     function getNetworkSubcategory(person) {
+        // EXPLICIT beats heuristic (Violetka 2026-07-30): a contact created via
+        // the Add Record flow picked its group itself — honour that choice and
+        // never re-guess it from the role text.
+        if (person && person.networkSubcategory
+            && NETWORK_SUBCATEGORIES.indexOf(person.networkSubcategory) !== -1) {
+            return person.networkSubcategory;
+        }
         const role = ((person.roleLayer2 || person.roleLayer1 || person.role || '') + '').toLowerCase();
         if (/doctor|therap|counsel|psych|nurse|physio|dentist|surgeon|pediatric|cardio|neuro|optician|optom|gp\b/.test(role)) return 'Health Professionals';
         if (/lawyer|attorney|solicitor|notary|barrister|advocate|paralegal/.test(role)) return 'Legal Professionals';

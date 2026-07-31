@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260728move2">
+    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
     <style>
     /* ── Asset avatar Styles picker (избори) — demo on the Bank Account record.
@@ -330,7 +330,7 @@
                             </div>
                         </div>
                         <div class="dd-row dd-row-edit" onclick="event.stopPropagation();changePhoto()">
-                            <span class="dd-row-label">Change Photo</span>
+                            <span class="dd-row-label">Edit Photo</span>
                             <div class="dd-row-icon"><svg viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();startReposition()">
@@ -338,7 +338,7 @@
                             <div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();deletePhoto()">
-                            <span class="dd-row-label">Delete Photo</span>
+                            <span class="dd-row-label">Delete</span>
                             <div class="dd-row-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 19.722 21.5"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
                         </div>
                     </div>
@@ -623,7 +623,7 @@
             </div>
             <!-- Post-Loss Support -->
             <div>
-                <button class="nav-item" onclick="toggleNav(this, 'support-sub')">
+                <button class="nav-item" onclick="window.location.href='post-loss.html'">
                     <div class="circle-bg"></div>
                     <div class="active-bar"></div>
                     <div class="nav-icon"><img src="img/heart.png" srcset="img/heart@2x.png 2x" alt="" width="22" height="20"></div>
@@ -2058,13 +2058,13 @@ What would you like to know?</p>
     </div>
 
     <script src="_data/entryRules.js"></script>
-    <script src="_data/peopleStore.js?v=rk_20260527_063000"></script>
-    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
+    <script src="_data/peopleStore.js?v=20260728seed1_20260527_063000"></script>
+    <script src="_data/entriesStore.js?v=20260728seed1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
-    <script src="_data/persistence.js"></script>
+    <script src="_data/persistence.js?v=20260731session"></script>
     <script src="_data/timeline.js"></script>
-    <script src="_shared.js?v=20260721cover2"></script>
+    <script src="_shared.js?v=20260731menu4"></script>
     <script>
     // ── Asset avatar STYLES picker (избори) ────────────────────────────────
     // asToggleStyles: open/close the избори panel (canonical .ei-album-panel feel).

@@ -2639,7 +2639,8 @@
         .asc-read-check svg { width: 12px; height: 12px; }
         .asc-img { width: 100%; height: 100px; background-size: cover; background-position: center; transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94); }
         .asc-body { padding: 12px 14px 14px; }
-        .asc-cat { font: 600 8px/10px 'Inter',sans-serif; text-transform: uppercase; letter-spacing: 0.8px; color: rgba(0,0,0,0.3); margin-bottom: 4px; }
+        /* no uppercase anywhere (Violetka 2026-07-30) — canonical label type */
+        .asc-cat { font: normal normal 400 12px/15px 'Inter',sans-serif; color: rgba(0,0,0,0.5); margin-bottom: 4px; }
         .asc-title { font: 600 13px/17px 'Inter',sans-serif; color: #000; margin-bottom: 5px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .asc-time { font: 400 10px/13px 'Inter',sans-serif; color: rgba(0,0,0,0.25); }
         .progress-overview {
@@ -19472,10 +19473,19 @@
             transform: translate(-50%, -50%);
             width: 20px; height: 20px;
             background: transparent url('img/cancel.svg') center / contain no-repeat;
+            /* cancel.svg is stroked #fff — it is the DARK-pad asset, so on a light
+               entry pad it vanished. brightness(0) maps the white stroke to solid
+               black; the opacity then carries the state, which is the canon
+               Violetka stated 2026-07-28: "навсякъде в ентритата — сиво при
+               hover... и тогава черно" → 0.5 grey at rest, 1 black on hover.
+               One asset, no second file, no recolouring per pad. */
+            filter: brightness(0);
             opacity: 0.5;
             transition: opacity 0.2s ease-out;
             z-index: 1;
         }
+        .anef-close:hover::after,
+        .anef-close:active::after { opacity: 1; }
         .anef-close:hover::before,
         .anef-close:active::before { opacity: 1; }
         .anef-close:hover::after,
@@ -24396,7 +24406,9 @@
     letter-spacing: 0;
     color: #000000;
     opacity: 1;
-    margin: 30px auto 20px auto;
+    /* identical rhythm to .aa-pane-title (Assets) — Violetka 2026-07-31:
+       "трябва да са еднакви навсякъде" */
+    margin: 0 auto 20px;
     white-space: nowrap;
 }
 /* Family Members: first section heading sits 10 px under the analytics tool —
@@ -28211,10 +28223,11 @@ body.pa-share-open { overflow: hidden; }
 .task-detail { display: none; }
 .task-detail.open {
     display: block;
-    /* Full-bleed like the row (XD): content aligns with the task title (58px)
-       and the priority bar sits on the card's left edge, not inset. */
+    /* Canonical expanded-content inset: fields + summary card sit 100px from each
+       edge (same as the Add form column), while the priority bar stays on the
+       card's left edge (::before at left:0, outside this padding). */
     margin: 0 -30px;
-    padding: 4px 30px 28px 58px;
+    padding: 4px 100px 28px 100px;
     position: relative;
     animation: tdFade 0.25s ease-out;
 }
@@ -28304,16 +28317,19 @@ body.pa-share-open { overflow: hidden; }
 /* Close ⊗ = Cancel — top-right CORNER of the form (direct child → escapes the 100px
    body padding). Uses the GREY Cancel.png (the canonical cancel.svg is WHITE, for dark
    pads, and vanished on this light frosted pad). Opacity 0.5 (grey) → 1 (black) on hover. */
-.task-add-form > .ef-form-close {
+.task-add-form > .ef-form-close,
+.pa-share-add-form > .ef-form-close {
     top: 20px; right: 20px; z-index: 5;
     opacity: 0.5;
     background-image: url('img/Cancel.png');
     background-size: 20px 20px;
 }
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-    .task-add-form > .ef-form-close { background-image: url('img/Cancel@2x.png'); }
+    .task-add-form > .ef-form-close,
+    .pa-share-add-form > .ef-form-close { background-image: url('img/Cancel@2x.png'); }
 }
-.task-add-form > .ef-form-close:hover { opacity: 1; }
+.task-add-form > .ef-form-close:hover,
+.pa-share-add-form > .ef-form-close:hover { opacity: 1; }
 /* Create New Profile close ⊗ (inside the task form) — same grey Cancel.png. The
    canonical .anef-close uses the WHITE cancel.svg + a white reveal circle → both
    vanish on this light pad. Drop the white circle, use the grey ⊗ (0.5 → 1 hover). */
@@ -28384,22 +28400,28 @@ body.pa-share-open { overflow: hidden; }
 .taf-ta-label { font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; padding: 0 20px; margin-bottom: 8px; }
 .taf-ta-pad { position: relative; border: 1px solid rgba(0,0,0,0.16); border-radius: 20px; padding: 20px; }
 .taf-ta-pad .ee-input-info.taf-ta-info { position: absolute; top: 30px; right: 20px; }
-.task-add-form .ta-tree { display: flex; flex-direction: column; gap: 2px; }
-.task-add-form .ta-row { display: flex; align-items: center; gap: 12px; height: 40px; cursor: default; }
-.task-add-form .ta-level-0 { padding-left: 0; }
-.task-add-form .ta-level-1 { padding-left: 28px; }
-.task-add-form .ta-level-2 { padding-left: 56px; }
-.task-add-form .ta-check {
+.task-add-form .ta-tree, .pa-share-edit .ta-tree, .rq-prompt .ta-tree { display: flex; flex-direction: column; gap: 2px; }
+.task-add-form .ta-row, .pa-share-edit .ta-row, .rq-prompt .ta-row { display: flex; align-items: center; gap: 12px; height: 40px; cursor: default; }
+.task-add-form .ta-level-0, .pa-share-edit .ta-level-0, .rq-prompt .ta-level-0 { padding-left: 0; }
+.task-add-form .ta-level-1, .pa-share-edit .ta-level-1, .rq-prompt .ta-level-1 { padding-left: 28px; }
+.task-add-form .ta-level-2, .pa-share-edit .ta-level-2 { padding-left: 56px; }
+.task-add-form .ta-check, .pa-share-edit .ta-check, .rq-prompt .ta-check {
     width: 20px; height: 20px; flex-shrink: 0;
     border: 2px solid #000000; border-radius: 6px;
     cursor: pointer; position: relative; transition: background 0.15s ease-out;
 }
-.task-add-form .ta-check.checked { background: #000000; }
-.task-add-form .ta-check.checked::after {
+.task-add-form .ta-check.checked, .pa-share-edit .ta-check.checked, .rq-prompt .ta-check.checked { background: #000000; }
+.task-add-form .ta-check.checked::after, .pa-share-edit .ta-check.checked::after, .rq-prompt .ta-check.checked::after {
     content: ''; position: absolute; left: 6px; top: 2px;
     width: 5px; height: 10px; border: solid #FFFFFF; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-.task-add-form .ta-label { font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+.task-add-form .ta-label, .pa-share-edit .ta-label, .rq-prompt .ta-label { font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+/* Share-edit radios: labels are long → allow full width + wrap (not fixed 215×50).
+   The group's base padding 0 100px (life-status inset) is dropped — we're already
+   inside the canonical 400px column, doubling it starves the labels (196px wrap bug). */
+.pa-share-edit .ei-radio-group { display: flex; flex-direction: column; padding-left: 0; padding-right: 0; width: 100%; box-sizing: border-box; }
+.pa-share-edit .ei-radio-item { width: 100%; height: auto; min-height: 50px; padding: 12px 20px; gap: 15px; }
+.pa-share-edit .ei-radio-label { line-height: 20px; }
 /* Footer arrow Save sits inline with the Cancel pill (right-aligned). */
 .taf-actions .ei-save-btn-wrap.taf-save-arrow { position: relative; flex: 0 0 auto; }
 
@@ -30152,262 +30174,189 @@ body[data-pa-fp-added-mode="1"] .progress-overview {
 body.pa-has-careplan .profile-tab-careplan { display: flex; }
 
 /* Context bar — at-a-glance phase + progress for this Care Plan */
+/* ═══ CARE PLAN TAB — CANONICAL (rewritten 2026-07-31, replaces the legacy
+   bespoke block: no bold titles, no white hover bands, no colored dots).
+   One glass pad (.careplan-live in record.html) · priority-bar group heads ·
+   Browse step-row model: glass status circle = Done toggle · quiet pin + ⋯. ═══ */
+/* platform order: context card → floating tabs row → ONE groups pad.
+   (Tabs must never sit INSIDE a backdrop-filtered pad — nested blur turns
+   the glass into a white blob; the dropdown lesson applies to tabs too.) */
+.careplan-live { background: transparent; border: none; box-shadow: none; padding: 0; }
 .careplan-context {
-    padding: 24px 30px;
-    margin-bottom: 20px;
-    background: rgba(255, 255, 255, 0.45);
-    border: 1px solid #FFFFFF;
-    border-radius: 30px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.45);
+    background-image: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0) 120px);
+    border: 1px solid #FFFFFF; border-radius: 30px;
     box-shadow: 0px 10px 30px #00000029;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 20px 30px; margin: 0 0 10px;
 }
-.careplan-context-top {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+/* filter tabs — the analytics-tool text tabs, inside the pad (vault-htab) */
+.cp-htabs { display: flex; align-items: baseline; gap: 20px; margin-bottom: 25px; }
+.careplan-groups {
+    background: rgba(255,255,255,0.45);
+    background-image: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0) 312px);
+    border: 1px solid #FFFFFF; border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 30px;
+    overflow: hidden;     /* full-bleed row hovers stop at the rounded corners */
 }
-.careplan-context-name {
-    font: normal normal 600 18px/24px 'Inter', sans-serif;
-    color: #000000;
-    flex: 1;
-    min-width: 0;
-}
+.careplan-context-top { display: flex; align-items: center; gap: 15px; }
+.careplan-context-name { font: normal normal 600 20px/24px 'Inter', sans-serif; color: #000; margin-right: auto; }
 .careplan-context-phase {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    background: rgba(255, 44, 85, 0.08);
-    border: 1px solid rgba(255, 44, 85, 0.2);
-    border-radius: 18px;
-    font: normal normal 600 12px/15px 'Inter', sans-serif;
-    color: #FF2C55;
+    padding: 6px 14px; border-radius: 15px;
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    white-space: nowrap;
 }
-/* Phase badge color variants per PRD §6.2.5.3 */
-.careplan-context-phase[data-phase="immediate"]   { background: rgba(255, 44, 85, 0.08); border-color: rgba(255, 44, 85, 0.2); color: #FF2C55; }
-.careplan-context-phase[data-phase="early-days"]  { background: rgba(255, 149, 0, 0.08); border-color: rgba(255, 149, 0, 0.2); color: #FF9500; }
-.careplan-context-phase[data-phase="first-weeks"] { background: rgba(102, 126, 234, 0.08); border-color: rgba(102, 126, 234, 0.2); color: #667EEA; }
-.careplan-context-phase[data-phase="ongoing"]     { background: rgba(97, 197, 83, 0.08); border-color: rgba(97, 197, 83, 0.2); color: #61C553; }
-.careplan-context-since {
-    font: normal normal 400 13px/17px 'Inter', sans-serif;
-    color: #000000;
-    opacity: 0.5;
-    flex-shrink: 0;
-}
-.careplan-context-progress {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-.careplan-progress-track {
-    flex: 1;
-    height: 4px;
-    background: rgba(0, 0, 0, 0.08);
-    border-radius: 4px;
-    overflow: hidden;
-}
+.careplan-context-phase[data-phase="immediate"]   { background: rgba(255, 44, 85, 0.08); color: #FF2C55; }
+.careplan-context-phase[data-phase="early-days"]  { background: rgba(255, 149, 0, 0.08); color: #FF9500; }
+.careplan-context-phase[data-phase="first-weeks"] { background: rgba(102, 126, 234, 0.08); color: #667EEA; }
+.careplan-context-phase[data-phase="ongoing"]     { background: rgba(97, 197, 83, 0.08); color: #61C553; }
+.careplan-context-since { font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; white-space: nowrap; }
+.careplan-context-since:empty { display: none; }
+.careplan-context-progress { display: flex; align-items: center; gap: 15px; margin-top: 15px; }
+/* Glow Bar — canonical 4px */
+.careplan-progress-track { flex: 1; height: 4px; border-radius: 4px; background: rgba(0,0,0,0.08); }
 .careplan-progress-fill {
-    height: 100%;
-    background: #61C553;
-    box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.47), 0px 0px 6px rgba(97, 197, 83, 0.5);
-    border-radius: 4px;
+    height: 4px; border-radius: 4px; background: #61C553;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px rgba(97,197,83,0.5);
     transition: width 0.3s ease-out;
 }
-.careplan-progress-label {
-    font: normal normal 400 12px/15px 'Inter', sans-serif;
-    color: #000000;
-    opacity: 0.5;
-    flex-shrink: 0;
-}
+.careplan-progress-label { font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; white-space: nowrap; }
 
-/* Care Plan filter tabs (Active / Done / Removed / All) */
-.careplan-filter-row {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
+/* group heading — priority-bar in the system deep tone + canonical title */
+.careplan-section { background: transparent; border: none; box-shadow: none; padding: 0; margin: 0; }
+.careplan-section + .careplan-section { border-top: 1px solid rgba(0,0,0,0.06); padding-top: 25px; margin-top: 25px; }
+.careplan-section-head { position: relative; display: flex; align-items: center; gap: 10px; padding-left: 13px; margin-bottom: 5px; }
+.careplan-section-head::before {
+    content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 40px; border-radius: 0 3px 3px 0;
+    background: var(--cp-deep, #D67F84);
 }
-.careplan-filter-tab {
-    height: 40px;
-    padding: 0 20px;
-    background: rgba(0, 0, 0, 0.04);
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 20px;
-    font: normal normal 600 12px/15px 'Inter', sans-serif;
-    color: #000000;
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-    transition: background 0.2s ease-out;
-}
-.careplan-filter-tab.active { background: #FFFFFF; border-color: rgba(0, 0, 0, 0.16); }
-.careplan-filter-tab:hover  { background: rgba(0, 0, 0, 0.06); }
+.careplan-section[data-section="emotional"] { --cp-deep: #D67F84; }
+.careplan-section[data-section="practical"] { --cp-deep: #B08D57; }
+.careplan-section[data-section="legal"]     { --cp-deep: #9A86C8; }
+.careplan-section-icon { display: none; }
+.careplan-section-title { font: normal normal 600 20px/24px 'Inter', sans-serif; letter-spacing: 0; color: #000; }
+.careplan-section-count { margin-left: auto; font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; }
 
-/* Group section heading (Emotional / Practical / Legal & Admin) */
-.careplan-section {
-    margin-bottom: 30px;
-}
-.careplan-section-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 14px;
-}
-.careplan-section-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-.careplan-section-title {
-    font: normal normal 600 18px/22px 'Source Serif 4', serif;
-    color: #000000;
-}
-.careplan-section-count {
-    margin-left: auto;
-    font: normal normal 400 12px/15px 'Inter', sans-serif;
-    color: #000000;
-    opacity: 0.5;
-}
-
-/* Single Step Card — collapsed state per PRD §6.6.3.2.
-   Canonical 600px-wide white pad with status dot, title, phase line,
-   action menu. Click expands the body inline. */
+/* step row — task, not card: separator rows, no hover bands */
 .careplan-step {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 24px;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    border-radius: 18px;
-    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+    /* entry-row geometry: ~50px line, entry fonts; full-bleed to the pad
+       edges so the hover highlight runs edge to edge */
+    padding: 8px 30px; margin: 0 -30px; min-height: 50px; box-sizing: border-box;
     cursor: pointer;
+    background: transparent; border: none; border-radius: 0; box-shadow: none;
+    border-top: 1px solid rgba(0,0,0,0.06);
     transition: background 0.2s ease-out;
-    position: relative;
 }
+.careplan-section-body .careplan-step:first-of-type { border-top: none; }
 .careplan-step:hover { background: #FFFFFF; }
+/* glass status circle = the Done toggle (Browse model) */
 .careplan-step-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: rgba(0, 0, 0, 0.18);  /* Pending grey */
+    position: relative; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(255,255,255,0.33);
+    box-shadow: 0px 10px 20px rgba(0,0,0,0.08);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease-out, transform 0.2s ease-out;
+    border: none; margin: 0;
 }
-.careplan-step[data-state="active"] .careplan-step-dot { background: #FF9500; }
-.careplan-step[data-state="done"]   .careplan-step-dot { background: #61C553; }
-.careplan-step-body {
-    flex: 1;
-    min-width: 0;
+/* hover: the circle dips down, colours in, and "Done" appears above it;
+   click commits — it returns centred and stays coloured (canonical hover
+   label: 12/15 Inter normal, no pill). */
+.careplan-step-dot::after {
+    content: 'Done';
+    position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: #000;
+    white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease-out;
+    z-index: 2;
 }
-.careplan-step-title {
-    font: normal normal 600 15px/20px 'Inter', sans-serif;
-    color: #000000;
-    margin-bottom: 4px;
+.careplan-step[data-state="done"] .careplan-step-dot::after { content: 'Undo'; }
+.careplan-step-dot:hover { transform: translateY(4px); }
+.careplan-step:not([data-state="done"]) .careplan-step-dot:hover {
+    background: rgba(97,197,83,0.18);
 }
-.careplan-step[data-state="done"] .careplan-step-title {
-    text-decoration: line-through;
-    opacity: 0.6;
+.careplan-step:not([data-state="done"]) .careplan-step-dot:hover .cp-check { opacity: 1; }
+.careplan-step-dot:hover::after { opacity: 0.5; }
+.careplan-step-dot .cp-ring { position: absolute; inset: 0; width: 30px; height: 30px; }
+.careplan-step-dot .cp-check {
+    position: relative; z-index: 1; width: 14px; height: 14px;
+    stroke: #61C553; opacity: 0; transition: opacity 0.2s ease-out;
 }
-.careplan-step-phase {
-    font: normal normal 400 12px/15px 'Inter', sans-serif;
-    color: #000000;
-    opacity: 0.5;
-}
-.careplan-step-icons {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-}
+.careplan-step[data-state="active"] .careplan-step-dot,
+.careplan-step[data-state="pending"] .careplan-step-dot { background: rgba(255,255,255,0.33); }
+.careplan-step[data-state="done"] .careplan-step-dot { background: rgba(97,197,83,0.18); }
+.careplan-step[data-state="done"] .careplan-step-dot .cp-check { opacity: 1; }
+.careplan-step-body { flex: 1 1 auto; min-width: 0; }
+.careplan-step-title { font: normal normal 600 16px/24px 'Inter', sans-serif; letter-spacing: 0; color: #000; transition: color 0.2s ease-out; }
+.careplan-step[data-state="done"] .careplan-step-title { color: rgba(0,0,0,0.4); text-decoration: none; }
+.careplan-step-phase { margin-top: 1px; font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; }
+.careplan-step-icons { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .careplan-step-pin,
 .careplan-step-done {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: transparent;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 0.2s ease-out, border-color 0.2s ease-out;
+    width: 30px; height: 30px; padding: 0; cursor: pointer;
+    background: transparent; border: none; border-radius: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(0,0,0,0.35); transition: color 0.2s ease-out;
 }
-.careplan-step-pin.active   { background: #FFE680; border-color: #FFC700; }
-.careplan-step-done.checked { background: #61C553; border-color: #61C553; }
+.careplan-step-done { display: none; }
+.careplan-step-pin:hover { color: #000; background: transparent; }
+.careplan-step-pin.active { color: #FF9500; background: transparent; border: none; }
+.careplan-step-pin svg { width: 16px; height: 16px; }
 .careplan-step-menu {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
+    width: 30px; height: 30px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(0,0,0,0.35); transition: color 0.2s ease-out;
+    background: transparent; border-radius: 0;
 }
-.careplan-step-menu:hover { background: rgba(0, 0, 0, 0.06); }
+.careplan-step-menu:hover { color: #000; background: transparent; }
 
-/* Expanded step body — Description + (optional) Sub-Steps +
-   Short Article + Add Entry. Per PRD §6.6.3.5. */
+/* expanded: quiet inline block aligned under the title */
 .careplan-step-expanded {
-    grid-column: 1 / -1;
-    padding: 24px 30px 30px 30px;
-    margin: -10px 0 20px 0;
-    background: rgba(255, 255, 255, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 0 0 18px 18px;
     display: none;
+    background: transparent; border: none; box-shadow: none;
+    padding: 5px 0 15px 42px; margin: 0;
 }
 .careplan-step.expanded + .careplan-step-expanded { display: block; }
-.careplan-expanded-desc {
-    font: normal normal 400 14px/22px 'Inter', sans-serif;
-    color: #000000;
-    opacity: 0.85;
-    margin-bottom: 20px;
-}
+.careplan-expanded-label { font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; margin: 0 0 8px; }
+.careplan-expanded-desc { margin: 0 0 20px; font: normal normal normal 14px/17px 'Inter', sans-serif; letter-spacing: 0; color: #000; }
 .careplan-expanded-article {
-    padding: 16px 20px;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 14px;
-    margin-bottom: 20px;
+    background: transparent; border: none; border-radius: 0; box-shadow: none;
+    padding: 12px 0; border-top: 1px solid rgba(0,0,0,0.06);
 }
 .careplan-expanded-article-eyebrow {
-    font: normal normal 400 11px/14px 'Inter', sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #000000;
-    opacity: 0.5;
-    margin-bottom: 8px;
+    text-transform: none; letter-spacing: 0;
+    font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5;
+    margin-bottom: 3px;
 }
-.careplan-expanded-article-title {
-    font: normal normal 600 14px/20px 'Inter', sans-serif;
-    color: #000000;
-    margin-bottom: 6px;
-}
-.careplan-expanded-article-summary {
-    font: normal normal 400 13px/19px 'Inter', sans-serif;
-    color: #000000;
-    opacity: 0.7;
-    margin-bottom: 10px;
-}
+.careplan-expanded-article-title { font: normal normal 600 14px/17px 'Inter', sans-serif; color: #000; margin-bottom: 4px; }
+.careplan-expanded-article-summary { font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5; margin-bottom: 8px; }
 .careplan-expanded-article-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font: normal normal 600 13px/16px 'Inter', sans-serif;
-    color: #000000;
-    text-decoration: none;
+    font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5;
+    text-decoration: none; transition: opacity 0.2s ease-out;
 }
-.careplan-expanded-article-link:hover { text-decoration: underline; }
+.careplan-expanded-article-link:hover { opacity: 1; text-decoration: none; }
+
+/* Resources under a step — Read / Listen / Webinar rows */
+.careplan-resource {
+    display: flex; align-items: center; gap: 15px;
+    padding: 10px 0; text-decoration: none;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    transition: opacity 0.2s ease-out;
+}
+.careplan-resource:first-of-type { border-top: none; }
+.careplan-resource:hover { opacity: 0.7; }
+.careplan-resource-thumb {
+    flex: 0 0 50px; width: 50px; height: 50px; border-radius: 12px;
+    background-size: cover; background-position: center;
+    filter: saturate(0.5) brightness(1.08);
+}
+.careplan-resource-title { display: block; font: normal normal 600 14px/17px 'Inter', sans-serif; color: #000; }
+.careplan-resource-meta { display: block; margin-top: 3px; font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; }
 
 /* ═══════════════════════════════════════════════════════════════════
    POST-LOSS DASHBOARD — Hero Card (Loss Planner Tool)
@@ -30449,16 +30398,32 @@ body.pa-has-careplan .profile-tab-careplan { display: flex; }
 }
 .pl-hero-secondary:hover { opacity: 1; }
 
-/* Zone labels — small caps used across all zones */
+/* Zone labels — canonical label type. Never uppercase (Violetka 2026-07-30:
+   „никъде не трябва да има капслок"). */
 .pl-hero-zone-label {
     display: block;
-    font: normal normal 400 11px/14px 'Inter', sans-serif;
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
     color: #000;
     opacity: 0.5;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     margin-bottom: 12px;
 }
+
+/* Generic auto-width arrow button — same formula as .par-footer (label W →
+   wrap W+90, dash at W+10, circle at W+30). Add .auto-w to any
+   .ei-save-btn-wrap whose label is longer than "Save" and call
+   window.paSizeArrowButtons(root). */
+.ei-save-btn-wrap.auto-w,
+.ei-save-btn-wrap.auto-w::before {
+    width: var(--par-btnw, 126px);
+}
+.ei-save-btn-wrap.auto-w:hover::before,
+.ei-save-btn-wrap.auto-w:active::before,
+.ei-save-btn-wrap.auto-w.touching::before {
+    left: -30px;
+    width: calc(var(--par-btnw, 126px) + 30px);
+}
+.ei-save-btn-wrap.auto-w .ei-save-btn-dash { left: var(--par-dashl, 46px); }
+.ei-save-btn-wrap.auto-w .ei-save-btn-circle { left: var(--par-circlel, 66px); }
 
 /* Zone A — Identity / Context Bar */
 .pl-hero-zone-a { margin-bottom: 20px; }
@@ -33991,7 +33956,13 @@ body.page-family-timeline .ft-collapse-ai {
 /* ───── Inline actions footer — CANONICAL button patterns ─────
    Aligned 50px left (matches body indent: avatar 40 + gap 10). */
 .ftl-contrib-actions {
-    display: flex; gap: 20px;
+    display: flex;
+    /* 50 = 30 + 20. The canonical arrow button's pill grows 30px to the LEFT on
+       hover (its right edge never moves), so a 20px gap let the black pill run
+       over Decline. 30 for the growth + the canonical 20 of breathing keeps the
+       pair correct in BOTH states. (Violetka 2026-07-28: "тези бутони се
+       застъпват".) */
+    gap: 50px;
     align-items: center;
     justify-content: flex-end;
     padding-left: 50px;
@@ -34599,8 +34570,12 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; }
     color: #000; opacity: 0.5;
 }
 .pa-invite-label-email   { top: 182px; left: 120px; }
-/* Shifted +43px from 265 → 308 (with subject) and message stays 684 */
-.pa-invite-label-subject { top: 308px; left: 120px; }
+/* The label belongs BELOW the underline, 4px under it — the canonical input
+   rhythm that Recipients (field ends 179 → label 183) and Message (681 → 685)
+   already follow. Subject sat at 308 while its own line is at 320, so the label
+   printed ON the line. 320 + 4 = 324. (Violetka 2026-07-28: "тук под чертата
+   трябва да е лейбълът".) */
+.pa-invite-label-subject { top: 324px; left: 120px; }
 .pa-invite-label-message { top: 684px; left: 120px; }
 /* Email-options dropdown — shown when the chosen contact has 2+ emails */
 .pa-invite-email-options {
@@ -35454,3 +35429,1682 @@ html[data-theme="dark"] .ee-person-card { background: rgba(255,255,255,0.06) !im
 html[data-theme="dark"] .family-name,
 html[data-theme="dark"] .family-detail,
 html[data-theme="dark"] .data-group-title { color: #EAECF5 !important; }
+
+/* ── Assignment/Share row atoms — access tag (label + colored dot) + status
+   line + config summary (Card VIII/IX/X shared). Tag is a grey label + dot per
+   XD, NOT a filled pill. ── */
+.pa-assign-list .linked-summary-wrap { margin-bottom: 10px; }
+.pa-assign-card { position: relative; }
+.pa-access-tag { position: absolute; top: 16px; right: 56px; display: inline-flex; align-items: center; gap: 8px; }
+.pa-access-tag-label { font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); white-space: nowrap; }
+.pa-access-tag-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.pa-access-tag-dot.pa-tag-blue   { background: #667EEA; }   /* Contributor Suggestive */
+.pa-access-tag-dot.pa-tag-orange { background: #FF9500; }   /* Read-Only */
+.pa-access-tag-dot.pa-tag-green  { background: #61C553; }   /* Release Task */
+/* Third line of the person card — the APPROVED canon token (.fr-card-dob):
+   400 10/12 @0.5, margin-top 4. The state word reads a touch darker (XD). */
+.pa-status-line { margin-top: 4px; display: flex; align-items: center; gap: 6px; font: normal normal 400 10px/12px 'Inter', sans-serif; }
+.pa-status-state { color: rgba(0,0,0,0.7); }
+.pa-status-dot   { color: rgba(0,0,0,0.3); }
+.pa-status-when  { color: rgba(0,0,0,0.5); }
+.pa-inv-green { color: #3F9331; } .pa-inv-amber { color: #C46A00; } .pa-inv-red { color: #FF2C55; } .pa-inv-grey { color: rgba(0,0,0,0.5); }
+.pa-assign-empty { font: italic normal 400 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.5); padding: 8px 0; }
+.lsc-expand-inner { padding-top: 4px; }
+
+/* ── Card X Shared With — inline edit layout ── */
+.pa-share-edit { padding-top: 4px; }
+.pa-share-edit .pa-date-row, .rq-prompt .pa-date-row { display: flex; gap: 12px; margin: 4px 0 4px; }
+.pa-share-edit .pa-date-row .pa-date-dd, .rq-prompt .pa-date-row .pa-date-dd { flex: 1; }
+.pa-share-edit .pa-edit-task-row[hidden], .pa-share-edit .pa-edit-grant-date[hidden], .pa-share-edit .pa-edit-event[hidden] { display: none !important; }
+.pa-share-edit-actions { display: flex; align-items: center; justify-content: flex-end; gap: 20px; margin-top: 12px; }
+
+/* ── Shared With — full-bleed entry-row tiles (XD: 600×100 edge-to-edge, white
+   pad, expandable). Breaks the card's 30px inner padding so each person row
+   spans the full card width; content re-inset +30 (left 20→50, right 60→90). ── */
+.pa-share-list { margin: 20px -30px 0; }
+.pa-share-list .linked-summary-wrap { margin-bottom: 0; }
+.pa-share-list .linked-summary-wrap + .linked-summary-wrap { border-top: 1px solid rgba(0,0,0,0.06); }
+.linked-summary-card.pa-share-tile { padding: 0 90px 0 50px; border-radius: 0; margin-bottom: 0; }
+.linked-summary-card.pa-share-tile::before { border-radius: 0; }
+.pa-share-tile .pa-access-tag { right: 86px; }
+/* Last tile stays SQUARE like every collapsed entry row (Violetka 2026-07-20);
+   the card's own bottom padding + radius provide the rounded close below it. */
+
+/* ── Shared With edit — 4-level scope tree with real entries ── */
+.pa-share-edit .pa-scope-pad {
+    position: relative;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 25px;
+    padding: 20px;
+    margin: 4px 0 8px;
+}
+.pa-share-edit .pa-scope-pad .pa-scope-info { position: absolute; top: 22px; right: 22px; }
+.pa-share-edit .ta-level-3 { padding-left: 84px; }
+.pa-share-edit .pa-scope-tree .ta-label { font: normal normal 600 16px/20px 'Inter', sans-serif; }   /* Full/Overview/cards bold */
+.pa-share-edit .pa-scope-tree .ta-level-3 .ta-label { font-weight: 400; }                             /* entries normal */
+/* faint connector line down each card's entry group */
+.pa-share-edit .pa-scope-tree .ta-level-3 { position: relative; }
+.pa-share-edit .pa-scope-tree .ta-level-3::before {
+    content: ''; position: absolute; left: 66px; top: -2px; bottom: -2px; width: 1px; background: rgba(0,0,0,0.12);
+}
+
+/* Scope tree — horizontal connector tick to each entry + single-line labels (XD). */
+.pa-share-edit .pa-scope-tree .ta-level-3::after {
+    content: ''; position: absolute; left: 66px; top: 50%; width: 12px; height: 1px; background: rgba(0,0,0,0.12);
+}
+.pa-share-edit .pa-scope-pad { overflow: hidden; }
+.pa-share-edit .pa-scope-tree .ta-level-3 .ta-label { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+
+/* ── CANONICAL 100px CONTENT COLUMN — assignment/share surfaces ──
+   Всяко разгънато съдържание живее в 400px колона на 100px от ръба на
+   600px карта. Плочките на Shared With са full-bleed (XD), но тяхното
+   РАЗГЪНАТО тяло се връща в каноничната колона. Roles & Access редовете
+   са person pills → 400 колона като Family & Relationships. */
+.pa-assign-list:not(.pa-share-list) { padding: 0 70px; }             /* 30 (inner) + 70 = 100 от ръба */
+.pa-share-list .lsc-expand-body { padding-left: 100px; padding-right: 100px; }
+@media (max-width: 767px) {
+  .pa-assign-list:not(.pa-share-list) { padding: 0; }
+  .pa-share-list .lsc-expand-body { padding-left: 30px; padding-right: 30px; }
+}
+
+/* ── Add New Share inline form (canonical .entry-form-wrap shell) ── */
+.pa-shareadd-picker[hidden], .pa-shareadd-card[hidden], .pa-shareadd-step2[hidden] { display: none !important; }
+.pa-share-add-form .pa-shareadd-step2 { padding-top: 0; }
+.pa-shareadd-card .linked-summary-wrap { margin-bottom: 0; }
+.pa-shareadd-card .ee-input-label.pa-shareadd-req { margin-top: 8px; }
+/* Date labels sit BELOW the 3 dropdowns, left-aligned (XD) */
+.pa-share-edit .pa-date-lbl { margin: 2px 0 16px; padding: 0; }
+.pa-share-edit .pa-edit-grant-date .pa-date-row { margin-top: 4px; }
+.pa-share-edit .pa-add-exp-row[hidden] { display: none !important; }
+
+/* ── Share tile edit state — the CANONICAL card Edit button (.edit-btn, same
+   as Essential Info / F&R: label + edit-pencil.png + white reveal circle;
+   .editing keeps the circle solid). Only this wrapper positions it in the
+   tile header where the ⋯ normally sits. ── */
+.pa-tile-editbtn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); z-index: 2; }
+/* Scope read display — entries are normal weight under their bold card line */
+.lsc-expand-inner .data-value.pa-scope-entry-line { font-weight: 400; }
+
+/* ── Shared With tile — XD-exact tokens (audit 2026-07-20) ──
+   Full-bleed tile pad = white @0.5 (XD explicit; the 0.33 default is for the
+   400px pill variant). Name steps up to the 600 16/20 value token on the
+   bigger surface. The plan-role line is BOLD BLACK on every assignment
+   surface (matches fr-member cards + XD tiles) — status line stays light. */
+.linked-summary-card.pa-share-tile::before { opacity: 0.5; }
+.linked-summary-card.pa-share-tile:hover::before { opacity: 1; }
+.linked-summary-card.pa-share-tile.expanded::before { opacity: 0; }
+/* Tokens = the APPROVED person-card canon (F&R .fr-card-*): name 600 14/17
+   (base .lsc-name, no override) · role 600 12/15 #000 · third line 400 10/12 @0.5. */
+.pa-assign-card .lsc-meta { font: normal normal 600 12px/15px 'Inter', sans-serif; color: #000; opacity: 1; margin-top: 4px; }
+
+/* ── Photos & Videos on every entry (spec 2026-07-20) ──
+   Edit: dashed add-row (empty-slot look) + item rows (thumb · caption · trash).
+   View: gallery grid → full-screen lightbox. Media → Album, never Vault. */
+/* Section title carries the (i): the canonical title fades via opacity 0.5,
+   which would fade the WHITE tooltip inside it too (translucent-mess bug).
+   → title opacity 1 + text at 0.5 via color; tooltip stays solid white.
+   The (i) anchors the tooltip to ITSELF (position:relative), canonical pad
+   above the icon. */
+.pa-media-title { position: relative; opacity: 1; color: rgba(0, 0, 0, 0.5); }
+.pa-media-title .pa-media-info { position: relative; display: inline-block; vertical-align: middle; margin-left: 10px; top: auto; right: auto; transform: none; }
+.pa-media-addrow {
+    display: flex; align-items: center; justify-content: center;
+    height: 60px; border: 1px dashed rgba(0,0,0,0.25); border-radius: 10px;
+    font: normal normal 400 14px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5);
+    cursor: pointer; transition: border-color 0.2s ease-out, color 0.2s ease-out;
+    margin: 4px 0 8px;
+}
+.pa-media-addrow:hover { border-color: rgba(0,0,0,0.5); color: rgba(0,0,0,0.8); }
+.pa-media-add-plus { font-size: 16px; }
+.pa-media-formats { margin-top: 4px; }
+.pa-media-edit-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.pa-media-edit-thumb {
+    width: 50px; height: 50px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
+    background: rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center;
+}
+.pa-media-edit-thumb img, .pa-media-edit-thumb video { width: 100%; height: 100%; object-fit: cover; }
+.pa-media-cap-input {
+    flex: 1; border: none; border-bottom: 1px solid rgba(0,0,0,0.15); background: transparent;
+    font: normal normal 400 14px/17px 'Inter', sans-serif; color: #000; padding: 6px 0; outline: none;
+}
+.pa-media-del { cursor: pointer; opacity: 0.5; transition: opacity 0.2s ease-out; flex-shrink: 0; }
+.pa-media-del:hover { opacity: 1; }
+/* View gallery — post-style thumbnail grid */
+.pa-media-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+.pa-media-thumb {
+    position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; cursor: pointer;
+    background: rgba(255,255,255,0.5);
+    display: flex; align-items: center; justify-content: center;
+}
+.pa-media-thumb img, .pa-media-thumb video { width: 100%; height: 100%; object-fit: cover; }
+.pa-media-thumb .pa-media-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 8px;
+    font: normal normal 400 10px/12px 'Inter', sans-serif; color: #FFF;
+    background: linear-gradient(0deg, rgba(0,0,0,0.55), transparent);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Lightbox — full-screen media viewer */
+.pa-lightbox {
+    position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.9);
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+}
+.pa-lightbox img, .pa-lightbox video { max-width: 88vw; max-height: 82vh; border-radius: 10px; }
+.pa-lightbox-cap { font: normal normal 400 14px/17px 'Inter', sans-serif; color: rgba(255,255,255,0.85); }
+.pa-lightbox-empty { font: normal normal 600 16px/20px 'Inter', sans-serif; color: rgba(255,255,255,0.85); }
+.pa-lightbox-close {
+    position: absolute; top: 24px; right: 24px; width: 40px; height: 40px;
+    border: none; cursor: pointer; opacity: 0.7; transition: opacity 0.2s ease-out;
+    background: transparent url('img/cancel.svg') center / 22px 22px no-repeat;
+}
+.pa-lightbox-close:hover { opacity: 1; }
+/* People & Contacts — helper + nudge */
+.pa-people-helper { font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin: 4px 0 0; }
+.pa-people-nudge {
+    font: normal normal 400 14px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5);
+    border-left: 3px solid rgba(0,0,0,0.15); padding: 6px 0 6px 14px; margin: 8px 0;
+}
+/* Contribution status chip on the entry row */
+.pa-contrib-chip {
+    display: inline-flex; align-items: center; height: 20px; padding: 0 10px; margin-left: 10px;
+    border-radius: 10px; font: normal normal 600 10px/12px 'Inter', sans-serif;
+    background: rgba(255,149,0,0.14); color: #C46A00; white-space: nowrap;
+}
+.pa-contrib-chip[data-status="Added"] { background: rgba(97,197,83,0.16); color: #3F9331; }
+
+/* Photos & Videos in VIEW mode — collapsed dashed row → canonical zone */
+.pa-media-viewadd { margin: 4px 0 12px; }
+.pa-media-viewadd .pa-media-viewzone[hidden] { display: none !important; }
+
+/* ── rq arrow button — canonical auto-measure geometry, viewport-proof ──
+   The arrow-button canon (LOCKED 2026-05-28): label flush left, dash at
+   labelW+10 (w 10), circle at labelW+25, wrap = labelW+85, pill grows 30px
+   LEFT on hover while the circle's right edge never moves.
+   JS feeds --rq-lw (measured label width). These rules carry !important AND
+   two-class specificity so they beat the mobile hardcodes
+   (_mobile.css "body .ei-save-btn-dash{left:46px!important}" = 0-1-1) which
+   otherwise freeze every button at the "Save" geometry — the documented
+   mobile gotcha in feedback_arrow_button_canonical. */
+.rq-arrow.ei-save-btn-wrap {
+    width: calc(var(--rq-lw, 60px) + 85px) !important;
+    height: 60px !important;
+    /* Keep the canonical horizontal margins (auto-left pushes right, 30 right
+       lands the circle where every other entry-form Save button lands). Only
+       the vertical margins are zeroed — the flex row owns vertical rhythm. */
+    margin-top: 0 !important; margin-bottom: 0 !important;
+    margin-left: auto !important; margin-right: 30px !important;
+    flex: 0 0 auto;
+}
+.rq-arrow.ei-save-btn-wrap::before {
+    width: calc(var(--rq-lw, 60px) + 85px) !important;
+    height: 60px !important; border-radius: 30px !important; left: 0 !important;
+}
+.rq-arrow.ei-save-btn-wrap:hover::before,
+.rq-arrow.ei-save-btn-wrap:active::before,
+.rq-arrow.ei-save-btn-wrap.touching::before {
+    left: -30px !important;
+    width: calc(var(--rq-lw, 60px) + 115px) !important;
+}
+.rq-arrow .ei-save-btn-dash { left: calc(var(--rq-lw, 60px) + 10px) !important; width: 10px !important; }
+.rq-arrow:hover .ei-save-btn-dash,
+.rq-arrow:active .ei-save-btn-dash,
+.rq-arrow.touching .ei-save-btn-dash { width: 30px !important; }
+.rq-arrow .ei-save-btn-circle {
+    left: calc(var(--rq-lw, 60px) + 25px) !important; right: auto !important;
+    width: 60px !important; height: 60px !important; border-radius: 30px !important;
+}
+
+/* Action rows reuse the canonical .ee-save-row (its margin-right pulls the row
+   to the card edge so the arrow circle lands where every other Save lands). */
+.rq-save-row { display: flex; align-items: center; justify-content: flex-end; margin-top: 20px; padding-bottom: 20px; }
+.rq-hidden { display: none !important; }
+
+/* ── LEXICON prompt pad ─────────────────────────────────────────────────
+   One waiting question + an answer box. No steps, no progress bar, no list
+   to configure. Themes use the canonical .record-tab (400 → 600 active). */
+/* The prompt pad IS a form surface → it takes the canonical entry-form pad
+   values 1:1 (600 edge-to-edge, white @0.5 + blur, r30, white border, and the
+   100px side inset that puts the content in the 400px column). It is NOT given
+   the .entry-form-wrap class on purpose: openEntryForm closes every open
+   .entry-form-wrap, which would blank this always-on surface. */
+.rq-prompt {
+    position: relative;
+    box-sizing: border-box;
+    width: calc(100% + 60px);
+    margin: 0 -30px 10px;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 30px;
+    border: 1px solid #FFFFFF;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    padding: 30px 100px;
+}
+.rq-themes { margin: 0 0 25px; }
+.rq-prompt-q {
+    font: normal normal 600 20px/26px 'Inter', sans-serif;
+    color: #000;
+    margin: 0 0 15px;
+}
+.rq-prompt-actions { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; }
+.rq-answer-links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 15px; }
+.rq-alt-link {
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: .5; cursor: pointer;
+    transition: opacity 0.2s ease-out;
+}
+.rq-alt-link:hover { opacity: 1; }
+.rq-own-row { margin-bottom: 15px; }
+/* Saved confirmation — quiet, self-dismissing; no popup for a non-destructive act */
+.rq-flash {
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: #61C553;
+    margin-bottom: 15px;
+    transition: opacity 0.4s ease-out;
+}
+.rq-flash.out { opacity: 0; }
+/* Sent question — awaiting someone else's answer */
+.rq-pending-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+.rq-pending-text { font: normal normal 400 12px/15px 'Inter', sans-serif; color: #000; opacity: .7; }
+/* (i) stays inline next to its title (no positioned ancestor otherwise) */
+.pa-media-title { position: relative; }
+
+/* Voice answer thumb — mic glyph on the canonical glass, never a broken img */
+.pa-media-ph-audio { display: flex; align-items: center; justify-content: center; }
+.pa-lightbox-audio { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.pa-lightbox-audio svg { width: 40px; height: 40px; stroke: #FFFFFF; }
+.pa-lightbox-audio-name { font: normal normal 400 14px/20px 'Inter', sans-serif; color: #FFFFFF; opacity: .7; }
+
+/* Theme tabs — canonical .record-tab VALUES with local class names.
+   (The `record-tab*` namespace is claimed globally: paFamShareRender anchors
+   the family banner to the first match on the page, and the page tab controller
+   moves `.active` between them — both hijacked these when the class was reused.) */
+.rq-themes {
+    display: flex; gap: 30px; justify-content: center;
+    margin: 0 0 25px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+}
+.rq-theme {
+    background: transparent; border: none;
+    padding: 10px 0 15px;
+    font: normal 400 14px/17px 'Inter', sans-serif;
+    color: #000; opacity: 1; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: font-weight 0.15s ease-out, border-color 0.2s ease-out;
+}
+.rq-theme.active { font-weight: 600; border-bottom-color: #000; }
+
+/* Ask mode — pick several questions for one person (they return as ONE entry) */
+.rq-ask-title {
+    position: relative;
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    text-align: center;
+    margin: 0 0 15px;
+}
+.rq-ask-title .ee-input-info {
+    position: relative; display: inline-block; vertical-align: middle;
+    margin-left: 10px; top: auto; right: auto; transform: none;
+}
+.rq-ask-others-head .ta-label { opacity: .5; font-size: 12px; }
+.rq-ask-count {
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: .5; margin-top: 15px;
+}
+.rq-arrow.rq-disabled { opacity: .35; pointer-events: none; }
+
+/* Question rows are SENTENCES, not short item labels → they take the approved
+   long-label geometry from .pa-share-edit (min-height 50, padding 12/20, gap 15,
+   label 400 16/20). The base .ta-row (fixed 40 height, gap 12, 600 16/20) is for
+   single-word scope items and clips wrapped text. */
+.rq-prompt .ta-row {
+    height: auto; min-height: 50px;
+    padding: 12px 20px; gap: 15px;
+    align-items: flex-start;
+}
+.rq-prompt .ta-level-1 { padding-left: 20px; }
+.rq-prompt .ta-label { font: normal normal 400 16px/20px 'Inter', sans-serif; }
+.rq-prompt .rq-ask-others-head {
+    min-height: 0; padding: 20px 20px 6px;
+}
+.rq-prompt .rq-ask-others-head .ta-label {
+    font: normal normal 600 12px/15px 'Inter', sans-serif; opacity: .5;
+}
+
+/* Time Capsule date row — canonical Y/M/D trio; label below, left (XD) */
+.rq-unlock-row { margin-top: 20px; }
+/* Save-row validation message */
+.rq-flash.err { color: #FF2C55; }
+
+
+/* Life Story tab hosts the reflections lexicon (Epic 6.2.1 — started from the
+   Life Story tab of a record). The pad's -30 breakout is for accordion-inner's
+   30px padding; inside the stream wrap it would overflow, so it sits flush. */
+.ls-refl-block { margin-bottom: 30px; }
+.ls-refl-block .data-group-title { margin: 20px 0 10px; }
+
+/* In the Life Story tab the pad breaks out of the stream wrap's 30px side
+   padding, exactly as it breaks out of accordion-inner's — so the theme tabs
+   and the 400px content column get the same room as inside a card. */
+.ftl-stream-wrap .rq-prompt { width: calc(100% + 60px); margin: 0 -30px 10px; }
+
+/* ── Life Story post composer ─────────────────────────────────────────────
+   One post, several questions; each answered here, sent to someone, or both. */
+.ls-qa-list { margin-top: 10px; }
+.ls-qa { padding: 20px 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
+.ls-qa:last-child { border-bottom: none; }
+.ls-qa-head { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 10px; }
+.ls-qa-q { flex: 1; font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+.ls-qa-drop { width: 20px; height: 20px; flex-shrink: 0; cursor: pointer; opacity: .5; transition: opacity 0.2s ease-out; }
+.ls-qa-drop:hover { opacity: 1; }
+.ls-qa-drop img { display: block; width: 20px; height: 20px; }
+.ls-qa-links { margin-top: 10px; }
+.rq-alt-link.is-on { opacity: 1; font-weight: 600; }
+.ls-ask-note { font: normal normal 400 12px/17px 'Inter', sans-serif; color: #000; opacity: .5; margin-top: 20px; }
+.ls-when-row { margin-top: 20px; }
+
+/* ── Composer type + rhythm, aligned to the canon ─────────────────────────
+   Tokens in play: .ee-section-title 400 14/17 @0.5 centred (30 above / 20
+   below), .data-label 400 12/15 @0.5, pad text 600 16/24. The question list is
+   secondary reading matter, so it sits one step below the pad text — 400 14/20,
+   not 16 — otherwise a 400px column becomes a wall of 16px sentences. */
+.rq-themes { gap: 20px; }
+.rq-prompt .ee-section-title.rq-ask-title { margin: 30px 0 20px; }
+.rq-prompt .ta-row {
+    min-height: 40px; padding: 10px 0; gap: 15px;   /* the .taf-ta-pad already insets 20 */
+    align-items: flex-start;
+}
+.rq-prompt .ta-level-1 { padding-left: 0; }         /* no second inset */
+.rq-prompt .ta-label { font: normal normal 400 14px/20px 'Inter', sans-serif; }
+.rq-prompt .ta-check { margin-top: 1px; }
+/* Q&A blocks — question in the canonical name scale (600 14/17) */
+.ls-qa { padding: 20px 0; }
+.ls-qa-q { font: normal normal 600 14px/17px 'Inter', sans-serif; }
+.ls-qa-head { margin-bottom: 15px; }
+.ls-qa-list { margin-top: 20px; }
+.ls-when-row, .ls-ask-note { margin-top: 30px; }
+.rq-own-row { margin-top: 20px; }
+
+/* Contribution request — the memory is always asked for; questions are an
+   optional layer on top (Violetka 2026-07-28). */
+.pa-ask-what { margin-top: 20px; }
+.pa-ask-what-line {
+    font: normal normal 400 12px/17px 'Inter', sans-serif;
+    color: #000; opacity: .5; margin-bottom: 15px;
+}
+.pa-ask-what-line strong { font-weight: 600; opacity: 1; }
+.pa-ask-q-item {
+    align-items: flex-start; gap: 15px;
+    padding: 10px 0; margin: 0;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+.pa-ask-q-item:last-child { border-bottom: none; }
+.pa-ask-q-row { margin-top: 10px; }
+
+
+/* Life Story — several photos / videos on one moment */
+.ftl-event-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 20px; }
+.ftl-gal-item { position: relative; margin: 0; border-radius: 15px; overflow: hidden; background: rgba(0,0,0,0.04); aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
+.ftl-gal-item img, .ftl-gal-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ftl-gal-audio svg { width: 28px; height: 28px; }
+.ftl-gal-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; }
+.ftl-gal-play svg { width: 16px; height: 16px; }
+.ftl-gal-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 8px; font: normal normal 400 10px/13px 'Inter', sans-serif; color: #FFF; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 100%); }
+
+/* Album → Life Story folder: pictures grouped by the YEAR OF THE MOMENT */
+.alb-ls-year { font: normal normal 600 12px/15px 'Inter', sans-serif; color: #000; opacity: .5; margin: 20px 0 10px; }
+.alb-ls-tile { position: relative; aspect-ratio: 1/1; border-radius: 20px; overflow: hidden; background: rgba(0,0,0,0.04); }
+.alb-ls-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 100%); }
+.alb-ls-moment { font: normal normal 600 11px/14px 'Inter', sans-serif; color: #FFF; }
+.alb-ls-cap    { font: normal normal 400 10px/13px 'Inter', sans-serif; color: #FFF; opacity: .85; }
+.alb-ls-by     { font: normal normal 400 10px/13px 'Inter', sans-serif; color: #FFF; opacity: .6; }
+.alb-ls-play   { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(0,0,0,0.45); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+
+/* ── Life Story moment = a post ─────────────────────────────────────────────
+   Your own account first, as prose; then its pictures; then the quiet meta
+   line; then the three actions; only then what other people added. */
+.ftl-story { padding: 0 20px 0 50px; margin-top: 10px; }
+.ftl-story-text {
+    font: normal normal 400 14px/22px 'Inter', sans-serif; color: #000;
+    white-space: pre-wrap;
+}
+.ftl-story-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ftl-story-more {
+    background: none; border: 0; padding: 0; margin-top: 4px; cursor: pointer;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: #000; opacity: .5;
+}
+.ftl-story-more:hover { opacity: 1; }
+.ftl-story-media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.ftl-story-media.is-single { grid-template-columns: 1fr; max-width: 320px; }
+.ftl-story-media .ftl-gal-item { position: relative; margin: 0; border-radius: 15px; overflow: hidden; aspect-ratio: 1/1; background: rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; }
+.ftl-story-media.is-single .ftl-gal-item { aspect-ratio: 4/3; }
+.ftl-story-media img, .ftl-story-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ftl-story-meta {
+    padding: 0 20px 0 50px; margin-top: 14px;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: #000; opacity: .5;
+}
+.ftl-story-empty {
+    padding: 0 20px 0 50px; margin-top: 10px;
+    font: normal normal 400 12px/17px 'Inter', sans-serif; color: #000; opacity: .5;
+}
+/* The three actions — the canonical .lsc-add-inline-btn, nothing bespoke.
+   20px between buttons (the platform's icon-button gap), aligned to the same
+   50px inset as the story. Labels never wrap: an action that breaks onto two
+   lines stops reading as one control. */
+.ftl-story-actions {
+    display: flex; gap: 20px; align-items: center; flex-wrap: nowrap;
+    padding: 4px 20px 4px 36px; margin-top: 6px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+}
+.ftl-story-actions .lsc-add-inline-btn.ftl-act {
+    margin: 0;
+    white-space: nowrap;
+}
+.ftl-story-actions .lsc-add-inline-text {
+    font: normal normal 600 14px/17px 'Inter', sans-serif;
+    color: #000;
+}
+/* The circle carries the platform's glass-solidifies-on-hover treatment. */
+.ftl-story-actions .lsc-add-inline-circle svg {
+    width: 20px; height: 20px; display: block; position: relative; z-index: 1;
+}
+
+/* The card is a wrapping flex row: header items first, then everything that
+   belongs BELOW the header. Without an explicit full-width basis the short
+   blocks (the meta line especially) stay on the header row and squeeze the
+   title into a 94px column — "Started studying at Harvard University" broke
+   across four lines while a count sat comfortably beside it. */
+.ftl-event-card > .ftl-story,
+.ftl-event-card > .ftl-story-meta,
+.ftl-event-card > .ftl-story-empty,
+.ftl-event-card > .ftl-story-actions,
+.ftl-event-card > .ftl-event-contributors {
+    flex: 0 0 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Answers to the questions sent with a request. The question is quiet, the
+   answer carries the weight — the reader already knows what they asked. */
+.ftl-contrib-answers { margin-top: 12px; }
+.ftl-contrib-qa + .ftl-contrib-qa { margin-top: 12px; }
+.ftl-contrib-q {
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: .5; margin-bottom: 4px;
+}
+.ftl-contrib-a {
+    font: normal normal 400 14px/22px 'Inter', sans-serif; color: #000;
+    padding-left: 12px; border-left: 2px solid rgba(0,0,0,0.08);
+}
+
+/* ── Needs you ───────────────────────────────────────────────────────────────
+   Shown only when a contribution is waiting for the owner. Canonical glass pad,
+   informational blue — never green (reserved for status) and never red
+   (nothing is wrong). */
+.ftl-needs-you {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0 0; padding: 14px 20px;
+    background: rgba(102, 126, 234, 0.08);
+    border: 1px solid rgba(102, 126, 234, 0.25);
+    border-radius: 16px; cursor: pointer;
+    transition: background 0.2s ease-out;
+}
+.ftl-needs-you:hover { background: rgba(102, 126, 234, 0.14); }
+.ftl-ny-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #667EEA;
+    flex-shrink: 0;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px #667EEA80;
+}
+.ftl-ny-text {
+    flex: 1; min-width: 0;
+    font: normal normal 400 14px/20px 'Inter', sans-serif; color: #000;
+}
+.ftl-ny-text strong { font-weight: 600; }
+/* The whole strip is the control, so this is a hover label, not a second
+   button — the canonical quiet label: 12/15 Inter normal, .5 → 1, no pill,
+   no colour of its own. */
+.ftl-ny-go {
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: #000;
+    opacity: .5; flex-shrink: 0; transition: opacity 0.2s ease-out;
+}
+.ftl-needs-you:hover .ftl-ny-go { opacity: 1; }
+
+/* ── People in your story ────────────────────────────────────────────────────
+   Avatars of everyone who has already added something, plus the invitation.
+   Overlapping stack (the canonical XS 40×40 avatar, −12 overlap) so a group
+   reads as a group, not a list. */
+.ftl-story-people {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    margin: 20px 0 0; padding: 0;
+}
+.ftl-sp-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.ftl-sp-stack { display: inline-flex; flex-shrink: 0; }
+.ftl-sp-av {
+    width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+    background: rgba(0,0,0,0.08); border: 2px solid #FFFFFF;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-left: -12px; flex-shrink: 0; position: relative;
+}
+.ftl-sp-stack .ftl-sp-av:first-child { margin-left: 0; }
+.ftl-sp-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ftl-sp-init, .ftl-sp-more {
+    font: 600 14px/1 'Source Serif 4', serif;
+    letter-spacing: 0.05em; text-indent: 0.05em;
+    color: rgba(0,0,0,0.4); user-select: none;
+}
+.ftl-sp-more { background: rgba(0,0,0,0.06); }
+.ftl-sp-label {
+    font: normal normal 400 12/15 'Inter', sans-serif;
+    font-size: 12px; line-height: 17px; color: #000; opacity: .5;
+}
+.ftl-sp-empty { max-width: 300px; }
+.ftl-story-people .lsc-add-inline-btn { margin: 0; flex-shrink: 0; }
+/* The health line turns informational — never green, never red — when someone
+   is waiting on the reader. Waiting is not an error. */
+.ftl-stream-count.is-waiting { color: #667EEA; opacity: 1; font-weight: 600; }
+
+/* Ask panel — canonical pad chrome (the X sits where every pad's X sits) */
+.pa-ask-panel { position: relative; }
+/* ── The ask panel is a SECTION OF the moment's card ─────────────────────────
+   It opens under the action row, on the card's own pad, at the same 50px left
+   inset as the story and the actions. It is never a naked form floating
+   between two cards: a form with no pad belongs to nothing, and the reader
+   cannot tell WHICH moment is being asked about. Typography is the card's
+   (left-aligned, 12/15 meta + 14/17 heading) — not the centred add-form
+   variant, which only reads correctly inside the Add-event modal. */
+.ftl-event-card > .pa-ask-panel {
+    flex: 0 0 100%;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 16px 20px 8px 50px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    cursor: default;
+}
+.ftl-event-card > .pa-ask-panel .pa-event-contrib-title {
+    text-align: left;
+    font: normal normal 600 14px/17px 'Inter', sans-serif;
+    color: #000;
+    opacity: 1;
+    margin-bottom: 14px;
+}
+.ftl-event-card > .pa-ask-panel .pa-event-contrib-hint {
+    text-align: left;
+    font: normal normal 400 12px/17px 'Inter', sans-serif;
+    opacity: 0.5;
+    margin-top: 14px;
+}
+/* The X sits at the pad's top-right, clear of the 50px inset. */
+.ftl-event-card > .pa-ask-panel > .anef-close { top: 0; right: -6px; }
+/* The Send row is inside a 20px-padded panel, so it must NOT also carry the
+   entry-body's -100 bleed; the circle lands on the story's right edge. */
+.ftl-event-card > .pa-ask-panel .pa-ask-send-row {
+    margin-top: 18px;
+    margin-right: 0;
+}
+.ftl-event-card > .pa-ask-panel .pa-ask-send.ei-save-btn-wrap {
+    margin-right: 0 !important;
+}
+/* Disabled = the same "not yet" the platform uses everywhere: dimmed, no
+   pointer, and the hover pill never fires. */
+.pa-ask-send.is-disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.pa-ask-panel > .anef-close::before { display: none; }
+.pa-ask-panel > .anef-close::after { background-image: url('img/Cancel.png'); background-size: 20px 20px; opacity: .5; }
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .pa-ask-panel > .anef-close::after { background-image: url('img/Cancel@2x.png'); }
+}
+.pa-ask-panel > .anef-close:hover::after { opacity: 1; }
+/* ⋯ on a contribution — top-right of its row, revealed like every other menu */
+.ftl-contrib-item { position: relative; }
+.ftl-contrib-menu { position: absolute; top: 4px; right: 0; }
+
+/* ============================================================================
+   ADD RECORD FORM — ONE canonical creation flow (assets · liabilities · people)
+   Violetka 2026-07-30. XD: Assets & Liabilities → Add Asset.
+   Spec: docs/product/feature-specs/add-record-flow.md
+
+   NOT a modal over the dashboard — the card expands DOWNWARD in place, inside
+   the 600 middle column, where the "Add …" CTA sits (canonical Entry-Creation-
+   Form-Card behaviour). Every atom is an existing canonical component:
+     • card shell = .entry-form-wrap values (white-50 frosted, blur 10, radius 30,
+       border 1px #FFF, shadow 0 10 30 @0.08, padding 30/100, 600 wide, efGrow)
+     • close      = .ef-form-close with the GREY img/Cancel.png (the white
+       cancel.svg is for dark pads and disappears on a light frosted pad)
+     • fields     = .ee-input-row / .ee-input-wrap / .ee-input-value /
+                    .ee-input-label (label already carries the 20px inset)
+     • money row  = the record's .ei-edit-highlighted-strip band (white-50,
+                    full-bleed, 10/100 padding, two columns, gap 40)
+     • radios     = .ei-radio-item (white pill + black dot)
+     • buttons    = .ei-save-btn-wrap arrow button (auto-measured)
+     • avatar     = two-circle add-state (80 white-33 + 40 solid white + 1px plus)
+   ========================================================================== */
+.par-host { display: block; width: 100%; }
+.par-card {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 30px;
+    border: 1px solid #FFFFFF;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    /* 100 L/R = canonical form inset (400 content column). Top 50 / bottom 30
+       measured off the XD zoom (title cap sits ~53 from the pad edge). */
+    padding: 50px 100px 30px;
+    animation: efGrow 0.3s ease-out;
+    /* NO overflow:hidden — the field dropdowns must be able to hang below the
+       pad (Violetka 2026-07-30: „не се вижда падащото меню отдолу“). */
+}
+/* White gradient over the top of the pad (XD zoom 2026-07-30: the pad is clearly
+   whiter at the top and fades into the frosted grey) — same treatment as the
+   canonical popup pad, scaled to the 600 card. */
+.par-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 160px;
+    border-radius: 30px 30px 0 0;
+    background: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none; z-index: 0;
+}
+/* ROOT-CAUSE FIX (Violetka 2026-07-30 „защо лейбълите не са си на мястото“):
+   the hosts this card lands in — .aa-add-cta and #fmAddSection — are CENTRED
+   containers, so every canonical .ee-input-label inherited text-align:center
+   instead of sitting at 120. The card resets alignment to left; only the
+   header/section lines below opt back into centre. */
+.par-card { text-align: left; }
+.par-body { position: relative; z-index: 1; }
+
+/* Close ⊗ — XD inspector: 20×20 at top 20 / right 20 (card-relative), grey
+   Cancel.png @0.5 (the white cancel.svg is for dark pads and vanishes here) */
+.par-card > .par-close {
+    top: 20px; right: 20px; z-index: 5;
+    opacity: 0.5;
+    background-image: url('img/Cancel.png');
+    background-size: 20px 20px;
+}
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .par-card > .par-close { background-image: url('img/Cancel@2x.png'); }
+}
+.par-card > .par-close:hover { opacity: 1; }
+
+.par-title {
+    margin: 0 0 10px;
+    font: normal normal 600 20px/24px 'Inter', sans-serif;
+    color: #000; text-align: center;
+}
+/* XD inspector: title box top 50 (= card padding-top), 600 20/24, centered.
+   Subtitle 10 below it: normal 16/20 @0.5, 400 wide (the content column). */
+.par-sub {
+    margin: 0 0 30px;
+    font: normal normal 400 16px/20px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5); text-align: center;
+}
+.par-intro {
+    margin: 0 0 30px;
+    font: normal normal 400 14px/20px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5); text-align: center;
+}
+.par-known {
+    margin: 0 0 20px;
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5); text-align: center;
+}
+
+/* ── Step 1 — mode options ── */
+.par-options { margin-bottom: 30px; }
+.par-opt-block { display: flex; flex-direction: column; align-items: center; }
+.par-opt { width: 215px !important; margin: 0 auto; }
+/* XD: the pill is always there at opacity 0 and fades in on tap —
+   Auto-Animate, Ease Out, 0.3s (the canonical 0.15s is a faster local default). */
+.par-card .par-opt { transition: background 0.3s ease-out; }
+/* XD inspector: 10 under the selected pill, normal 12/15 @0.5, centered in the
+   400 column, and the next option follows 10 below it. */
+.par-opt-desc {
+    margin: 10px 0;
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5); text-align: center;
+}
+
+/* ── Step 2 — Full Setup meta rows (icons from onboarding/success.html) ── */
+.par-meta { margin: 0 0 30px; display: flex; flex-direction: column; gap: 20px; }
+.par-meta-row { display: flex; align-items: center; gap: 20px; }
+.par-meta-icon { width: 21.5px; height: 21.5px; flex: 0 0 21.5px; display: block; }
+.par-meta-text { font: normal normal 400 14px/17px 'Inter', sans-serif; color: #000; }
+
+/* ── Step 3 — record progress card (glow-bar canon, green fill) ── */
+.par-progress {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid #FFFFFF;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+.par-prog-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.par-prog-label { font: normal normal 400 14px/17px 'Inter', sans-serif; color: #000; }
+.par-prog-value { font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+.par-prog-value sup { font-size: 10px; vertical-align: super; }
+.par-prog-track { height: 4px; border-radius: 4px; background: rgba(0,0,0,0.08); overflow: hidden; }
+.par-prog-fill {
+    height: 4px; border-radius: 4px; background: #61C553;
+    box-shadow: inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px rgba(97,197,83,0.5);
+    transition: width 0.3s ease-out;
+}
+.par-prog-complete {
+    margin-top: 10px;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5);
+}
+
+/* ── Cards ── */
+.par-card-title { margin: 0 0 10px; font: normal normal 600 20px/24px 'Inter', sans-serif; color: #000; }
+.par-card-blurb { margin: 0 0 30px; font: normal normal 400 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+.par-section-label {
+    margin: 30px 0 20px;
+    font: normal normal 400 14px/17px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5); text-align: center;
+}
+
+/* Where a row has BOTH a chevron and an ⓘ, the chevron clears the icon.
+   The scope pickers (Category / Subcategory) have no ⓘ → chevron at 20 (XD). */
+.par-card .ee-input-wrap:has(.ee-input-info) .ee-input-chevron { right: 40px; }
+.par-scope { margin-top: 10px; }        /* XD: 40 from the intro to the first field */
+.par-card .ee-field-dropdown[hidden] { display: none; }
+/* Panel rows stay left-aligned — the card centres its headings, and that
+   inherited text-align was centring the options. */
+.par-card .ee-field-dropdown-item { text-align: left; }
+.par-picker.is-disabled { opacity: 0.33; pointer-events: none; }
+
+/* Avatar add-state — canonical two-circle (white 33% + blur + shadow), plus 1px @0.16 */
+.par-avatar-row { display: flex; align-items: center; gap: 20px; margin-bottom: 30px; }
+.par-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(255,255,255,0.33) center / cover no-repeat;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0px 10px 20px rgba(0,0,0,0.08);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex: 0 0 80px;
+}
+.par-avatar-inner {
+    width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.2s ease-out;
+}
+.par-avatar-inner svg { opacity: 0.16; transition: opacity 0.2s ease-out; }
+.par-avatar:hover .par-avatar-inner svg { opacity: 1; }
+.par-avatar.has-photo .par-avatar-inner { opacity: 0; }
+.par-avatar.has-photo:hover .par-avatar-inner { opacity: 1; }
+.par-avatar-caption { font: normal normal 400 14px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+
+/* Money row = the record's canonical highlighted strip: white-50 band, full-bleed
+   across the 600 card, 10/100 padding, two columns, gap 40 */
+.par-money-row {
+    background: rgba(255,255,255,0.5);
+    margin: 24px -100px 20px;
+    padding: 10px 100px;
+    display: flex; gap: 40px; align-items: flex-start;
+    box-sizing: border-box;
+}
+.par-money-row > .par-picker { flex: 0 0 100px; }
+.par-money-row > .par-money-amount { flex: 1 1 auto; min-width: 0; }
+/* No ⓘ in the narrow currency column → chevron sits right after the value */
+.par-money-row > .par-picker .ee-input-info { display: none; }
+.par-money-row > .par-picker .ee-input-chevron { right: 20px; }
+
+/* Notes pad — bordered block (XD), not an underline field */
+.par-area-wrap {
+    height: auto !important; min-height: 140px;
+    align-items: flex-start !important;
+    border: 1px solid rgba(0,0,0,0.14) !important;
+    border-radius: 20px;
+    padding: 20px !important;
+}
+.par-area-wrap:hover, .par-area-wrap:focus-within { border-color: #000 !important; }
+.par-area {
+    width: 100%; min-height: 100px; resize: none;
+    border: none; outline: none; background: transparent;
+    font: normal normal 600 16px/24px 'Inter', sans-serif; color: #000;
+}
+.par-area::placeholder { color: #000; opacity: 1; font-weight: 600; }
+
+/* Radio groups STACK — one option under another, exactly as in the Essential
+   Info cards (Violetka 2026-07-30). The canonical .ei-radio-group is already
+   column + gap 0; only its 100px side padding is dropped, because this card's
+   body already provides the 100 inset (otherwise it would double to 200). */
+.par-card .par-radio-group {
+    padding: 0 !important;
+    margin-bottom: 4px;
+}
+
+/* DOB / date — canonical Year · Month · Day triggers + ONE label below the row */
+.par-group-label {
+    margin-bottom: 4px; padding: 0 20px;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5);
+}
+.par-dob-label { margin-bottom: 20px; }
+.par-dob-row { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 4px; }
+.par-dob-row > .par-picker { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
+.par-dob-row .ee-input-info { display: none; }
+.par-dob-row .ee-input-wrap .ee-input-chevron { right: 20px; }
+.par-dob-row .ee-input-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Upload pad */
+.par-upload {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 100px; border: 1px dashed rgba(0,0,0,0.2); border-radius: 20px;
+    cursor: pointer; margin-bottom: 20px;
+    transition: border-color 0.2s ease-out, background 0.2s ease-out;
+}
+.par-upload:hover { border-color: #000; background: rgba(255,255,255,0.4); }
+.par-upload-plus { font: normal normal 400 20px/20px 'Inter', sans-serif; color: #000; }
+.par-upload-text { font: normal normal 400 14px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+
+/* Footer — the arrow button sits 30 from the CARD edge (canonical
+   .ei-save-btn-wrap margin-right: 30), so the row breaks out of the 100 inset.
+   Skip for Later keeps the 100 text column. */
+.par-footer { display: flex; justify-content: flex-end; align-items: center; margin: 30px -70px 0 0; }
+.par-footer-2 { justify-content: space-between; margin-left: 0; }
+/* Canonical arrow button, auto-measured: wrap = label+90, dash at label+10,
+   circle at label+30, hover pill −30/+30. --par-btnw is set by addRecord.js
+   from the real label width (the base CSS is hardcoded for the word "Save").
+   !important + 2-class specificity so the generic `body .ei-save-btn-wrap`
+   mobile block cannot squash a longer label back to 126px. */
+.par-footer .ei-save-btn-wrap {
+    margin: 0 !important;
+    width: var(--par-btnw, 126px) !important;
+}
+.par-footer .ei-save-btn-wrap::before {
+    width: var(--par-btnw, 126px) !important;
+    left: 0 !important;
+}
+.par-footer .ei-save-btn-wrap:hover::before,
+.par-footer .ei-save-btn-wrap:active::before,
+.par-footer .ei-save-btn-wrap.touching::before {
+    left: -30px !important;
+    width: calc(var(--par-btnw, 126px) + 30px) !important;
+}
+.par-footer .ei-save-btn-dash { left: var(--par-dashl, 46px) !important; }
+.par-footer .ei-save-btn-circle { left: var(--par-circlel, 66px) !important; }
+.par-disabled { opacity: 0.35; pointer-events: none; }
+.par-skip {
+    height: 60px; padding: 0 30px; border-radius: 30px;
+    border: 1px solid rgba(0,0,0,0.14); background: transparent;
+    font: normal normal 400 16px/24px 'Inter', sans-serif; color: #000;
+    cursor: pointer;
+    transition: background 0.2s ease-out, border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.par-skip:hover {
+    background: #FFFFFF; border-color: #FFFFFF;
+    box-shadow: 0px 10px 20px rgba(0,0,0,0.08);
+}
+
+/* Just-created highlight — the new tile/card announces itself once */
+.par-just-added { animation: parJustAdded 2.4s ease-out; }
+@keyframes parJustAdded {
+    0%   { box-shadow: 0 0 0 2px #61C553, 0 0 20px rgba(97,197,83,0.5); }
+    100% { box-shadow: 0 0 0 0 rgba(97,197,83,0); }
+}
+
+/* Mobile — only the horizontal margin flexes (100 → 20), fonts stay 1:1 */
+@media (max-width: 767px) {
+    .par-card { padding: 30px 20px; }
+    .par-money-row { margin: 24px -20px 20px; padding: 10px 20px; }
+    .par-dob-row { gap: 10px; }
+    .par-footer-2 { flex-direction: column-reverse; gap: 20px; align-items: stretch; }
+    .par-footer-2 .ei-save-btn-wrap { margin-left: auto !important; }
+    .par-skip { width: 100%; }
+}
+/* strip rows sit flush inside the band (canonical .ei-field-tight behaviour) */
+.par-money-row > .ee-input-row { margin-bottom: 0 !important; }
+
+/* ── Informational flavour of the canonical system popup ─────────────────────
+   Same pad, same layout, no warning semantics: an "Added In Memory" message is
+   not a destructive confirmation, so the red attention triangle and the red
+   action button would read wrong. Set by addRecord.js via .is-info; the pad,
+   title, body and button geometry stay canonical. */
+.unsaved-overlay.is-info .unsaved-attention-icon { display: none; }
+.unsaved-overlay.is-info .unsaved-save-label { color: #000; }
+.unsaved-overlay.is-info .unsaved-save-dash  { background: #000; }
+.unsaved-overlay.is-info .unsaved-save-circle {
+    background: transparent;
+    border: 1px solid #000;
+    box-sizing: border-box;
+}
+.unsaved-overlay.is-info .unsaved-save-btn:hover .unsaved-save-label,
+.unsaved-overlay.is-info .unsaved-save-btn.touching .unsaved-save-label { color: #000; }
+.unsaved-overlay.is-info .unsaved-save-btn:hover .unsaved-save-circle,
+.unsaved-overlay.is-info .unsaved-save-btn.touching .unsaved-save-circle { border-color: transparent; }
+/* neutral arrow glyph for the informational popup (the shipped SVG is white) */
+.par-arrow-black { display: none; }
+.unsaved-overlay.is-info .unsaved-save-arrow { display: none; }
+.unsaved-overlay.is-info .par-arrow-black { display: block; }
+
+/* ── "In Memory" flavour of the system popup (.is-info.is-memory) ────────────
+   A death is not a system notification: the pad widens to the platform's 600
+   content width, the glyph is the canonical red empathy heart (same inline SVG
+   as .pa-empathy-callout), and the body has a two-voice hierarchy — one 600
+   statement line, then softer 400 paragraphs that remove obligation. */
+.unsaved-overlay.is-memory .unsaved-popup { width: 600px; max-width: calc(100vw - 40px); }
+.unsaved-overlay.is-memory .unsaved-popup-inner { padding: 30px 40px 40px; }
+.unsaved-overlay.is-memory .unsaved-attention-icon { display: none; }
+.par-popup-heart { display: none; }
+.unsaved-overlay.is-memory .par-popup-heart {
+    display: block; width: 30px; height: 27px; flex-shrink: 0;
+}
+.unsaved-overlay.is-memory .unsaved-popup-body {
+    width: auto;
+    margin: 30px 0 30px 0;
+    font: normal normal 400 16px/26px 'Inter', sans-serif;
+}
+.unsaved-overlay.is-memory .par-pop-lead {
+    margin: 0 0 16px;
+    font: normal normal 600 16px/26px 'Inter', sans-serif; color: #000;
+}
+.unsaved-overlay.is-memory .par-pop-soft {
+    margin: 0 0 16px;
+    font: normal normal 400 16px/26px 'Inter', sans-serif; color: rgba(0,0,0,0.7);
+}
+.unsaved-overlay.is-memory .unsaved-popup-body p:last-child { margin-bottom: 0; }
+
+/* Empathy banner in the Death Information block — only for a RECENT loss
+   (≤ 12 months). Recording an old death is record-keeping, not grief.
+   body.pa-recent-loss is maintained by paSyncLossRecency() in _shared.js. */
+.ei-death-edit .pa-empathy-callout { display: none; }
+body.pa-recent-loss .ei-death-edit .pa-empathy-callout { display: block; }
+
+/* The empathy + Post-Loss navigation live in the post-SAVE popup, never inline
+   inside the edit form (Violetka 2026-07-30). The canonical banner markup stays
+   in the DOM but is not shown in the Death Information block. */
+.ei-death-edit .pa-empathy-callout { display: none !important; }
+
+/* ── In-Memory popup — design corrections (Violetka 2026-07-30) ──────────────
+   • the action's hover pill must NOT be the destructive red — this is an offer,
+     not a warning; it takes the canonical white pill + black label
+   • one bold element only (the title) — the body is one calm voice
+   • measure capped at ~460 (≈65 characters); 520 was a wall of text
+   • heart at the canonical 20×18 of .pa-empathy-callout                        */
+.unsaved-overlay.is-info .unsaved-save-btn:hover::before,
+.unsaved-overlay.is-info .unsaved-save-btn:active::before,
+.unsaved-overlay.is-info .unsaved-save-btn.touching::before {
+    background: #FFFFFF !important;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10) !important;
+}
+.unsaved-overlay.is-info .unsaved-save-btn:hover .unsaved-save-label,
+.unsaved-overlay.is-info .unsaved-save-btn.touching .unsaved-save-label { color: #000 !important; }
+.unsaved-overlay.is-info .unsaved-save-btn:hover .unsaved-save-dash,
+.unsaved-overlay.is-info .unsaved-save-btn.touching .unsaved-save-dash { background: #000 !important; }
+.unsaved-overlay.is-memory .par-popup-heart { width: 20px; height: 18px; }
+.unsaved-overlay.is-memory .unsaved-popup-body { max-width: 460px; }
+.unsaved-overlay.is-memory .par-pop-lead {
+    font: normal normal 400 16px/26px 'Inter', sans-serif; color: #000;
+}
+
+/* The canonical popup gradient is hardcoded 400×127 — the width of the small
+   pad. On the 600 In-Memory pad it stopped at 400 and its 30px corner radius
+   showed as an edge in the middle of the card (Violetka 2026-07-30). Span the
+   full pad and scale the height with it. */
+.unsaved-overlay.is-memory .unsaved-popup::before {
+    width: 100%;
+    height: 190px;            /* 127 × 600/400 — same proportion as the canon */
+}
+
+/* ============================================================================
+   POST-LOSS SUPPORT & GUIDANCE — content matrices (steps · articles)
+   Violetka 2026-07-30. Rendered by _data/postLossUI.js from the real matrices.
+   Three collapsed levels — system → section → step — so 200 steps and 281
+   article topics stay calm and scannable (spec §6.5.6, §6.6.3).
+   Chevron = the canonical 8×4 drop-arrow ASSET SWAP, never a CSS rotate.
+   ========================================================================= */
+.pl-section { border-top: 1px solid rgba(0,0,0,0.08); }
+.pl-section:first-of-type { border-top: none; }
+.pl-section-head,
+.pl-step-head {
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 30px 16px 0;
+    cursor: pointer;
+    transition: opacity 0.2s ease-out;
+}
+.pl-section-head:hover, .pl-step-head:hover { opacity: 0.7; }
+.pl-section-title {
+    flex: 1 1 auto;
+    font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000;
+}
+.pl-section-meta,
+.pl-step-phase {
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5);
+}
+.pl-section-body, .pl-step-body {
+    display: none;
+    padding: 0 0 10px 0;
+}
+.pl-section.open > .pl-section-body,
+.pl-step.open > .pl-step-body { display: block; animation: efGrow 0.3s ease-out; }
+
+/* canonical chevron — asset swap, 8×4 */
+.pl-chevron {
+    position: absolute; right: 0; top: 50%; margin-top: -2px;
+    width: 8px; height: 4px;
+    background: url('img/drop-arrow.png') center / 8px 4px no-repeat;
+    transition: background-image 0.3s ease-out;
+}
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .pl-chevron { background-image: url('img/drop-arrow@2x.png'); }
+}
+.pl-section.open > .pl-section-head .pl-chevron,
+.pl-step.open > .pl-step-head .pl-chevron { background-image: url('img/drop-arrow-active.png'); }
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .pl-section.open > .pl-section-head .pl-chevron,
+    .pl-step.open > .pl-step-head .pl-chevron { background-image: url('img/drop-arrow-active@2x.png'); }
+}
+
+/* step row — status circle + title + phase line + pin + ⋯ (plan §2A).
+   Actions live ON the row — column 4 belongs to the AI Assistant, so there is
+   never an Empathy-style right action rail. */
+.pl-step { padding-left: 20px; }
+.pl-step-head { padding-top: 10px; padding-bottom: 10px; }
+/* Mini liquid-glass status circle 30×30 — the utility-btn chassis at row scale.
+   No CSS border: gradient ring is an inline SVG child (canonical status circle). */
+.pl-step-status {
+    position: relative; flex: 0 0 30px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(255,255,255,0.33);
+    box-shadow: 0px 10px 20px rgba(0,0,0,0.08);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.2s ease-out;
+}
+.pl-step-status .pl-status-outline { position: absolute; inset: 0; width: 30px; height: 30px; }
+.pl-step-status svg.pl-status-check {
+    position: relative; z-index: 1; width: 14px; height: 14px;
+    stroke: #61C553; opacity: 0; transition: opacity 0.2s ease-out;
+}
+.pl-step-status:hover svg.pl-status-check { opacity: 0.4; }
+.pl-step.is-done .pl-step-status { background: rgba(97, 197, 83, 0.18); }  /* #61C5532E */
+.pl-step.is-done .pl-step-status svg.pl-status-check { opacity: 1; }
+.pl-step.is-done .pl-step-title { color: rgba(0,0,0,0.4); }
+.pl-step.is-removed .pl-step-head { opacity: 0.33; }
+.pl-step-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-step-title { font: normal normal 400 16px/20px 'Inter', sans-serif; color: #000; transition: color 0.2s ease-out; }
+/* pin indicator — visible only when pinned; the pin ACTION lives in the ⋯ menu */
+.pl-step-pin {
+    flex: 0 0 auto; display: none; align-items: center;
+    width: 20px; height: 20px;
+}
+.pl-step-pin svg { width: 16px; height: 16px; stroke: #FF9500; }
+.pl-step.is-pinned .pl-step-pin { display: flex; }
+/* ⋯ — same 50×50 hit area / 3-dot glyph as every dots-menu on the platform */
+.pl-step-dots {
+    position: relative; flex: 0 0 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+}
+.pl-step-dots .doc-menu-dots { pointer-events: none; }
+.pl-step-dots:hover .doc-menu-dots span { opacity: 1; }
+.pl-step-body { padding-left: 42px; }   /* 30 circle + 12 gap — text aligns under the title */
+.pl-step-instructions {
+    margin: 0 0 15px;
+    font: normal normal normal 16px/24px 'Inter', sans-serif; color: #000; opacity: 0.7;
+}
+.pl-muted { color: rgba(0,0,0,0.4); font-style: italic; }
+
+/* loss-type / context chips */
+.pl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.pl-chip {
+    padding: 4px 12px; border-radius: 12px;
+    background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.8);
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5);
+}
+
+/* article rows */
+.pl-article-list { display: flex; flex-direction: column; }
+.pl-article {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+    padding: 12px 0; text-decoration: none;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    transition: opacity 0.2s ease-out;
+}
+.pl-article:hover { opacity: 0.65; }
+.pl-article-title { font: normal normal 400 16px/20px 'Inter', sans-serif; color: #000; }
+.pl-article-meta {
+    flex: 0 0 auto;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .pl-step { padding-left: 10px; }
+    .pl-step-body { padding-left: 10px; }
+    .pl-article { flex-direction: column; gap: 2px; }
+}
+
+/* ── In-Memory popup — the person, not a system dialog (Violetka 2026-07-30:
+   „някак е служебно, безцветно и няма болднати думи") ────────────────────────
+   Uses the platform's own empathy language from .pa-empathy-callout: heart +
+   the muted red #B62818 (never the alert red), a warm wash at the top of the
+   pad, the person's portrait with the red life dot, the memorial years line,
+   and real emphasis on the words that carry the meaning. */
+.unsaved-overlay.is-memory .unsaved-popup::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 190px;
+    border-radius: 30px 30px 0 0;
+    background: linear-gradient(180deg, rgba(182,40,24,0.05) 0%, rgba(182,40,24,0) 100%);
+    pointer-events: none; z-index: 0;
+}
+.unsaved-overlay.is-memory .unsaved-popup-title {
+    font: normal normal 400 14px/17px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    letter-spacing: 0.04em; text-transform: uppercase;
+}
+/* portrait row */
+.par-mem-head { display: flex; align-items: center; gap: 20px; margin: 14px 0 24px; }
+.par-mem-avatar {
+    position: relative; width: 60px; height: 60px; border-radius: 50%;
+    flex: 0 0 60px; overflow: visible;
+    background: rgba(0,0,0,0.08);
+    display: flex; align-items: center; justify-content: center;
+}
+.par-mem-avatar img {
+    width: 60px; height: 60px; border-radius: 50%; object-fit: cover; display: block;
+}
+.par-mem-initials {
+    font: normal normal 600 24px/1 'Source Serif 4', serif;
+    color: rgba(0,0,0,0.4); letter-spacing: 0.05em; text-indent: 0.05em;
+    user-select: none;
+}
+.par-mem-dot {
+    position: absolute; left: 2px; bottom: 4px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #FF2C55;                       /* canonical deceased life dot */
+    box-shadow: 0 0 0 2px #FFFFFF;
+}
+.par-mem-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.par-mem-name { font: normal normal 600 20px/24px 'Inter', sans-serif; color: #000; }
+.par-mem-years { font: normal normal 400 14px/17px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+
+/* the condolence line — canonical empathy voice */
+.unsaved-overlay.is-memory .par-pop-sorry {
+    position: relative;
+    margin: 0 0 16px; padding-left: 32px;
+    font: normal normal 500 16px/26px 'Inter', sans-serif;
+    color: #B62818;
+}
+.par-pop-heart { position: absolute; left: 0; top: 4px; width: 20px; height: 18px; display: block; }
+.unsaved-overlay.is-memory .par-pop-soft b {
+    font-weight: 600; color: #000;
+}
+
+/* ── In-Memory popup — the 600-pad content column law (Violetka 2026-07-30:
+   „защо текстът не е на равни отстояния отляво и отдясно, нали си има канон")
+   600 pad → content inset 100 on BOTH sides (text column 400 ≈ 55 characters),
+   exactly like the Add Record card and Essential Info. The 460 max-width left
+   58px of dead space on the right and read as off-centre. The heart hangs in
+   the left margin so every paragraph starts on the same edge; only the arrow
+   button breaks out to 30 from the pad edge, per the arrow-button canon. */
+.unsaved-overlay.is-memory .unsaved-popup-inner { padding: 30px 100px 40px; }
+.unsaved-overlay.is-memory .unsaved-popup-body { max-width: none; width: auto; }
+.unsaved-overlay.is-memory .par-pop-sorry { padding-left: 0; }
+.unsaved-overlay.is-memory .par-pop-heart { left: -32px; }
+.unsaved-overlay.is-memory .unsaved-popup-actions { margin-right: -70px; }
+@media (max-width: 767px) {
+    .unsaved-overlay.is-memory .unsaved-popup-inner { padding: 30px 20px 30px; }
+    .unsaved-overlay.is-memory .par-pop-sorry { padding-left: 32px; }
+    .unsaved-overlay.is-memory .par-pop-heart { left: 0; }
+    .unsaved-overlay.is-memory .unsaved-popup-actions { margin-right: 0; }
+}
+
+/* One calm voice: the condolence is a single red line, the two lines under it
+   share one weight, and the blocks get air. No bold feature list. */
+.unsaved-overlay.is-memory .par-pop-sorry { margin-bottom: 22px; }
+.unsaved-overlay.is-memory .par-pop-soft { margin-bottom: 14px; }
+.unsaved-overlay.is-memory .par-pop-soft:last-of-type { margin-bottom: 0; }
+.unsaved-overlay.is-memory .par-mem-head { margin: 16px 0 26px; }
+
+/* ============================================================================
+   BRAND SURFACES — the tinted card language of the Brand Book (Final Edition)
+   Violetka 2026-07-30: „може да ползваме такива подложки за секциите в
+   Post-Loss Support; статиите и стъпките да са такъв тип".
+
+   CORE PALETTE — exact values from Brand Book 03. Colour System (these
+   SUPERSEDE the darker Guidelines 1.0 values; the book's tints are already
+   pale, so they are used as SURFACE FILLS, not as heavy washes):
+     Sand Beige    #EADDCB   warmth, stability, natural timeless feel
+     Blush Pink    #F6DADD   humanity, empathy, softness
+     Soft Lavender #E9E3F6   calm, trust, security, reflection
+     Cloud Gray    #EDF1F4   the airy neutral base
+     Sage Green    #DDE6DA   balance, growth, quiet confidence
+     Charcoal      #111111   text, icons, emphasis
+     White         #FFFFFF   space and clarity
+
+   BACKGROUND SYSTEM (05. Graphic System) is already ours: cloud backdrop +
+   translucent geometric overlays + soft rounded glass cards. The tint is added
+   UNDER the glass — the card keeps radius 30, blur 10 and its white border.
+
+   GUIDANCE that sets the intensities below: Be Soft (light tones, gentle
+   contrast, breathing space) · Be Restrained (colour used intentionally,
+   minimal layers) · Be Readable · Be Consistent.
+   ========================================================================= */
+:root {
+    --brand-sand:     #EADDCB;
+    --brand-blush:    #F6DADD;
+    --brand-lavender: #E9E3F6;
+    --brand-cloud:    #EDF1F4;
+    --brand-sage:     #DDE6DA;
+    --brand-charcoal: #111111;
+}
+
+/* Tinted brand surface — add .brand-surface + data-tint to a canonical glass
+   card. A soft diagonal wash, strongest top-left, like the printed swatches. */
+.brand-surface { position: relative; overflow: hidden; }
+.brand-surface::before {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(135deg,
+        var(--brand-tint-strong) 0%,
+        var(--brand-tint-soft)   55%,
+        rgba(255,255,255,0) 100%);
+    pointer-events: none;
+}
+.brand-surface > * { position: relative; z-index: 1; }
+.brand-surface[data-tint="sand"]     { --brand-tint-strong: rgba(234,221,203,0.85); --brand-tint-soft: rgba(234,221,203,0.30); }
+.brand-surface[data-tint="blush"]    { --brand-tint-strong: rgba(246,218,221,0.85); --brand-tint-soft: rgba(246,218,221,0.30); }
+.brand-surface[data-tint="lavender"] { --brand-tint-strong: rgba(233,227,246,0.90); --brand-tint-soft: rgba(233,227,246,0.32); }
+.brand-surface[data-tint="sage"]     { --brand-tint-strong: rgba(221,230,218,0.85); --brand-tint-soft: rgba(221,230,218,0.30); }
+.brand-surface[data-tint="cloud"]    { --brand-tint-strong: rgba(237,241,244,0.90); --brand-tint-soft: rgba(237,241,244,0.32); }
+
+/* Icon medallion — white circle + thin-line brand icon, as on every pillar,
+   tone-of-voice and callout card in the book. */
+.brand-medallion {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 60px;
+}
+.brand-medallion svg { width: 24px; height: 24px; }
+
+/* Serif title + the short colour rule under it (pillar / tone-of-voice cards) */
+.brand-title {
+    margin: 0;
+    font: normal normal 500 24px/32px 'Source Serif 4', serif;
+    color: var(--brand-charcoal);
+}
+.brand-rule {
+    display: block;
+    width: 40px; height: 2px; border-radius: 2px; margin: 12px 0 14px;
+    background: currentColor; opacity: 0.5;
+}
+
+/* ── Brand Pillar card (Brand Book p.2 „Brand Pillars") ─────────────────────
+   Watercolour tint pad + white circle medallion + icon in the tint's DEEP
+   tone + Source Serif title + thin rule in the deep tone + quiet copy.
+   data-tint: sand | blush | lavender | sage | cloud. Deep tones via
+   --pillar-deep. Used for the three Support & Guidance systems on
+   post-loss.html; reuse for any pillar-style tile in the Post-Loss scope. */
+.brand-pillar {
+    flex: 1; position: relative;
+    border-radius: 20px; padding: 30px 20px;
+    text-align: center; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.8);
+    transition: box-shadow 0.2s ease-out, transform 0.2s ease-out;
+}
+.brand-pillar:hover {
+    box-shadow: 0px 10px 20px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+/* Watercolour texture (Brand Book pillar cards) — layered soft radials of the
+   deep tone + white over the base wash; never a flat fill. */
+.brand-pillar[data-tint="sand"] { --pillar-deep: #B08D57; background:
+    radial-gradient(120% 90% at 15% 18%, rgba(176,141,87,0.18), transparent 60%),
+    radial-gradient(90% 70% at 85% 28%, rgba(255,255,255,0.55), transparent 55%),
+    radial-gradient(110% 85% at 70% 88%, rgba(176,141,87,0.14), transparent 62%),
+    linear-gradient(165deg, rgba(234,221,203,0.95) 0%, rgba(234,221,203,0.5) 100%); }
+.brand-pillar[data-tint="blush"] { --pillar-deep: #D67F84; background:
+    radial-gradient(120% 90% at 18% 20%, rgba(214,127,132,0.16), transparent 60%),
+    radial-gradient(90% 70% at 82% 25%, rgba(255,255,255,0.55), transparent 55%),
+    radial-gradient(110% 85% at 65% 90%, rgba(214,127,132,0.12), transparent 62%),
+    linear-gradient(165deg, rgba(246,218,221,0.95) 0%, rgba(246,218,221,0.5) 100%); }
+.brand-pillar[data-tint="lavender"] { --pillar-deep: #9A86C8; background:
+    radial-gradient(120% 90% at 16% 22%, rgba(154,134,200,0.16), transparent 60%),
+    radial-gradient(90% 70% at 84% 26%, rgba(255,255,255,0.55), transparent 55%),
+    radial-gradient(110% 85% at 68% 88%, rgba(154,134,200,0.12), transparent 62%),
+    linear-gradient(165deg, rgba(233,227,246,0.95) 0%, rgba(233,227,246,0.52) 100%); }
+.brand-pillar[data-tint="sage"] { --pillar-deep: #7F9273; background:
+    radial-gradient(120% 90% at 15% 20%, rgba(127,146,115,0.16), transparent 60%),
+    radial-gradient(90% 70% at 85% 28%, rgba(255,255,255,0.55), transparent 55%),
+    radial-gradient(110% 85% at 70% 88%, rgba(127,146,115,0.12), transparent 62%),
+    linear-gradient(165deg, rgba(221,230,218,0.95) 0%, rgba(221,230,218,0.5) 100%); }
+.brand-pillar[data-tint="cloud"] { --pillar-deep: #7C8B99; background:
+    radial-gradient(120% 90% at 15% 20%, rgba(124,139,153,0.14), transparent 60%),
+    radial-gradient(90% 70% at 85% 28%, rgba(255,255,255,0.55), transparent 55%),
+    radial-gradient(110% 85% at 70% 88%, rgba(124,139,153,0.10), transparent 62%),
+    linear-gradient(165deg, rgba(237,241,244,0.95) 0%, rgba(237,241,244,0.52) 100%); }
+.brand-pillar-medallion {
+    width: 60px; height: 60px; border-radius: 50%;
+    margin: 0 auto 15px;
+    background: #FFFFFF;
+    box-shadow: 0px 10px 20px rgba(0,0,0,0.06);
+    display: flex; align-items: center; justify-content: center;
+}
+.brand-pillar-medallion svg {
+    width: 24px; height: 24px;
+    stroke: var(--pillar-deep, #111);
+}
+.brand-pillar-title {
+    font: normal normal 600 20px/24px 'Source Serif 4', serif;
+    color: #111111;
+}
+.brand-pillar-rule {
+    display: block; width: 40px; height: 2px; border-radius: 2px;
+    margin: 12px auto 12px;
+    background: var(--pillar-deep, #111); opacity: 0.6;
+}
+.brand-pillar-desc {
+    font: normal normal 400 14px/17px 'Inter', sans-serif;
+    color: #000; opacity: 0.5;
+}
+.brand-pillar-count {
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: 0.5; margin-top: 8px;
+}
+.brand-body {
+    margin: 0;
+    font: normal normal normal 16px/24px 'Inter', sans-serif;
+    color: #000; opacity: 0.7;            /* canonical reading text — never #888 (Violetka 2026-07-30) */
+}
+
+/* Callout card — "You're not alone" pattern: tint + medallion + title + 2 lines */
+.brand-callout {
+    display: flex; align-items: flex-start; gap: 20px;
+    padding: 20px; border-radius: 20px;
+}
+.brand-callout .brand-callout-title {
+    margin: 0 0 4px;
+    font: normal normal 600 16px/24px 'Inter', sans-serif; color: #000;
+}
+.brand-callout .brand-callout-body {
+    margin: 0;
+    font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5;
+}
+
+/* SCOPE (Violetka 2026-07-30): the brand tinted surfaces are used ONLY in
+   Post-Loss Support and its sub-sections, plus the Memorial, Life Story and
+   Care Plan tabs. Everything else — plan strips, directories, My Profile
+   Overview and the rest — keeps the existing neutral glass language. */
+.pl-system-head { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 10px; }
+.pl-system-id { display: flex; flex-direction: column; }
+.pl-system .brand-rule { margin: 10px 0 8px; }
+.pl-system .browse-section-count { margin: 0; }
+
+/* Support & Guidance — the mode tabs use the canonical record-tabs component,
+   and the category filters sit on a canonical glass pad. Nothing floats on the
+   page background (Violetka 2026-07-30). */
+.plsg-tabs-row { margin: 20px 0 20px; }
+.plsg-filter-pad { padding: 14px 20px; margin-bottom: 20px; }
+.plsg-filter-pad .category-filters { margin: 0; }
+
+
+/* ── Add-to-your-plan category cards (shared: directory + Care Plan tab) ── */
+.careplan-add {
+    background: rgba(255,255,255,0.45);
+    background-image: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0) 160px);
+    border: 1px solid #FFFFFF; border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 30px; margin-top: 20px;
+}
+/* Add to your plan — category cards (Empathy reference, our brand) */
+        .plap-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 15px; }
+        .plap-sub { margin: 0; font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5; }
+        .plap-nav { display: flex; gap: 10px; }
+        .plap-arrow {
+            width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+            background: rgba(255,255,255,0.33); border: 1px solid rgba(255,255,255,0.33);
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.3s ease-out, border-color 0.3s ease-out;
+        }
+        .plap-arrow:hover { background: #FFFFFF; border-color: #FFFFFF; }
+        .plap-row {
+            display: flex; gap: 15px; overflow-x: auto;
+            scroll-snap-type: x mandatory; padding: 2px 2px 10px;
+            scrollbar-width: none;
+        }
+        .plap-row::-webkit-scrollbar { display: none; }
+        .plap-card {
+            flex: 0 0 160px; scroll-snap-align: start;
+            display: flex; flex-direction: column;
+            border-radius: 20px; overflow: hidden; cursor: pointer;
+            background: rgba(255,255,255,0.75);
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+        }
+        .plap-card:hover { transform: translateY(-2px); box-shadow: 0px 10px 20px rgba(0,0,0,0.10); }
+        .plap-card[data-tint="blush"]    { border: 1px solid rgba(214,127,132,0.30); --plap-wash: rgba(246,218,221,0.55); }
+        .plap-card[data-tint="sand"]     { border: 1px solid rgba(176,141,87,0.30);  --plap-wash: rgba(234,221,203,0.55); }
+        .plap-card[data-tint="lavender"] { border: 1px solid rgba(154,134,200,0.30); --plap-wash: rgba(233,227,246,0.60); }
+        .plap-top { padding: 15px; flex: 1; }
+        .plap-plus {
+            width: 30px; height: 30px; border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.25); box-sizing: border-box;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px;
+            transition: background 0.2s ease-out, border-color 0.2s ease-out;
+        }
+        .plap-plus svg { width: 14px; height: 14px; stroke: #000; transition: stroke 0.2s ease-out; }
+        .plap-card:hover .plap-plus { background: #111; border-color: #111; }
+        .plap-card:hover .plap-plus svg { stroke: #FFF; }
+        .plap-card.is-added .plap-plus { background: #111; border-color: #111; }
+        .plap-card.is-added .plap-plus svg { stroke: #FFF; }
+        .plap-name { font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+        .plap-added-note { margin-top: 6px; font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0; transition: opacity 0.2s ease-out; }
+        .plap-card.is-added .plap-added-note { opacity: 0.5; }
+        .plap-photo {
+            height: 90px; flex-shrink: 0; position: relative;
+            background-size: cover; background-position: center;
+            filter: saturate(0.5) brightness(1.08) contrast(0.92);
+        }
+        .plap-photo::after { content: ''; position: absolute; inset: 0; background: var(--plap-wash); }
+
+/* ── Closing note (shared, two flavours) ── */
+.pa-closing-note { text-align: center; padding: 30px 0 10px; }
+.pa-cnote-h { font: normal normal 600 24px/33px 'Source Serif 4', serif; color: #111111; }
+.pa-closing-note[data-context="planning"] .pa-cnote-h { color: #61C553; }
+.pa-cnote-sub {
+    margin-top: 8px;
+    font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5;
+}
+.pa-cnote-chips {
+    display: flex; justify-content: center; align-items: center;
+    gap: 15px; margin-top: 20px; flex-wrap: wrap;
+    transition: opacity 0.25s ease-out;
+}
+.pa-cnote-chips.is-gone { opacity: 0; pointer-events: none; }
+.pa-cnote-chip {
+    height: 50px; padding: 0 24px; border-radius: 25px; cursor: pointer;
+    background: rgba(255,255,255,0.33); border: 1px solid #FFFFFF;
+    font: normal normal 400 14px/17px 'Inter', sans-serif; color: #000;
+    transition: background 0.2s ease-out;
+}
+.pa-cnote-chip:hover { background: #FFFFFF; }
+.pa-cnote-resp {
+    margin-top: 20px; min-height: 17px;
+    font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0;
+    transition: opacity 0.3s ease-out;
+}
+.pa-cnote-resp.is-in { opacity: 0.5; }
+.pa-cnote-link { color: #000; text-decoration: underline; }
+@media (max-width: 767px) {
+    .pa-cnote-chips { gap: 10px; }
+    .pa-cnote-chip { padding: 0 18px; }
+}
+
+
+/* country indicator on practical/legal content (BG vs UK datasets) */
+.pa-country-chip {
+    display: inline-flex; align-items: center;
+    margin-left: 10px; padding: 4px 12px; border-radius: 13px;
+    background: rgba(255,255,255,0.5); border: 1px solid #FFFFFF;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.7;
+    white-space: nowrap;
+}
+
+
+/* destructive item in card dropdown menus — red label + red trash */
+.fr-dropdown-item.is-destructive .fr-dropdown-item-text { color: #FF2C55; }
+.fr-dropdown-item.is-destructive svg { stroke: #FF2C55; }
+
+
+/* ── Family Members: TABLE view (canonical glass pad + real columns) ── */
+.pd-table-card {
+    background: rgba(255,255,255,0.45);
+    background-image: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0) 200px);
+    border: 1px solid #FFFFFF; border-radius: 30px;
+    box-shadow: 0px 10px 30px #00000029;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 20px 30px; overflow: hidden;
+    width: 600px; max-width: 100%; margin: 0 auto 20px; box-sizing: border-box;
+}
+.pd-table { width: calc(100% + 60px); margin: 0 -30px; border-collapse: collapse; }
+.pd-table th {
+    font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5;
+    text-align: left; font-weight: 400;
+    padding: 10px 10px 10px 0;
+}
+.pd-table th:first-child, .pd-table td:first-child { padding-left: 30px; }
+.pd-table th:last-child,  .pd-table td:last-child  { padding-right: 30px; }
+.pd-table td {
+    /* secondary columns — canonical label size 12/15 @0.5; the member name
+       cell overrides back to 600 14/17 full black */
+    font: normal normal normal 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5);
+    padding: 10px 10px 10px 0;
+    border-top: 1px solid rgba(0,0,0,0.06);
+}
+.pd-trow { cursor: pointer; transition: background 0.2s ease-out; }
+.pd-trow:hover td { background: #FFFFFF; }
+.pd-trow.fm-card-hidden { display: none; }
+.pd-tmember { display: flex; align-items: center; gap: 12px; }
+.pd-tavatar {
+    position: relative; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(0,0,0,0.08);
+    display: flex; align-items: center; justify-content: center; overflow: visible;
+}
+.pd-tavatar img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; }
+.pd-tinitials {
+    width: 40px; height: 40px; border-radius: 50%;
+    align-items: center; justify-content: center;
+    font: normal normal 600 14px/18px 'Source Serif 4', serif;
+    color: rgba(0,0,0,0.4); letter-spacing: 0.05em; user-select: none;
+}
+.pd-tlife {
+    position: absolute; bottom: 0; left: 2px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #61C553; border: 1.5px solid #FFF;
+}
+.pd-tlife[data-life="deceased"] { background: #FF2C55; }
+.pd-table .pd-card-name { font: normal normal 600 14px/17px 'Inter', sans-serif; color: #000; }
+.pd-tstatus[data-life="deceased"] { color: #FF2C55; opacity: 1; }
+
+
+/* ── Record tabs: when labels overflow the 600 pad, the row scrolls
+   horizontally inside it — no wrap, no shrink. Soft fade edges appear
+   only while scrollable; the active tab pulls itself into view. ── */
+.profile-tabs { overflow-x: auto; scrollbar-width: none; }
+.profile-tabs::-webkit-scrollbar { display: none; }
+.profile-tabs.is-scrollable {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+.profile-tabs .profile-tab { flex-shrink: 0; }
+
+/* canonical menu group rule + destructive row */
+.doc-dropdown .dd-rule {
+    height: 1px; margin: 5px 0;
+    background: rgba(0,0,0,0.06);
+}
+.doc-dropdown .dd-row.is-destructive .dd-row-label { color: #FF2C55; }
+.doc-dropdown .dd-row.is-destructive svg { stroke: #FF2C55; }
+
+/* Tree filtering — dim, never hide (lines must stay intact) */
+.ftree-canvas .ftree-card { transition: opacity 0.25s ease-out; }
+.ftree-canvas .ftree-card.ftree-dimmed { opacity: 0.28; }
+.ftree-canvas.ftree-filtering .ftree-lines { opacity: 0.35; transition: opacity 0.25s ease-out; }
+.ftree-canvas .ftree-card.ftree-matched { z-index: 5; }
+
+/* ── Pedigree: canonical family cards in ancestor columns, white connectors ── */
+.ftree-pedigree {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    gap: 60px; padding: 30px;
+    overflow-x: auto; scrollbar-width: none;
+}
+.ftree-pedigree::-webkit-scrollbar { display: none; }
+.ftree-ped-lines { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.ftree-ped-col { display: flex; flex-direction: column; justify-content: center; gap: 30px; flex: 0 0 auto; position: relative; z-index: 1; }
+.ftree-ped-pair { display: flex; flex-direction: column; gap: 15px; }
+.ftree-ped-slot { position: relative; }
+/* the canonical card keeps its own geometry — only the absolute positioning
+   from the family canvas is neutralised inside pedigree columns */
+.ftree-pedigree .ftree-card { position: relative !important; left: auto !important; top: auto !important; margin: 0 !important; }
+
+.ftree-fan-wrap { display: flex; align-items: center; justify-content: center; padding: 20px; min-height: 420px; }
+.ftree-fan { max-width: 560px; }
+.ftree-fan-seg { cursor: pointer; transition: opacity 0.2s ease-out; }
+.ftree-fan-seg:hover { opacity: 0.75; }
+.ftree-fan-seg.is-empty { cursor: default; }
+.ftree-fan-label { font: normal normal normal 11px/14px 'Inter', sans-serif; fill: #000; opacity: 0.75; pointer-events: none; }
+.ftree-fan-anchor { font: normal normal 600 14px/17px 'Inter', sans-serif; fill: #000; }
+
+/* generations depth row inside the filter panel */
+.fm-tree-depth { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.fm-tree-depth-label { font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; margin-right: auto; }
+.fm-depth-btn {
+    min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; cursor: pointer;
+    background: rgba(255,255,255,0.5); border: 1px solid #FFFFFF;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: #000;
+    transition: background 0.2s ease-out;
+}
+.fm-depth-btn:hover { background: #FFFFFF; }
+.fm-depth-btn.is-active { background: #FFFFFF; font-weight: 600; }
+
+/* Pedigree / Fan take over the whole canvas and centre themselves — the
+   Family view's absolute card positioning must not leak into them. */
+.ftree-canvas:has(.ftree-pedigree) .ftree-bg,
+.ftree-canvas:has(.ftree-fan-wrap) .ftree-bg { opacity: 0.35; }
+#ftreeMount:has(.ftree-pedigree),
+#ftreeMount:has(.ftree-fan-wrap) {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+}
+.ftree-pedigree { width: 100%; justify-content: center; }
+.ftree-fan-wrap { width: 100%; }
+
+/* Pedigree / Fan: fit the visible area and retire the Family-view controls
+   (zoom + generations bar belong to the family canvas only). */
+body.page-family-tree .ftree-canvas.ftree-mode-pedigree,
+body.page-family-tree .ftree-canvas.ftree-mode-fan,
+.ftree-canvas.ftree-mode-pedigree,
+.ftree-canvas.ftree-mode-fan { height: 620px !important; min-height: 620px !important; }
+.ftree-canvas.ftree-mode-pedigree .ftree-controls,
+.ftree-canvas.ftree-mode-fan .ftree-controls,
+.ftree-canvas.ftree-mode-pedigree .ftree-lines,
+.ftree-canvas.ftree-mode-fan .ftree-lines { display: none !important; }
+
+/* Clear-filters row — quiet, full width, canonical label size */
+.fm-filter-clear {
+    display: block; width: 100%; padding: 12px 0; cursor: pointer;
+    background: transparent; border: none;
+    font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5;
+    transition: opacity 0.2s ease-out;
+}
+.fm-filter-clear:hover { opacity: 1; }
+
+/* One-line explanation of the active view */
+.fm-view-note {
+    margin-top: 10px;
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: 0.5;
+}
+
+/* legend rows are interactive — hovering one lights its lines in the tree */
+.ftree-legend-item[data-legend] { cursor: default; transition: opacity 0.2s ease-out; }
+.ftree-legend-item[data-legend]:hover { opacity: 1; }
+.ftree-legend:hover .ftree-legend-item[data-legend]:not(:hover) { opacity: 0.45; }

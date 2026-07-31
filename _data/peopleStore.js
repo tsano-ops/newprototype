@@ -117,6 +117,13 @@ window.peopleStore = window.peopleStore || [
         photo: 'img/Profile_em.png',
         dob: '2005-04-10', alive: true, lifeStatus: 'Living', gender: 'Female',
         placeOfBirth: 'London, United Kingdom',
+        // Memory attached to the BIRTH milestone. Because a birth now mirrors to
+        // the parents, this memory shows on Sarah's Life Story too — it is the
+        // day she gave birth, told in her words.
+        dobNotes: 'Eleven days late and in no hurry. She arrived at 04:20 on a Sunday, and the first thing she did was open one eye and look straight at me, as if checking who she had got.',
+        dobPhoto: 'img/memory-photo-3.svg',
+        dobMediaType: 'image',
+        dobMediaName: 'emma_first_morning.jpg',
         citizenships: ['United Kingdom', 'United States'],
         // Emma is Sarah's daughter from her previous marriage with Jack Daniel.
         // Sarah is Emma's biological mother; Jack is Emma's biological father;

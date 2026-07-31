@@ -1012,6 +1012,13 @@
        not too white. (Violetka 2026-06-06: "искам да е като по-сивото".) */
     background: rgba(255, 255, 255, 0.33) !important;
   }
+  /* Task detail reflow: the 100px canonical desktop inset → 30px on mobile
+     (matches the sibling Add form). Fields + assignee summary card follow. */
+  .accordion-section .task-detail.open,
+  body:has(#page-profile) .task-detail.open {
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+  }
   /* The canonical generator renders About/Documentation fields as .ee-field
      (base padding 0 20) — unlike the .ee-input-row the rk rule zeroes. That
      extra 20 pushes values to 60; zero it so Home Safe & co land at 40 (XD). */
@@ -1525,4 +1532,30 @@
 /* Account Health tiles — 2 columns on mobile (symmetric 2x3 / 2x2) */
 @media (max-width: 767px) {
     body:has(#page-settings) .ah-tiles { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Mobile corrections — 2026-07-27. MUST stay inside the breakpoint: appended
+   at the file tail these were landing at brace depth 0 (global) and shifted
+   every entry form's Save button on DESKTOP too.
+   ═══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  /* `.ee-save-row { margin-right: -100px }` in _shared.css is derived from the
+     DESKTOP geometry (form side padding 100 + accordion-inner 30) so the row
+     reaches the card edge and the button's own margin-right:30 lands the circle
+     30 from it. On mobile those insets flex to 30 + 20, so -100 overshoots and
+     the arrow circle hangs ~38px OUTSIDE the card — on every entry form
+     (Essential Info, Medical, Education, Employment, Beliefs, Reflections).
+     Re-derive from the mobile insets. Scoped to entry surfaces only. */
+  .entry-form-wrap .ee-save-row,
+  .entry-expand-body .ee-save-row,
+  .rq-prompt .ee-save-row { margin-right: -50px !important; }
+
+  /* Reflections prompt pad follows the entry-form pad's mobile reflow 1:1
+     (canonical 100px inset → 30, glass 0.5 → 0.33). */
+  body:has(#page-profile) .accordion-section .rq-prompt {
+    padding: 30px !important;
+    background: rgba(255, 255, 255, 0.33) !important;
+  }
 }

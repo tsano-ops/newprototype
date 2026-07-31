@@ -132,12 +132,19 @@
             if (!p) return;
             // BIRTH
             if (p.dob) {
+                // A birth is a moment in the PARENTS' lives too — "when did she
+                // give birth" was missing from every parent's story because the
+                // event carried only the child. Marriage already mirrors to both
+                // spouses; birth now mirrors to the child + their parents.
+                const parentIds = (p.relationships || [])
+                    .filter(r => r && r.type === 'parent' && r.toId)
+                    .map(r => r.toId);
                 pushEvent({
                     dateStr: p.dob,
                     type: 'birth',
                     title: `${shortName(p)} was born`,
                     subtitle: p.placeOfBirth ? `In ${p.placeOfBirth}` : '',
-                    peopleIds: [p.id],
+                    peopleIds: [p.id].concat(parentIds),
                     source: { kind: 'person', personId: p.id, key: 'dob' }
                 });
             }
@@ -219,6 +226,88 @@
             });
         });
 
+        // ── Education & Employment milestones (from entriesStore) ─────
+        // Spec 5.3: "Display facts such as date of birth, education milestones,
+        // career milestones". Those dates live in each entry's Adaptive Timeline
+        // (label + Y/M/D), which nothing read until now.
+        try {
+            const MONTH_N = { January:1, February:2, March:3, April:4, May:5, June:6,
+                              July:7, August:8, September:9, October:10, November:11, December:12 };
+            const primaryOf = (e, labels) => {
+                const f = (e.fields || []).find(x => labels.indexOf(x.label) !== -1 && x.value);
+                return f ? f.value : (e.title || '');
+            };
+            // Whitelist for Essential Info: ONLY entries that pass the three
+            // tests (happened once · the date IS the event · belongs in a sentence
+            // about the person's life). Passports, ID cards, licences and social
+            // security renew — they are never milestones. Marriage and death
+            // certificates are EVIDENCE: the fact already exists from the
+            // relationship / person date, so they must not create a second row.
+            const ESSENTIAL_MILESTONES = {
+                'Citizenship Certificate': { labels: ['Country of Issue', 'Issuing Country', 'Country'], verb: 'Became a citizen of ' },
+                'Name Change Document':    { labels: ['New Full Name'],                                  verb: 'Changed name to ' }
+            };
+            (window.entriesStore || []).forEach(e => {
+                if (!e || e.archived) return;
+                const isEss = e.cardKey === 'essential' && ESSENTIAL_MILESTONES[e.subcategory];
+                const isMed = e.cardKey === 'medical' && e.inLifeStory;   // explicit opt-in only
+                if (!isEss && !isMed && e.cardKey !== 'education' && e.cardKey !== 'employment') return;
+                if (isEss || isMed) {
+                    const spec = isEss ? ESSENTIAL_MILESTONES[e.subcategory] : null;
+                    const val = spec ? (function () {
+                        const f = (e.fields || []).find(x => spec.labels.indexOf(x.label) !== -1 && x.value);
+                        return f ? f.value : '';
+                    })() : '';
+                    (e.timeline || []).forEach(t => {
+                        if (!t || !t.year) return;
+                        const mm = MONTH_N[t.month] || 1;
+                        const dd2 = parseInt(t.day, 10) || 1;
+                        pushEvent({
+                            dateStr: t.year + '-' + String(mm).padStart(2, '0') + '-' + String(dd2).padStart(2, '0'),
+                            type: 'custom',
+                            title: isMed
+                                ? (e.title || 'Health milestone')
+                                : (spec.verb + (val || e.title || '')),
+                            subtitle: t.notes || '',
+                            peopleIds: [e.ownerId || 'sj'],
+                            id: e.id,
+                            notes: t.notes || '',
+                            source: { kind: 'entry', id: e.id, key: t.label || 'date' }
+                        });
+                    });
+                    return;
+                }
+                const org = e.cardKey === 'education'
+                    ? primaryOf(e, ['Institution Name', 'Issuing Body', 'Provider', 'Issuing Organisation'])
+                    : primaryOf(e, ['Company', 'Company / Organisation', 'Organisation Name']);
+                (e.timeline || []).forEach(t => {
+                    if (!t || !t.year) return;
+                    const m = MONTH_N[t.month] || 1;
+                    const d = parseInt(t.day, 10) || 1;
+                    const dateStr = t.year + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                    const lbl = (t.label || '').toLowerCase();
+                    let title;
+                    if (/graduat/.test(lbl))            title = 'Graduated from ' + org;
+                    else if (/completion|completed/.test(lbl)) title = 'Completed ' + (e.title || org);
+                    else if (/issue/.test(lbl))         title = 'Earned ' + (e.title || org);
+                    else if (/joined/.test(lbl))        title = 'Joined ' + org;
+                    else if (/end|left|resign/.test(lbl)) title = 'Left ' + org;
+                    else if (/start/.test(lbl))         title = (e.cardKey === 'education' ? 'Started studying at ' : 'Started at ') + org;
+                    else                                title = (t.label || 'Milestone') + ' — ' + org;
+                    pushEvent({
+                        dateStr,
+                        type: 'custom',
+                        title,
+                        subtitle: t.notes || '',
+                        peopleIds: [e.ownerId || 'sj'],
+                        id: e.id,
+                        notes: t.notes || '',
+                        source: { kind: 'entry', id: e.id, key: t.label || 'date' }
+                    });
+                });
+            });
+        } catch (err) { /* entriesStore not loaded on this page */ }
+
         // ── User-created custom events (paCustomEvents) ───────────────
         // Filter out custom events that reference only non-family people
         // (e.g. all participants are network contacts) — match the same
@@ -247,6 +336,27 @@
                 });
             });
         } catch (e) { /* localStorage disabled */ }
+
+        // ── Duplicate guard ──────────────────────────────────────────────
+        // A fact derived from an entry must never repeat one that already came
+        // from a field. Keeping the FIELD version is deliberate: the field owns
+        // the date, the entry is evidence and attaches to it.
+        (function dedupe() {
+            const seen = new Set();
+            const keep = [];
+            events.forEach(ev => {
+                const k = (ev.type || '') + '|' + (ev.dateStr || '') + '|' + (ev.title || '');
+                const fromField = ev.source && ev.source.kind !== 'entry';
+                const dayKind = (ev.type || '') + '|' + (ev.dateStr || '');
+                if (seen.has(k)) return;                      // exact repeat
+                if (!fromField && seen.has('DAY:' + dayKind)) return;  // entry repeating a field fact
+                seen.add(k);
+                if (fromField) seen.add('DAY:' + dayKind);
+                keep.push(ev);
+            });
+            events.length = 0;
+            keep.forEach(ev => events.push(ev));
+        })();
 
         // Sort: chronological, but PUSH past-vs-future to opposite ends of
         // the visual stream below. Here we sort plain chronological — render
@@ -807,6 +917,11 @@
                 if (e.target.closest('.ftl-event-editor')) return;
                 // Click on the ⋯ menu → don't toggle the editor
                 if (e.target.closest('.ftl-event-menu')) return;
+                // Click inside the ask panel (it now lives ON the card) → the
+                // panel owns its clicks; toggling the editor under it would
+                // yank the form out from under the cursor.
+                if (e.target.closest('.pa-ask-panel')) return;
+                if (e.target.closest('.ftl-story-actions, .ftl-contrib-menu')) return;
                 toggleEditor(card);
             });
         });
@@ -824,7 +939,7 @@
             return;
         }
         card.classList.add('expanded');
-        const { notes, photo, mediaType, mediaName } = readSource(ev.source);
+        const { notes, photo, mediaType, mediaName, media } = readSource(ev.source);
         const editor = document.createElement('div');
         // Always open in VIEW mode first — Edit button toggles to Edit.
         // Violetka 2026-05-18 task 1: "като кликна на Timeline entries —
@@ -833,7 +948,28 @@
         editor.className = 'ftl-event-editor entry-expand-body';
         // Render the media preview if a file is attached.
         let mediaPreview = '';
-        if (photo) {
+        // Several photos / videos on one moment → a gallery. Each tile keeps its
+        // caption, so a wedding reads as a wedding and not as a pile of files.
+        if (Array.isArray(media) && media.length) {
+            mediaPreview = '<div class="ftl-event-gallery">' + media.map(function (m) {
+                const url = escHtml(m.url || '');
+                const cap = m.caption ? '<span class="ftl-gal-cap">' + escHtml(m.caption) + '</span>' : '';
+                if (m.type === 'video') {
+                    return '<figure class="ftl-gal-item ftl-gal-video">'
+                         +   '<video src="' + url + '" preload="metadata" muted playsinline></video>'
+                         +   '<span class="ftl-gal-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5v14l11-7z"/></svg></span>'
+                         +   cap
+                         + '</figure>';
+                }
+                if (m.type === 'audio') {
+                    return '<figure class="ftl-gal-item ftl-gal-audio">'
+                         +   '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>'
+                         +   cap
+                         + '</figure>';
+                }
+                return '<figure class="ftl-gal-item"><img src="' + url + '" alt="">' + cap + '</figure>';
+            }).join('') + '</div>';
+        } else if (photo) {
             if (mediaType === 'video') {
                 mediaPreview = '<div class="ftl-event-photo"><video src="' + escHtml(photo) + '" controls></video><button type="button" class="ftl-event-photo-remove ee-edit-only" title="Remove">×</button></div>';
             } else if (mediaType === 'document') {
@@ -892,23 +1028,32 @@
                   + '<div class="ee-pad ee-view-only ftl-event-readonly-pad">'
                   +   '<div class="data-value">' + escHtml(dateLong || '—') + '</div>'
                   + '</div>'
+                  // Edit: the canonical Y/M/D row (past-capable), the same
+                  // control the New Event form uses. A date you can read but
+                  // not change is not a form field.
+                  + '<div class="ee-edit-only ftl-event-date-row">'
+                  +   ((window.PA && PA.dateRowPast) ? PA.dateRowPast(ev.dateStr || '') : '')
+                  + '</div>'
                   + '<div class="data-label ee-pad-below-lbl">When did this happen?</div>'
                 : '')
             // ── 2. Memory ──────────────────────────────────────────────
-            + '<div class="ee-section-title">Memory</div>'
-            // View: static notes (only when populated)
+            // Nothing written → nothing shown. The card above already says the
+            // moment is empty; a read pad announcing "No memory recorded yet."
+            // is the same sentence a third time. The title and the field come
+            // back the moment you enter edit mode.
+            + '<div class="ee-section-title' + (notes ? '' : ' ee-edit-only') + '">Memory</div>'
             + (notes
                 ? '<div class="ee-pad ee-view-only"><div class="data-value">' + escHtml(notes) + '</div></div>'
-                : '<div class="ee-pad ee-view-only"><div class="data-value data-empty">No memory recorded yet.</div></div>'
-              )
+                : '')
             // Edit: textarea
             + '<div class="ee-pad ee-pad-textarea ee-edit-only">'
             +   '<textarea class="ee-pad-textarea-input" rows="4" placeholder="A memory, a story, a detail to preserve…">' + escHtml(notes || '') + '</textarea>'
             + '</div>'
-            + '<div class="data-label ee-pad-below-lbl">What you remember about this day — names, places, the small things.</div>'
+            + '<div class="data-label ee-pad-below-lbl ee-edit-only">What you remember about this day — names, places, the small things.</div>'
             // ── 2. Photo / video / audio / document ────────────────────
-            + '<div class="ee-section-title">Photo, video, audio, or document</div>'
-            + (mediaPreview || '<div class="ee-pad ee-view-only"><div class="data-value data-empty">Nothing attached yet.</div></div>')
+            // Same rule: nothing attached → the section is not there at all.
+            + '<div class="ee-section-title' + (mediaPreview ? '' : ' ee-edit-only') + '">Photo, video, audio, or document</div>'
+            + (mediaPreview || '')
             // Edit-only upload zone (always available so user can replace media)
             + '<div class="kyc-upload-zone ee-edit-only ftl-event-upload-zone" data-state="default">'
             +   '<input type="file" accept="image/*,video/*,audio/*,.pdf,.png,.jpg,.gif,.docx,.rtf,.txt,.xlsx,.mp3,.wav,.mov,.mp4" hidden>'
@@ -947,7 +1092,7 @@
             +     '<div class="emc-add-entry-line"></div>'
             +   '</div>'
             + '</div>'
-            + '<p class="kyc-upload-formats ftl-event-ask-sub ee-edit-only">They’ll get a quick link to add a photo, voice memo, or note — no account needed.</p>'
+            + '<p class="kyc-upload-formats ftl-event-ask-sub ee-edit-only">They’ll get a secure link to add a photo, voice memo or note. If they have no PlanAfter account, they set up a free contributor one — no payment, scoped to this request only.</p>'
             // ── Save row — quiet "Delete this memory" link on the left
             //   (visible only when data exists), canonical .ef-save-wrap
             //   on the right. Birth/death/marriage events themselves
@@ -1039,8 +1184,26 @@
         editor.querySelector('.ftl-event-save').addEventListener('click', () => {
             const ta = editor.querySelector('.ee-pad-textarea-input');
             const newNotes = ta ? ta.value : '';
-            writeSource(ev.source, { notes: newNotes });
+            const patch = { notes: newNotes };
+            // Custom events own their title + date, so both are saved here.
+            const titleEl = editor.querySelector('.ftl-event-edit-title');
+            if (titleEl && titleEl.value.trim()) patch.title = titleEl.value.trim();
+            const dateRowEl = editor.querySelector('.ftl-event-date-row .pa-date-row');
+            if (dateRowEl && window.PA && PA.readDateRow) {
+                const iso = PA.readDateRow(dateRowEl);
+                if (iso) patch.dateStr = iso;
+            }
+            writeSource(ev.source, patch);
             if (window.paAutoSave) window.paAutoSave();
+            // A changed date changes where the moment belongs in the timeline —
+            // re-render the stream rather than patching the card in place.
+            if (patch.dateStr && patch.dateStr !== ev.dateStr) {
+                const inLife = document.getElementById('lifeStoryStream');
+                if (inLife && window.paRenderLifeStory) {
+                    window.paRenderLifeStory(window.__paViewedPersonRealId || 'sj', inLife);
+                    return;
+                }
+            }
             card.classList.remove('expanded');
             editor.remove();
             const subEl = card.querySelector('.ftl-event-sub');
@@ -1149,7 +1312,460 @@
             const pair = [src.personA, src.personB].sort().join('::');
             return 'edge:' + pair + ':' + src.key;
         }
+        if (src.kind === 'custom') return 'custom:' + src.id;
+        if (src.kind === 'entry')  return 'entry:' + src.id + ':' + src.key;
         return '';
+    }
+
+    // ── Contribution requests, per EVENT (Violetka 2026-07-28) ───────────────
+    // "къде мога да пратя contributor request да добави спомен и файлове към
+    //  ВСЕКИ от записите в my life story?"
+    // Contributors used to live only on custom events, so a derived event (born,
+    // married — built from record fields, not stored as an object) could never
+    // carry one. Keeping them in a side store keyed by the stable event id makes
+    // every event in the stream askable, derived or manual.
+    const CONTRIB_KEY = 'paEventContribs';
+    function readEventContribs() {
+        try { return JSON.parse(localStorage.getItem(CONTRIB_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function writeEventContribs(map) {
+        try { localStorage.setItem(CONTRIB_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    // ── "Ask to contribute" panel, opened from any record's ⋯ ───────────────
+    // Reuses the canonical contributor block from the Add-event form 1:1:
+    // .pa-event-contrib-section + .ee-contact-picker + Send invitation CTA.
+    // Step 1 pick the person (their record supplies the emails), step 2 the
+    // canonical invite modal where you choose WHICH of their emails to use.
+    function askPanelHtml(ev) {
+        const cands = (window.peopleStore || []).filter(p => {
+            const c = (p && p.categories) || [];
+            return c.indexOf('family') !== -1 || c.indexOf('network') !== -1;
+        });
+        const fam = [], net = [];
+        cands.forEach(p => {
+            const c = p.categories || [];
+            if (c.indexOf('family') !== -1) fam.push(p); else net.push(p);
+        });
+        const opt = p => {
+            const mails = (p.emails || []).length;
+            return '<div class="ee-contact-option" data-ask-pid="' + escHtml(p.id) + '">'
+                 +   '<span class="ee-contact-option-name">' + escHtml(shortName(p)) + '</span>'
+                 +   (mails ? '<span class="ee-contact-option-role">(' + mails + (mails === 1 ? ' email' : ' emails') + ')</span>' : '')
+                 + '</div>';
+        };
+        const grp = (label, arr) => arr.length
+            ? '<div class="ee-contact-group"><div class="ee-contact-group-label">' + label + '</div>' + arr.map(opt).join('') + '</div>'
+            : '';
+        return '<div class="pa-event-contrib-section pa-ask-panel ftl-ask">'
+            +    '<button type="button" class="anef-close pa-ask-close" aria-label="Close"></button>'
+            +    '<div class="pa-event-contrib-title">Ask someone to add to this</div>'
+            +    '<div class="ef-field">'
+            +      '<div class="ee-input-row ee-contact-picker pa-ask-picker">'
+            +        '<div class="ee-input-wrap" onclick="if(window.openContactPicker)window.openContactPicker(this)">'
+            +          '<span class="ee-input-value ee-contact-picker-value">Select a person</span>'
+            +          '<span class="ee-input-chevron"></span>'
+            +        '</div>'
+            +        '<label class="ef-label">Who would remember this?</label>'
+            +        '<div class="ee-contact-suggestions" role="listbox">' + grp('My Family', fam) + grp('My Network', net) + '</div>'
+            +      '</div>'
+            +    '</div>'
+            // Always asked for: a memory in their own words + photos, video,
+            // voice or a file. Questions are an optional layer on top.
+            +    '<div class="pa-ask-what">'
+            +      '<div class="pa-ask-what-line">Asking for: <strong>their memory</strong> — free text, photos, video, voice or a file</div>'
+            +      '<div class="pa-ask-q-list"></div>'
+            +      '<div class="ee-input-row pa-ask-q-row">'
+            +        '<div class="ee-input-wrap">'
+            +          '<input class="ee-input-value pa-ask-q-input" type="text" maxlength="200" placeholder="Type a question for them…" aria-label="Add a question">'
+            +        '</div>'
+            +        '<div class="ee-input-label">Add a question — press Enter (optional, you can add several)</div>'
+            +      '</div>'
+            // One line in your own voice. This is the difference between a
+            // letter from a platform and a letter from a person, and it moves
+            // the reply rate more than anything else on this panel.
+            +      '<div class="ee-input-row pa-ask-note-row">'
+            +        '<div class="ee-input-wrap">'
+            +          '<input class="ee-input-value pa-ask-note" type="text" maxlength="140" placeholder="Mum, you\'re the only one who remembers this" aria-label="Add a personal line">'
+            +        '</div>'
+            +        '<div class="ee-input-label">Add a line of your own — it goes at the top of the letter (optional)</div>'
+            +      '</div>'
+            +    '</div>'
+            +    '<div class="pa-event-contrib-hint">You choose which of their saved emails to use on the next step. Everything they send arrives here for your approval.</div>'
+            // Canonical arrow button (label → dash → circle, pill grows LEFT).
+            // Not the plain text CTA — this is a Send, and every Send on the
+            // platform is this button. Disabled until a person is picked.
+            +    '<div class="ee-save-row rq-save-row pa-ask-send-row">'
+            +      '<div class="ei-save-btn-wrap rq-arrow pa-ask-send is-disabled">'
+            +        '<span class="ei-save-btn-label">Send request</span>'
+            +        '<span class="ei-save-btn-dash"></span>'
+            +        '<span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>'
+            +      '</div>'
+            +    '</div>'
+            +  '</div>';
+    }
+    function renderAskQuestions(panel) {
+        const host = panel.querySelector('.pa-ask-q-list');
+        const qs = panel.__questions || [];
+        host.innerHTML = qs.map((q, i) =>
+            '<div class="ls-qa-head pa-ask-q-item">'
+          +   '<span class="ls-qa-q">' + escHtml(q) + '</span>'
+          +   '<span class="ls-qa-drop" role="button" aria-label="Remove question" data-ask-qdrop="' + i + '">'
+          +     '<img src="img/Cancel.png" width="20" height="20" alt="">'
+          +   '</span>'
+          + '</div>').join('');
+        const lbl = panel.querySelector('.pa-ask-send .ei-save-btn-label');
+        if (lbl) lbl.textContent = qs.length
+            ? (qs.length === 1 ? 'Send request + 1 question' : 'Send request + ' + qs.length + ' questions')
+            : 'Send request';
+        measureAskArrow(panel);
+    }
+    // The arrow button is width-derived from its label (canonical: wrap =
+    // labelW + 85). The label changes as questions are added, so re-measure
+    // every time it changes — otherwise the pill freezes at "Save" geometry.
+    function measureAskArrow(panel) {
+        const btn = panel && panel.querySelector('.pa-ask-send');
+        const lbl = btn && btn.querySelector('.ei-save-btn-label');
+        if (!lbl) return;
+        const w = Math.round(lbl.getBoundingClientRect().width);
+        if (w) btn.style.setProperty('--rq-lw', w + 'px');
+    }
+    // Accepting, declining or resending changes the story AND the header
+    // (health line, Needs-you, People in your story). renderStream() only
+    // redraws the Family Timeline, so on the Life Story tab the header kept
+    // saying "1 memory waiting for you" after the reader had just handled it.
+    // Every state change goes through here and refreshes whichever surface is
+    // actually on screen.
+    function refreshSurface() {
+        const inLife = document.getElementById('lifeStoryStream');
+        if (inLife && window.paRenderLifeStory) {
+            window.paRenderLifeStory(window.__paViewedPersonRealId || 'sj', inLife);
+        } else if (typeof renderStream === 'function') {
+            renderStream(currentFilter);
+        }
+    }
+
+    // ── Needs you ───────────────────────────────────────────────────────────
+    // Someone answered and is waiting on the owner. This is the return-visit
+    // payoff: the one honest reason to open a plan in a month when nothing is
+    // expiring. It appears only when there is something to do, and it takes the
+    // reader straight there — a notice you have to go hunting for is a notice
+    // that does not work. Informational blue: waiting is not an error.
+    function renderNeedsYou(events) {
+        const host = document.getElementById('lifeStoryNeedsYou');
+        if (!host) return;
+        const contribs = readEventContribs();
+        const pending = [];
+        events.forEach((ev, i) => {
+            (contribs[eventId(ev)] || []).concat(ev.contributors || []).forEach(c => {
+                if (c && c.status === 'submitted' && !c.hidden) pending.push({ idx: i, c: c, ev: ev });
+            });
+        });
+        if (!pending.length) { host.hidden = true; host.innerHTML = ''; return; }
+        const first = pending[0];
+        const who = (findPerson(first.c.personId) || {}).firstName || 'Someone';
+        host.hidden = false;
+        host.setAttribute('data-goto', String(first.idx));
+        host.innerHTML = ''
+            + '<span class="ftl-ny-dot"></span>'
+            + '<span class="ftl-ny-text">'
+            +   (pending.length === 1
+                    ? '<strong>' + escHtml(who) + '</strong> added a memory — read it and decide'
+                    : '<strong>' + pending.length + ' memories</strong> are waiting for you')
+            + '</span>'
+            + '<span class="ftl-ny-go">Review</span>';
+    }
+    document.addEventListener('click', function (e) {
+        const strip = e.target.closest && e.target.closest('#lifeStoryNeedsYou');
+        if (!strip) return;
+        const card = document.querySelector('.ftl-event-card[data-event-idx="' + strip.getAttribute('data-goto') + '"]');
+        if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+
+    // ── People in your story ────────────────────────────────────────────────
+    // Everyone who has already added something, as avatars. Two jobs at once:
+    // it proves the story is a shared thing (nobody wants to be first into an
+    // empty room), and it puts the invitation in the header where a reader who
+    // has not yet asked anyone will actually see it. When nobody has
+    // contributed, it says what is missing and who could fill it — never
+    // "Nothing here yet".
+    function renderStoryPeople(personId, events) {
+        const host = document.getElementById('lifeStoryPeople');
+        if (!host) return;
+        const contribs = readEventContribs();
+        const seen = {};
+        events.forEach(ev => {
+            (contribs[eventId(ev)] || []).concat(ev.contributors || []).forEach(c => {
+                if (!c || c.hidden || !c.personId) return;
+                if (c.status !== 'accepted' && c.status !== 'submitted') return;
+                seen[c.personId] = (seen[c.personId] || 0) + 1;
+            });
+        });
+        const ids = Object.keys(seen).sort((a, b) => seen[b] - seen[a]);
+        const avatar = p => {
+            const initials = ((p.firstName || ' ')[0] + (p.lastName || ' ')[0]).toUpperCase().trim();
+            return '<span class="ftl-sp-av" title="' + escHtml(shortName(p)) + '" data-sp-pid="' + escHtml(p.id) + '">'
+                 + (p.photo
+                     ? '<img src="' + escHtml(p.photo) + '" alt="">'
+                     : '<span class="ftl-sp-init">' + escHtml(initials) + '</span>')
+                 + '</span>';
+        };
+        const shown = ids.slice(0, 6).map(findPerson).filter(Boolean);
+        const extra = ids.length - shown.length;
+        // On your own profile it is "your story"; on a family member's record
+        // it is theirs. Telling Sarah that people have added to "your story"
+        // while she is reading Emma's record is a small lie that makes the
+        // whole screen feel written by someone who was not paying attention.
+        const subject = findPerson(personId);
+        const whose = (personId === PLAN_OWNER_ID || personId === window.__paViewerId)
+            ? 'your story'
+            : ((subject && subject.firstName ? subject.firstName + '’s' : 'this') + ' story');
+        host.hidden = false;
+        host.innerHTML = ''
+            + '<div class="ftl-sp-left">'
+            +   (shown.length
+                    ? '<span class="ftl-sp-stack">' + shown.map(avatar).join('')
+                        + (extra > 0 ? '<span class="ftl-sp-av ftl-sp-more">+' + extra + '</span>' : '')
+                      + '</span>'
+                      + '<span class="ftl-sp-label">'
+                      + (shown.length + extra === 1
+                            ? 'One person has added to ' + whose
+                            : (shown.length + extra) + ' people have added to ' + whose)
+                      + '</span>'
+                    : '<span class="ftl-sp-label ftl-sp-empty">No one has added to ' + whose + ' yet — the people who were there remember things you do not.</span>')
+            + '</div>'
+            + '<div class="lsc-add-inline-btn ftl-sp-invite" role="button" tabindex="0">'
+            +   '<span class="lsc-add-inline-circle">'
+            +     '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg>'
+            +   '</span>'
+            +   '<span class="lsc-add-inline-text">Invite</span>'
+            + '</div>';
+    }
+    // "Invite" in the header has no single moment to attach to, so it takes the
+    // reader to the first moment with nothing in it — the one most worth asking
+    // about — and opens the ask panel there. An invitation with no subject is
+    // an email nobody answers.
+    document.addEventListener('click', function (e) {
+        const inv = e.target.closest && e.target.closest('.ftl-sp-invite');
+        if (!inv) return;
+        const events = window.__paTimelineEvents || [];
+        const contribs = readEventContribs();
+        let target = null;
+        for (let i = 0; i < events.length; i++) {
+            const ev = events[i];
+            if (ev.future) continue;
+            const own = readSource(ev.source) || {};
+            const list = (contribs[eventId(ev)] || []).concat(ev.contributors || []);
+            if (!own.notes && !own.photo && !list.length) { target = i; break; }
+        }
+        if (target == null) target = 0;
+        const card = document.querySelector('.ftl-event-card[data-event-idx="' + target + '"]');
+        if (!card) return;
+        card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        openAskPanel(events[target], card);
+    });
+    function openAskPanel(ev, card) {
+        if (!card) return;
+        // The panel belongs to the moment it asks about → it lives INSIDE that
+        // card, under the action row, on the card's own pad. A floating panel
+        // between cards reads as belonging to neither.
+        const existing = card.querySelector('.pa-ask-panel');
+        if (existing) { existing.remove(); return; }          // ⋯ again closes it
+        const host = document.createElement('div');
+        host.innerHTML = askPanelHtml(ev);
+        const panel = host.firstElementChild;
+        panel.__ev = ev;
+        panel.__questions = [];
+        card.appendChild(panel);
+        measureAskArrow(panel);
+        panel.scrollIntoView({ block: 'nearest' });
+    }
+    document.addEventListener('keydown', function (e) {
+        const inp = e.target.closest && e.target.closest('.pa-ask-q-input');
+        if (!inp || e.key !== 'Enter') return;
+        e.preventDefault();
+        const v = (inp.value || '').trim(); if (!v) return;
+        const panel = inp.closest('.pa-ask-panel');
+        panel.__questions = panel.__questions || [];
+        panel.__questions.push(v);
+        inp.value = '';
+        renderAskQuestions(panel);
+        inp.focus();
+    });
+    document.addEventListener('click', function (e) {
+        const x = e.target.closest && e.target.closest('.pa-ask-close');
+        if (!x) return;
+        e.stopPropagation();
+        const panel = x.closest('.pa-ask-panel');
+        if (panel) panel.remove();
+    });
+    // Person picked → enable the CTA
+    document.addEventListener('click', function (e) {
+        const opt = e.target.closest('.pa-ask-panel .ee-contact-option');
+        if (opt) {
+            const panel = opt.closest('.pa-ask-panel');
+            const p = findPerson(opt.getAttribute('data-ask-pid'));
+            if (p) {
+                panel.__pid = p.id;
+                const v = panel.querySelector('.ee-contact-picker-value');
+                if (v) v.textContent = shortName(p);
+                const btn = panel.querySelector('.pa-ask-send');
+                if (btn) btn.classList.remove('is-disabled');
+            }
+            const pk = opt.closest('.ee-contact-picker');
+            if (pk) pk.classList.remove('open');
+            return;
+        }
+        const qdrop = e.target.closest('.pa-ask-panel [data-ask-qdrop]');
+        if (qdrop) {
+            const panel = qdrop.closest('.pa-ask-panel');
+            panel.__questions.splice(+qdrop.getAttribute('data-ask-qdrop'), 1);
+            renderAskQuestions(panel);
+            return;
+        }
+        const send = e.target.closest('.pa-ask-panel .pa-ask-send');
+        if (send && !send.classList.contains('is-disabled')) {
+            const panel = send.closest('.pa-ask-panel');
+            const ev = panel.__ev;
+            const person = findPerson(panel.__pid);
+            if (!ev || !person || typeof window.paOpenInviteModal !== 'function') return;
+            const noteEl = panel.querySelector('.pa-ask-note');
+            const note = noteEl ? (noteEl.value || '').trim() : '';
+            window.paOpenInviteModal({
+                person: person,                 // ← their record supplies the emails
+                title: 'Ask to Contribute',
+                kind: 'event',
+                subject: 'Help me remember: ' + (ev.title || 'a moment'),
+                // The personal line leads — it is the reason they open the
+                // letter at all. The moment, date and questions follow it.
+                contextLine: (note ? note + '\n\n' : '')
+                           + 'Moment: ' + (ev.title || '')
+                           + (ev.dateStr ? '\nDate: ' + humanDate(ev.dateStr) : '')
+                           + ((panel.__questions || []).length
+                                ? '\n' + panel.__questions.map((q, i) => 'Question ' + (i + 1) + ': ' + q).join('\n')
+                                : ''),
+                ownerName: 'Sarah Johnson',
+                onSend: function (payload) {
+                    addContribRequest(ev, person.id, {
+                        memory: true, files: true,
+                        questions: (panel.__questions || []).slice(),
+                        note: note,
+                        email: (payload && payload.email) || ''
+                    });
+                    panel.remove();
+                    const inLife = document.getElementById('lifeStoryStream');
+                    if (inLife && window.paRenderLifeStory) {
+                        window.paRenderLifeStory(window.__paViewedPersonRealId || 'sj', inLife);
+                    } else { renderStream(currentFilter); }
+                    if (window.showToast) window.showToast('Request sent to ' + shortName(person));
+                }
+            });
+        }
+    });
+
+    function humanDate(iso) {
+        try {
+            const p = String(iso).split('-');
+            const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            if (p.length === 3) return parseInt(p[2], 10) + ' ' + MONTHS[parseInt(p[1], 10) - 1] + ' ' + p[0];
+            if (p.length === 2) return MONTHS[parseInt(p[1], 10) - 1] + ' ' + p[0];
+            return p[0] || String(iso);
+        } catch (e) { return String(iso); }
+    }
+    // ── Demo contributions, one per state (idempotent) ──────────────────────
+    // Seeded only when the store is empty, so it never overwrites real ones.
+    // Shows the three states a Plan Owner actually sees under a milestone:
+    // awaiting a reply · submitted and waiting for her decision · accepted.
+    function seedDemoContributions() {
+        try {
+            if (localStorage.getItem(CONTRIB_KEY)) return;
+            const days = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
+            writeEventContribs({
+                // 1 · AWAITING — asked, no reply yet
+                'entry:founder-ceo:Start Date': [{
+                    personId: 'mdavis', status: 'awaiting', sentAt: days(6),
+                    ask: { memory: true, files: true, questions: ['Do you still have the first contract we signed?'] },
+                    contribution: {}
+                }],
+                // 2 · SUBMITTED — waiting for Sarah to Accept or Decline
+                'entry:harvard-university:Graduation Date': [{
+                    personId: 'jds', status: 'submitted', sentAt: days(9), submittedAt: days(2),
+                    ask: { memory: true, files: true, questions: [] },
+                    contribution: {
+                        memory: 'You were the first in this family to finish a degree. I wore the blue hat and your grandfather refused to sit down until the very last name was read out. We were so proud we could not speak on the drive home.',
+                        files: [{ name: 'ceremony_1.jpg', url: 'img/memory-photo-1.svg' }]
+                    }
+                }],
+                // 3 · ACCEPTED — already part of the story
+                'person:em:dob': [{
+                    personId: 'jd', status: 'accepted', sentAt: days(30), submittedAt: days(24),
+                    ask: { memory: true, files: true, questions: [] },
+                    contribution: {
+                        memory: 'I remember the corridor more than the room. You told me to stop pacing and I could not. When they finally called me in, you were already asleep with her on your chest.',
+                        voiceMemoUrl: ''
+                    }
+                }]
+            });
+        } catch (e) { /* localStorage disabled */ }
+    }
+    seedDemoContributions();
+
+    function contribsFor(ev) {
+        const id = eventId(ev);
+        if (!id) return [];
+        return readEventContribs()[id] || [];
+    }
+    function addContribRequest(ev, personId, ask) {
+        const id = eventId(ev); if (!id) return false;
+        const map = readEventContribs();
+        map[id] = map[id] || [];
+        map[id].push({
+            personId: personId,
+            status: 'awaiting',
+            sentAt: new Date().toISOString(),
+            // The request travels away from this screen — into an email and
+            // then into the contributor's own view. It has to carry what is
+            // being asked about, or the other side shows a form with no subject.
+            momentTitle: ev.title || '',
+            momentDate: ev.dateStr ? humanDate(ev.dateStr) : '',
+            askedBy: (findPerson(window.__paViewedPersonRealId || PLAN_OWNER_ID) || {}).firstName || 'Sarah',
+            ask: ask || { memory: true, files: true, questions: [] },
+            contribution: {}
+        });
+        writeEventContribs(map);
+
+        // ── One write, every surface ────────────────────────────────────────
+        // A contribution request is temporary scoped access PLUS a task, not a
+        // stray email. Recording it as an assignment is what makes it appear in
+        // Roles & Access, Shared With and Settings — and what makes it revocable.
+        // Scope is this ONE moment; the level is Contributor (suggest, never edit).
+        try {
+            if (window.PA && PA.assignments && personId) {
+                const recordId = window.__paViewedPersonRealId || 'sj';
+                const existing = PA.assignments.findFor(personId, recordId);   // one person = one assignment
+                const label = 'Life Story · ' + (ev.title || 'a moment');
+                const patch = {
+                    personId: personId,
+                    recordId: recordId,
+                    source: 'task',
+                    accessLevel: 'contributor',
+                    scope: { full: false, items: [label] },
+                    timing: 'immediate',
+                    expiresAt: (function () { const d = new Date(); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); })(),
+                    specificTask: 'Add your memory of “' + (ev.title || 'this moment') + '”'
+                        + ((ask && ask.questions && ask.questions.length)
+                            ? ' — and answer ' + ask.questions.length + (ask.questions.length === 1 ? ' question' : ' questions') : ''),
+                    invitation: { status: 'pending', sentAt: new Date().toISOString().slice(0, 10) }
+                };
+                if (existing) {
+                    patch.id = existing.id;                       // extend, never duplicate
+                    const items = ((existing.scope && existing.scope.items) || []).slice();
+                    if (items.indexOf(label) === -1) items.push(label);
+                    patch.scope = { full: !!(existing.scope && existing.scope.full), items: items };
+                }
+                PA.assignments.upsert(patch);
+            }
+        } catch (e) { /* assignments layer not on this page */ }
+        return true;
     }
 
     // Soft-delete store: hide individual events from a SPECIFIC person's
@@ -1196,7 +1812,10 @@
 
     // Read notes + media (photo/video/document) from the source location.
     function readSource(src) {
-        const empty = { notes: '', photo: '', mediaType: '', mediaName: '' };
+        // `media` is the ARRAY form — a moment usually has several photos and a
+        // video, not one file. `photo/mediaType/mediaName` remain for records
+        // written before the array existed; both are read, the array wins.
+        const empty = { notes: '', photo: '', mediaType: '', mediaName: '', media: [] };
         if (!src) return empty;
         if (src.kind === 'person') {
             const p = findPerson(src.personId);
@@ -1205,7 +1824,8 @@
                 notes:     p[src.key + 'Notes']     || '',
                 photo:     p[src.key + 'Photo']     || '',
                 mediaType: p[src.key + 'MediaType'] || '',
-                mediaName: p[src.key + 'MediaName'] || ''
+                mediaName: p[src.key + 'MediaName'] || '',
+                media:     Array.isArray(p[src.key + 'Media']) ? p[src.key + 'Media'] : []
             };
         }
         if (src.kind === 'edge') {
@@ -1217,7 +1837,24 @@
                 notes:     rel.dates[src.key + 'Notes']     || '',
                 photo:     rel.dates[src.key + 'Photo']     || '',
                 mediaType: rel.dates[src.key + 'MediaType'] || '',
-                mediaName: rel.dates[src.key + 'MediaName'] || ''
+                mediaName: rel.dates[src.key + 'MediaName'] || '',
+                media:     Array.isArray(rel.dates[src.key + 'Media']) ? rel.dates[src.key + 'Media'] : []
+            };
+        }
+        // Entry-derived milestones (education, employment, citizenship, an opted-in
+        // medical entry). One entry can produce SEVERAL milestones — a degree has a
+        // start date and a graduation date — so each keeps its own memory, keyed by
+        // the timeline label it came from.
+        if (src.kind === 'entry') {
+            const e = (window.entriesStore || []).filter(x => x && x.id === src.id)[0];
+            const m = e && e.milestoneMemories && e.milestoneMemories[src.key];
+            if (!m) return empty;
+            return {
+                notes:     m.notes     || '',
+                photo:     m.photo     || '',
+                mediaType: m.mediaType || '',
+                mediaName: m.mediaName || '',
+                media:     Array.isArray(m.media) ? m.media : []
             };
         }
         return empty;
@@ -1243,6 +1880,39 @@
             const relB = b && (b.relationships || []).find(r => r.toId === src.personA);
             if (relA) { relA.dates = relA.dates || {}; apply(relA.dates, src.key); }
             if (relB) { relB.dates = relB.dates || {}; apply(relB.dates, src.key); }
+            return;
+        }
+        // A custom event owns its own row in paCustomEvents: title, date and
+        // memory all live there. Without this branch every edit to a
+        // user-created moment was silently dropped on Save.
+        if (src.kind === 'custom') {
+            try {
+                const raw = localStorage.getItem('paCustomEvents');
+                const list = raw ? JSON.parse(raw) : [];
+                const ce = list.filter(x => x && x.id === src.id)[0];
+                if (!ce) return;
+                if (patch.notes     != null) ce.notes     = patch.notes;
+                if (patch.title     != null) ce.title     = patch.title;
+                if (patch.dateStr   != null) ce.dateStr   = patch.dateStr;
+                if (patch.photo     != null) ce.photo     = patch.photo;
+                if (patch.mediaType != null) ce.mediaType = patch.mediaType;
+                if (patch.mediaName != null) ce.mediaName = patch.mediaName;
+                localStorage.setItem('paCustomEvents', JSON.stringify(list));
+            } catch (err) {}
+            return;
+        }
+        if (src.kind === 'entry') {
+            const e = (window.entriesStore || []).filter(x => x && x.id === src.id)[0];
+            if (!e) return;
+            e.milestoneMemories = e.milestoneMemories || {};
+            e.milestoneMemories[src.key] = e.milestoneMemories[src.key] || {};
+            const t = e.milestoneMemories[src.key];
+            if (patch.notes     != null) t.notes     = patch.notes;
+            if (patch.photo     != null) t.photo     = patch.photo;
+            if (patch.mediaType != null) t.mediaType = patch.mediaType;
+            if (patch.mediaName != null) t.mediaName = patch.mediaName;
+            // entriesStore is persisted by the platform's autosave
+            try { if (window.paAutoSave) window.paAutoSave(); } catch (err) {}
         }
     }
 
@@ -1313,7 +1983,11 @@
         // States: awaiting | submitted | accepted | declined
         // Violetka 2026-05-22 — canonical strip from the contributor flow.
         // ───────────────────────────────────────────────────────────────
-        const contributors = ev.contributors || [];
+        // Own contributors (custom events) + requests from the side store, so a
+        // derived event shows its contributions too.
+        const sideContribs = contribsFor(ev);
+        const contributors = (ev.contributors || []).concat(sideContribs);
+        const ownCount = (ev.contributors || []).length;
         let contribStripHtml = '';
         if (contributors.length) {
             // Facebook-style inline comments — Violetka 2026-05-23:
@@ -1332,36 +2006,31 @@
             // "след определен период да е тоантa дата — като в Facebook
             // логиката"). After ~30 days OR if the date is in the future,
             // show the actual date. Recent dates use compact relative form.
+            // ALWAYS the exact date (Violetka 2026-07-28: "преди два дни не е ок —
+            // нека да е точна дата"). A memory is not a status update; "2 days ago"
+            // stops meaning anything the moment you reread it next year. Time is
+            // kept alongside so the order of the conversation is readable.
             function fmtContribDate(iso) {
                 if (!iso) return '';
                 try {
                     var d = new Date(iso);
-                    var now = new Date();
-                    var diffMs = now - d;
-                    var diffMin = Math.floor(diffMs / 60000);
-                    var diffHrs = Math.floor(diffMs / 3600000);
-                    var diffDays = Math.floor(diffMs / 86400000);
-                    // FUTURE date → show absolute (with year if not current year)
-                    if (diffMs < 0) {
-                        return d.toLocaleDateString(undefined, {
-                            month: 'short', day: 'numeric',
-                            year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
-                        });
-                    }
-                    if (diffMin < 1) return 'Just now';
-                    if (diffMin < 60) return diffMin + ' min ago';
-                    if (diffHrs < 24) return diffHrs + 'h ago';
-                    if (diffDays === 1) return 'Yesterday';
-                    if (diffDays < 7) return diffDays + ' days ago';
-                    if (diffDays < 30) return Math.floor(diffDays / 7) + 'w ago';
-                    // > 30 days → absolute date. Add year if different year.
-                    return d.toLocaleDateString(undefined, {
-                        month: 'short', day: 'numeric',
-                        year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
-                    });
+                    var date = d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+                    var time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                    return date + ' at ' + time;
                 } catch (e) { return ''; }
             }
-            const itemsHtml = contributors.map((c, ci) => {
+            // Comment order: oldest first, by when it actually arrived (submitted),
+            // falling back to when it was asked. State is shown by the chip and the
+            // buttons — it never reorders the conversation, so "who answered after
+            // whom" stays readable.
+            const ordered = contributors.filter(c => !c.hidden)
+                .map((c, ci) => ({ c: c, ci: ci }))
+                .sort((a, b) => {
+                    const ta = new Date(a.c.submittedAt || a.c.sentAt || 0).getTime();
+                    const tb = new Date(b.c.submittedAt || b.c.sentAt || 0).getTime();
+                    return ta - tb || a.ci - b.ci;
+                });
+            const itemsHtml = ordered.map(({ c, ci }) => {
                 const p = findPerson(c.personId);
                 const personName = p ? shortName(p) : '(removed)';
                 const personPhoto = p && p.photo ? p.photo : '';
@@ -1398,10 +2067,22 @@
                         (timeLabel ? '<div class="ftl-contrib-time">' + escHtml(timeLabel) + '</div>' : '') +
                       '</div>' +
                     '</div>';
-                // Body — memory quote, voice memo, file thumbnails
+                // Body — memory quote, answers, voice memo, file thumbnails
                 let bodyHtml = '';
                 if (memory) {
                     bodyHtml += '<div class="ftl-contrib-memory">' + escHtml(memory) + '</div>';
+                }
+                // Answers to the questions that travelled with the request.
+                // Asking a question and then not showing the answer makes the
+                // question theatre — the reader has to take the asker's word
+                // that anything came back.
+                const answers = contribution.answers || [];
+                if (answers.length) {
+                    bodyHtml += '<div class="ftl-contrib-answers">' + answers.map(a =>
+                        '<div class="ftl-contrib-qa">' +
+                          '<div class="ftl-contrib-q">' + escHtml(a.q || '') + '</div>' +
+                          '<div class="ftl-contrib-a">' + escHtml(a.a || '') + '</div>' +
+                        '</div>').join('') + '</div>';
                 }
                 if (voice) {
                     bodyHtml += '<div class="ftl-contrib-voice">' +
@@ -1504,27 +2185,66 @@
                             '<span class="ef-save-circle"><svg viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>' +
                           '</button>' +
                         '</div>';
-                } else if (state === 'awaiting') {
-                    footerHtml =
-                        '<div class="ftl-contrib-actions ftl-contrib-actions-subtle">' +
-                          '<button class="ftl-contrib-action-link" type="button" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '" data-contrib-inline-action="resend">Resend invitation</button>' +
-                        '</div>';
-                } else if (state === 'declined') {
-                    footerHtml =
-                        '<div class="ftl-contrib-actions ftl-contrib-actions-subtle">' +
-                          '<button class="ftl-contrib-action-link" type="button" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '" data-contrib-inline-action="undo">Undo decline</button>' +
-                        '</div>';
                 }
+                // No inline blue text links for "Resend invitation" / "Undo
+                // decline". A blue 12px text button is not a control this design
+                // system has, and #667EEA is our informational colour, not an
+                // action colour. Both are per-contribution actions, so they
+                // belong in the one place every other per-contribution action
+                // already lives: this row's ⋯ menu.
+                // Canonical ⋯ menu on EVERY contribution. Accepting used to lock it
+                // for good — you could not thank them, ask for more, or take a
+                // memory back out of your story. (Violetka 2026-07-28.)
+                // Did this person actually write something? A declined memory was
+                // still written — the owner just did not keep it — so removing it
+                // is "Remove", not "Cancel request". Only an unanswered ask can
+                // be cancelled.
+                const hasMemory = state === 'accepted' || state === 'submitted' || state === 'declined';
+                const cMenu = ''
+                    + '<div class="doc-menu ftl-contrib-menu" onclick="event.stopPropagation();toggleDD(this)">'
+                    +   '<div class="doc-menu-dots"><span></span><span></span><span></span></div>'
+                    +   '<div class="doc-dropdown">'
+                    +     '<div class="doc-dropdown-trigger-row"><div class="doc-menu-inner"><div class="doc-menu-dots"><span></span><span></span><span></span></div></div></div>'
+                    // State-specific rows come first — they are the one thing the
+                    // reader is most likely to want on a row in that state.
+                    +     (state === 'awaiting'
+                            ? '<div class="dd-row" data-contrib-inline-action="resend" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '"><span class="dd-row-label">Resend invitation</span><div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></div></div>'
+                            : '')
+                    +     (state === 'declined'
+                            ? '<div class="dd-row" data-contrib-inline-action="undo" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '"><span class="dd-row-label">Undo decline</span><div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></div></div>'
+                            : '')
+                    // Only offer what the state can actually do. Before this, an
+                    // "Awaiting reply" row offered "Say thank you" and "Hide this
+                    // memory" for a memory that did not exist yet — thanking
+                    // someone for nothing, hiding what nobody wrote.
+                    +     (hasMemory
+                            ? '<div class="dd-row" data-cact="more"  data-event-idx="' + idx + '" data-contrib-idx="' + ci + '"><span class="dd-row-label">Ask for more</span><div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg></div></div>'
+                            : '')
+                    +     (state === 'accepted'
+                            ? '<div class="dd-row" data-cact="thank" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '"><span class="dd-row-label">Say thank you</span><div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg></div></div>'
+                            : '')
+                    +     (state === 'accepted'
+                            ? '<div class="dd-row" data-cact="hide"  data-event-idx="' + idx + '" data-contrib-idx="' + ci + '"><span class="dd-row-label">Hide from Life Story</span><div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.58 10.58a3 3 0 004.24 4.24"/><path d="M9.88 5.09A10.4 10.4 0 0112 5c5 0 9 4 10 7-.36 1.07-1 2.27-1.93 3.41"/><path d="M6.61 6.61C4.5 8 2.96 10.13 2 13c1 3 5 7 10 7 1.97 0 3.78-.62 5.31-1.62"/></svg></div></div>'
+                            : '')
+                    +     '<div class="dd-row" data-cact="info"  data-event-idx="' + idx + '" data-contrib-idx="' + ci + '"><span class="dd-row-label">Info</span><div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></div></div>'
+                    // Withdrawing an ask nobody answered is not the same act as
+                    // taking someone's memory out of your story. Different verb.
+                    +     '<div class="dd-row" data-cact="remove" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '"><span class="dd-row-label">' + (hasMemory ? 'Remove' : 'Cancel request') + '</span><div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div></div>'
+                    +   '</div>'
+                    + '</div>';
                 return '<div class="ftl-contrib-item ' + meta.cls + '" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '">' +
+                         cMenu +
                          headerHtml +
                          (bodyHtml ? '<div class="ftl-contrib-body">' + bodyHtml + '</div>' : '') +
                          footerHtml +
                        '</div>';
             }).join('');
-            const heading = 'Contributors &middot; ' + contributors.length;
+            // No "Contributors · N" heading. Each row already carries an
+            // avatar, a name, a state and a date — the count labels nothing
+            // the reader cannot see. Facebook does not title its comments
+            // either; the memories simply follow the post.
             contribStripHtml = '' +
                 '<div class="ftl-event-contributors">' +
-                  '<div class="ftl-contrib-heading">' + heading + '</div>' +
                   '<div class="ftl-contrib-list">' + itemsHtml + '</div>' +
                 '</div>';
         }
@@ -1554,12 +2274,14 @@
             +   '<div class="doc-menu-dots"><span></span><span></span><span></span></div>'
             +   '<div class="doc-dropdown">'
             +     '<div class="doc-dropdown-trigger-row"><div class="doc-menu-inner"><div class="doc-menu-dots"><span></span><span></span><span></span></div></div></div>'
-            +     '<div class="dd-row dd-row-edit dd-row-ftl-edit" data-event-idx="' + idx + '">'
-            +       '<span class="dd-row-label">Edit</span>'
-            +       '<span class="dd-row-icon"></span>'
-            +     '</div>'
-            +     '<div class="dd-row dd-row-ftl-hide ftl-life-story-only" data-event-id="' + evIdAttr + '" title="Hide this event from this Life Story (keeps it everywhere else)">'
-            +       '<span class="dd-row-label">Hide</span>'
+            // NO "Edit" and NO "Ask to contribute" here. Both already sit on the
+            // card as visible actions ("Add memory", "Ask someone"), so the menu
+            // was offering the same two things a second time under two different
+            // names — four labels for two actions, on every moment. The menu now
+            // carries only what the action bar cannot: removing the moment from
+            // view, and deleting it outright.
+            +     '<div class="dd-row dd-row-ftl-hide ftl-life-story-only" data-event-id="' + evIdAttr + '" title="Hide this moment from this Life Story (keeps it everywhere else)">'
+            +       '<span class="dd-row-label">Hide from Life Story</span>'
             +       '<span class="dd-row-icon">'
             +         '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
             +           '<path d="M3 3l18 18"/>'
@@ -1569,8 +2291,8 @@
             +         '</svg>'
             +       '</span>'
             +     '</div>'
-            +     '<div class="dd-row dd-row-ftl-del-event" data-event-idx="' + idx + '" title="Delete this event from everywhere">'
-            +       '<span class="dd-row-label">Delete event</span>'
+            +     '<div class="dd-row dd-row-ftl-del-event" data-event-idx="' + idx + '" title="Delete this moment from everywhere">'
+            +       '<span class="dd-row-label">Delete</span>'
             +       '<span class="dd-row-icon">'
             +         '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
             +           '<path d="M3 6h18"/>'
@@ -1582,7 +2304,7 @@
             +     '</div>'
             + (hasMemory
                 ? '<div class="dd-row dd-row-ftl-del-memory" data-event-idx="' + idx + '" title="Clear the note, photo, and any attachment for this event">'
-                +   '<span class="dd-row-label">Delete memory</span>'
+                +   '<span class="dd-row-label">Delete</span>'
                 +   '<span class="dd-row-icon">'
                 +     '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
                 +       '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>'
@@ -1593,6 +2315,81 @@
                 : '')
             +   '</div>'
             + '</div>';
+
+        // ── Your own memory reads FIRST, as prose ───────────────────────────
+        // It was appearing under the contributors' ones, inside an edit form with
+        // "Event Name" / "Date" labels. A moment is a post: the owner's account of
+        // it, then the media, then what other people added. The form belongs to
+        // Edit, not to reading. (Violetka 2026-07-28.)
+        const own = readSource(ev.source);
+        let storyHtml = '';
+        const ownMedia = (own.media && own.media.length)
+            ? own.media
+            : (own.photo ? [{ url: own.photo, type: own.mediaType || 'image', caption: own.mediaName || '' }] : []);
+        if (own.notes || ownMedia.length) {
+            storyHtml += '<div class="ftl-story">';
+            if (own.notes) {
+                const longText = own.notes.length > 220;
+                storyHtml += '<div class="ftl-story-text' + (longText ? ' is-clamped' : '') + '">' + escHtml(own.notes) + '</div>'
+                           + (longText ? '<button type="button" class="ftl-story-more">…see more</button>' : '');
+            }
+            if (ownMedia.length) {
+                storyHtml += '<div class="ftl-story-media' + (ownMedia.length === 1 ? ' is-single' : '') + '">'
+                    + ownMedia.map(m => {
+                        const url = escHtml(m.url || '');
+                        const cap = m.caption ? '<span class="ftl-gal-cap">' + escHtml(m.caption) + '</span>' : '';
+                        if (m.type === 'video') return '<figure class="ftl-gal-item"><video src="' + url + '" preload="metadata" muted playsinline></video><span class="ftl-gal-play"><svg viewBox="0 0 24 24" fill="#FFF"><path d="M8 5v14l11-7z"/></svg></span>' + cap + '</figure>';
+                        if (m.type === 'audio') return '<figure class="ftl-gal-item ftl-gal-audio"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>' + cap + '</figure>';
+                        return '<figure class="ftl-gal-item"><img src="' + url + '" alt="">' + cap + '</figure>';
+                    }).join('')
+                    + '</div>';
+            }
+            storyHtml += '</div>';
+        }
+        // Meta line — the information scent, between content and actions.
+        const nPhotos = ownMedia.length;
+        const nMemories = contributors.filter(c => c.status === 'accepted' || c.status === 'submitted').length;
+        const nWaiting = contributors.filter(c => c.status === 'awaiting').length;
+        const metaBits = [];
+        if (nPhotos)   metaBits.push(nPhotos + (nPhotos === 1 ? ' photo' : ' photos'));
+        if (nMemories) metaBits.push(nMemories + (nMemories === 1 ? ' memory from others' : ' memories from others'));
+        if (nWaiting)  metaBits.push(nWaiting + ' waiting');
+        const metaHtml = metaBits.length ? '<div class="ftl-story-meta">' + metaBits.join(' · ') + '</div>' : '';
+        // ── The action bar — the three things we WANT done, always visible ──
+        // Same three positions Facebook and LinkedIn trained everyone on, with
+        // our meanings: write · add pictures · invite. "Ask someone" is the one
+        // that grows the plan, so it is never buried in a ⋯ menu.
+        // The three actions use the platform's canonical inline action button
+        // (.lsc-add-inline-btn): 60×60 circle that solidifies to #FFFFFF on
+        // hover, 20×20 stroke-1.5 icon, 600 14/17 label that shifts 10px right.
+        // The Life Story header's own "Add event" is this same button — inside
+        // one tab there is only ever one kind of action button.
+        const act = (kind, icon, label, extra) => ''
+            + '<div class="lsc-add-inline-btn ftl-act" data-ftl-act="' + kind + '" data-event-idx="' + idx + '"'
+            +      ' role="button" tabindex="0">'
+            +   '<span class="lsc-add-inline-circle">' + icon + '</span>'
+            +   '<span class="lsc-add-inline-text">' + label + '</span>'
+            + '</div>';
+        const ICON_MEMORY = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg>';
+        const ICON_PHOTOS = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>';
+        const ICON_ASK    = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg>';
+        // TWO actions, not three. The canonical button is 60px of circle plus
+        // its label; three of them measure 511px against 366px of usable row,
+        // so the third wrapped to its own line and stopped reading as a row of
+        // peers. "Add photos" was the one to go: it opened the same editor as
+        // "Add your memory", which already contains the upload zone — one path,
+        // not two. What remains is the pair that matters: write it yourself, or
+        // ask the person who was there.
+        const actionsHtml = ''
+            + '<div class="ftl-story-actions">'
+            +   act('memory', ICON_MEMORY, own.notes ? 'Edit memory' : 'Add memory')
+            +   act('ask',    ICON_ASK,    'Ask someone')
+            + '</div>';
+        // An empty moment asks for help itself — this is where the gap is felt,
+        // and the most honest place to offer the invite.
+        const emptyNudge = (!own.notes && !ownMedia.length && !contributors.length)
+            ? '<div class="ftl-story-empty">No one has added a memory yet — ask someone who was there.</div>'
+            : '';
 
         return ''
             + '<div class="ftl-event-card ftl-event-' + ev.type + (ev.isFuture ? ' ftl-event-future' : '') + '"'
@@ -1609,6 +2406,7 @@
             +   '</div>'
             +   '<div class="ftl-event-people">' + peoplePhotos + '</div>'
             +   menuHtml
+            +   storyHtml + emptyNudge + metaHtml + actionsHtml
             // Contributors strip spans the full card width below body+people
             // so memory pads + file previews get proper breathing room. Was
             // inside .ftl-event-body and only got ~246px (Violetka 2026-05-23
@@ -1624,6 +2422,185 @@
     // event cards uniformly across Family Timeline + every Life Story.
     // Items: dd-row-ftl-edit / dd-row-ftl-hide / dd-row-ftl-del-memory.
     // ────────────────────────────────────────────────────────────────────────
+    // ── Story action bar + "see more" (delegated once) ──────────────────────
+    if (!window.__paFtlStoryBound) {
+        window.__paFtlStoryBound = true;
+        document.addEventListener('click', function (e) {
+            const more = e.target.closest && e.target.closest('.ftl-story-more');
+            if (more) {
+                e.stopPropagation();
+                const txt = more.previousElementSibling;
+                if (txt) txt.classList.toggle('is-clamped');
+                more.textContent = (txt && txt.classList.contains('is-clamped')) ? '\u2026see more' : 'see less';
+                return;
+            }
+            const act = e.target.closest && e.target.closest('[data-ftl-act]');
+            if (!act) return;
+            e.stopPropagation();
+            const card = act.closest('.ftl-event-card');
+            const idx = parseInt(act.getAttribute('data-event-idx'), 10);
+            const ev = (window.__paTimelineEvents || [])[idx];
+            if (!ev || !card) return;
+            const kind = act.getAttribute('data-ftl-act');
+            if (kind === 'ask') { openAskPanel(ev, card); return; }
+            // "Add your memory" / "Add photos" open the FORM, ready to fill in
+            // — not the read view with an Edit button to press next. Edit mode
+            // is set on the editor the moment it exists, in the same tick, so
+            // the user never sees the empty read state flash past.
+            if (!card.classList.contains('expanded')) card.click();
+            const edNow = card.querySelector('.ftl-event-editor');
+            if (edNow) edNow.classList.add('editing');
+            setTimeout(function () {
+                const ed = card.querySelector('.ftl-event-editor');
+                if (!ed) return;
+                ed.classList.add('editing');
+                setTimeout(function () {
+                    if (kind === 'memory') {
+                        const ta = ed.querySelector('textarea');
+                        if (ta) { ta.focus(); ta.scrollIntoView({ block: 'center' }); }
+                    } else {
+                        const zone = ed.querySelector('.kyc-upload-zone');
+                        if (zone) zone.scrollIntoView({ block: 'center' });
+                    }
+                }, 250);
+            }, 250);
+        });
+    }
+
+    // ── Contribution ⋯ actions ──────────────────────────────────────────────
+    // Reads/writes through the same two homes a contribution can live in: on the
+    // custom event itself, or in the per-event side store. Removing someone's
+    // memory is destructive → it goes through the canonical confirm.
+    if (!window.__paFtlContribMenuBound) {
+        window.__paFtlContribMenuBound = true;
+        document.addEventListener('click', function (e) {
+            const row = e.target.closest && e.target.closest('[data-cact]');
+            if (!row) return;
+            e.stopPropagation();
+            const act = row.getAttribute('data-cact');
+            const idx = parseInt(row.getAttribute('data-event-idx'), 10);
+            const ci  = parseInt(row.getAttribute('data-contrib-idx'), 10);
+            if (typeof window.closeAllDD === 'function') window.closeAllDD();
+            const ev = (window.__paTimelineEvents || [])[idx];
+            if (!ev) return;
+            const merged = (ev.contributors || []).concat(contribsFor(ev));
+            const c = merged[ci];
+            if (!c) return;
+            const person = findPerson(c.personId);
+            const who = person ? shortName(person) : (c.personId || 'them');
+            const own = (ev.contributors || []).length;
+
+            function persistOne(mutator, removeIt) {
+                if (ci >= own) {
+                    const id = eventId(ev); if (!id) return;
+                    const map = readEventContribs();
+                    const arr = map[id] || [];
+                    const j = ci - own;
+                    if (removeIt) arr.splice(j, 1); else if (arr[j]) mutator(arr[j]);
+                    map[id] = arr; writeEventContribs(map);
+                } else {
+                    if (removeIt) ev.contributors.splice(ci, 1); else mutator(ev.contributors[ci]);
+                    if (ev.type === 'custom') {
+                        const list = readCustomEvents();
+                        const k = list.findIndex(x => x.id === ev.id);
+                        if (k >= 0) { list[k] = ev; writeCustomEvents(list); }
+                    }
+                }
+                const stream = document.getElementById('lifeStoryStream');
+                if (stream && window.paRenderLifeStory) window.paRenderLifeStory(window.__paViewedPersonRealId || 'sj', stream);
+                else renderStream(currentFilter);
+            }
+
+            if (act === 'remove') {
+                // Two different acts share this row. Withdrawing an unanswered
+                // request costs nobody anything; deleting a memory somebody
+                // wrote for you does. The confirmation says which one it is.
+                const answered = c.status === 'accepted' || c.status === 'submitted' || c.status === 'declined';
+                const go = function () {
+                    persistOne(null, true);
+                    if (window.showToast) window.showToast(answered ? 'Removed from this moment' : 'Request cancelled');
+                };
+                if (typeof window.showSystemPopup === 'function') {
+                    window.showSystemPopup(answered ? {
+                        title: 'Remove Contribution',
+                        discardLabel: 'Cancel',
+                        body: 'This removes ' + who + '\u2019s memory from this moment. They are not told, and you can always ask them again. This cannot be undone!',
+                        actionLabel: 'Remove',
+                        onAction: go
+                    } : {
+                        title: 'Cancel Request',
+                        discardLabel: 'Keep waiting',
+                        body: 'This withdraws the request to ' + who + '. Their access to this moment ends and the invitation stops working. Nothing they have written is lost, because they have not written anything yet.',
+                        actionLabel: 'Cancel request',
+                        onAction: go
+                    });
+                } else go();
+                return;
+            }
+            if (act === 'hide') {
+                persistOne(function (x) { x.hidden = !x.hidden; }, false);
+                if (window.showToast) window.showToast(c.hidden ? 'Shown again' : 'Hidden from this moment');
+                return;
+            }
+            if (act === 'more') {
+                const card = document.querySelector('.ftl-event-card[data-event-idx="' + idx + '"]');
+                openAskPanel(ev, card);
+                // The panel is built synchronously and lives ON the card — pick
+                // the person straight away. "Ask for more" means ask THIS
+                // person again; landing on an empty picker makes the reader
+                // repeat a choice they already made.
+                const panel = card && card.querySelector('.pa-ask-panel');
+                const opt = panel && [].slice.call(panel.querySelectorAll('.ee-contact-option'))
+                    .find(o => o.getAttribute('data-ask-pid') === c.personId);
+                if (opt) opt.click();
+                return;
+            }
+            if (act === 'thank' && typeof window.paOpenInviteModal === 'function' && person) {
+                window.paOpenInviteModal({
+                    person: person,
+                    title: 'Say Thank You',
+                    // 'thanks', not 'event' \u2014 this letter assigns nothing and
+                    // opens no access, and the modal's own wording follows.
+                    kind: 'thanks',
+                    subject: 'Thank you \u2014 ' + (ev.title || 'that memory'),
+                    contextLine: 'Moment: ' + (ev.title || ''),
+                    ownerName: 'Sarah Johnson',
+                    messageHtml: '<p><strong>Hi ' + escHtml((person.firstName || who)) + ',</strong></p>'
+                        + '<p>Thank you for what you wrote about <strong>' + escHtml(ev.title || 'this') + '</strong>. It is part of my story now, in your words, and it will stay there for the people who come after us.</p>'
+                        + '<p>Best Regards,<br><strong>Sarah Johnson</strong></p>',
+                    onSend: function () {
+                        persistOne(function (x) { x.thankedAt = new Date().toISOString(); }, false);
+                        if (window.showToast) window.showToast('Thank you sent to ' + who);
+                    }
+                });
+                return;
+            }
+            if (act === 'info') {
+                const fmt = iso => iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '\u2014';
+                const qs = (c.ask && c.ask.questions && c.ask.questions.length) ? c.ask.questions.length : 0;
+                if (typeof window.showSystemPopup === 'function') {
+                    window.showSystemPopup({
+                        title: 'About this contribution',
+                        // Nothing here changes anything, so there is exactly one
+                        // way out — the canonical single-action popup. Offering
+                        // both "Cancel" and "Close" asks the reader to choose
+                        // between two words for the same nothing.
+                        hideDiscard: true,
+                        actionLabel: 'Close',
+                        body: 'From: ' + who
+                            + '\nAsked: ' + fmt(c.sentAt)
+                            + '\nAnswered: ' + fmt(c.submittedAt)
+                            + '\nStatus: ' + (c.status || 'awaiting')
+                            + (qs ? '\nQuestions sent: ' + qs : '')
+                            + (c.thankedAt ? '\nThanked: ' + fmt(c.thankedAt) : ''),
+                        onAction: function () {}
+                    });
+                }
+                return;
+            }
+        });
+    }
+
     function bindMenuActions() {
         if (window.__paFtlMenuBound) return;
         window.__paFtlMenuBound = true;
@@ -1632,17 +2609,63 @@
             const hideRow = e.target.closest('.dd-row-ftl-hide');
             const delEventRow = e.target.closest('.dd-row-ftl-del-event');
             const delMemRow = e.target.closest('.dd-row-ftl-del-memory');
-            if (!editRow && !hideRow && !delEventRow && !delMemRow) return;
+            const askRow = e.target.closest('.dd-row-ftl-ask');
+            if (!editRow && !hideRow && !delEventRow && !delMemRow && !askRow) return;
             e.stopPropagation();
             // Resolve the card BEFORE closeAllDD runs — closeAllDD clears
             // dropdown._trigger and reparents the dropdown back into the
             // trigger, so if we close first the trigger pointer is gone.
-            const dropdown = (editRow || hideRow || delEventRow || delMemRow).closest('.doc-dropdown');
+            const dropdown = (editRow || hideRow || delEventRow || delMemRow || askRow).closest('.doc-dropdown');
             const trigger = dropdown && dropdown._trigger;
             const card = trigger ? trigger.closest('.ftl-event-card') : null;
             if (typeof window.closeAllDD === 'function') window.closeAllDD();
             if (!card) return;
             const idx = parseInt(card.getAttribute('data-event-idx'), 10);
+            // ── Ask someone to add to THIS record ────────────────────────────
+            // Canonical invite modal; on send the request is stored against the
+            // event id and the contributors strip appears under the post as
+            // "Awaiting reply" (with Resend), then Accept/Decline once they
+            // submit. Works on derived events too — the side store is what makes
+            // every record in the Life Story askable.
+            if (askRow) {
+                const evAsk = (window.__paTimelineEvents || [])[idx];
+                if (!evAsk) return;
+                // Canonical two-step (same as the Add-event contributor block):
+                // pick the PERSON first, so paOpenInviteModal receives their
+                // record and renders their saved emails as selectable chips —
+                // a contact may have one, two or three. Sending to a bare typed
+                // address (what this did before) skipped the record entirely.
+                openAskPanel(evAsk, card);
+                return;
+            }
+            if (false) {
+                window.paOpenInviteModal({
+                    person: { name: '', emails: [] },
+                    title: 'Ask to Contribute',
+                    subtitle: 'They can add their own memory of this, photos, video, voice or a document. What they send arrives here for you to approve before it becomes part of the story.',
+                    subject: 'PlanAfter — “' + (evAsk.title || 'a moment in my life story') + '”',
+                    // Labelled lines render as "label: <bold value>" in the letter,
+                    // and the date is written out — never a raw ISO string.
+                    contextLine: 'Moment: ' + (evAsk.title || '')
+                               + (evAsk.dateStr ? '\nDate: ' + humanDate(evAsk.dateStr) : ''),
+                    // 'event' is the memory-request voice ("I'm putting together a
+                    // memory that includes you…"); 'contribution' is the cold
+                    // "assistance with a task" letter, wrong for this.
+                    kind: 'event',
+                    onSend: function (payload) {
+                        const who = (payload && (payload.name || payload.email)) || 'someone';
+                        addContribRequest(evAsk, who, { memory: true, files: true, questions: [] });
+                        const inLife = document.getElementById('lifeStoryStream');
+                        if (inLife && window.paRenderLifeStory) {
+                            window.paRenderLifeStory(window.__paViewedPersonRealId || 'sj', inLife);
+                        } else {
+                            renderStream(currentFilter);
+                        }
+                        if (window.showToast) window.showToast('Request sent to ' + who);
+                    }
+                });
+                return;
+            }
             const ev = (window.__paTimelineEvents || [])[idx];
             if (!ev) return;
 
@@ -1949,7 +2972,7 @@
             // в формата за нов event". Opens canonical paOpenInviteModal
             // pre-filled for the chosen contributor with the event
             // context. They get a secure link to add a photo / voice
-            // memo / note without needing an account.
+            // memo / note; if they have no account they register a free contributor one (Epic 18.1).
             // ═══════════════════════════════════════════════════════
             +   '<div class="pa-event-contrib-section">'
             +     '<div class="pa-event-contrib-title">Need help remembering?</div>'
@@ -1965,7 +2988,7 @@
             +     '</div>'
             +     '<div class="pa-event-contrib-cta-wrap">'
             +       '<button class="pa-event-contrib-cta" id="addEventContribSend" type="button" disabled>Send invitation</button>'
-            +       '<div class="pa-event-contrib-hint">They&rsquo;ll get a quick link to add a photo, voice memo, or note &mdash; no account needed.</div>'
+            +       '<div class="pa-event-contrib-hint">They&rsquo;ll get a secure link to add a photo, voice memo or note. If they have no PlanAfter account, they set up a free contributor one &mdash; no payment, scoped to this request only.</div>'
             +     '</div>'
             +   '</div>'
 
@@ -2396,10 +3419,27 @@
             const action = inlineBtn.getAttribute('data-contrib-inline-action');
             const allEvents = (window.__paTimelineEvents || []);
             const ev = allEvents[evIdx];
-            if (!ev || !ev.contributors || !ev.contributors[cIdx]) return;
-            const c = ev.contributors[cIdx];
+            const merged = (ev && ev.contributors ? ev.contributors : []).concat(ev ? contribsFor(ev) : []);
+            if (!ev || !merged[cIdx]) return;
+            const c = merged[cIdx];
             const person = findPerson(c.personId);
             function persist() {
+                // Contributions live in two places: on the custom event itself
+                // (legacy) and in the per-event side store (any event). The
+                // rendered array is own.concat(side), so an index past the own
+                // count belongs to the side store.
+                const own = (ev.contributors || []).length;
+                if (cIdx >= own) {
+                    const id = eventId(ev);
+                    if (id) {
+                        const map = readEventContribs();
+                        const arr = map[id] || [];
+                        arr[cIdx - own] = c;
+                        map[id] = arr;
+                        writeEventContribs(map);
+                    }
+                    return;
+                }
                 if (ev.type === 'custom') {
                     const list = readCustomEvents();
                     const idxInStore = list.findIndex(x => x.id === ev.id);
@@ -2417,7 +3457,7 @@
                     // inline — don't duplicate. Keep flag for future merge.
                 }
                 persist();
-                renderStream(currentFilter);
+                refreshSurface();
                 if (window.showToast) window.showToast(person ? person.firstName + "'s memory accepted" : 'Accepted');
             } else if (action === 'decline') {
                 // 2-step confirmation: first click arms button, second commits
@@ -2435,7 +3475,7 @@
                 }
                 c.status = 'declined';
                 persist();
-                renderStream(currentFilter);
+                refreshSurface();
                 if (window.showToast) window.showToast('Contribution archived');
             } else if (action === 'resend') {
                 if (!person || typeof window.paOpenInviteModal !== 'function') return;
@@ -2452,13 +3492,13 @@
                         c.sentAt = new Date().toISOString();
                         c.status = 'awaiting';
                         persist();
-                        renderStream(currentFilter);
+                        refreshSurface();
                     }
                 });
             } else if (action === 'undo') {
                 c.status = 'awaiting';
                 persist();
-                renderStream(currentFilter);
+                refreshSurface();
             }
         });
     }
@@ -2505,7 +3545,7 @@
                             const idxInStore = list.findIndex(x => x.id === ev.id);
                             if (idxInStore >= 0) { list[idxInStore] = ev; writeCustomEvents(list); }
                         }
-                        renderStream(currentFilter);
+                        refreshSurface();
                     }
                 });
             } else if (action === 'accepted') {
@@ -2516,7 +3556,7 @@
                     const idxInStore = list.findIndex(x => x.id === ev.id);
                     if (idxInStore >= 0) { list[idxInStore] = ev; writeCustomEvents(list); }
                 }
-                renderStream(currentFilter);
+                refreshSurface();
                 if (window.showToast) window.showToast('Contributor restored to Awaiting');
             }
         });
@@ -2602,7 +3642,7 @@
                 if (idxInStore >= 0) { list2[idxInStore] = ev; writeCustomEvents(list2); }
             }
             closeContribReviewPane();
-            renderStream(currentFilter);
+            refreshSurface();
             if (window.showToast) window.showToast('Memory added to event');
         });
         if (declineBtn) {
@@ -2671,6 +3711,47 @@
     // също ще могат да се edit-ват или създават и ще се променят
     // синхронно или ще се появяват и на двете места".
     // ────────────────────────────────────────────────────────────────────────
+    // ── Album feed: every picture the Life Story holds ──────────────────────
+    // Media attached to a moment (the owner's own memory) and media that came
+    // with an ACCEPTED contribution both belong in the Album. Ordered by the
+    // date of the MOMENT, not the upload — an album should read like a life,
+    // not like an upload log. Each item carries where it came from and who
+    // added it, so a photo is never an orphan.
+    window.paCollectLifeStoryMedia = function (personId) {
+        const pid = personId || 'sj';
+        const out = [];
+        let events = [];
+        try { events = extractEvents(); } catch (e) { return out; }
+        events
+            .filter(ev => Array.isArray(ev.peopleIds) && ev.peopleIds.indexOf(pid) !== -1)
+            .forEach(ev => {
+                const moment = ev.title || '';
+                const when = ev.dateStr || '';
+                // 1 · the owner's own memory
+                const src = readSource(ev.source);
+                (src.media || []).forEach(m => {
+                    if (!m || !m.url) return;
+                    out.push({ url: m.url, type: m.type || 'image', caption: m.caption || '',
+                               momentDate: when, momentTitle: moment, addedBy: 'You' });
+                });
+                if (!(src.media || []).length && src.photo) {
+                    out.push({ url: src.photo, type: src.mediaType || 'image', caption: src.mediaName || '',
+                               momentDate: when, momentTitle: moment, addedBy: 'You' });
+                }
+                // 2 · accepted contributions only — a pending one is not yours yet
+                const own = (ev.contributors || []).concat(contribsFor(ev));
+                own.filter(c => c && c.status === 'accepted').forEach(c => {
+                    const who = (findPerson(c.personId) && shortName(findPerson(c.personId))) || c.personId || 'A contributor';
+                    ((c.contribution || {}).files || []).forEach(f => {
+                        if (!f || !f.url) return;
+                        out.push({ url: f.url, type: /\.(mp4|mov)$/i.test(f.name || '') ? 'video' : 'image',
+                                   caption: f.name || '', momentDate: when, momentTitle: moment, addedBy: who });
+                    });
+                });
+            });
+        return out.sort((a, b) => (a.momentDate < b.momentDate ? -1 : a.momentDate > b.momentDate ? 1 : 0));
+    };
+
     window.paRenderLifeStory = function paRenderLifeStory(personId, root) {
         bindMenuActions(); // ensure menu handlers active on profile.html / record.html
         if (!root || !personId) return;
@@ -2697,9 +3778,33 @@
         // Stash for click handlers that look up by data-event-idx
         window.__paTimelineEvents = all;
 
-        // Update the count badge next to the section title (e.g. "12 events").
+        // ── Story health line — replaces the bare event count ───────────────
+        // "24 events" is a fact about the database. "19 with no memory yet"
+        // is the only honest reason to press anything on this screen, and it
+        // is where the whole product lives: a story you cannot finish alone.
+        // Someone waiting for you outranks everything else.
         const countEl = document.getElementById('lifeStoryCount');
-        if (countEl) countEl.textContent = all.length + (all.length === 1 ? ' event' : ' events');
+        if (countEl) {
+            const contribs = readEventContribs();
+            let empty = 0, waiting = 0;
+            all.forEach(ev => {
+                const own = readSource(ev.source) || {};
+                const list = (contribs[eventId(ev)] || []).concat(ev.contributors || []);
+                const accepted = list.filter(c => c && c.status === 'accepted' && !c.hidden).length;
+                const submitted = list.filter(c => c && c.status === 'submitted' && !c.hidden).length;
+                if (!own.notes && !own.photo && !accepted) empty++;
+                waiting += submitted;
+            });
+            const n = all.length + (all.length === 1 ? ' moment' : ' moments');
+            countEl.textContent = waiting
+                ? n + ' · ' + waiting + (waiting === 1 ? ' memory waiting for you' : ' memories waiting for you')
+                : empty
+                    ? n + ' · ' + empty + ' with no memory yet'
+                    : n + ' · every one has a memory';
+            countEl.classList.toggle('is-waiting', !!waiting);
+        }
+        renderStoryPeople(personId, all);
+        renderNeedsYou(all);
 
         if (!all.length) {
             root.innerHTML = '<div class="ftl-stream-empty">No life events recorded yet.</div>';
@@ -2799,6 +3904,8 @@
                 }
                 if (e.target.closest('.ftl-event-editor')) return;
                 if (e.target.closest('.ftl-event-menu')) return;
+                if (e.target.closest('.pa-ask-panel')) return;
+                if (e.target.closest('.ftl-story-actions, .ftl-contrib-menu')) return;
                 toggleEditor(card);
             });
         });

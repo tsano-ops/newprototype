@@ -944,6 +944,7 @@
         //   DOTTED = legal-only family bond          (adopted, step, foster)
         //   DASHED = former / dissolved bond         (divorced spouse)
         var DASH   = '6 6';     // long dashes for former marriage
+        var STEP_DASH = '12 5';
         var DOTTED = '0 8';     // zero-length dashes + round linecap → round dots
 
         // Fork registry — maps forkId → [personIds]. Hovering any path
@@ -1033,6 +1034,7 @@
             path.setAttribute('vector-effect', 'non-scaling-stroke');
             if (opts.dashed)      path.setAttribute('stroke-dasharray', DASH);
             else if (opts.dotted) path.setAttribute('stroke-dasharray', DOTTED);
+            else if (opts.step)   path.setAttribute('stroke-dasharray', STEP_DASH);
             if (opts.linkFrom) path.setAttribute('data-link-from', opts.linkFrom);
             if (opts.linkTo)   path.setAttribute('data-link-to',   opts.linkTo);
             if (opts.linkType) path.setAttribute('data-link-type', opts.linkType);
@@ -1082,13 +1084,16 @@
         //   • child + child   → solid (biological descent)
         //   • adopted-child   → dashed (legal adoption, full inheritance)
         //   • foster-child    → dotted (temporary legal guardianship)
-        //   • step-child      → SKIP (shown via card role label only)
+        //   • step-child      → long dash (Violetka 2026-07-31: a step-child
+        //                       with NO line reads as unconnected — worse than
+        //                       any encoding debate; the bond is real, the
+        //                       legend explains it)
         //   • mixed cases     → use the strongest non-bio marker present
         // Reference: McGoldrick–Gerson genogram standard (1985+), the
         // clinical convention recognized by genealogists worldwide.
         // ────────────────────────────────────────────────────────────
         function determineChildBondStyle(typeA, typeB) {
-            if (typeA === 'step-child' || typeB === 'step-child') return 'skip';
+            if (typeA === 'step-child' || typeB === 'step-child') return 'step';
             if (typeA === 'foster-child' || typeB === 'foster-child') return 'dotted';
             if (typeA === 'adopted-child' || typeB === 'adopted-child') return 'dashed';
             if (typeA === 'child' && typeB === 'child') return 'solid';
@@ -1133,7 +1138,8 @@
                     linkType: linkType,
                     forkId:   forkId,
                     dashed:   only.style ? only.style === 'dashed' : !!isDashed,
-                    dotted:   only.style === 'dotted'
+                    dotted:   only.style === 'dotted',
+                    step:     only.style === 'step'
                 });
                 return;
             }
@@ -1197,7 +1203,8 @@
                     linkType: linkType,
                     forkId:   forkId,
                     dashed:   c.style ? c.style === 'dashed' : !!isDashed,
-                    dotted:   c.style === 'dotted'
+                    dotted:   c.style === 'dotted',
+                    step:     c.style === 'step'
                 });
             });
         }
@@ -2171,6 +2178,13 @@
     window.paBuildTreeForAnchor = paBuildTreeForAnchor;
     window.paRenderTree = paRenderTree;
     window.paFamilyTreeMount = paFamilyTreeMount;
+    /* Exposed so alternative layouts (Pedigree, Fan) reuse the SAME canonical
+       card and placeholder — one card language across every tree view
+       (Violetka 2026-07-31: "картите на рекордите да са същите като в
+       Family изгледа"). */
+    window.paTreeCardHtml = buildCardHtml;
+    window.paTreePlaceholderHtml = buildPlaceholderCard;
+    window.paTreeRoleFor = roleForCard;
 
     // Auto-mount on DOMContentLoaded if #ftreeMount exists.
     // Honors URL hash so family-tree.html#em opens Emma's tree directly.

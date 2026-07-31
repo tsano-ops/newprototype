@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260728move2">
+    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
     <style>
         /* ========== DIRECTORY PAGE STYLES ========== */
@@ -71,11 +71,13 @@
         .mood-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
         }
+        /* Coloured left borders are BANNED platform-wide (Violetka 2026-07-30) —
+           selection reads through background + shadow only, colour lives in the icon. */
         .mood-card {
             display: flex; align-items: center; gap: 14px;
             background: rgba(255,255,255,0.5); backdrop-filter: blur(6px);
             border-radius: 20px; padding: 16px 18px;
-            border-left: 3px solid transparent; cursor: pointer;
+            cursor: pointer;
             transition: all 0.25s ease; min-height: 48px;
             box-sizing: border-box;
         }
@@ -84,24 +86,6 @@
             background: rgba(255,255,255,0.75);
             box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
         }
-        .mood-card[data-color="#FF2C55"] { border-left-color: rgba(255,44,85,0.3); }
-        .mood-card[data-color="#FF2C55"]:hover,
-        .mood-card[data-color="#FF2C55"].selected { border-left-color: #FF2C55; }
-        .mood-card[data-color="#999"] { border-left-color: rgba(153,153,153,0.3); }
-        .mood-card[data-color="#999"]:hover,
-        .mood-card[data-color="#999"].selected { border-left-color: #999; }
-        .mood-card[data-color="#FF9500"] { border-left-color: rgba(255,149,0,0.3); }
-        .mood-card[data-color="#FF9500"]:hover,
-        .mood-card[data-color="#FF9500"].selected { border-left-color: #FF9500; }
-        .mood-card[data-color="#667EEA"] { border-left-color: rgba(102,126,234,0.3); }
-        .mood-card[data-color="#667EEA"]:hover,
-        .mood-card[data-color="#667EEA"].selected { border-left-color: #667EEA; }
-        .mood-card[data-color="#BC8D53"] { border-left-color: rgba(188,141,83,0.3); }
-        .mood-card[data-color="#BC8D53"]:hover,
-        .mood-card[data-color="#BC8D53"].selected { border-left-color: #BC8D53; }
-        .mood-card[data-color="#61C553"] { border-left-color: rgba(97,197,83,0.3); }
-        .mood-card[data-color="#61C553"]:hover,
-        .mood-card[data-color="#61C553"].selected { border-left-color: #61C553; }
 
         .mood-icon {
             width: 24px; height: 24px; flex-shrink: 0;
@@ -133,7 +117,7 @@
             display: flex; align-items: center; gap: 14px;
             background: rgba(255,255,255,0.5); backdrop-filter: blur(6px);
             border-radius: 20px; padding: 16px 18px;
-            border-left: 3px solid #826B96; cursor: pointer;
+            cursor: pointer;
             transition: all 0.25s ease; margin-bottom: 10px;
         }
         .resource-card:last-child { margin-bottom: 0; }
@@ -141,12 +125,6 @@
             background: rgba(255,255,255,0.7);
             transform: translateX(2px);
         }
-        .resource-card[data-accent="#826B96"] { border-left-color: #826B96; }
-        .resource-card[data-accent="#3E8B70"] { border-left-color: #3E8B70; }
-        .resource-card[data-accent="#BC8D53"] { border-left-color: #BC8D53; }
-        .resource-card[data-accent="#667EEA"] { border-left-color: #667EEA; }
-        .resource-card[data-accent="#FF9500"] { border-left-color: #FF9500; }
-        .resource-card[data-accent="#FF2C55"] { border-left-color: #FF2C55; }
 
         .resource-icon {
             width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
@@ -180,10 +158,12 @@
         .resource-card:hover .resource-arrow { opacity: 0.5; }
 
         .see-more-link {
-            font: normal normal 400 14px/17px 'Inter', sans-serif; color: #826B96;
+            font: normal normal 400 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5;
             cursor: pointer; display: block; text-align: center;
             margin-top: 16px; text-decoration: none;
+            transition: opacity 0.2s ease-out;
         }
+        .see-more-link:hover { opacity: 1; }
         .see-more-link:hover { text-decoration: underline; }
 
         /* ========== BROWSE MODE ========== */
@@ -202,14 +182,7 @@
             background: none; color: #000; opacity: 0.5;
             transition: all 0.25s ease; flex-shrink: 0;
         }
-        .cat-pill.active {
-            background: #000; color: #FFF; opacity: 1; border-color: #000;
-        }
-        .cat-pill[data-cat="emotional"].active { background: #826B96; border-color: #826B96; }
-        .cat-pill[data-cat="practical"].active { background: #3E8B70; border-color: #3E8B70; }
-        .cat-pill[data-cat="legal"].active { background: #BC8D53; border-color: #BC8D53; }
-        .cat-pill[data-cat="financial"].active { background: #667EEA; border-color: #667EEA; }
-        .cat-pill[data-cat="children"].active { background: #FF9500; border-color: #FF9500; }
+        .cat-pill.active { background: #FFFFFF; border-color: #FFFFFF; color: #000; font-weight: 600; }
         .cat-pill:not(.active):hover { opacity: 0.7; }
 
         /* Browse Section */
@@ -228,9 +201,16 @@
         }
 
         /* ========== PROFESSIONAL HELP ========== */
+        /* Professional help — Trust pillar: Lavender wash + deep-tone border,
+           black pill CTA (Brand Book). Old #826B96 palette removed. */
         .pro-help-card {
-            background: rgba(30,20,50,0.06); backdrop-filter: blur(10px);
-            box-shadow: 0px 10px 30px rgba(0,0,0,0.16); border-radius: 30px;
+            background:
+                radial-gradient(120% 90% at 15% 20%, rgba(154,134,200,0.14), transparent 60%),
+                radial-gradient(90% 70% at 85% 30%, rgba(255,255,255,0.5), transparent 55%),
+                linear-gradient(165deg, rgba(233,227,246,0.7) 0%, rgba(233,227,246,0.35) 100%);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(154,134,200,0.35);
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.10); border-radius: 30px;
             padding: 30px; margin-bottom: 20px; box-sizing: border-box;
         }
         .pro-help-title {
@@ -243,12 +223,12 @@
         }
         .pro-help-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
         .pro-help-btn {
-            padding: 12px 24px; border-radius: 30px; border: none; cursor: pointer;
-            background: #826B96; color: #FFF;
-            font: normal normal 600 14px/17px 'Inter', sans-serif;
-            transition: background 0.2s;
+            padding: 12px 24px; border-radius: 25px; border: none; cursor: pointer;
+            background: #111111; color: #FFF;
+            font: normal normal 500 14px/20px 'Inter', sans-serif;
+            transition: opacity 0.2s ease-out;
         }
-        .pro-help-btn:hover { background: #6e5a80; }
+        .pro-help-btn:hover { opacity: 0.8; }
         .pro-help-crisis {
             display: flex; align-items: center; gap: 8px; cursor: pointer;
             font: normal normal 500 14px/17px 'Inter', sans-serif; color: #000;
@@ -298,6 +278,8 @@
         }
         .journal-success.show { display: flex; }
         .journal-success svg { width: 16px; height: 16px; }
+        .pd-head-card { padding: 30px; }
+        .pd-head-card .dir-page-title { margin-bottom: 4px; }
     </style>
 </head>
 <body data-active-page="post-loss">
@@ -444,7 +426,7 @@
                             </div>
                         </div>
                         <div class="dd-row dd-row-edit" onclick="event.stopPropagation();changePhoto()">
-                            <span class="dd-row-label">Change Photo</span>
+                            <span class="dd-row-label">Edit Photo</span>
                             <div class="dd-row-icon"><svg viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();startReposition()">
@@ -452,7 +434,7 @@
                             <div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();deletePhoto()">
-                            <span class="dd-row-label">Delete Photo</span>
+                            <span class="dd-row-label">Delete</span>
                             <div class="dd-row-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 19.722 21.5"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
                         </div>
                     </div>
@@ -607,7 +589,7 @@
             </div>
             <!-- Post-Loss Support -->
             <div>
-                <button class="nav-item" onclick="toggleNav(this, 'support-sub')">
+                <button class="nav-item" onclick="window.location.href='post-loss.html'">
                     <div class="circle-bg"></div>
                     <div class="active-bar"></div>
                     <div class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 21.5 19.5"><path d="M23,8.659A5.066,5.066,0,0,0,17.791,3.75,5.224,5.224,0,0,0,13,6.731,5.225,5.225,0,0,0,8.208,3.75,5.066,5.066,0,0,0,3,8.659C3,16.535,13,21.75,13,21.75S23,16.535,23,8.659Z" transform="translate(-2.25 -3)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
@@ -732,20 +714,16 @@ What would you like to know?</p>
         <div class="col-placeholder"></div>
         <div class="middle-col">
 
-            <!-- ===== PAGE HEADER ===== -->
-            <div style="margin-top: 20px;">
-                <a class="dir-back" href="post-loss.html">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-                    Back to Post-Loss Support
-                </a>
+            <!-- ===== PAGE HEADER — canonical: one glass pad with Back,
+                 title, subtitle and the tool text-tabs (vault-htab) inside ===== -->
+            <div class="glass-card pd-head-card" style="margin-top: 20px;">
+                <div class="profile-back" onclick="paGoBack('post-loss')" style="margin-bottom: 20px;"><div class="profile-back-pad"></div><div class="profile-back-arrow"><img src="img/arrow-left.svg" width="9" height="16" alt=""></div><span>Back</span></div>
                 <h1 class="dir-page-title" id="dirPageTitle">Support &amp; Guidance</h1>
-                <p class="dir-page-subtitle" id="dirPageSubtitle">You don't have to navigate this alone</p>
-            </div>
-
-            <!-- ===== MODE TOGGLE ===== -->
-            <div class="mode-toggle">
-                <button class="mode-btn active" data-mode="guided" onclick="switchMode('guided')">Guided</button>
-                <button class="mode-btn" data-mode="browse" onclick="switchMode('browse')">Browse</button>
+                <p class="dir-page-subtitle" id="dirPageSubtitle" style="margin-bottom: 0;">You don't have to navigate this alone</p>
+                <div class="vault-header-tabs pd-mode-tabs" id="plModeTabs" style="margin-top: 25px;">
+                    <span class="vault-htab active" data-mode="guided" onclick="switchMode('guided')">Guided</span>
+                    <span class="vault-htab" data-mode="browse" onclick="switchMode('browse')">Browse</span>
+                </div>
             </div>
 
             <!-- ===== GUIDED MODE ===== -->
@@ -818,7 +796,7 @@ What would you like to know?</p>
 
                     <div class="rec-heading">Recommended for you</div>
 
-                    <div class="resource-card" data-accent="#826B96" onclick="void(0)">
+                    <div class="resource-card" data-accent="#826B96" onclick="window.location.href='post-loss-meditation.html'">
                         <div class="resource-icon wellness">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#826B96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
                         </div>
@@ -834,7 +812,7 @@ What would you like to know?</p>
                         </div>
                     </div>
 
-                    <div class="resource-card" data-accent="#667EEA" onclick="void(0)">
+                    <div class="resource-card" data-accent="#667EEA" onclick="window.location.href='post-loss-article.html?title=One%20Thing%20at%20a%20Time%3A%20Managing%20Grief%20Overwhelm&system=emotional'">
                         <div class="resource-icon article">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667EEA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
                         </div>
@@ -874,211 +852,21 @@ What would you like to know?</p>
             <div class="mode-browse" id="modeBrowse">
 
                 <!-- Category Filter Pills -->
-                <div class="category-filters">
+                <div class="glass-card plsg-filter-pad"><div class="category-filters">
                     <button class="cat-pill active" data-cat="all" onclick="filterCategory('all', this)">All</button>
                     <button class="cat-pill" data-cat="emotional" onclick="filterCategory('emotional', this)">Emotional</button>
                     <button class="cat-pill" data-cat="practical" onclick="filterCategory('practical', this)">Practical</button>
                     <button class="cat-pill" data-cat="legal" onclick="filterCategory('legal', this)">Legal & Admin</button>
                     <button class="cat-pill" data-cat="financial" onclick="filterCategory('financial', this)">Financial</button>
                     <button class="cat-pill" data-cat="children" onclick="filterCategory('children', this)">Children & Family</button>
-                </div>
+                </div></div>
 
-                <!-- Emotional Support Section -->
-                <div class="glass-card browse-section" data-section="emotional">
-                    <div class="browse-section-title">
-                        <span class="browse-section-dot" style="background:#826B96;"></span>
-                        Emotional Support
-                    </div>
-                    <div class="browse-section-count">4 resources</div>
-
-                    <div class="resource-card" data-accent="#826B96" onclick="void(0)">
-                        <div class="resource-icon article">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#826B96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Understanding the Stages of Grief</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Article</span>
-                                <span>8 min read</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#826B96" onclick="void(0)">
-                        <div class="resource-icon directory">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#826B96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Finding a Grief Support Group Near You</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Directory</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#826B96" onclick="void(0)">
-                        <div class="resource-icon exercise">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#826B96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Journaling Through Loss: A Guided Practice</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Exercise</span>
-                                <span>15 min</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#826B96" onclick="void(0)">
-                        <div class="resource-icon article">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#826B96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">When Grief Hits at Unexpected Moments</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Article</span>
-                                <span>4 min read</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Practical Guidance Section -->
-                <div class="glass-card browse-section" data-section="practical">
-                    <div class="browse-section-title">
-                        <span class="browse-section-dot" style="background:#3E8B70;"></span>
-                        Practical Guidance
-                    </div>
-                    <div class="browse-section-count">4 resources</div>
-
-                    <div class="resource-card" data-accent="#3E8B70" onclick="void(0)">
-                        <div class="resource-icon checklist">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E8B70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">The First 48 Hours: What to Do</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Checklist</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#3E8B70" onclick="void(0)">
-                        <div class="resource-icon guide">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E8B70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Notifying Organizations After a Death</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Template</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#3E8B70" onclick="void(0)">
-                        <div class="resource-icon guide">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E8B70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Managing the Estate: A Beginner's Guide</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Guide</span>
-                                <span>12 min read</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#3E8B70" onclick="void(0)">
-                        <div class="resource-icon guide">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E8B70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Dealing with a Loved One's Digital Accounts</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Guide</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Legal & Administrative Section -->
-                <div class="glass-card browse-section" data-section="legal">
-                    <div class="browse-section-title">
-                        <span class="browse-section-dot" style="background:#BC8D53;"></span>
-                        Legal & Administrative
-                    </div>
-                    <div class="browse-section-count">3 resources</div>
-
-                    <div class="resource-card" data-accent="#BC8D53" onclick="void(0)">
-                        <div class="resource-icon article">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BC8D53" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Understanding Probate: What You Need to Know</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Article</span>
-                                <span>10 min read</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#BC8D53" onclick="void(0)">
-                        <div class="resource-icon article">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BC8D53" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Power of Attorney vs. Executor: Key Differences</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Article</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-
-                    <div class="resource-card" data-accent="#BC8D53" onclick="void(0)">
-                        <div class="resource-icon guide">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BC8D53" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                        </div>
-                        <div class="resource-body">
-                            <div class="resource-title">Tax Implications After a Death</div>
-                            <div class="resource-meta">
-                                <span class="resource-type-badge">Guide</span>
-                            </div>
-                        </div>
-                        <div class="resource-arrow">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
-                </div>
+                <!-- Support & Guidance content — rendered from the REAL content
+                     matrices (_data/postLossContent.js, generated from
+                     docs/spec/post-loss/CM_*.csv by build_content.py).
+                     Sections → steps → article topics, collapsed by default
+                     per spec §6.5.6. Replaces the hardcoded demo cards. -->
+                <div id="plContentMount"></div>
             </div>
 
             <!-- ===== PROFESSIONAL HELP (always visible) ===== -->
@@ -1201,7 +989,7 @@ What would you like to know?</p>
         <div class="fab-player"><div class="fab-waves"><div class="fab-w"></div><div class="fab-w"></div><div class="fab-w"></div><div class="fab-w"></div><div class="fab-w"></div></div><div class="fab-time" id="fabTime">0:00</div><button class="fab-pause" onclick="event.stopPropagation();toggleVoiceFab()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button></div>
     </div>
 
-    <script src="_shared.js?v=20260721cover2"></script>
+    <script src="_shared.js?v=20260731menu4"></script>
     <script>
         /* ========== CATEGORY-AWARE TITLE (PRD §6.5–6.6) ==========
            The Directory page can show one of 3 support categories:
@@ -1224,6 +1012,14 @@ What would you like to know?</p>
                 if (s) s.textContent = titles[cat].subtitle;
                 document.title = titles[cat].title + ' — PlanAfter';
                 document.body.setAttribute('data-pl-category', cat);
+                /* a system page opens straight in Browse, filtered to itself */
+                function activate(){
+                    if (typeof switchMode === 'function') switchMode('browse');
+                    var pill = document.querySelector('.cat-pill[data-cat="' + cat + '"]');
+                    if (pill && typeof filterCategory === 'function') filterCategory(cat, pill);
+                }
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(activate, 50); });
+                else setTimeout(activate, 50);
             }
         })();
 
@@ -1233,6 +1029,11 @@ What would you like to know?</p>
             btns.forEach(function(b) { b.classList.toggle('active', b.dataset.mode === mode); });
             document.getElementById('modeGuided').style.display = mode === 'guided' ? 'block' : 'none';
             document.getElementById('modeBrowse').style.display = mode === 'browse' ? 'block' : 'none';
+            /* tool tabs (vault-htab): active goes 600 20/24, others 400 14/17 */
+            var tabs = document.getElementById('plModeTabs');
+            if (tabs) tabs.querySelectorAll('.vault-htab').forEach(function (t) {
+                t.classList.toggle('active', t.dataset.mode === mode);
+            });
         }
 
         /* ========== MOOD SELECTION ========== */
@@ -1289,5 +1090,9 @@ What would you like to know?</p>
             }, 800);
         }
     </script>
+
+    <!-- Post-Loss content matrices + renderer -->
+    <script src="_data/postLossContent.js?v=20260730a"></script>
+    <script src="_data/postLossUI.js?v=20260730a"></script>
 </body>
 </html>

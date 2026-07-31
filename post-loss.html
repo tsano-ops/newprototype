@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260728move2">
+    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body>
@@ -258,7 +258,7 @@
                             </div>
                         </div>
                         <div class="dd-row dd-row-edit" onclick="event.stopPropagation();changePhoto()">
-                            <span class="dd-row-label">Change Photo</span>
+                            <span class="dd-row-label">Edit Photo</span>
                             <div class="dd-row-icon"><svg viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();startReposition()">
@@ -266,7 +266,7 @@
                             <div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();deletePhoto()">
-                            <span class="dd-row-label">Delete Photo</span>
+                            <span class="dd-row-label">Delete</span>
                             <div class="dd-row-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 19.722 21.5"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
                         </div>
                     </div>
@@ -547,7 +547,7 @@
             </div>
             <!-- Post-Loss Support -->
             <div>
-                <button class="nav-item" onclick="toggleNav(this, 'support-sub')">
+                <button class="nav-item" onclick="window.location.href='post-loss.html'">
                     <div class="circle-bg"></div>
                     <div class="active-bar"></div>
                     <div class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 21.5 19.5"><path d="M23,8.659A5.066,5.066,0,0,0,17.791,3.75,5.224,5.224,0,0,0,13,6.731,5.225,5.225,0,0,0,8.208,3.75,5.066,5.066,0,0,0,3,8.659C3,16.535,13,21.75,13,21.75S23,16.535,23,8.659Z" transform="translate(-2.25 -3)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
@@ -699,7 +699,7 @@ What would you like to know?</p>
          For first-run/new users the data-state="empty" variant shows;
          for paused setups data-state="paused"; etc.
          ════════════════════════════════════════════════════════ -->
-    <div class="dashboard-card pl-hero-card" id="plHeroCard" data-state="single" style="padding:30px;">
+    <div class="dashboard-card pl-hero-card brand-surface" data-tint="cloud" id="plHeroCard" data-state="single" style="padding:30px;">
         <div class="card-gradient" style="height:240px"></div>
         <div class="card-content">
 
@@ -773,8 +773,8 @@ What would you like to know?</p>
 
                 <!-- Zone E: Action Area (primary + secondary) -->
                 <div class="pl-hero-zone-e">
-                    <a class="pl-hero-secondary" href="#" onclick="window.location.href='record.html#rs';return false;">Open Robert's record</a>
-                    <div class="ei-save-btn-wrap" style="margin:0;" onclick="window.location.href='record.html#rs'" ontouchstart="this.classList.add('touching')" ontouchend="setTimeout(()=>this.classList.remove('touching'),300)">
+                    <a class="pl-hero-secondary" href="#" onclick="window.location.href='record.html#jds';return false;">Open Jane's record</a>
+                    <div class="ei-save-btn-wrap auto-w" style="margin:0;" onclick="window.location.href='record.html#jds'" ontouchstart="this.classList.add('touching')" ontouchend="setTimeout(()=>this.classList.remove('touching'),300)">
                         <span class="ei-save-btn-label">Continue Plan</span>
                         <span class="ei-save-btn-dash"></span>
                         <span class="ei-save-btn-circle">
@@ -791,7 +791,7 @@ What would you like to know?</p>
     <div class="dashboard-card" style="padding:30px 30px 30px 30px;">
         <div class="card-gradient" style="height:260px"></div>
         <div class="card-content">
-            <h3 class="card-title" style="font:normal normal 600 20px/24px 'Inter',sans-serif;">Your Care Plans</h3>
+            <h3 class="card-title">Your Care Plans</h3>
             <div>
                 <!-- Each row is clickable — navigates to the deceased person's
                      record where the Care Plan tab lives. Uses real peopleStore
@@ -853,38 +853,70 @@ What would you like to know?</p>
         </div>
     </div>
 
-    <!-- ═══════ SUPPORT & GUIDANCE ═══════ -->
+    <!-- ═══════ ADD TO YOUR PLAN — category cards carousel (PRD §III: the
+         Plan Owner keeps shaping the plan from the broader step systems).
+         Card = white pad with ⊕ + section name, pale photo block in the
+         system tint below. Same carousel mechanics as the article cards. -->
+    <div class="dashboard-card" style="padding:30px;">
+        <div class="card-gradient" style="height:160px"></div>
+        <div class="card-content">
+            <div class="plap-head">
+                <div>
+                    <h3 class="card-title" style="margin-bottom:4px;">Add to your plan</h3>
+                    <p class="plap-sub">We might ask some follow-up questions.</p>
+                </div>
+                <div class="plap-nav">
+                    <button class="plap-arrow" onclick="plapScroll(-1)" aria-label="Previous">
+                        <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1L1 8l7 7"/></svg>
+                    </button>
+                    <button class="plap-arrow" onclick="plapScroll(1)" aria-label="Next">
+                        <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="plap-row" id="plapRow"></div>
+        </div>
+    </div>
+
+    <!-- ═══════ SUPPORT & GUIDANCE ═══════
+         Three step systems (PRD §6.6) — canonical white pads, Brand Book
+         tints on the medallions only: Blush = Emotional · Sand = Practical ·
+         Lavender = Legal & Admin. Counts come from the real content matrices
+         (_data/postLossContent.js). -->
     <div class="dashboard-card" style="padding:30px;">
         <div class="card-gradient" style="height:200px"></div>
         <div class="card-content">
-            <h3 class="card-title" style="font:normal normal 600 20px/24px 'Inter',sans-serif;">Support &amp; Guidance</h3>
-            <div style="display:flex;gap:15px;margin-top:16px;">
-                <!-- Emotional Support -->
-                <div style="flex:1;background:rgba(255,255,255,0.6);border-radius:20px;padding:20px 16px;cursor:pointer;transition:background 0.2s ease-out;text-align:center;" onmouseover="this.style.background='#FFFFFF'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
-                    <div style="width:50px;height:50px;border-radius:50%;border:1px solid #826B96;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#826B96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <h3 class="card-title">Support &amp; Guidance</h3>
+            <div style="display:flex;gap:15px;">
+                <!-- Emotional Support — Care pillar (Blush) -->
+                <div class="brand-pillar" data-tint="blush" onclick="window.location.href='post-loss-directory.html?cat=emotional'">
+                    <div class="brand-pillar-medallion">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                     </div>
-                    <div style="font:normal normal 600 14px/17px 'Inter',sans-serif;color:#000;">Emotional</div>
-                    <div style="font:normal normal normal 12px/15px 'Inter',sans-serif;color:#000;opacity:0.5;margin-top:4px;">Grief, coping, adjustment</div>
-                    <div style="font:normal normal normal 10px/12px 'Inter',sans-serif;color:#000;opacity:0.33;margin-top:8px;">32 resources</div>
+                    <div class="brand-pillar-title">Emotional</div>
+                    <span class="brand-pillar-rule"></span>
+                    <div class="brand-pillar-desc">Grief, coping, adjustment</div>
+                    <div class="brand-pillar-count">18 steps · 158 articles</div>
                 </div>
-                <!-- Practical Support -->
-                <div style="flex:1;background:rgba(255,255,255,0.6);border-radius:20px;padding:20px 16px;cursor:pointer;transition:background 0.2s ease-out;text-align:center;" onmouseover="this.style.background='#FFFFFF'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
-                    <div style="width:50px;height:50px;border-radius:50%;border:1px solid #3E8B70;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E8B70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <!-- Practical Support — Clarity pillar (Sand) -->
+                <div class="brand-pillar" data-tint="sand" onclick="window.location.href='post-loss-directory.html?cat=practical'">
+                    <div class="brand-pillar-medallion">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
                     </div>
-                    <div style="font:normal normal 600 14px/17px 'Inter',sans-serif;color:#000;">Practical</div>
-                    <div style="font:normal normal normal 12px/15px 'Inter',sans-serif;color:#000;opacity:0.5;margin-top:4px;">Tasks, coordination</div>
-                    <div style="font:normal normal normal 10px/12px 'Inter',sans-serif;color:#000;opacity:0.33;margin-top:8px;">47 steps</div>
+                    <div class="brand-pillar-title">Practical</div>
+                    <span class="brand-pillar-rule"></span>
+                    <div class="brand-pillar-desc">Tasks, coordination</div>
+                    <div class="brand-pillar-count">20 steps · 81 articles</div>
                 </div>
-                <!-- Legal & Administrative -->
-                <div style="flex:1;background:rgba(255,255,255,0.6);border-radius:20px;padding:20px 16px;cursor:pointer;transition:background 0.2s ease-out;text-align:center;" onmouseover="this.style.background='#FFFFFF'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
-                    <div style="width:50px;height:50px;border-radius:50%;border:1px solid #BC8D53;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BC8D53" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <!-- Legal & Administrative — Trust pillar (Lavender) -->
+                <div class="brand-pillar" data-tint="lavender" onclick="window.location.href='post-loss-directory.html?cat=legal'">
+                    <div class="brand-pillar-medallion">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                     </div>
-                    <div style="font:normal normal 600 14px/17px 'Inter',sans-serif;color:#000;">Legal &amp; Admin</div>
-                    <div style="font:normal normal normal 12px/15px 'Inter',sans-serif;color:#000;opacity:0.5;margin-top:4px;">Documents, deadlines</div>
-                    <div style="font:normal normal normal 10px/12px 'Inter',sans-serif;color:#000;opacity:0.33;margin-top:8px;">28 steps</div>
+                    <div class="brand-pillar-title">Legal &amp; Admin</div>
+                    <span class="brand-pillar-rule"></span>
+                    <div class="brand-pillar-desc">Documents, deadlines</div>
+                    <div class="brand-pillar-count">138 steps</div>
                 </div>
             </div>
         </div>
@@ -894,25 +926,25 @@ What would you like to know?</p>
     <div class="dashboard-card" style="padding:30px;">
         <div class="card-gradient" style="height:120px"></div>
         <div class="card-content">
-            <h3 class="card-title" style="font:normal normal 600 20px/24px 'Inter',sans-serif;">Quick Actions</h3>
-            <div style="display:flex;gap:15px;margin-top:16px;">
+            <h3 class="card-title">Quick Actions</h3>
+            <div style="display:flex;gap:15px;">
                 <!-- Obituary -->
-                <div style="flex:1;display:flex;align-items:center;gap:12px;padding:16px;background:rgba(255,255,255,0.6);border-radius:20px;cursor:pointer;transition:background 0.2s ease-out;" onmouseover="this.style.background='#FFFFFF'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
-                    <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,0.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <div onclick="window.location.href='post-loss-obituary.html'" style="flex:1;display:flex;align-items:center;gap:12px;padding:16px;background:rgba(255,255,255,0.6);border-radius:20px;cursor:pointer;transition:background 0.2s ease-out;" onmouseover="this.style.background='#FFFFFF'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
+                    <div style="width:50px;height:50px;border-radius:50%;background:#EDF1F4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     </div>
                     <div>
-                        <div style="font:normal normal 600 14px/17px 'Inter',sans-serif;color:#000;">Create Obituary</div>
+                        <div style="font:normal normal 600 16px/20px 'Inter',sans-serif;color:#000;">Create Obituary</div>
                         <div style="font:normal normal normal 12px/15px 'Inter',sans-serif;color:#000;opacity:0.5;margin-top:2px;">Guided builder</div>
                     </div>
                 </div>
                 <!-- Memorial Page -->
-                <div style="flex:1;display:flex;align-items:center;gap:12px;padding:16px;background:rgba(255,255,255,0.6);border-radius:20px;cursor:pointer;transition:background 0.2s ease-out;" onmouseover="this.style.background='#FFFFFF'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
-                    <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,0.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <div onclick="window.location.href='post-loss-memorial-create.html'" style="flex:1;display:flex;align-items:center;gap:12px;padding:16px;background:rgba(255,255,255,0.6);border-radius:20px;cursor:pointer;transition:background 0.2s ease-out;" onmouseover="this.style.background='#FFFFFF'" onmouseout="this.style.background='rgba(255,255,255,0.6)'">
+                    <div style="width:50px;height:50px;border-radius:50%;background:#DDE6DA;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
                     <div>
-                        <div style="font:normal normal 600 14px/17px 'Inter',sans-serif;color:#000;">Memorial Page</div>
+                        <div style="font:normal normal 600 16px/20px 'Inter',sans-serif;color:#000;">Memorial Page</div>
                         <div style="font:normal normal normal 12px/15px 'Inter',sans-serif;color:#000;opacity:0.5;margin-top:2px;">Create and manage</div>
                     </div>
                 </div>
@@ -925,16 +957,16 @@ What would you like to know?</p>
         <div class="card-gradient" style="height:220px"></div>
         <div class="card-content" style="padding:0;">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;padding:0 6px;">
-                <h3 class="card-title" style="font:normal normal 600 20px/24px 'Inter',sans-serif;">Resources &amp; Learning</h3>
+                <h3 class="card-title">Resources &amp; Learning</h3>
             </div>
             <p class="articles-sub" style="padding:0 6px;">Supportive guidance tailored to your situation</p>
             <div class="articles-small-row">
-                <div class="article-small-card" onclick=""><div class="asc-bar" style="background:#826B96"></div><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Understanding Grief</div><div class="asc-title">What to Expect in the First Days After Loss</div><div class="asc-time">4 min read</div></div></div>
-                <div class="article-small-card" onclick=""><div class="asc-bar" style="background:#3E8B70"></div><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Practical Guidance</div><div class="asc-title">First Steps After a Death: A Calm Checklist</div><div class="asc-time">6 min read</div></div></div>
+                <div class="article-small-card" onclick="window.location.href='post-loss-article.html?title=What%20to%20Expect%20in%20the%20First%20Days%20After%20Loss&system=emotional'"><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Understanding Grief</div><div class="asc-title">What to Expect in the First Days After Loss</div><div class="asc-time">4 min read</div></div></div>
+                <div class="article-small-card" onclick="window.location.href='post-loss-article.html?title=First%20Steps%20After%20a%20Death%3A%20A%20Calm%20Checklist&system=practical'"><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Practical Guidance</div><div class="asc-title">First Steps After a Death: A Calm Checklist</div><div class="asc-time">6 min read</div></div></div>
             </div>
             <div class="articles-small-row">
-                <div class="article-small-card" onclick=""><div class="asc-bar" style="background:#BC8D53"></div><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Legal &amp; Administrative</div><div class="asc-title">Understanding Death Certificates and Registration</div><div class="asc-time">5 min read</div></div></div>
-                <div class="article-small-card" onclick=""><div class="asc-bar" style="background:#D75C5C"></div><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Family Support</div><div class="asc-title">Helping Children Understand and Process Loss</div><div class="asc-time">7 min read</div></div></div>
+                <div class="article-small-card" onclick="window.location.href='post-loss-article.html?title=Understanding%20Death%20Certificates%20and%20Registration&system=legal'"><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Legal &amp; Administrative</div><div class="asc-title">Understanding Death Certificates and Registration</div><div class="asc-time">5 min read</div></div></div>
+                <div class="article-small-card" onclick="window.location.href='post-loss-article.html?title=Helping%20Children%20Understand%20and%20Process%20Loss&system=emotional'"><div class="asc-img" style="background-image:url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400&h=200&fit=crop');background-size:cover;background-position:center"></div><div class="asc-body"><div class="asc-cat">Family Support</div><div class="asc-title">Helping Children Understand and Process Loss</div><div class="asc-time">7 min read</div></div></div>
             </div>
             <div class="articles-footer">
                 <div class="articles-handle"></div>
@@ -1036,6 +1068,131 @@ What would you like to know?</p>
     </div>
 
 
-    <script src="_shared.js?v=20260721cover2"></script>
+    <script src="_shared.js?v=20260731menu4"></script>
+    <script>
+        /* Arrow buttons with labels longer than "Save" need the canonical
+           auto-measure (label W → wrap W+90, dash W+10, circle W+30). */
+        window.addEventListener('load', function () {
+            if (window.paSizeArrowButtons) window.paSizeArrowButtons(document);
+        });
+    </script>
+
+    <style>
+        /* Add to your plan — category cards (Empathy reference, our brand) */
+        .plap-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 15px; }
+        .plap-sub { margin: 0; font: normal normal normal 14px/17px 'Inter', sans-serif; color: #000; opacity: 0.5; }
+        .plap-nav { display: flex; gap: 10px; }
+        .plap-arrow {
+            width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+            background: rgba(255,255,255,0.33); border: 1px solid rgba(255,255,255,0.33);
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.3s ease-out, border-color 0.3s ease-out;
+        }
+        .plap-arrow:hover { background: #FFFFFF; border-color: #FFFFFF; }
+        .plap-row {
+            display: flex; gap: 15px; overflow-x: auto;
+            scroll-snap-type: x mandatory; padding: 2px 2px 10px;
+            scrollbar-width: none;
+        }
+        .plap-row::-webkit-scrollbar { display: none; }
+        .plap-card {
+            flex: 0 0 160px; scroll-snap-align: start;
+            display: flex; flex-direction: column;
+            border-radius: 20px; overflow: hidden; cursor: pointer;
+            background: rgba(255,255,255,0.75);
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+        }
+        .plap-card:hover { transform: translateY(-2px); box-shadow: 0px 10px 20px rgba(0,0,0,0.10); }
+        .plap-card[data-tint="blush"]    { border: 1px solid rgba(214,127,132,0.30); --plap-wash: rgba(246,218,221,0.55); }
+        .plap-card[data-tint="sand"]     { border: 1px solid rgba(176,141,87,0.30);  --plap-wash: rgba(234,221,203,0.55); }
+        .plap-card[data-tint="lavender"] { border: 1px solid rgba(154,134,200,0.30); --plap-wash: rgba(233,227,246,0.60); }
+        .plap-top { padding: 15px; flex: 1; }
+        .plap-plus {
+            width: 30px; height: 30px; border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.25); box-sizing: border-box;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px;
+            transition: background 0.2s ease-out, border-color 0.2s ease-out;
+        }
+        .plap-plus svg { width: 14px; height: 14px; stroke: #000; transition: stroke 0.2s ease-out; }
+        .plap-card:hover .plap-plus { background: #111; border-color: #111; }
+        .plap-card:hover .plap-plus svg { stroke: #FFF; }
+        .plap-card.is-added .plap-plus { background: #111; border-color: #111; }
+        .plap-card.is-added .plap-plus svg { stroke: #FFF; }
+        .plap-name { font: normal normal 600 16px/20px 'Inter', sans-serif; color: #000; }
+        .plap-added-note { margin-top: 6px; font: normal normal normal 12px/15px 'Inter', sans-serif; color: #000; opacity: 0; transition: opacity 0.2s ease-out; }
+        .plap-card.is-added .plap-added-note { opacity: 0.5; }
+        .plap-photo {
+            height: 90px; flex-shrink: 0; position: relative;
+            background-size: cover; background-position: center;
+            filter: saturate(0.5) brightness(1.08) contrast(0.92);
+        }
+        .plap-photo::after { content: ''; position: absolute; inset: 0; background: var(--plap-wash); }
+    </style>
+
+    <script src="_data/postLossContent.js?v=20260730b"></script>
+    <script>
+        /* Add to your plan — cards built from the real matrices */
+        (function(){
+            var PHOTOS = {
+                'grief': 'photo-1490750967868-88aa4486c946',
+                'connection': 'photo-1529156069898-49953e39b3ac',
+                'navigating': 'photo-1441974231531-c6227db76b6e',
+                'mind': 'photo-1470252649378-9c29740c9fa8',
+                'relationship': 'photo-1495474472287-4d71bcdd2085',
+                'moving': 'photo-1507525428034-b723cf961d3e',
+                'immediate': 'photo-1434030216411-0b793f4b4173',
+                'funeral': 'photo-1490750967868-88aa4486c946',
+                'documents': 'photo-1450101499163-c8848c66ca85',
+                'inheritance': 'photo-1450101499163-c8848c66ca85',
+                'default': 'photo-1522748906645-95d8adfd52c7'
+            };
+            function photoFor(title){
+                var t = title.toLowerCase();
+                for (var k in PHOTOS) if (k !== 'default' && t.indexOf(k) > -1) return PHOTOS[k];
+                return PHOTOS['default'];
+            }
+            var KEY = 'planafter:planSections:v1';
+            function added(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+            function boot(){
+                var row = document.getElementById('plapRow');
+                var data = window.PA_POSTLOSS;
+                if (!row || !data) return;
+                var tintOf = { emotional: 'blush', practical: 'sand', legal: 'lavender' };
+                var st = added();
+                ['emotional','legal','practical'].forEach(function(sysKey){
+                    (data[sysKey] && data[sysKey].sections || []).forEach(function(sec){
+                        var title = sec.title.replace(/^[A-Za-z]\.\s*/, '');
+                        var id = sysKey + ':' + title;
+                        var card = document.createElement('div');
+                        card.className = 'plap-card' + (st[id] ? ' is-added' : '');
+                        card.setAttribute('data-tint', tintOf[sysKey]);
+                        card.innerHTML = '<div class="plap-top">'
+                            + '<span class="plap-plus"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>'
+                            + '<div class="plap-name">' + title + '</div>'
+                            + '<div class="plap-added-note">Added to Jane\u2019s plan</div>'
+                            + '</div>'
+                            + '<span class="plap-photo" style="background-image:url(https://images.unsplash.com/' + photoFor(title) + '?w=340&h=200&fit=crop)"></span>';
+                        card.onclick = function(){
+                            var on = card.classList.toggle('is-added');
+                            var s2 = added(); if (on) s2[id] = true; else delete s2[id];
+                            localStorage.setItem(KEY, JSON.stringify(s2));
+                        };
+                        row.appendChild(card);
+                    });
+                });
+            }
+            window.plapScroll = function(dir){
+                var row = document.getElementById('plapRow');
+                row.scrollBy({ left: dir * 350, behavior: 'smooth' });
+            };
+            var row = document.getElementById('plapRow');
+            if (row) row.addEventListener('wheel', function(e){
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; }
+            }, { passive: false });
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+            else boot();
+        })();
+    </script>
 </body>
 </html>

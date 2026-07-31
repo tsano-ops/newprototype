@@ -1112,6 +1112,14 @@ window.entriesStore = window.entriesStore || [
       { "label": "Graduation Date", "year": "2002", "month": "May", "day": "24",
         "notes": "Bachelor's with Honors in Computer Science." }
     ],
+    "milestoneMemories": {
+      "Graduation Date": {
+        "notes": "It rained until four, then the sun came out for the photographs. Mum cried through the whole ceremony and pretended it was the wind. Dad kept the programme in his jacket pocket for years.",
+        "photo": "img/memory-photo-1.svg",
+        "mediaType": "image",
+        "mediaName": "graduation_day_2002.jpg"
+      }
+    },
     "notes": "Cum Laude graduate. Thesis on early machine learning applications. Parents Mary and Robert attended graduation.",
     "relatedTo": ["ms", "rs"]
   },
@@ -1197,6 +1205,14 @@ window.entriesStore = window.entriesStore || [
       { "label": "Start Date", "year": "2000", "month": "October", "day": "14",
         "notes": "Founded Johnson & Johnson — UK private holding company." }
     ],
+    "milestoneMemories": {
+      "Start Date": {
+        "notes": "We signed the papers on a Saturday, at the kitchen table, with two mugs of cold coffee. I had no idea whether it would last a year. John said one sentence I still repeat: start it anyway.",
+        "photo": "img/memory-photo-2.svg",
+        "mediaType": "image",
+        "mediaName": "first_office_day_one.jpg"
+      }
+    },
     "notes": "Active role: strategic direction, board chair, key client relationships. Day-to-day operations delegated to COO (Jane Bromley). Attorney Mark Davis handles legal matters and succession planning.",
     "relatedTo": ["mdavis"]
   },
@@ -1221,6 +1237,11 @@ window.entriesStore = window.entriesStore || [
       { "label": "Joined", "year": "2004", "month": "November", "day": "19",
         "notes": "Joined for community service and networking." }
     ],
+    "milestoneMemories": {
+      "Joined": {
+        "notes": "I went for the networking and stayed for the literacy programme. The first Saturday I read to a class of seven-year-olds, one of them asked whether I was somebody's grandmother. I have been going back ever since."
+      }
+    },
     "notes": "Active in fundraising for local literacy programs. Past President. Annual dues paid by company.",
     "relatedTo": []
   },

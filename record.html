@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260728move2">
+    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body>
@@ -258,7 +258,7 @@
                             </div>
                         </div>
                         <div class="dd-row dd-row-edit" onclick="event.stopPropagation();changePhoto()">
-                            <span class="dd-row-label">Change Photo</span>
+                            <span class="dd-row-label">Edit Photo</span>
                             <div class="dd-row-icon"><svg viewBox="0 0 20 18" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();startReposition()">
@@ -266,7 +266,7 @@
                             <div class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></div>
                         </div>
                         <div class="dd-row" onclick="event.stopPropagation();deletePhoto()">
-                            <span class="dd-row-label">Delete Photo</span>
+                            <span class="dd-row-label">Delete</span>
                             <div class="dd-row-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 19.722 21.5"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div>
                         </div>
                     </div>
@@ -558,7 +558,7 @@
             </div>
             <!-- Post-Loss Support -->
             <div>
-                <button class="nav-item" onclick="toggleNav(this, 'support-sub')">
+                <button class="nav-item" onclick="window.location.href='post-loss.html'">
                     <div class="circle-bg"></div>
                     <div class="active-bar"></div>
                     <div class="nav-icon"><img src="img/heart.png" srcset="img/heart@2x.png 2x" alt="" width="22" height="20"></div>
@@ -991,7 +991,7 @@ What would you like to know?</p>
                              person. Shown via body.pa-has-careplan class
                              (set by JS when a plan exists in carePlansStore). -->
                         <div class="profile-tab profile-tab-careplan" data-tab="careplan">Care Plan</div>
-                        <div class="profile-tab profile-tab-memorial" data-tab="memorial">Memorial Page</div>
+                        <div class="profile-tab profile-tab-memorial" data-tab="memorial">Memorial</div>
                     </div>
 
                     <!-- Mobile inline progress (hidden on desktop, visible ≤767px) -->
@@ -4773,6 +4773,10 @@ What would you like to know?</p>
                              the inline bootstrap below + after every
                              person-record open. -->
                         <div class="ftl-stream-wrap" id="lifeStoryWrap">
+                            <!-- People in your story — social proof and the second invitation
+                                 surface. Rendered by renderStoryPeople(). -->
+                            <div class="ftl-story-people" id="lifeStoryPeople" hidden></div>
+                            <div class="ftl-needs-you" id="lifeStoryNeedsYou" role="button" tabindex="0" hidden></div>
                             <div class="ftl-stream-title">
                                 <div class="ftl-stream-title-left">
                                     <span class="ftl-stream-label">Life Story</span>
@@ -4786,7 +4790,7 @@ What would you like to know?</p>
                                         </span>
                                     </div>
                                     <div class="lsc-add-inline-btn ftl-add-event-btn" id="lifeStoryAddEventBtn">
-                                        <span class="lsc-add-inline-text">Add event</span>
+                                        <span class="lsc-add-inline-text">Add moment</span>
                                         <span class="lsc-add-inline-circle">
                                             <img src="img/plus-circle.svg" alt="">
                                         </span>
@@ -4838,12 +4842,13 @@ What would you like to know?</p>
                             </div>
 
                             <!-- Filter tabs -->
-                            <div class="careplan-filter-row">
-                                <button class="careplan-filter-tab active" data-filter="active">Active (3)</button>
-                                <button class="careplan-filter-tab" data-filter="done">Done (0)</button>
-                                <button class="careplan-filter-tab" data-filter="removed">Removed (0)</button>
-                                <button class="careplan-filter-tab" data-filter="all">All (24)</button>
-                            </div>
+                            <div class="careplan-groups">
+                                <div class="vault-header-tabs cp-htabs">
+                                    <span class="vault-htab active careplan-filter-tab" data-filter="all">All Steps</span>
+                                    <span class="vault-htab careplan-filter-tab" data-filter="pinned">Pinned</span>
+                                    <span class="vault-htab careplan-filter-tab" data-filter="done">Done</span>
+                                    <span class="vault-htab careplan-filter-tab" data-filter="removed">Removed</span>
+                                </div>
 
                             <!-- ░░░░░░░░░░░ EMOTIONAL SUPPORT SECTION ░░░░░░░░░░░ -->
                             <div class="careplan-section" data-section="emotional">
@@ -4864,10 +4869,10 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First hours · days</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg>
+                                            <button class="careplan-step-pin" aria-label="Pin">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg>
                                             </button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done">
+                                            <button class="careplan-step-done" aria-label="Mark done">
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                                             </button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions">
@@ -4876,13 +4881,30 @@ What would you like to know?</p>
                                         </div>
                                     </div>
                                     <div class="careplan-step-expanded">
+                                        <div class="careplan-expanded-label">Overview</div>
                                         <div class="careplan-expanded-desc">When everything feels too much, the body comes first. A short grounding exercise can lower the stress response enough to make the next decision possible. This isn't a solution — it's a pause.</div>
-                                        <div class="careplan-expanded-article">
-                                            <div class="careplan-expanded-article-eyebrow">Read · 3 min</div>
-                                            <div class="careplan-expanded-article-title">A 2-minute grounding exercise you can do anywhere</div>
-                                            <div class="careplan-expanded-article-summary">Notice five things you can see, four you can touch, three you can hear, two you can smell, one you can taste. Repeat as needed.</div>
-                                            <a class="careplan-expanded-article-link" href="post-loss-article.html">Read the article →</a>
-                                        </div>
+                                        <div class="careplan-expanded-label">Resources</div>
+                                        <a class="careplan-resource" href="post-loss-article.html?title=A%202-minute%20grounding%20exercise%20you%20can%20do%20anywhere&system=emotional">
+                                            <span class="careplan-resource-thumb" style="background-image:url('https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?w=200&h=200&fit=crop')"></span>
+                                            <span class="careplan-resource-text">
+                                                <span class="careplan-resource-title">A 2-minute grounding exercise you can do anywhere</span>
+                                                <span class="careplan-resource-meta">Read &middot; 3 min</span>
+                                            </span>
+                                        </a>
+                                        <a class="careplan-resource" href="post-loss-meditation.html">
+                                            <span class="careplan-resource-thumb" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=200&h=200&fit=crop')"></span>
+                                            <span class="careplan-resource-text">
+                                                <span class="careplan-resource-title">Finding moments of peace &mdash; guided breathing</span>
+                                                <span class="careplan-resource-meta">Listen &middot; 2 min</span>
+                                            </span>
+                                        </a>
+                                        <a class="careplan-resource" href="#">
+                                            <span class="careplan-resource-thumb" style="background-image:url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=200&fit=crop')"></span>
+                                            <span class="careplan-resource-text">
+                                                <span class="careplan-resource-title">Living with grief &mdash; expert conversation</span>
+                                                <span class="careplan-resource-meta">Webinar &middot; 45 min</span>
+                                            </span>
+                                        </a>
                                     </div>
 
                                     <div class="careplan-step" onclick="this.classList.toggle('expanded')">
@@ -4892,8 +4914,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First weeks</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -4914,8 +4936,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First days</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -4937,7 +4959,7 @@ What would you like to know?</p>
                                     <span class="careplan-section-icon">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3E8B70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                                     </span>
-                                    <span class="careplan-section-title">Practical Support</span>
+                                    <span class="careplan-section-title">Practical Support</span><span class="pa-country-chip">For Bulgaria</span>
                                     <span class="careplan-section-count" data-count="practical">5 steps</span>
                                 </div>
                                 <div class="careplan-section-body" id="careplanPracticalBody">
@@ -4949,8 +4971,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First 72 hours</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -4971,8 +4993,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First week</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -4993,8 +5015,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First 72 hours</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -5010,7 +5032,7 @@ What would you like to know?</p>
                                     <span class="careplan-section-icon">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F3D5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                     </span>
-                                    <span class="careplan-section-title">Legal &amp; Administrative Support</span>
+                                    <span class="careplan-section-title">Legal &amp; Administrative Support</span><span class="pa-country-chip">For Bulgaria</span>
                                     <span class="careplan-section-count" data-count="legal">6 steps</span>
                                 </div>
                                 <div class="careplan-section-body" id="careplanLegalBody">
@@ -5023,8 +5045,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">Within 48 hours</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -5045,8 +5067,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First 2 weeks</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -5067,8 +5089,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First 3 weeks</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -5089,8 +5111,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First month</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -5105,8 +5127,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">First 3 months</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -5127,8 +5149,8 @@ What would you like to know?</p>
                                             <div class="careplan-step-phase">Ongoing — within 6 months</div>
                                         </div>
                                         <div class="careplan-step-icons">
-                                            <button class="careplan-step-pin" onclick="event.stopPropagation();this.classList.toggle('active')" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14V9a7 7 0 0 0-14 0v8z"/></svg></button>
-                                            <button class="careplan-step-done" onclick="event.stopPropagation();this.classList.toggle('checked');this.closest('.careplan-step').dataset.state='done'" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                            <button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>
+                                            <button class="careplan-step-done" aria-label="Mark done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
                                             <div class="careplan-step-menu" onclick="event.stopPropagation();" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
                                         </div>
                                     </div>
@@ -5142,6 +5164,25 @@ What would you like to know?</p>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                            </div><!-- /careplan-groups -->
+
+                            <!-- Other categories — the system chose the personalised
+                                 steps above; everything else can be added from here
+                                 (Empathy pattern). ⊕ adds that section's first steps
+                                 into the matching group of the plan. -->
+                            <div class="careplan-add">
+                                <div class="plap-head">
+                                    <div>
+                                        <h3 class="card-title" style="margin-bottom:4px;">Add to your plan</h3>
+                                        <p class="plap-sub">We might ask some follow-up questions.</p>
+                                    </div>
+                                    <div class="plap-nav">
+                                        <button class="plap-arrow" onclick="cpAddScroll(-1)" aria-label="Previous"><svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1L1 8l7 7"/></svg></button>
+                                        <button class="plap-arrow" onclick="cpAddScroll(1)" aria-label="Next"><svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></button>
+                                    </div>
+                                </div>
+                                <div class="plap-row" id="cpAddRow"></div>
                             </div>
                         </div>
                     </div><!-- /profile-tab-content careplan -->
@@ -5406,11 +5447,11 @@ What would you like to know?</p>
     </div>
 
     <script src="_data/entryRules.js"></script>
-    <script src="_data/peopleStore.js?v=20260515fr45"></script>
-    <script src="_data/entriesStore.js?v=20260717contrib1"></script>
+    <script src="_data/peopleStore.js?v=20260728seed1"></script>
+    <script src="_data/entriesStore.js?v=20260728seed1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
-    <script src="_data/persistence.js?v=20260616save"></script>
+    <script src="_data/persistence.js?v=20260731session"></script>
     <script src="_data/people-records-seed.js?v=20260513f"></script>
     <script src="_data/timeline.js?v=20260513f"></script>
     <script src="_data/reminders.js?v=20260513f"></script>
@@ -5418,7 +5459,7 @@ What would you like to know?</p>
     <!-- Family Timeline shared module — also exposes paRenderLifeStory(personId, rootEl)
          which mounts the same event cards filtered to this person, so the Life Story
          tab stays in sync with the Family Timeline. -->
-    <script src="_data/familyTimeline.js?v=20260519ftl51"></script>
+    <script src="_data/familyTimeline.js?v=20260729btn3"></script>
 
     <!-- ─────────────────────────────────────────────────────────────────────
          RECORD-VIEW BOOTSTRAP
@@ -5516,6 +5557,7 @@ What would you like to know?</p>
                           || (viewedPerson.lifeStatus && /deceased|in.?memory|passed/i.test(String(viewedPerson.lifeStatus)));
             if (isDeceased) {
                 document.body.classList.add('pa-deceased');
+                if (typeof window.paSyncLossRecency === 'function') window.paSyncLossRecency();
                 document.body.classList.add('record-deceased');
                 // Populate the Memorial tab hero with this person's data.
                 // Idempotent — safe to call multiple times. Re-runs once
@@ -5534,6 +5576,40 @@ What would you like to know?</p>
                     heroName.textContent = name;
                     if (emptyName) emptyName.textContent = (viewedPerson.firstName || name.split(' ')[0] || 'their') + "'s";
                     if (careEmptyName) careEmptyName.textContent = name;
+                    // Demo plans exist for the three deceased family members
+                    // (Active Loss Plans on post-loss.html). Sets the class the
+                    // tab visibility hangs on — PRD §6.6.
+                    if (['jds','jsm','bw'].indexOf(viewedPerson.id) > -1) {
+                        document.body.classList.add('pa-has-careplan');
+                        var ce = document.getElementById('careplanEmpty');
+                        var cl = document.getElementById('careplanLive');
+                        if (ce) ce.style.display = 'none';
+                        if (cl) { cl.style.display = ''; }
+                        var cn = document.getElementById('careplanContextName');
+                        if (cn) cn.textContent = 'Care Plan \u00b7 ' + name;
+                        /* phase from the actual date of death (PRD §6.2.7.8):
+                           0–72h Immediate · 3–14d Early Days · 2w–3m First Weeks · 3m+ Ongoing */
+                        (function(){
+                            var badge = document.getElementById('careplanContextPhase');
+                            var since = document.getElementById('careplanContextSince');
+                            var dod = viewedPerson.dod ? new Date(viewedPerson.dod) : null;
+                            if (!badge || !dod || isNaN(dod)) return;
+                            var days = Math.floor((Date.now() - dod.getTime()) / 86400000);
+                            var phase = days <= 3 ? ['Immediate','immediate'] :
+                                        days <= 14 ? ['Early Days','early-days'] :
+                                        days <= 92 ? ['First Weeks','first-weeks'] :
+                                                     ['Ongoing','ongoing'];
+                            badge.textContent = phase[0];
+                            badge.setAttribute('data-phase', phase[1]);
+                            if (since) {
+                                var first = (viewedPerson.firstName || (viewedPerson.name||'').split(' ')[0] || 'they');
+                                since.textContent = days > 730 ? Math.floor(days/365) + ' years since ' + first + ' passed'
+                                                  : days > 60 ? Math.floor(days/30) + ' months since ' + first + ' passed'
+                                                  : days + ' days since ' + first + ' passed';
+                            }
+                        })();
+                        if (typeof window.paCarePlanWire === 'function') window.paCarePlanWire(viewedPerson.id);
+                    }
                     if (publicName) publicName.textContent = name.replace(/\s+/g, '-').toLowerCase().replace(/[^a-z0-9-]/g, '');
                     // Initials fallback (canonical Plan Owner Avatar Pattern)
                     var initials = name.split(/\s+/).map(function(n){return n.charAt(0);}).join('').slice(0, 2).toUpperCase();
@@ -7738,7 +7814,7 @@ What would you like to know?</p>
                           +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></div>'
                           +       '</div>'
                           +       '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frDelete(\'' + escHtml(p.id) + '\')">'
-                          +         '<span class="fr-dropdown-item-text">Delete record</span>'
+                          +         '<span class="fr-dropdown-item-text">Delete</span>'
                           +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div>'
                           +       '</div>'
                           +     '</div>'
@@ -8466,11 +8542,13 @@ What would you like to know?</p>
                 renderDodDisplay('month');
                 renderDodDisplay('day');
                 closeAllDod();
+                if (typeof window.paSyncLossRecency === 'function') window.paSyncLossRecency();
                 // Sync to hidden input + peopleStore (when all three set)
                 if (dod.year != null && dod.month != null && dod.day != null) {
                     var pad = function(n){return n<10?'0'+n:''+n;};
                     var iso = dod.year + '-' + pad(dod.month + 1) + '-' + pad(dod.day);
                     var hid = $('eiDeathDate'); if (hid) hid.value = iso;
+                    if (typeof window.paSyncLossRecency === 'function') window.paSyncLossRecency(iso);
                     if (typeof paUpdateDeathField === 'function') paUpdateDeathField('dod', iso);
                 }
             }
@@ -8509,6 +8587,11 @@ What would you like to know?</p>
             document.addEventListener('click', function(e) {
                 if (!e.target.closest('.ei-dob-field')) closeAllDod();
             });
+            /* Live picker state — the recency rule must read what is ON SCREEN,
+               not the hidden input, which is only written once all three parts
+               are set (picking just a year would otherwise leave the prefilled
+               "today" in place and keep the condolences showing). */
+            window.paGetDodParts = function () { return { y: dod.year, m: dod.month, d: dod.day }; };
             // Pre-fill from peopleStore — exposed so applyEiReadFields can call it
             window.paPrefillDodFromPerson = function(p) {
                 if (!p || !p.dod) {
@@ -8532,13 +8615,14 @@ What would you like to know?</p>
         // ── Death-info edit handlers ───────────────────────────────────────
         // Each input wires its onchange/onblur back to the viewed person via
         // peopleById('sj') (monkey-patched). All saves go through paAfterPeopleStoreMutation.
+        /* Death fields are STAGED, not written straight into the record —
+           nothing changes until Essential Info is saved (see selectLifeStatus). */
         function paUpdateDeathField(field, value) {
-            var p = (typeof window.peopleById === 'function') ? window.peopleById('sj') : null;
-            if (!p) return;
-            p[field] = value;
-            if (typeof window.paAutoSave === 'function') window.paAutoSave();
-            // Refresh read-mode display (no full page render)
-            if (typeof applyEiReadFields === 'function') applyEiReadFields(p);
+            window.__paPendingDeath = window.__paPendingDeath || {};
+            window.__paPendingDeath[field] = value;
+            if (field === 'dod' && typeof window.paSyncLossRecency === 'function') {
+                window.paSyncLossRecency(value);
+            }
         }
         // Cause-of-death dropdown handler (canonical .ee-contact-picker pattern).
         // Reveals "Specify Cause" row when 'Other' chosen.
@@ -8547,17 +8631,12 @@ What would you like to know?</p>
             if (!picker) return;
             var valEl = picker.querySelector('.ee-contact-picker-value');
             if (valEl) valEl.textContent = value;
-            var p = (typeof window.peopleById === 'function') ? window.peopleById('sj') : null;
-            if (p) {
-                p.causeOfDeath = value;
-                if (value !== 'Other') p.causeOfDeathOther = '';
-            }
+            window.__paPendingDeath = window.__paPendingDeath || {};
+            window.__paPendingDeath.causeOfDeath = value;
+            if (value !== 'Other') window.__paPendingDeath.causeOfDeathOther = '';
             // Toggle Specify Cause row
             var otherRow = document.getElementById('eiDeathCauseOtherRow');
             if (otherRow) otherRow.style.display = value === 'Other' ? 'flex' : 'none';
-            // Persist
-            if (typeof window.paAutoSave === 'function') window.paAutoSave();
-            if (p && typeof applyEiReadFields === 'function') applyEiReadFields(p);
             // Close picker (canonical behavior)
             if (typeof window.closeContactPicker === 'function') window.closeContactPicker(picker);
             picker.classList.remove('open');
@@ -8596,41 +8675,120 @@ What would you like to know?</p>
             // Update hidden input
             var hidden = document.getElementById('eiLifeStatus');
             if (hidden) hidden.value = value;
-            // Mirror to read-mode value (immediate visual feedback even before save)
-            var read = document.getElementById('eiReadLifeStatus');
-            if (read) read.textContent = value;
-            // Mutate viewed person (peopleById('sj') is monkey-patched to return them)
-            var p = (typeof window.peopleById === 'function') ? window.peopleById('sj') : null;
-            if (!p) return;
-            p.lifeStatus = value;
-            p.alive = (value !== 'Deceased');
-            // Toggle body.pa-deceased so .pa-deceased-only blocks show/hide
+
+            /* ── STAGED, NOT COMMITTED (Violetka 2026-07-30) ─────────────────
+               „нека да попълва датата на маркиране, но докато не се запази
+               нищо не се сменя.“ Marking Deceased opens the death block and
+               pre-fills today's date in the PICKER, but the person record, the
+               life dots, the In-Memory styling and the read-mode values stay
+               exactly as they were until Essential Info is saved. Everything
+               lands in window.__paPendingDeath and is committed by
+               paCommitPendingDeath() (called from saveEssentialInfo) or thrown
+               away by paDiscardPendingDeath() when the edit is abandoned. */
+            window.__paPendingDeath = window.__paPendingDeath || {};
+            window.__paPendingDeath.lifeStatus = value;
+
+            // Toggle body.pa-deceased so .pa-deceased-only blocks show/hide (UI only)
             document.body.classList.toggle('pa-deceased', value === 'Deceased');
-            if (value === 'Deceased' && !p.dod) {
-                var d = new Date();
-                var pad = function(n){return n<10?'0'+n:''+n;};
-                p.dod = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+
+            if (value === 'Deceased') {
+                /* Pre-fill today in the picker as a sensible default — it is a
+                   suggestion on screen, not yet a fact in the record. */
+                var hid = document.getElementById('eiDeathDate');
+                if (hid && !hid.value) {
+                    var d = new Date();
+                    var pad = function(n){ return n < 10 ? '0' + n : '' + n; };
+                    var iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+                    hid.value = iso;
+                    window.__paPendingDeath.dod = iso;
+                    /* Use the picker's own hydrate API — painting the labels
+                       alone left its internal state empty, so the first pick
+                       wiped Month/Day back to placeholders. */
+                    if (typeof window.paPrefillDodFromPerson === 'function') {
+                        window.paPrefillDodFromPerson({ dod: iso });
+                    }
+                }
+            } else {
+                /* Living / Unknown → the staged death data is dropped (the
+                   record itself is only cleared on save). */
+                ['dod','placeOfDeath','causeOfDeath','causeOfDeathOther','burialLocation','deathNotes']
+                    .forEach(function (k) { window.__paPendingDeath[k] = ''; });
+                var hid2 = document.getElementById('eiDeathDate');
+                if (hid2) hid2.value = '';
             }
-            if (value === 'Living') {
-                delete p.dod;
-                delete p.placeOfDeath;
-                delete p.causeOfDeath;
-                delete p.causeOfDeathOther;
-                delete p.burialLocation;
-                delete p.deathNotes;
-            }
+            if (typeof window.paSyncLossRecency === 'function') window.paSyncLossRecency();
+
             // Sync banner select if present
             var bannerSel = document.getElementById('paLifeStatusSelect');
             if (bannerSel && bannerSel.value !== value) bannerSel.value = value;
-            // Persist + re-render life dots + In-Memory styling everywhere
+        };
+
+        /* Paint today's date into the three canonical DoD triggers (UI only). */
+        window.paPrefillDodPickers = function paPrefillDodPickers(d) {
+            var MONTHS = ['January','February','March','April','May','June','July',
+                          'August','September','October','November','December'];
+            var set = function (id, txt) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = txt;
+                el.classList.remove('placeholder');
+            };
+            set('dodYearVal',  String(d.getFullYear()));
+            set('dodMonthVal', MONTHS[d.getMonth()]);
+            set('dodDayVal',   String(d.getDate()));
+        };
+
+        /* Commit staged life-status + death fields → the person record. */
+        window.paCommitPendingDeath = function paCommitPendingDeath() {
+            var pend = window.__paPendingDeath;
+            if (!pend || !Object.keys(pend).length) return;
+            var p = (typeof window.peopleById === 'function') ? window.peopleById('sj') : null;
+            if (!p) { window.__paPendingDeath = {}; return; }
+            if (pend.lifeStatus) {
+                p.lifeStatus = pend.lifeStatus;
+                p.alive = (pend.lifeStatus !== 'Deceased');
+                var read = document.getElementById('eiReadLifeStatus');
+                if (read) read.textContent = pend.lifeStatus;
+            }
+            if (pend.lifeStatus && pend.lifeStatus !== 'Deceased') {
+                ['dod','placeOfDeath','causeOfDeath','causeOfDeathOther','burialLocation','deathNotes']
+                    .forEach(function (k) { delete p[k]; });
+            } else {
+                ['dod','placeOfDeath','causeOfDeath','causeOfDeathOther','burialLocation','deathNotes']
+                    .forEach(function (k) { if (pend[k] !== undefined) p[k] = pend[k]; });
+            }
+            window.__paPendingDeath = {};
             if (typeof window.paAfterPeopleStoreMutation === 'function') {
                 window.paAfterPeopleStoreMutation();
             } else {
                 if (typeof window.paAutoSave === 'function') window.paAutoSave();
                 if (typeof window.paSyncLifeDots === 'function') window.paSyncLifeDots();
             }
-            // Re-apply record-view state (banner pulse + EI life-dot color)
+            if (typeof applyEiReadFields === 'function') applyEiReadFields(p);
             if (typeof applyRecordViewState === 'function') applyRecordViewState();
+            /* Saved as deceased → the In Memory message (with the Post-Loss
+               navigation) appears HERE, on save, as a popup — never inline in
+               the form. It self-suppresses for a loss older than 12 months. */
+            if (p.lifeStatus === 'Deceased' && typeof window.paShowInMemoryPopup === 'function') {
+                window.paShowInMemoryPopup(p.name || p.firstName, p.dod, p.id);
+            }
+        };
+
+        /* Abandoned edit → forget the staged values and restore the UI. */
+        window.paDiscardPendingDeath = function paDiscardPendingDeath() {
+            window.__paPendingDeath = {};
+            var p = (typeof window.peopleById === 'function') ? window.peopleById('sj') : null;
+            if (!p) return;
+            var ls = p.lifeStatus || (p.alive === false ? 'Deceased' : 'Living');
+            document.body.classList.toggle('pa-deceased', ls === 'Deceased');
+            var hid = document.getElementById('eiDeathDate');
+            if (hid) hid.value = p.dod || '';
+            var hidden = document.getElementById('eiLifeStatus');
+            if (hidden) hidden.value = ls;
+            document.querySelectorAll('.ei-radio-item[onclick*="selectLifeStatus"]').forEach(function (i) {
+                i.classList.toggle('selected', new RegExp("'" + ls + "'").test(i.getAttribute('onclick') || ''));
+            });
+            if (typeof window.paSyncLossRecency === 'function') window.paSyncLossRecency();
         };
 
         function applyEiReadFields(p) {
@@ -8691,6 +8849,7 @@ What would you like to know?</p>
             // Toggle body.pa-deceased so the Death Information block reveals
             // (read mode + edit mode) when person.lifeStatus === 'Deceased'.
             document.body.classList.toggle('pa-deceased', ls === 'Deceased');
+            if (typeof window.paSyncLossRecency === 'function') window.paSyncLossRecency();
 
             // Death Information read-mode population (per spec 3.9.1).
             // Each row is hidden via inline display:'' default; we set '—' if empty.
@@ -9248,9 +9407,14 @@ What would you like to know?</p>
                     LinkedIn : { cls: 'li', mono: 'img/LinkedIn-mono.svg',  color: 'img/LinkedIn-color.svg',  png: false },
                     Linkedin : { cls: 'li', mono: 'img/LinkedIn-mono.svg',  color: 'img/LinkedIn-color.svg',  png: false },
                     Instagram: { cls: 'ig', mono: 'img/Instagram-mono.svg', color: 'img/Instagram-color.png', png: true  },
-                    X        : { cls: 'tw', mono: 'img/social-media.svg',   color: 'img/social-media.svg',    png: false },
-                    'X (Twitter)': { cls: 'tw', mono: 'img/social-media.svg', color: 'img/social-media.svg',  png: false },
-                    TikTok   : { cls: 'tk', mono: 'img/social-media.svg',   color: 'img/social-media.svg',    png: false }
+                    // Real brand marks — X-mono/color.svg and TikTok-mono/color.svg
+                    // exist in img/. They were pointing at the generic share glyph,
+                    // so TikTok and X rendered as the three-node "share" icon while
+                    // Facebook, LinkedIn and Instagram showed their own marks.
+                    // Classes match the shared builder (x / tt), not tw / tk.
+                    X        : { cls: 'x',  mono: 'img/X-mono.svg',      color: 'img/X-color.svg',      png: false },
+                    'X (Twitter)': { cls: 'x', mono: 'img/X-mono.svg',   color: 'img/X-color.svg',      png: false },
+                    TikTok   : { cls: 'tt', mono: 'img/TikTok-mono.svg', color: 'img/TikTok-color.svg', png: false }
                 };
                 function iconFor(platform) {
                     return iconMap[platform] || { cls: '', mono: 'img/social-media.svg', color: 'img/social-media.svg', png: false };
@@ -9362,7 +9526,8 @@ What would you like to know?</p>
     })();
     </script>
 
-    <script src="_shared.js?v=20260721cover2"></script>
+    <script src="_shared.js?v=20260731menu4"></script>
+    <script src="_data/postLossContent.js?v=20260730b"></script>
 
     <!-- Sidebar nav highlight: when viewing a person record, highlight the
          corresponding sub-item in the sidebar (My Family for family records,
@@ -9415,5 +9580,217 @@ What would you like to know?</p>
         window.addEventListener('hashchange', paSetSidebarFromPerson);
     })();
     </script>
+
+    <script>
+        /* ── Care Plan tab: live mechanics (Empathy-reference, PRD §6.6.3) ──
+           Direct pin + done icons on the row; ⋯ = Remove/Assign/Reminder;
+           filter pills recount live; state persists per person. */
+        window.paCarePlanWire = function(personId){
+            var live = document.getElementById('careplanLive');
+            if (!live || live.__wired) return; live.__wired = true;
+            var KEY = 'planafter:carePlan:' + personId;
+            function st(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+            function save(m){ localStorage.setItem(KEY, JSON.stringify(m)); }
+            function rows(){ return [].slice.call(live.querySelectorAll('.careplan-step')); }
+            function keyOf(row){ return row.querySelector('.careplan-step-title').textContent.trim(); }
+            /* the left glass circle IS the done toggle (Browse step model) —
+               inject the canonical gradient ring + check into each dot, and
+               retire the separate done button. */
+            var RING = '<svg class="cp-ring" viewBox="0 0 30 30" fill="none"><defs><linearGradient id="cpRing" x1="0" y1="0" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.133" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.856" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><circle cx="15" cy="15" r="14.5" stroke="url(#cpRing)" stroke-width="1"/></svg>';
+            var CHECK = '<svg class="cp-check" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+            live.querySelectorAll('.careplan-step-dot').forEach(function(d){ d.innerHTML = RING + CHECK; });
+            /* restore */
+            var m = st();
+            rows().forEach(function(row){
+                var k = m[keyOf(row)] || {};
+                if (k.state) row.dataset.state = k.state;
+                if (k.pin) row.querySelector('.careplan-step-pin').classList.add('active');
+            });
+            var current = 'all';
+            function recount(){
+                var done = 0, removed = 0, pinned = 0;
+                rows().forEach(function(row){
+                    if (row.dataset.state === 'done') done++;
+                    if (row.dataset.state === 'removed') removed++;
+                    if (row.querySelector('.careplan-step-pin').classList.contains('active')) pinned++;
+                });
+                var total = rows().length;
+                var lbl = { all: 'All Steps (' + total + ')', pinned: 'Pinned (' + pinned + ')',
+                            done: 'Done (' + done + ')', removed: 'Removed (' + removed + ')' };
+                live.querySelectorAll('.careplan-filter-tab').forEach(function(t){
+                    var span = t.querySelector('.pt-label') || t;
+                    span.textContent = lbl[t.dataset.filter];
+                });
+                var pill = document.getElementById('cpFilterPill');
+                var act = live.querySelector('.careplan-filter-tab.active');
+                if (pill && act) { pill.style.left = act.offsetLeft + 'px'; pill.style.width = act.offsetWidth + 'px'; }
+                var fill = document.getElementById('careplanProgressFill');
+                var plabel = document.getElementById('careplanProgressLabel');
+                if (fill) fill.style.width = (total ? Math.round(done/total*100) : 0) + '%';
+                if (plabel) plabel.textContent = done + ' of ' + total + ' steps done';
+            }
+            function applyFilter(){
+                rows().forEach(function(row){
+                    var pin = row.querySelector('.careplan-step-pin').classList.contains('active');
+                    var state = row.dataset.state || 'active';
+                    var show =
+                        current === 'all'     ? state !== 'removed' :
+                        current === 'pinned'  ? (pin && state !== 'removed') :
+                        current === 'done'    ? state === 'done' :
+                                                state === 'removed';
+                    row.style.display = show ? '' : 'none';
+                    var exp = row.nextElementSibling;
+                    if (exp && exp.classList.contains('careplan-step-expanded') && !show)
+                        row.classList.remove('expanded');
+                });
+                /* hide section groups with nothing visible */
+                live.querySelectorAll('.careplan-section').forEach(function(sec){
+                    var any = [].slice.call(sec.querySelectorAll('.careplan-step'))
+                        .some(function(r){ return r.style.display !== 'none'; });
+                    sec.style.display = any ? '' : 'none';
+                });
+            }
+            live.querySelectorAll('.careplan-filter-tab').forEach(function(t){
+                t.addEventListener('click', function(){
+                    current = t.dataset.filter;
+                    live.querySelectorAll('.careplan-filter-tab').forEach(function(x){ x.classList.toggle('active', x === t); });
+                    applyFilter();
+                });
+            });
+            /* delegated — immune to duplicated/nested seeded rows */
+            live.addEventListener('click', function(e){
+                var pinBtn = e.target.closest('.careplan-step-pin');
+                var doneBtn = e.target.closest('.careplan-step-dot');
+                var menuBtn = e.target.closest('.careplan-step-menu');
+                if (!pinBtn && !doneBtn && !menuBtn) return;
+                e.stopPropagation();
+                var row = e.target.closest('.careplan-step');
+                if (!row) return;
+                var k = keyOf(row);
+                if (pinBtn) {
+                    pinBtn.classList.toggle('active');
+                    var mm = st(); mm[k] = mm[k] || {}; mm[k].pin = pinBtn.classList.contains('active');
+                    save(mm); recount(); applyFilter();
+                    return;
+                }
+                if (doneBtn) {
+                    var on = row.dataset.state === 'done';
+                    row.dataset.state = on ? 'active' : 'done';
+                    var mm2 = st(); mm2[k] = mm2[k] || {}; mm2[k].state = row.dataset.state;
+                    save(mm2); recount(); applyFilter();
+                    return;
+                }
+                /* ⋯ menu */
+                var old = document.querySelector('.doc-dropdown.cp-step-menu'); if (old) { old.remove(); return; }
+                var pad = document.createElement('div');
+                pad.className = 'doc-dropdown cp-step-menu open';
+                pad.style.width = '210px';
+                var removed = row.dataset.state === 'removed';
+                pad.innerHTML = '<div class="doc-dropdown-trigger-row"><span class="doc-menu-inner"><span class="doc-menu-dots"><span></span><span></span><span></span></span></span></div>'
+                    + '<div class="dd-row" data-act="remove"><span class="dd-row-label">' + (removed ? 'Restore to Plan' : 'Remove from Plan') + '</span><span class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span></div>'
+                    + '<div class="dd-row" data-act="assign"><span class="dd-row-label">Assign to Someone</span><span class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span></div>'
+                    + '<div class="dd-row" data-act="reminder"><span class="dd-row-label">Add a Reminder</span><span class="dd-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span></div>';
+                document.body.appendChild(pad);
+                var r = menuBtn.getBoundingClientRect();
+                pad.style.top = (r.top - 10) + 'px';
+                pad.style.left = (r.right + 10 - 210) + 'px';
+                pad.querySelector('.doc-dropdown-trigger-row').addEventListener('click', function(){ pad.remove(); });
+                pad.addEventListener('click', function(ev){
+                    ev.stopPropagation();
+                    var rrow = ev.target.closest('.dd-row'); if (!rrow) return;
+                    if (rrow.getAttribute('data-act') === 'remove') {
+                        row.dataset.state = row.dataset.state === 'removed' ? 'active' : 'removed';
+                        var mm3 = st(); mm3[k] = mm3[k] || {}; mm3[k].state = row.dataset.state;
+                        save(mm3); recount(); applyFilter();
+                    }
+                    pad.remove();
+                });
+                var onDoc = function(ev){ if (!pad.contains(ev.target)) { pad.remove(); document.removeEventListener('click', onDoc, true); } };
+                setTimeout(function(){ document.addEventListener('click', onDoc, true); }, 0);
+            });
+            recount(); applyFilter();
+
+            /* ── Add to your plan: every matrix section not yet added ── */
+            var RINGC = RING; var CHECKC = CHECK;
+            var ADDKEY = 'planafter:carePlanAdds:' + personId;
+            function adds(){ try { return JSON.parse(localStorage.getItem(ADDKEY)) || {}; } catch(e){ return {}; } }
+            function saveAdds(a){ localStorage.setItem(ADDKEY, JSON.stringify(a)); }
+            var PHOTOS = [[/grief|навигиране/i,'photo-1490750967868-88aa4486c946'],
+                          [/connection|подкрепа/i,'photo-1529156069898-49953e39b3ac'],
+                          [/mind|identity/i,'photo-1470252649378-9c29740c9fa8'],
+                          [/relationship/i,'photo-1495474472287-4d71bcdd2085'],
+                          [/forward|移/i,'photo-1507525428034-b723cf961d3e'],
+                          [/funeral|погреб/i,'photo-1490750967868-88aa4486c946'],
+                          [/document|документ/i,'photo-1450101499163-c8848c66ca85'],
+                          [/inherit|наслед/i,'photo-1450101499163-c8848c66ca85'],
+                          [/дома|вещ|belong/i,'photo-1434030216411-0b793f4b4173'],
+                          [/финанс|tax|данъ/i,'photo-1434030216411-0b793f4b4173']];
+            function photoFor(t){ for (var i=0;i<PHOTOS.length;i++) if (PHOTOS[i][0].test(t)) return PHOTOS[i][1]; return 'photo-1522748906645-95d8adfd52c7'; }
+            function addSectionSteps(sysKey, sec){
+                var group = live.querySelector('.careplan-section[data-section="' + sysKey + '"] .careplan-section-body')
+                         || live.querySelector('.careplan-section[data-section="emotional"] .careplan-section-body');
+                (sec.steps || []).slice(0, 3).forEach(function(stp){
+                    if ([].some.call(group.querySelectorAll('.careplan-step-title'), function(t){ return t.textContent.trim() === stp.title; })) return;
+                    var row = document.createElement('div');
+                    row.className = 'careplan-step';
+                    row.setAttribute('onclick', "this.classList.toggle('expanded')");
+                    row.innerHTML = '<div class="careplan-step-dot">' + RINGC + CHECKC + '</div>'
+                        + '<div class="careplan-step-body"><div class="careplan-step-title">' + stp.title + '</div>'
+                        + (stp.timing ? '<div class="careplan-step-phase">' + stp.timing + '</div>' : '') + '</div>'
+                        + '<div class="careplan-step-icons">'
+                        + '<button class="careplan-step-pin" aria-label="Pin"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/></svg></button>'
+                        + '<div class="careplan-step-menu" aria-label="Actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>'
+                        + '</div>';
+                    group.appendChild(row);
+                });
+                var head = group.closest('.careplan-section').querySelector('.careplan-section-count');
+                if (head) head.textContent = group.querySelectorAll('.careplan-step').length + ' steps';
+            }
+            function buildAddRow(){
+                var rowEl = document.getElementById('cpAddRow');
+                var data = window.PA_POSTLOSS;
+                if (!rowEl || !data) return;
+                var tintOf = { emotional: 'blush', practical: 'sand', legal: 'lavender' };
+                var a = adds();
+                ['emotional','legal','practical'].forEach(function(sysKey){
+                    (data[sysKey] && data[sysKey].sections || []).forEach(function(sec){
+                        var title = sec.title.replace(/^[A-Za-z]\.\s*/, '');
+                        var id = sysKey + ':' + title;
+                        var card = document.createElement('div');
+                        card.className = 'plap-card' + (a[id] ? ' is-added' : '');
+                        card.setAttribute('data-tint', tintOf[sysKey]);
+                        card.innerHTML = '<div class="plap-top">'
+                            + '<span class="plap-plus"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>'
+                            + '<div class="plap-name">' + title + '</div>'
+                            + '<div class="plap-added-note">Added to the plan</div>'
+                            + '</div>'
+                            + '<span class="plap-photo" style="background-image:url(https://images.unsplash.com/' + photoFor(title) + '?w=340&h=200&fit=crop)"></span>';
+                        if (a[id]) addSectionSteps(sysKey, sec);
+                        card.onclick = function(){
+                            var on = card.classList.toggle('is-added');
+                            var aa = adds(); if (on) aa[id] = true; else delete aa[id];
+                            saveAdds(aa);
+                            if (on) { addSectionSteps(sysKey, sec); recount(); applyFilter(); }
+                        };
+                        rowEl.appendChild(card);
+                    });
+                });
+                recount(); applyFilter();
+            }
+            window.cpAddScroll = function(dir){
+                var r = document.getElementById('cpAddRow');
+                r.scrollBy({ left: dir * 350, behavior: 'smooth' });
+            };
+            var addRowEl = document.getElementById('cpAddRow');
+            if (addRowEl) addRowEl.addEventListener('wheel', function(e){
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); addRowEl.scrollLeft += e.deltaY; }
+            }, { passive: false });
+            buildAddRow();
+        };
+    </script>
+
+    
+
+    
 </body>
 </html>
