@@ -17434,7 +17434,7 @@
                      stays .lsc-edit-firstname so save handler writes to person.firstName
                      (canonical per record.html line 8054 — "Wired to firstName"). -->
                 <div class="ee-input-row">
-                    <div class="ee-input-wrap"><input class="ee-input-value lsc-edit-firstname" type="text" placeholder="${isPetForm ? 'Pet Name' : 'First Name'}"></div>
+                    <div class="ee-input-wrap"><input class="ee-input-value lsc-edit-firstname" type="text" value="${escHtml(firstName)}" placeholder="${isPetForm ? 'Pet Name' : 'First Name'}"></div>
                     <div class="ee-input-label"><span class="ee-input-required">*</span>${isPetForm ? 'Pet Name' : 'First Name'}</div>
                 </div>
                 <!-- FIELD 2 — Family Name (XD-LOCKED Violetka 2026-05-13):
@@ -17444,7 +17444,7 @@
                      • LABEL "Family Name" top:3105, font normal 12/15 #000 op 0.5
                      PET FORM: HIDDEN (pets have one name only, captured in Pet Name above). -->
                 <div class="ee-input-row"${isPetForm ? ' style="display:none"' : ''}>
-                    <div class="ee-input-wrap"><input class="ee-input-value lsc-edit-familyname" type="text" placeholder="Family Name"></div>
+                    <div class="ee-input-wrap"><input class="ee-input-value lsc-edit-familyname" type="text" value="${escHtml(familyName)}" placeholder="Family Name"></div>
                     <div class="ee-input-label"><span class="ee-input-required">*</span>Family Name</div>
                 </div>
                 <!-- FIELD 3 — Date of Birth (Family ONLY — hidden for Network).
