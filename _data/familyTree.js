@@ -2178,6 +2178,8 @@
     window.paBuildTreeForAnchor = paBuildTreeForAnchor;
     window.paRenderTree = paRenderTree;
     window.paFamilyTreeMount = paFamilyTreeMount;
+    /* Alias for addRecord.js compatibility — renders Family Tree after adding new member */
+    window.renderFamilyTree = paFamilyTreeMount;
     /* Exposed so alternative layouts (Pedigree, Fan) reuse the SAME canonical
        card and placeholder — one card language across every tree view
        (Violetka 2026-07-31: "картите на рекордите да са същите като в

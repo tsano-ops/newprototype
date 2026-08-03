@@ -4969,6 +4969,10 @@ What would you like to know?</p>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260720nodup"></script>
     <script src="_shared.js?v=20260731menu4"></script>
+    <!-- Family & Network Directory renderer — exposes window.renderFamilyDirectory
+         and window.renderNetworkDirectory used to refresh directory lists after
+         adding/editing family members or network contacts. Must load AFTER _shared.js. -->
+    <script src="_data/peopleDirectory.js?v=20260730"></script>
     <!-- Family Timeline renderer — exposes window.paRenderLifeStory used by
          the Life Story tab to show Sarah's events (same events as Family
          Timeline page, filtered to events that include her). Edits write
