@@ -30068,6 +30068,9 @@ if (typeof document !== 'undefined'
         var m = document.getElementById('fmAddModal');
         if (m) {
             m.hidden = false;
+            // Reset title to "Add Family Member to You" (for Family Members tab)
+            var titleEl = m.querySelector('.fm-addmodal-title');
+            if (titleEl) titleEl.textContent = 'Add Family Member to You';
             // Reset to Step 1 (options) on every open
             var step1 = m.querySelector('.fm-addmodal-step1');
             var step2 = m.querySelector('.fm-addmodal-step2');
