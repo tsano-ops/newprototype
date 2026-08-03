@@ -11319,7 +11319,7 @@
         // XD walkthrough). Two-step interaction:
         //
         //   Step 1: "Adding a <type> to You" \u2014 X close + searchable picker
-        //           grouped by My Family / My Network + "Create New Profile"
+        //           grouped by My Family / My Network + "Create New Record"
         //   Step 2A: Existing picked \u2192 Configure (Type pre-filled, Role,
         //           Timeline, Notes, Save) \u2014 reuses Edit panel structure
         //   Step 2B: Create New \u2192 Inline Quick Create form (photo, names,
@@ -11344,16 +11344,16 @@
         // Step 1: Click +Add → button transforms into Step 1 panel:
         //   Title "Adding a <type> to You"
         //   X close (top-right)
-        //   Subtitle "Link an Existing Profile or Create New"
+        //   Subtitle "Link an Existing Record or Create New"
         //   Searchable picker — grouped by My Family / My Network +
-        //   "Create New Profile" at the bottom (red).
+        //   "Create New Record" at the bottom (red).
         //
-        // Step 2A: User selects an existing profile → Step 1 collapses
+        // Step 2A: User selects an existing record → Step 1 collapses
         //   and Step 2 "Configure Relationship" expands below the picked
         //   person summary card. Configure = same structure as Edit panel
         //   (Type pre-filled, Role required, Timeline, Notes, Save).
         //
-        // Step 2B: User clicks "Create New Profile" → Step 1 collapses
+        // Step 2B: User clicks "Create New Record" → Step 1 collapses
         //   and the inline Quick Create Person Record form expands. On
         //   Save the person is added to peopleStore, the relationship is
         //   linked, and Step 2A flow continues from there.
@@ -11465,7 +11465,7 @@
                 : '';
             const createNewHtml = `<div class="fr-add-picker-option fr-add-picker-create"
                 role="option" onclick="paFRAddCreateNew('${escHtmlLocal(type)}', event)">
-                <div class="fr-add-picker-name">Create New Profile</div>
+                <div class="fr-add-picker-name">Create New Record</div>
             </div>`;
 
             // POV-aware title (Violetka 2026-05-16: "тук не е правилно заглавието
@@ -11488,15 +11488,15 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
                 </button>
                 <div class="fr-add-title">Adding a ${escHtmlLocal(meta.title)} ${escHtmlLocal(titleSuffix)}</div>
-                <div class="fr-add-subtitle">Link an Existing Profile or Create New</div>
+                <div class="fr-add-subtitle">Link an Existing Record or Create New</div>
                 <div class="fr-add-picker">
                     <div class="fr-add-picker-wrap" onclick="paFRAddOpenPicker(this, event)">
-                        <span class="fr-add-picker-value">Select Profile</span>
+                        <span class="fr-add-picker-value">Select Record</span>
                         <input class="fr-add-picker-input" type="text" placeholder="Type to search…" autocomplete="off"
                                oninput="paFRAddFilterPicker(this)" onclick="event.stopPropagation()">
                         <span class="fr-add-picker-chevron"></span>
                     </div>
-                    <div class="fr-add-picker-label">Add Profile</div>
+                    <div class="fr-add-picker-label">Add Record</div>
                     <div class="fr-add-picker-options" role="listbox">
                         ${famHtml}
                         ${netHtml}
@@ -11595,7 +11595,7 @@
             paFRAddRenderConfigurePanel(type, personId);
         }
 
-        // "Create New Profile" path → opens inline Quick Create form.
+        // "Create New Record" path → opens inline Quick Create form.
         // Renders identity fields (First/Last Name + Status radios) ABOVE
         // the canonical Configure section (Type/Role/Timeline/Save) so the
         // user fills both in one screen, then Save creates the person
@@ -11610,9 +11610,9 @@
             panel.setAttribute('data-fr-mode', 'create-new');
             // Update picker value display + subtitle copy
             const valEl = panel.querySelector('.fr-add-picker-value');
-            if (valEl) valEl.textContent = 'Create New Profile';
+            if (valEl) valEl.textContent = 'Create New Record';
             const subtitleEl = panel.querySelector('.fr-add-subtitle');
-            if (subtitleEl) subtitleEl.textContent = 'Create New Family Profile';
+            if (subtitleEl) subtitleEl.textContent = 'Create New Family Record';
             paFRAddRenderCreateNewPanel(type);
         }
 
@@ -11994,7 +11994,7 @@
             paFRAddRefreshTimeline(panel, selectEl.value);
         }
 
-        // Save flow for Create New Profile path.
+        // Save flow for Create New Record path.
         // 1. Validate First Name + Type + Role
         // 2. Create a new person stub in peopleStore (id = new uuid-like slug)
         // 3. Write bidirectional relationship via the same logic as paFRAddSaveNew
@@ -12566,7 +12566,7 @@
 
         // Step 2 Save — creates a NEW bidirectional relationship between
         // the anchor (Sarah on profile.html, viewed person on record.html)
-        // and the picked existing profile. Mirrors frSaveMember structure.
+        // and the picked existing record. Mirrors frSaveMember structure.
         function paFRAddSaveNew(type, personId) {
             const panel = document.querySelector(`.fr-add-panel[data-fr-type="${type}"]`);
             if (!panel) return;
@@ -12793,7 +12793,7 @@
         window.paFRAddHandleRoleChange     = paFRAddHandleRoleChange;
         window.paFRAddRefreshTimeline      = paFRAddRefreshTimeline;
         window.paFRAddSaveNew              = paFRAddSaveNew;
-        // Step 3 — Create New Profile inline
+        // Step 3 — Create New Record inline
         window.paFRAddRenderCreateNewPanel  = paFRAddRenderCreateNewPanel;
         window.paFRAddHandleCreateTypeChange = paFRAddHandleCreateTypeChange;
         window.paFRAddHandleCreateRoleChange = paFRAddHandleCreateRoleChange;
@@ -33755,7 +33755,7 @@ fr: {
         var fam = all.filter(function (p) { return (p.categories || []).indexOf('network') === -1; });
         var net = all.filter(function (p) { return (p.categories || []).indexOf('network') !== -1; });
         return grp('My Family', fam) + grp('My Network', net)
-            + '<div class="ee-contact-option anef-add-new-contact" onclick="PA.shareCreateContact(this)"><span class="ee-contact-option-name">Create New Profile</span></div>';
+            + '<div class="ee-contact-option anef-add-new-contact" onclick="PA.shareCreateContact(this)"><span class="ee-contact-option-name">Create New Record</span></div>';
     }
     var REQ_CONTACT_LBL = '<div class="ee-input-label pa-shareadd-req"><span class="ee-input-required">*</span> Select Contact to Share With</div>';
     PA.openShareAdd = function () {
@@ -33851,7 +33851,7 @@ fr: {
         window.peopleStore.push(stub);
         var formHtml = window.buildContactEditFormHtml(stub, { startExpanded: true, saveOnclick: 'PA.shareSaveNewContact(this)' });
         chost.innerHTML = '<div class="lsc-create-wrap linked-summary-wrap taf-create-wrap" data-create-mode="true" data-edit-mode="true">'
-            + '<div class="lsc-create-title">Create New Profile</div>'
+            + '<div class="lsc-create-title">Create New Record</div>'
             + '<button type="button" class="anef-close lsc-create-close" aria-label="Cancel" onclick="event.stopPropagation();PA.shareCancelCreate(this)"></button>'
             + formHtml + '</div>';
         var innerForm = chost.querySelector('.lsc-edit-form');

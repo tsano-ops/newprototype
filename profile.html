@@ -4257,7 +4257,7 @@ What would you like to know?</p>
                                     <div class="ee-input-label"><span class="ee-input-required">*</span>Assigned To</div>
                                     <div class="ee-contact-suggestions" role="listbox"></div>
                                 </div>
-                                <!-- Create New Profile — canonical buildContactEditFormHtml mounts here -->
+                                <!-- Create New Record — canonical buildContactEditFormHtml mounts here -->
                                 <div class="taf-create-host"></div>
                                 <!-- Important! callout — canonical .ee-upload-callout -->
                                 <div class="ee-upload-callout">
@@ -5383,7 +5383,7 @@ What would you like to know?</p>
         };
         // Populate the canonical .ee-contact-suggestions for the assignee picker
         // from peopleStore, grouped My Family / My Network (reuses openContactPicker
-        // + selectContact). Owner (Sarah) excluded. Red "Create New Profile" CTA
+        // + selectContact). Owner (Sarah) excluded. Red "Create New Record" CTA
         // stays visible while searching (.anef-add-new-contact) — canonical.
         function paGetSelectedAssigneeIds() {
             return [].slice.call(document.querySelectorAll('#taskAddForm .taf-assignee-cards .linked-summary-card'))
@@ -5410,7 +5410,7 @@ What would you like to know?</p>
                 ? '<div class="ee-contact-option" data-person-id="sj" data-self="1" onclick="paTaskPickContact(this,&quot;Sarah Johnson (Me)&quot;,true)"><span class="ee-contact-option-name">Sarah Johnson (Me)</span></div>'
                 : '';
             sugg.innerHTML = meRow + group('My Family', fam) + group('My Network', net)
-                + '<div class="ee-contact-option anef-add-new-contact taf-create-contact" onclick="paTaskCreateNewContact(this)"><span class="ee-contact-option-name">Create New Profile</span></div>';
+                + '<div class="ee-contact-option anef-add-new-contact taf-create-contact" onclick="paTaskCreateNewContact(this)"><span class="ee-contact-option-name">Create New Record</span></div>';
         };
         // Assignee picked → STACK a canonical .ee-person-card summary above the picker
         // (multi-assignee — the picker stays so you can add more), then reveal Step 2.
@@ -5500,7 +5500,7 @@ What would you like to know?</p>
                 }
             }
         }
-        // Create New Profile — reuse the CANONICAL person create form
+        // Create New Record — reuse the CANONICAL person create form
         // (window.buildContactEditFormHtml + saveContactEdit), same as EMC / F&R
         // "Add New Contact". Mounts inline in .taf-create-host; Save persists the
         // new Record and adds it as a task assignee.
@@ -5518,7 +5518,7 @@ What would you like to know?</p>
             window.peopleStore.push(stub);
             var formHtml = window.buildContactEditFormHtml(stub, { startExpanded: true, saveOnclick: 'paTaskSaveNewContact(this)' });
             host.innerHTML = '<div class="lsc-create-wrap linked-summary-wrap taf-create-wrap" data-create-mode="true" data-edit-mode="true">'
-                + '<div class="lsc-create-title">Create New Profile</div>'
+                + '<div class="lsc-create-title">Create New Record</div>'
                 + '<button type="button" class="anef-close lsc-create-close" aria-label="Cancel" onclick="event.stopPropagation();paTaskCancelCreate(this)"></button>'
                 + formHtml + '</div>';
             var innerForm = host.querySelector('.lsc-edit-form');
