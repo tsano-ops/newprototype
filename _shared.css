@@ -33463,7 +33463,8 @@ body.page-family-timeline .ft-collapse-ai {
     font: normal 13px/18px 'Inter', sans-serif;
     color: rgba(0, 0, 0, 0.55);
     text-align: left;
-    padding: 2px 0 10px 60px;
+    padding: 0 0 0 60px;
+    margin: -18px 0 14px 0;
 }
 .fm-addmodal-desc[hidden] { display: none; }
 .fm-addmodal-continue {
