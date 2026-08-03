@@ -30017,7 +30017,7 @@ if (typeof document !== 'undefined'
             +     '<button class="fm-addmodal-close" id="fmAddModalClose" type="button" aria-label="Close">'
             +       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
             +     '</button>'
-            +     '<h3 class="fm-addmodal-title" id="fmAddModalTitle">Add Family Member</h3>'
+            +     '<h3 class="fm-addmodal-title" id="fmAddModalTitle">Add Family Member to You</h3>'
             +     '<div class="fm-addmodal-step1">'
             +     '<div class="fm-addmodal-subtitle">Choose Add Option</div>'
             +     '<div class="fm-addmodal-options">'
@@ -30071,10 +30071,20 @@ if (typeof document !== 'undefined'
             // Reset title to "Add Family Member to You" (for Family Members tab)
             var titleEl = m.querySelector('.fm-addmodal-title');
             if (titleEl) titleEl.textContent = 'Add Family Member to You';
+            // Remove Full Setup form and Step 0 if present
+            var card = m.querySelector('.fm-addmodal-card');
+            var fullForm = card && card.querySelector('.fm-addmodal-full');
+            if (fullForm) fullForm.remove();
+            if (card) card.classList.remove('fm-addmodal-card-full');
+            var step0 = m.querySelector('.fm-addmodal-step0');
+            if (step0) step0.remove();
             // Reset to Step 1 (options) on every open
             var step1 = m.querySelector('.fm-addmodal-step1');
             var step2 = m.querySelector('.fm-addmodal-step2');
-            if (step1) step1.hidden = false;
+            if (step1) {
+                step1.hidden = false;
+                step1.style.display = 'block';
+            }
             if (step2) step2.hidden = true;
         }
     }
@@ -30527,6 +30537,7 @@ if (typeof document !== 'undefined'
         }
         // Always show Step 0 first, hide Step 1
         step0.hidden = false;
+        step0.style.display = 'block';
         if (step1) {
             step1.hidden = true;
             step1.style.display = 'none';
