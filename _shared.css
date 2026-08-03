@@ -33577,6 +33577,84 @@ body.page-family-timeline .ft-collapse-ai {
 }
 .fm-addmodal-back:hover { color: #000; }
 
+/* ===== Add Family Member Step 0 — Choose anchor person (Family Tree only).
+   List of all people to add family to. ===== */
+.fm-addmodal-step0[hidden] { display: none; }
+.fm-addmodal-person-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 400px;
+    overflow-y: auto;
+    margin: 16px 0;
+}
+.fm-addmodal-no-people {
+    font: 400 14px/20px 'Inter', sans-serif;
+    color: rgba(0, 0, 0, 0.5);
+    text-align: center;
+    padding: 20px;
+}
+.ftree-person-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    transition: all 0.2s ease-out;
+}
+.ftree-person-row:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(0, 0, 0, 0.15);
+}
+.ftree-person-photo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.ftree-person-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ftree-person-initials {
+    font: 600 14px/1 'Source Serif 4', serif;
+    color: rgba(0, 0, 0, 0.4);
+    user-select: none;
+}
+.ftree-person-info {
+    flex: 1;
+    min-width: 0;
+}
+.ftree-person-name {
+    font: 600 13px/16px 'Inter', sans-serif;
+    color: #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ftree-person-role {
+    font: 400 11px/14px 'Inter', sans-serif;
+    color: rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.fm-addmodal-step0-actions {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-top: 16px;
+}
+
 /* ═══════════════════════════════════════════════════════════════════
    CONTRIBUTORS STRIP — XD-locked Violetka 2026-05-22
    Renders below the event's date/age row on any event card with an

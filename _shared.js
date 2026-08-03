@@ -30207,17 +30207,26 @@ if (typeof document !== 'undefined'
     // paFRAddSaveCreateNewCanonical (handles edge reconcile + all refresh
     // hooks). The modal card expands to host the full form; scrolls
     // internally if the viewport is small.
-    function openFmFullForm(presetLayer1) {
+    function openFmFullForm(presetLayer1OrAnchorId, anchorPersonId) {
         var modal = document.getElementById('fmAddModal');
         if (!modal) return;
         var card = modal.querySelector('.fm-addmodal-card');
         if (!card) return;
         if (typeof window.buildContactEditFormHtml !== 'function') return;
+        // Support both old API (presetLayer1) and new API (presetLayer1, anchorPersonId)
+        var presetLayer1 = presetLayer1OrAnchorId;
+        if (typeof presetLayer1OrAnchorId === 'string' && !anchorPersonId && presetLayer1OrAnchorId.startsWith('fm_')) {
+            // If first arg looks like an ID (starts with 'fm_'), assume new API: it's the anchor ID
+            presetLayer1 = null;
+            anchorPersonId = presetLayer1OrAnchorId;
+        }
         // Re-open modal (continueBtn handler closes it before calling us)
         modal.hidden = false;
-        // Hide Step 1
+        // Hide Step 1 and Step 0
         var step1 = card.querySelector('.fm-addmodal-step1');
+        var step0 = card.querySelector('.fm-addmodal-step0');
         if (step1) step1.hidden = true;
+        if (step0) step0.hidden = true;
         // Remove any previous Full host
         var existing = card.querySelector('.fm-addmodal-full');
         if (existing) existing.remove();
@@ -30234,7 +30243,8 @@ if (typeof document !== 'undefined'
             emails: [], phones: [], socials: [], notes: '',
             relationships: [], sharedTo: [],
             alive: true, lifeStatus: 'Living',
-            _isNew: true
+            _isNew: true,
+            _parentPersonId: anchorPersonId || null
         };
         if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
         window.peopleStore.push(stub);
@@ -30335,7 +30345,9 @@ if (typeof document !== 'undefined'
                 var mode = modal.querySelector('input[name="fmAddMode"]:checked');
                 var modeValue = mode ? mode.value : 'quick';
                 if (modeValue === 'full') {
-                    openFmFullForm();
+                    // Pass anchor person ID if it was set in Family Tree mode
+                    var anchorId = (typeof ftreeAnchorPersonId !== 'undefined') ? ftreeAnchorPersonId : null;
+                    openFmFullForm(anchorId);
                     return;
                 }
                 showStep2(modeValue);
@@ -30429,11 +30441,101 @@ if (typeof document !== 'undefined'
         modal.hidden = true;
     };
 
+    // Family Tree "Add Family" flow — Step 0 to choose anchor person, then Step 1
+    var ftreeAnchorPersonId = null;
+    var ftreeStep1Built = false;
+    function openAddFamilyForm() {
+        var m = document.getElementById('fmAddModal');
+        if (!m) return;
+        ftreeAnchorPersonId = null;
+        m.hidden = false;
+        var card = m.querySelector('.fm-addmodal-card');
+        var step0 = m.querySelector('.fm-addmodal-step0');
+        var step1 = m.querySelector('.fm-addmodal-step1');
+        // Clear the modal card on fresh open (remove Full Setup form if present)
+        var fullForm = card.querySelector('.fm-addmodal-full');
+        if (fullForm) fullForm.remove();
+        card.classList.remove('fm-addmodal-card-full');
+        // Reset title to default
+        var titleEl = m.querySelector('.fm-addmodal-title');
+        if (titleEl) titleEl.textContent = 'Add Family Member';
+        // Build Step 0 on first open
+        if (!step0) {
+            var div = document.createElement('div');
+            div.className = 'fm-addmodal-step0';
+            var peopleHtml = '';
+            if (window.peopleStore && Array.isArray(window.peopleStore)) {
+                window.peopleStore.forEach(function (p) {
+                    if (!p || !p.id) return;
+                    var displayName = (p.firstName + ' ' + (p.familyName || '')).trim() || 'Unnamed';
+                    var role = p.roleLayer1 || p.role || 'Family Member';
+                    var photoHtml = '';
+                    if (p.photo) {
+                        photoHtml = '<img src="' + escHtml(p.photo) + '" alt="" class="ftree-person-thumb">';
+                    } else {
+                        var initials = ((p.firstName || '?')[0] + (p.familyName || '?')[0]).toUpperCase();
+                        photoHtml = '<div class="ftree-person-initials">' + escHtml(initials) + '</div>';
+                    }
+                    peopleHtml += ''
+                        + '<div class="ftree-person-row" data-person-id="' + escHtml(p.id) + '">'
+                        +   '<div class="ftree-person-photo">' + photoHtml + '</div>'
+                        +   '<div class="ftree-person-info">'
+                        +     '<div class="ftree-person-name">' + escHtml(displayName) + '</div>'
+                        +     '<div class="ftree-person-role">' + escHtml(role) + '</div>'
+                        +   '</div>'
+                        + '</div>';
+                });
+            }
+            div.innerHTML = ''
+                + '<div class="fm-addmodal-subtitle">Who are you adding to?</div>'
+                + '<div class="fm-addmodal-person-list">' + (peopleHtml || '<div class="fm-addmodal-no-people">No family members found.</div>') + '</div>'
+                + '<div class="fm-addmodal-step0-actions">'
+                +   '<button type="button" class="fm-addmodal-back" id="fmAddModalStep0Back">&larr; Back</button>'
+                + '</div>';
+            card.appendChild(div);
+            step0 = div;
+        }
+        // Wire Step 0 person selection (happens each open, resets listeners)
+        step0.querySelectorAll('.ftree-person-row').forEach(function (row) {
+            row.addEventListener('click', function () {
+                ftreeAnchorPersonId = row.getAttribute('data-person-id');
+                var personObj = window.peopleStore.find(function (p) { return p && p.id === ftreeAnchorPersonId; });
+                if (personObj) {
+                    var titleEl = m.querySelector('.fm-addmodal-title');
+                    if (titleEl) {
+                        var name = (personObj.firstName + ' ' + (personObj.familyName || '')).trim() || 'This Person';
+                        titleEl.textContent = 'Adding Family to ' + name;
+                    }
+                }
+                step0.hidden = true;
+                step0.style.display = 'none';
+                // Show Step 1 (Quick Add / Full Setup) — NOW visible
+                if (step1) {
+                    step1.hidden = false;
+                    step1.style.display = 'block';
+                }
+            });
+        });
+        var backBtn = step0.querySelector('#fmAddModalStep0Back');
+        if (backBtn) {
+            backBtn.addEventListener('click', function () {
+                closeAddModal();
+            });
+        }
+        // Always show Step 0 first, hide Step 1
+        step0.hidden = false;
+        if (step1) {
+            step1.hidden = true;
+            step1.style.display = 'none';
+        }
+    }
+
     // Expose functions for frAddFamily to use
     window.openAddModal = openAddModal;
     window.closeAddModal = closeAddModal;
     window.wireAddUI = wireAddUI;
     window.buildAddModalHTML = buildAddModalHTML;
+    window.openAddFamilyForm = openAddFamilyForm;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', tryInit);
