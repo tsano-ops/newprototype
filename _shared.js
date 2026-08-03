@@ -12018,10 +12018,29 @@
             }
             const personId = form.getAttribute('data-person-id');
             console.log('[paFRAddSaveCreateNewCanonical] personId:', personId);
-            const person = (window.peopleStore || []).find(p => p && p.id === personId);
+            let person = (window.peopleStore || []).find(p => p && p.id === personId);
+            // 🔴 FIX: If person not in store (CREATE mode), create stub + add to store
             if (!person) {
-                console.warn('[paFRAddSaveCreateNewCanonical] Person not found in peopleStore');
-                return;
+                console.log('[paFRAddSaveCreateNewCanonical] Creating new person stub in peopleStore');
+                person = {
+                    id: personId,
+                    firstName: '',
+                    familyName: '',
+                    name: '',
+                    photo: '',
+                    categories: ['family'],
+                    relationships: [],
+                    emails: [],
+                    phones: [],
+                    socials: [],
+                    notes: '',
+                    alive: true,
+                    lifeStatus: 'Living',
+                    _isNew: true
+                };
+                window.peopleStore = window.peopleStore || [];
+                window.peopleStore.push(person);
+                console.log('[paFRAddSaveCreateNewCanonical] New person added to peopleStore');
             }
             // Step 1 — run canonical saveContactEdit (mutates person in place).
             // saveContactEdit validates, writes all fields, drops _isNew, calls
@@ -12127,10 +12146,12 @@
                 if (!anchorRel) {
                     anchorRel = { toId: personId };
                     anchor.relationships.push(anchorRel);
+                    console.log('[paFRAddSaveCreateNewCanonical] Added relationship: anchor', anchorId, '→', personId);
                 }
                 if (edgeType) anchorRel.type = edgeType;
                 if (layer2)   anchorRel.specificRole = layer2;
                 anchorRel.dates = Object.assign({}, anchorRel.dates || {}, newDates);
+                console.log('[paFRAddSaveCreateNewCanonical] Anchor relationship:', anchorRel);
                 // Inverse — use paComputeInverseRel for FULL inverse (type +
                 // gendered specificRole). Was paInverseEdgeType (type-only)
                 // which lost the gendered label (Violetka 2026-05-16 audit C2).
@@ -12179,6 +12200,15 @@
             }
             if (typeof window.paUpdateFamilyHeaderStats === 'function') {
                 try { window.paUpdateFamilyHeaderStats(); } catch (e) {}
+            }
+            // 🔴 CRITICAL FIX: Persist peopleStore to localStorage FIRST, then
+            // reload it so renderFamilyDirectory sees newly added members.
+            try {
+                console.log('[paFRAddSaveCreateNewCanonical] Saving peopleStore to localStorage before rendering...');
+                localStorage.setItem('planAfter:peopleStore', JSON.stringify(window.peopleStore || []));
+                console.log('[paFRAddSaveCreateNewCanonical] peopleStore persisted');
+            } catch (e) {
+                console.error('[paFRAddSaveCreateNewCanonical] Failed to save peopleStore:', e);
             }
             if (typeof window.renderFamilyDirectory === 'function') {
                 try { window.renderFamilyDirectory(); } catch (e) {}
@@ -12314,6 +12344,7 @@
                 categories: categories,
                 roleLayer1: meta_layer1OrFallback(type),
                 roleLayer2: specificRole || (type === 'pet' ? 'Pet' : ''),
+                photo: '',                                           // NEVER copy Sarah's photo — show initials only
                 relationships: [],
                 _isNew: false                                         // visible from creation
             };
@@ -12812,10 +12843,36 @@
             // Toast for confirmation
             try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: `${personName} added as ${role}` } })); } catch {}
         }
+
+        // frAddFamily — "Add Family" menu option from family member dropdown
+        // Opens the Add Family Member modal (Quick Add / Full Setup chooser).
+        // Parameter personId is IGNORED — the function opens the same modal
+        // that the bottom "+ Add Family Member" button uses. This allows
+        // users to add family from ANY member card's dropdown menu.
+        function frAddFamily(personId) {
+            // Ignore personId — always open fresh add modal
+            // Ensure modal exists
+            if (!document.getElementById('fmAddModal')) {
+                var modalWrap = document.createElement('div');
+                if (typeof window.buildAddModalHTML === 'function') {
+                    modalWrap.innerHTML = window.buildAddModalHTML();
+                }
+                document.body.appendChild(modalWrap.firstElementChild);
+                if (typeof window.wireAddUI === 'function') {
+                    window.wireAddUI();
+                }
+            }
+            // Open modal
+            if (typeof window.openAddModal === 'function') {
+                window.openAddModal();
+            }
+        }
+
         window.frAddMember = frAddMember;
         window.frCloseAddPanel = frCloseAddPanel;
         window.frPickPerson = frPickPerson;
         window.frSaveAddPanel = frSaveAddPanel;
+        window.frAddFamily = frAddFamily;
         // Phase 2A.3 — new flow helpers
         window.paFRAddClose            = paFRAddClose;
         window.paFRAddOpenPicker       = paFRAddOpenPicker;
@@ -17231,6 +17288,9 @@
         //     бутона Add X, то вече е избрано — трябва да се избере само Specific
         //     Role"). Value is still kept in DOM (.lsc-edit-rolelayer1-picker stays
         //     rendered) so saveContactEdit can read it via .ee-contact-picker-value.
+        // • anchorName: string — context name for Specific Role label (e.g. "to Emma"
+        //     for when adding a sibling TO Emma, not TO Sarah). Auto-detected from
+        //     window.__paViewedPersonRealId if not provided.
         const hideDirectoryPill    = !!options.hideDirectoryPill;
         const presetDir            = options.presetDir || null;
         const presetLayer1         = options.presetLayer1 || null;
@@ -17239,6 +17299,18 @@
         const saveOnclick          = options.saveOnclick || 'saveContactEdit(this)';
         const extraFormAttrs       = options.extraFormAttrs || '';
         const hideRelationshipType = !!options.hideRelationshipType;
+        // Auto-detect anchorName (context for Specific Role label) from:
+        // 1. Explicit options.anchorName (passed from caller)
+        // 2. window.__paViewedPersonRealId if set (record.html, not Sarah)
+        // 3. window.planOwnerName if not Sarah (profile.html, for other people's records)
+        // Default to empty string (no context) if on Sarah's profile
+        let anchorName = options.anchorName || '';
+        if (!anchorName && window.__paViewedPersonRealId && window.__paViewedPersonRealId !== 'sj') {
+            const anchorPerson = (window.peopleStore || []).find(p => p && p.id === window.__paViewedPersonRealId);
+            if (anchorPerson) {
+                anchorName = anchorPerson.firstName || anchorPerson.name || window.__paViewedPersonRealId;
+            }
+        }
         // PET FORM (Violetka 2026-05-15: "бланката за добавяне на домашен любимец
         // трябва да е с различни полета — от Essential Info на pet record").
         // When isPetForm:true:
@@ -17483,13 +17555,13 @@
                             <input class="ee-contact-picker-input lsc-edit-rolelayer2" type="text" aria-label="${isPetForm ? 'Species' : 'Specific Role'}">
                             <span class="ee-input-chevron"></span>
                         </div>
-                        <div class="ee-input-label"><span class="ee-input-required">*</span>${isPetForm ? 'Species' : 'Specific Role'}</div>
+                        <div class="ee-input-label"><span class="ee-input-required">*</span>${isPetForm ? 'Species' : anchorName ? `Relationship to ${escHtml(anchorName)}` : 'Specific Role'}</div>
                         <div class="ee-contact-suggestions lsc-edit-rolelayer2-suggestions" role="listbox"></div>
                     </div>
                     <!-- Free-text variant (Network branch) -->
                     <div class="ee-input-row lsc-edit-rolelayer2-text">
                         <div class="ee-input-wrap"><input class="ee-input-value lsc-edit-rolelayer2-input" type="text" placeholder="Specific Role Details"></div>
-                        <div class="ee-input-label">Specific Role</div>
+                        <div class="ee-input-label">${anchorName ? `Relationship to ${escHtml(anchorName)}` : 'Specific Role'}</div>
                     </div>
                     <!-- Free-text variant for "Other (custom)" Layer 2 (Violetka
                          2026-05-15: "за extended family също трябва Other опция
@@ -30356,6 +30428,12 @@ if (typeof document !== 'undefined'
         if (step1) step1.hidden = false;
         modal.hidden = true;
     };
+
+    // Expose functions for frAddFamily to use
+    window.openAddModal = openAddModal;
+    window.closeAddModal = closeAddModal;
+    window.wireAddUI = wireAddUI;
+    window.buildAddModalHTML = buildAddModalHTML;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', tryInit);
