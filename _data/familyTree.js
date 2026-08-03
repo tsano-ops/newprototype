@@ -2201,5 +2201,22 @@
         // Slight defer so peopleStore is loaded
         setTimeout(init, 100);
     }
+
+    // 🔴 CRITICAL: Cross-tab sync listener
+    // When another tab adds a family member, refresh the tree here
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'planafter:familyMemberAdded' && e.newValue) {
+            try {
+                console.log('[familyTree.js] Cross-tab sync: family member added, re-rendering tree...');
+                if (window.paFamilyTreeMount && document.getElementById('ftreeMount')) {
+                    const currentId = window.__paTreeFocusId || 'sj';
+                    window.paFamilyTreeMount(currentId);
+                    console.log('[familyTree.js] Tree re-rendered');
+                }
+            } catch (err) {
+                console.error('[familyTree.js] Cross-tab sync error:', err);
+            }
+        }
+    });
 })();
 

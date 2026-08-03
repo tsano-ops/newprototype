@@ -12010,20 +12010,33 @@
         //      newPerson.relationships ← { toId: anchorId, type: invType, dates }
         //   3. Persist + engine pass + re-render F&R + close panel
         function paFRAddSaveCreateNewCanonical(type, btn) {
+            console.log('[paFRAddSaveCreateNewCanonical] Starting...', {type, btnExists: !!btn});
             const form = btn && btn.closest ? btn.closest('.lsc-edit-form') : null;
-            if (!form) return;
+            if (!form) {
+                console.warn('[paFRAddSaveCreateNewCanonical] Form not found');
+                return;
+            }
             const personId = form.getAttribute('data-person-id');
+            console.log('[paFRAddSaveCreateNewCanonical] personId:', personId);
             const person = (window.peopleStore || []).find(p => p && p.id === personId);
-            if (!person) return;
+            if (!person) {
+                console.warn('[paFRAddSaveCreateNewCanonical] Person not found in peopleStore');
+                return;
+            }
             // Step 1 — run canonical saveContactEdit (mutates person in place).
             // saveContactEdit validates, writes all fields, drops _isNew, calls
             // paAutoSave + entry refresh. Return early if validation failed
             // (saveContactEdit shows its own error UI).
-            if (typeof window.saveContactEdit !== 'function') return;
+            if (typeof window.saveContactEdit !== 'function') {
+                console.warn('[paFRAddSaveCreateNewCanonical] saveContactEdit not found');
+                return;
+            }
             try {
+                console.log('[paFRAddSaveCreateNewCanonical] Calling saveContactEdit...');
                 window.saveContactEdit(btn);
+                console.log('[paFRAddSaveCreateNewCanonical] saveContactEdit completed');
             } catch (e) {
-                console.warn('[F&R Add Canonical] saveContactEdit error:', e);
+                console.error('[F&R Add Canonical] saveContactEdit error:', e);
                 return;
             }
             // After saveContactEdit, the person should still exist in peopleStore
@@ -12182,6 +12195,16 @@
             if (typeof window.paSyncPersonAvatars === 'function') {
                 try { window.paSyncPersonAvatars(); } catch (e) {}
             }
+            // 🔴 CRITICAL: Re-render Family Tree on all pages where it exists
+            if (typeof window.renderFamilyTree === 'function') {
+                try {
+                    console.log('[paFRAddSaveCreateNewCanonical] Calling renderFamilyTree...');
+                    window.renderFamilyTree();
+                    console.log('[paFRAddSaveCreateNewCanonical] renderFamilyTree completed');
+                } catch (e) {
+                    console.error('[paFRAddSaveCreateNewCanonical] renderFamilyTree error:', e);
+                }
+            }
             // Close the F&R Add panel + restore +Add button
             const panel = form.closest('.fr-add-panel');
             if (panel) {
@@ -12189,6 +12212,18 @@
                 if (closeBtn && typeof window.paFRAddClose === 'function') {
                     window.paFRAddClose(closeBtn);
                 }
+            }
+            // 🔴 CRITICAL: Cross-tab sync — notify other tabs about the change
+            try {
+                console.log('[paFRAddSaveCreateNewCanonical] Broadcasting cross-tab sync...');
+                localStorage.setItem('planafter:familyMemberAdded', JSON.stringify({
+                    timestamp: Date.now(),
+                    personId: personId,
+                    anchorId: anchorId,
+                    type: type
+                }));
+            } catch (e) {
+                console.warn('[paFRAddSaveCreateNewCanonical] cross-tab sync error:', e);
             }
             try {
                 const fullName = (refreshed.name || (refreshed.firstName + ' ' + refreshed.familyName)).trim();
