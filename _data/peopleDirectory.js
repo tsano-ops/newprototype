@@ -570,10 +570,30 @@
         mount.innerHTML = html;
     };
 
+    // ─── Fix F&R click handlers on profile.html ───
+    // When new family members are rendered on profile.html,
+    // their onclick handlers need frToggleMember, not openPersonRecord.
+    window.fixFRClickHandlersOnProfile = function() {
+        const frSectionsOuter = document.getElementById('fr-sections-outer');
+        if (!frSectionsOuter) return; // Only on profile.html
+        document.querySelectorAll('.fr-card-wrap').forEach(wrap => {
+            const id = wrap.id ? wrap.id.replace('fr-wrap-', '') : '';
+            if (!id) return;
+            // If this wrap has the old openPersonRecord onclick, replace it
+            if (wrap.getAttribute('onclick') && wrap.getAttribute('onclick').includes('openPersonRecord')) {
+                wrap.setAttribute('onclick', `frToggleMember('${id}',event)`);
+            }
+        });
+    };
+
     // ─── Auto-init ───
     function autoInit() {
         if (document.querySelector('[data-fm-mount]'))  window.renderFamilyDirectory();
         if (document.querySelector('[data-net-mount]')) window.renderNetworkDirectory();
+        // Fix F&R handlers for profile.html
+        if (document.getElementById('fr-sections-outer')) {
+            window.fixFRClickHandlersOnProfile();
+        }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoInit);
     else autoInit();

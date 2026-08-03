@@ -944,6 +944,7 @@
 
         if (dir === 'family' && typeof window.renderFamilyDirectory === 'function') window.renderFamilyDirectory();
         if (dir === 'network' && typeof window.renderNetworkDirectory === 'function') window.renderNetworkDirectory();
+        if (dir === 'family' && typeof window.fixFRClickHandlersOnProfile === 'function') window.fixFRClickHandlersOnProfile();
         if (typeof window.renderFamilyTree === 'function') { try { window.renderFamilyTree(); } catch (e) {} }
 
         /* Deceased → offer Post-Loss Support ONLY for a recent loss, and only
