@@ -12821,6 +12821,12 @@
                 if (edgeType) rel.type = edgeType;
                 if (specificRole) rel.specificRole = specificRole;
                 rel.dates = Object.assign({}, rel.dates || {}, newDates);
+                // Ролята описва ЛИНКНАТИЯ човек → извежда неговия пол при празен
+                // ('Husband' → Gregory е Male). Не пипа вече зададен пол.
+                if (!person.gender && typeof window.paGenderFromRole === 'function') {
+                    var linkedGender = window.paGenderFromRole(specificRole);
+                    if (linkedGender) person.gender = linkedGender;
+                }
                 // Inverse — use paComputeInverseRel for FULL inverse (type +
                 // gendered specificRole). Violetka 2026-05-16 audit fix C2.
                 person.relationships = person.relationships || [];
@@ -19260,6 +19266,12 @@
         person.roleLayer1 = layer1;
         person.roleLayer2 = layer2;
         person.role       = layer2 || layer1;
+        // Пол от ролята (A2 по нейния модел): 'Biological Brother' → Male.
+        // Никога не презаписва вече зададен пол.
+        if (!person.gender && typeof window.paGenderFromRole === 'function') {
+            var derivedGender = window.paGenderFromRole(layer2 || layer1);
+            if (derivedGender) person.gender = derivedGender;
+        }
         if (dobStr) person.dob = dobStr;
         person.emails = emails;
         person.phones = phones;
@@ -26626,6 +26638,19 @@ window.paFormatDateRange = function paFormatDateRange(from, to) {
     return a || b || '';
 };
 
+// Полът живее в ДУМИТЕ на ролята (Violetka 2026-08-11: "полът не е
+// задължителен, защото ролята има пола в думите си") — извежда се при
+// запис, само когато полето е празно. Неутрални роли (Partner, Cousin,
+// Godparent, комбинирани като 'Fiancé / Fiancée') не извеждат нищо.
+window.paGenderFromRole = function (role) {
+    var r = String(role || '');
+    var m = /(Brother|Son|Father|Husband|Uncle|Nephew|Grandfather|Grandson|Godfather|Widower|Fianc\u00e9(?!e)|King)/i.test(r);
+    var f = /(Sister|Daughter|Mother|Wife|Aunt|Niece|Grandmother|Granddaughter|Godmother|Widow(?!er)|Fianc\u00e9e|Queen)/i.test(r);
+    if (m && !f) return 'Male';
+    if (f && !m) return 'Female';
+    return '';
+};
+
 window.paFRMilestones = {
     // Partner / Spouse — Current
     'Husband':                    [{key:'relationshipStart', label:'Relationship Start Date'}, {key:'marriageDate', label:'Marriage Date'}],
@@ -32802,6 +32827,8 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
+'Configure Relationship':'Настройка на връзката','Search or add a person':'Потърси или добави човек','Spouses & Partners':'Съпрузи и партньори','When the Marriage was Concluded':'Кога е сключен бракът','Add Context…':'Добави контекст…','Add Context...':'Добави контекст…',
+
 'Edit Relationship':'Редактирай връзката',
 
 'Father-in-Law':'Свекър','Mother-in-Law':'Свекърва','Grandson':'Внук','Granddaughter':'Внучка','Adoptive Grandson':'Осиновен внук','Adoptive Granddaughter':'Осиновена внучка','Spouses / Partners':'Съпрузи / партньори',
@@ -32928,6 +32955,12 @@ fr: {
         }
     } catch (e) {}
     PA.I18N_TPL = [
+        { re: /^Adding a (.+) to (.+)$/, fn: function(lang, s0, what, who) {
+            if (lang !== 'bg') return s0;
+            var w = (PA.I18N.bg[what] || what);
+            return 'Добавяне на ' + w.toLowerCase() + ' към ' + who;
+        } },
+
         { re: /^Adding Family to (.+)$/, fn: function(lang, s0, name) {
             if (lang !== 'bg') return s0;
             return 'Добавяне на роднина към ' + name;

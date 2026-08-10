@@ -3982,6 +3982,12 @@
         const ev = candidates[0];
         const idx = all.indexOf(ev);
         host.hidden = false;
+        // Actions use the platform's ONE in-tab action button
+        // (.lsc-add-inline-btn — circle solidifies, label shifts): the same
+        // component as the card action bar and the header's Add moment.
+        // Skip is deliberately quieter — a text act, not a peer button.
+        const qIconAnswer = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5a2.121 2.121 0 0 1 3 3L6 16l-4 1 1-4 10.5-10.5z"/></svg>';
+        const qIconAsk = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg>';
         host.innerHTML = ''
             + '<div class="ftl-q-head">'
             +   '<span class="ftl-q-label">Today’s question · from your record</span>'
@@ -3989,8 +3995,14 @@
             + '</div>'
             + '<div class="ftl-q-text">' + escHtml(questionForEvent(ev, personId)) + '</div>'
             + '<div class="ftl-q-actions">'
-            +   '<span class="ftl-q-btn ftl-q-answer" data-q-action="answer" data-q-idx="' + idx + '" role="button" tabindex="0">Answer</span>'
-            +   '<span class="ftl-q-btn ftl-q-ask" data-q-action="ask" data-q-idx="' + idx + '" role="button" tabindex="0">Ask someone</span>'
+            +   '<div class="lsc-add-inline-btn ftl-q-act" data-q-action="answer" data-q-idx="' + idx + '" role="button" tabindex="0">'
+            +     '<span class="lsc-add-inline-circle">' + qIconAnswer + '</span>'
+            +     '<span class="lsc-add-inline-text">Answer</span>'
+            +   '</div>'
+            +   '<div class="lsc-add-inline-btn ftl-q-act" data-q-action="ask" data-q-idx="' + idx + '" role="button" tabindex="0">'
+            +     '<span class="lsc-add-inline-circle">' + qIconAsk + '</span>'
+            +     '<span class="lsc-add-inline-text">Ask someone</span>'
+            +   '</div>'
             +   '<span class="ftl-q-skip" data-q-action="skip" data-q-evid="' + escHtml(eventId(ev)) + '" role="button" tabindex="0">Skip</span>'
             + '</div>';
     }
