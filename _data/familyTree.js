@@ -399,7 +399,14 @@
                     }
                     if (ancLevel > 0) {
                         var isFemaleAnc = (person.gender === 'female') || /^female/i.test(person.gender || '');
-                        var preA = ancMod === 'step' ? 'Step-' : ancMod === 'adopted' ? 'Adoptive ' : ancMod === 'foster' ? 'Foster ' : 'Biological ';
+                        // ОСИНОВЯВАНЕ = ПЪЛНО РОДСТВО (Violetka 2026-08-11 "дали да
+                        // има adopted въобще"): модификаторът живее САМО на
+                        // директната родител↔дете връзка. Отвъд нея веригата е
+                        // чисто роднинство — без "Adoptive", но и без фалшивото
+                        // "Biological" (то би било невярно). Step/Foster остават.
+                        var ancPlain = (ancMod === 'adopted' && ancLevel > 1);
+                        if (ancPlain) ancMod = '';
+                        var preA = ancMod === 'step' ? 'Step-' : ancMod === 'adopted' ? 'Adoptive ' : ancMod === 'foster' ? 'Foster ' : (ancPlain ? '' : 'Biological ');
                         // gen=1 → parent (already handled by direct edge),
                         // gen=2 → grandparent, gen=3 → great-grandparent, etc.
                         if (ancLevel === 1) return preA + (isFemaleAnc ? 'Mother' : 'Father');
@@ -437,7 +444,11 @@
                     }
                     if (descLevel > 0) {
                         var isFemaleDesc = (person.gender === 'female') || /^female/i.test(person.gender || '');
-                        var preD = descMod === 'step' ? 'Step-' : descMod === 'adopted' ? 'Adopted ' : descMod === 'foster' ? 'Foster ' : 'Biological ';
+                        // Осиновяване = пълно родство отвъд директната връзка
+                        // (виж бележката в ancestor клона).
+                        var descPlain = (descMod === 'adopted' && descLevel > 1);
+                        if (descPlain) descMod = '';
+                        var preD = descMod === 'step' ? 'Step-' : descMod === 'adopted' ? 'Adopted ' : descMod === 'foster' ? 'Foster ' : (descPlain ? '' : 'Biological ');
                         // gen=1 → child (already handled by direct edge),
                         // gen=2 → grandchild, gen=3 → great-grandchild, etc.
                         if (descLevel === 1) return preD + (isFemaleDesc ? 'Daughter' : 'Son');

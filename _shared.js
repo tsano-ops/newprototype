@@ -32749,6 +32749,8 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
+'Father-in-Law':'Свекър','Mother-in-Law':'Свекърва','Grandson':'Внук','Granddaughter':'Внучка','Adoptive Grandson':'Осиновен внук','Adoptive Granddaughter':'Осиновена внучка','Spouses / Partners':'Съпрузи / партньори',
+
 'Missing Information':'Липсваща информация','Date of Birth is required for Family members':'Датата на раждане е задължителна за членове на семейството','First Name is required':'Собственото име е задължително','Family Name is required':'Фамилията е задължителна','Relationship Type is required':'Типът връзка е задължителен','Specific Role is required for Family members':'Конкретната роля е задължителна за членове на семейството','Species is required':'Видът е задължителен','Pet Name is required':'Името на любимеца е задължително','Please specify the relationship':'Уточни връзката','Choose My Network or My Family':'Избери Моята мрежа или Моето семейство','E-mail is required — the invitation is sent to it':'Имейлът е задължителен — поканата се изпраща на него','Create New Record':'Създай нов запис','Add New Contact':'Добави нов контакт','+ Add New Contact':'+ Добави нов контакт','Create a new person':'Създай нов човек','Create New Family Record':'Създаване на нов семеен запис',
 
 'Record setup':'Попълване на записа','Skip':'Пропусни','Next':'Напред','Finish':'Край',
@@ -35853,6 +35855,17 @@ fr: {
             var nm = String(p && p.name || '').trim();
             return nm === '7ит7и 78и78' || nm === 'test sss';
         }).forEach(function (p) { junk.push(p); });
+        // 3a-fix. Осиновяване = пълно родство (2026-08-11): Max беше seed-нат
+        //     като 'Adoptive Grandson' и се вля така в localStorage преди
+        //     правилото. Еднократно изравняване със seed-а.
+        (function () {
+            var mx = store.find(function (p) { return p && p.id === 'mxb'; });
+            if (mx && /Adoptive Grandson/.test(mx.roleLayer2 || mx.role || '')) {
+                mx.role = 'Grandson'; mx.roleLayer2 = 'Grandson';
+                console.warn('[sanity] mxb role → Grandson (осиновяване = пълно родство).');
+                healed = true;
+            }
+        })();
         // 3b. ABANDONED FORM STUBS (2026-08-10): the create-new panel writes
         //     a _isNew placeholder into the store the moment it opens; if the
         //     user closes the form without saving, the nameless stub stays

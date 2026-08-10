@@ -359,7 +359,9 @@ window.peopleStore = window.peopleStore || [
         // sister's boy), the believable route for a young couple. From
         // Sarah's perspective: adopted grandson.
         id: 'mxb', firstName: 'Max', familyName: 'Bennett', name: 'Max Bennett',
-        role: 'Adoptive Grandson', roleLayer1: 'Grandchild', roleLayer2: 'Adoptive Grandson',
+        // Осиновяване = пълно родство: от гледната точка на Sarah той е
+        // просто Внук. Осиновителният факт живее на ръба Emma/Oliver↔Max.
+        role: 'Grandson', roleLayer1: 'Grandchild', roleLayer2: 'Grandson',
         photo: '',
         dob: '2022-11-03', alive: true, lifeStatus: 'Living', gender: 'Male',
         placeOfBirth: 'Bristol, United Kingdom',
