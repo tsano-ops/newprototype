@@ -962,17 +962,14 @@
         for (var g = 0; g < desiredDepthUp; g++) {
             var thisGen = [];
             prevGen.forEach(function (entry) {
-                // Real person → look up bio parents. Placeholder → still
-                // expand into two more placeholders (Add Father/Mother of
-                // the placeholder), so user can fill multiple generations
-                // by clicking the chain. Violetka 2026-05-19: "ако избера
-                // да виждам 3 поколения ми се появяват празни карти".
-                if (entry.isPlaceholder) {
-                    var pidSeed = entry.parentId + '_' + g;
-                    thisGen.push({ isPlaceholder: true, role: ancestorRoleLabel(g, false), parentId: pidSeed });
-                    thisGen.push({ isPlaceholder: true, role: ancestorRoleLabel(g, true),  parentId: pidSeed });
-                    return;
-                }
+                // Placeholder-ите НЕ раждат placeholder-и (Violetka 2026-08-11:
+                // "не може да се добавя поколение, за което не е добавен
+                // предишното — не ги показвай"). Add картата спира на първото
+                // липсващо звено в клона; следващото поколение се появява чак
+                // когато това звено стане реален запис. (Отменя 2026-05-19
+                // веригата от празни карти — тя заливаше платното с редове
+                // "Добави прапрапрадядо".)
+                if (entry.isPlaceholder) return;
                 // Step branches (step-parent introduced at g=0) don't
                 // propagate up — their parents are NOT the anchor's
                 // grandparents in genealogy terms.

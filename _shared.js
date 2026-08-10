@@ -10572,17 +10572,26 @@
                 // guard — temporarily flip the flag, expand each collapsed
                 // section, then restore. Cleaner: call the inner DOM sync
                 // directly without going through frToggleSection.
-                ['fr-imm', 'fr-ext'].forEach(function(sectId) {
+                // + динамичните секции на record.html (fr-imm-dyn / fr-ext-dyn) —
+                // без тях Edit режимът на НОВОСЪЗДАДЕН запис изглеждаше празен:
+                // Add бутоните ставаха видими, но стояха в свито тяло
+                // (Violetka 2026-08-11, проверка на create флоу от нов запис).
+                ['fr-imm', 'fr-ext', 'fr-imm-dyn', 'fr-ext-dyn'].forEach(function(sectId) {
                     const body = document.getElementById(sectId);
                     if (!body || !body.classList.contains('collapsed')) return;
                     body.classList.remove('collapsed');
-                    const toggleId = sectId === 'fr-imm' ? 'fr-imm-toggle' : 'fr-ext-toggle';
-                    const toggleSpan = document.querySelector('#' + toggleId + ' span');
+                    const toggleId = (sectId === 'fr-imm') ? 'fr-imm-toggle'
+                                   : (sectId === 'fr-ext') ? 'fr-ext-toggle'
+                                   : sectId + '-toggle';
+                    const toggleEl = document.getElementById(toggleId);
+                    const toggleSpan = toggleEl && toggleEl.querySelector('span');
                     if (toggleSpan) toggleSpan.textContent = '−';
-                    const headerEl = sectId === 'fr-imm'
+                    const headerEl = (sectId === 'fr-imm')
                         ? document.querySelector('#fr-sections-outer .fr-section-header:first-child')
-                        : document.getElementById('fr-ext-header');
-                    if (headerEl) headerEl.classList.add('open');
+                        : (sectId === 'fr-ext')
+                            ? document.getElementById('fr-ext-header')
+                            : (toggleEl && toggleEl.closest('.fr-section-header'));
+                    if (headerEl) { headerEl.classList.add('open'); headerEl.classList.remove('collapsed'); }
                 });
                 // If a card is currently open in Read mode, immediately swap
                 // it to Edit mode (no extra click between section-toggle and
@@ -10906,6 +10915,23 @@
                 });
             }
         }
+
+        // Edit Relationship (Violetka 2026-08-11: екшъните на сумари картата
+        // в F&R — "edit на връзката и на рекърда"): влиза в edit режим на
+        // картата и разгъва панела на този човек (роли + хронология).
+        function frEditRelationship(memberId) {
+            document.querySelectorAll('.fr-dropdown.open').forEach(function (d) { d.classList.remove('open'); });
+            if (!window.frEditMode && typeof window.toggleFrEdit === 'function') {
+                try { window.toggleFrEdit(); } catch (e) {}
+            }
+            setTimeout(function () {
+                var card = document.getElementById('fr-card-' + memberId);
+                if (card && !card.classList.contains('expanded') && typeof window.frToggleMember === 'function') {
+                    window.frToggleMember(memberId);
+                }
+            }, 150);
+        }
+        window.frEditRelationship = frEditRelationship;
 
         function frOpenProfile(memberId) {
             // Navigate to the member's record page. (Violetka 2026-05-16:
@@ -12728,8 +12754,10 @@
             // Read from CANONICAL .ee-input-value (was native <select>.value).
             const typeVal = panel.querySelector('.fr-ep-type');
             const roleVal = panel.querySelector('.fr-ep-role');
-            const layer1 = typeVal ? (typeVal.textContent || '').trim() : '';
-            const specificRole = roleVal ? (roleVal.textContent || '').trim() : '';
+            // data-canonical (EN) преди дисплейния текст — иначе при БГ
+            // интерфейс lookup-ите по роля пропускаха (без type, без inverse).
+            const layer1 = typeVal ? (typeVal.getAttribute('data-canonical') || typeVal.textContent || '').trim() : '';
+            const specificRole = roleVal ? (roleVal.getAttribute('data-canonical') || roleVal.textContent || '').trim() : '';
             // Required: Type. Role required EXCEPT for Pet (which uses
             // Species/Breed instead — spec 2.3.4.B.11).
             const roleRequired = layer1 !== 'Pet';
@@ -12753,14 +12781,23 @@
             // Canonical edgeType resolution (Role-specific overrides Layer-1 default)
             const edgeType = (window.paFRRoleToType && window.paFRRoleToType[specificRole])
                           || (window.paFRLayer1ToType && window.paFRLayer1ToType[layer1])
-                          || '';
-            // Collect dates from milestones
+                          || type;   // както в canonical create пътя — панелът ЗНАЕ типа си
+            // Collect dates from milestones (месецът се нормализира до число —
+            // '2020-Jun-6' не е ISO и после нищо не може да го чете)
+            const MONTHS_ENG_LNK = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            const MONTHS_ABBR_LNK = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const toMonthNumLnk = function (m) {
+                if (!m) return '';
+                if (/^\d+$/.test(m)) return String(parseInt(m, 10)).padStart(2, '0');
+                let ix = MONTHS_ENG_LNK.indexOf(m); if (ix < 0) ix = MONTHS_ABBR_LNK.indexOf(m);
+                return ix >= 0 ? String(ix + 1).padStart(2, '0') : '';
+            };
             const newDates = {};
             panel.querySelectorAll('.tl-milestone, .fr-milestone-block').forEach(function(block) {
                 const key = block.getAttribute('data-key');
                 if (!key) return;
                 const y  = (block.querySelector('.fr-ms-year')  || {}).value || '';
-                const mo = (block.querySelector('.fr-ms-month') || {}).value || '';
+                const mo = toMonthNumLnk((block.querySelector('.fr-ms-month') || {}).value || '');
                 const d  = (block.querySelector('.fr-ms-day')   || {}).value || '';
                 const n  = (block.querySelector('.fr-ms-notes') || {}).value || '';
                 const labelInp = block.querySelector('.tl-custom-label-input');
@@ -12768,7 +12805,7 @@
                 let iso = '';
                 if (y) iso = y;
                 if (y && mo) iso = y + '-' + mo;
-                if (y && mo && d) iso = y + '-' + mo + '-' + d;
+                if (y && mo && d) iso = y + '-' + mo + '-' + String(d).padStart(2, '0');
                 if (iso) newDates[key] = iso;
                 if (n && String(n).trim()) newDates[key + 'Notes'] = String(n).trim();
                 if (customLabel) newDates[key + 'Label'] = customLabel;
@@ -14212,7 +14249,7 @@
         const isCc = wrap.hasAttribute('data-cc');
         panel.innerHTML = isCc
             ? options.map((o, i) => `<div class="ee-field-dropdown-item ee-cc-item" data-cc-i="${i}"><span class="ee-cc-flag">${paFlagSvg(o.f)}</span><span class="ee-cc-code">${escHtml(o.c)}</span><span class="ee-cc-name">${escHtml(o.n)}</span></div>`).join('')
-            : options.map(opt => `<div class="ee-field-dropdown-item">${escHtml(opt)}</div>`).join('');
+            : options.map((opt, i) => `<div class="ee-field-dropdown-item" data-opt-i="${i}">${escHtml(opt)}</div>`).join('');
         wrap.appendChild(panel);
         // Mark wrap as open so the canonical chevron asset swaps to active.
         wrap.classList.add('open');
@@ -14221,13 +14258,22 @@
             if (!item) return;
             ev.stopPropagation();
             const valueEl = wrap.querySelector('.ee-input-value');
+            // КАНОНИЧНАТА стойност идва от data-options по ИНДЕКС (i18n bug
+            // 2026-08-11): observer-ът превежда textContent на елементите,
+            // но атрибутът data-options остава EN. Дисплеят се превежда пак;
+            // data-canonical носи EN ключа за save/lookup.
             let pickedValue = item.textContent;
             if (isCc) {
                 const o = options[parseInt(item.getAttribute('data-cc-i'), 10)] || {};
                 if (valueEl) valueEl.innerHTML = `<span class="ee-cc-flag">${paFlagSvg(o.f)}</span><span class="ee-cc-code">${escHtml(o.c || '')}</span>`;
                 pickedValue = o.c || '';
-            } else if (valueEl) {
-                valueEl.textContent = item.textContent;
+            } else {
+                const oi = parseInt(item.getAttribute('data-opt-i'), 10);
+                if (!isNaN(oi) && options[oi] !== undefined) pickedValue = options[oi];
+                if (valueEl) {
+                    valueEl.textContent = pickedValue;
+                    valueEl.setAttribute('data-canonical', pickedValue);
+                }
             }
             panel.remove();
             // Dispatch a canonical change event so listeners (F&R Configure,
@@ -26107,6 +26153,14 @@ window.paFitFtreeRoles = function paFitFtreeRoles(root) {
         window.paFitTextOnOneLine(metaNodes[j], { minFontPx: 8 });
     }
 };
+// ПРЕ-МЕРВАНЕ СЛЕД ПРЕВОД (Violetka 2026-08-11: "ролята на Jack е с
+// по-дребен шрифт") — fit-ът се изпълнява върху АНГЛИЙСКИЯ текст
+// ("Former Partner / Spouse" → смалено), после преводачът слага късото
+// "Бивш съпруг", а смаленият inline размер оставаше. След всеки i18n
+// пас: нулирай и премери наново с реалния (преведен) текст.
+window.addEventListener('pa:i18n', function () {
+    try { window.paFitFtreeRoles(); } catch (e) {}
+});
 
 
 // Hover handler — when hovering an .ftree-card, BFS the relationship graph from
@@ -26746,23 +26800,12 @@ window.paRenderReadExpandPanel = function paRenderReadExpandPanel(memberId) {
     }
     function escHtml(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
     var html = '';
-    // ── Fields section — ORIGINAL .fr-expand-field markup (Violetka
-    // 2026-05-15: ONLY the TIMELINE was meant to be unified View+Edit
-    // as a canonical component, NOT the fields. Read fields stay as
-    // simple value-above-label text — the canonical .ee-input-wrap 60h
-    // container is for INTERACTIVE Edit mode only). ──
-    html += '<div class="fr-expand-fields">';
-    html += '<div class="fr-expand-field">';
-    html +=   '<div class="fr-expand-field-value">' + escHtml(typeLabel) + '</div>';
-    html +=   '<div class="fr-expand-field-label">Relationship Type</div>';
-    html += '</div>';
-    if (specificRole) {
-        html += '<div class="fr-expand-field">';
-        html +=   '<div class="fr-expand-field-value">' + escHtml(specificRole) + '</div>';
-        html +=   '<div class="fr-expand-field-label">Specific Role</div>';
-        html += '</div>';
-    }
-    html += '</div>';
+    // Type + Specific Role полетата са МАХНАТИ от read-разгъването
+    // (Violetka 2026-08-11: "да не ми излизат отдолу type and specific
+    // role — защото е ясно, а нека timeline да излиза там където има").
+    // Ролята вече се чете от самия ред на картата; разгъването е само
+    // хронологията на връзката. typeLabel/specificRole остават изчислени
+    // по-горе — milestone карта се избира по specificRole.
     // ── Relationship Timeline section ──
     // Show ONLY if role has defined milestones (per spec — biological roles
     // skip the Timeline section entirely). For roles with milestones,
@@ -26777,7 +26820,7 @@ window.paRenderReadExpandPanel = function paRenderReadExpandPanel(memberId) {
     }).map(function(k) {
         return { key: k, label: dates[k + 'Label'] || 'Custom Date' };
     });
-    if (milestones.length > 0 || customMilestones.length > 0) {
+    {
         html += '<div class="fr-timeline-label">Relationship Timeline</div>';
         var populated = milestones.filter(function(m){ return dates[m.key]; }).concat(customMilestones);
         if (populated.length === 0) {
@@ -28927,10 +28970,15 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
              +         '<span class="fr-dropdown-item-text">Open Record</span>'
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>'
              +       '</div>'
+             +       '<div class="fr-dropdown-item" onclick="event.stopPropagation();frEditRelationship(\'' + idEsc + '\')">'
+             +         '<span class="fr-dropdown-item-text">Edit Relationship</span>'
+             +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>'
+             +       '</div>'
              +       '<div class="fr-dropdown-item" onclick="event.stopPropagation();frShare(\'' + idEsc + '\')">'
              +         '<span class="fr-dropdown-item-text">Share</span>'
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>'
              +       '</div>'
+             +       '<div class="fr-dropdown-divider"></div>'
              +       '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frRemove(\'' + idEsc + '\')">'
              +         '<span class="fr-dropdown-item-text">Remove Relationship</span>'
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></div>'
@@ -29633,6 +29681,11 @@ window.paRenderFamilyPage = function paRenderFamilyPage() {
             +       '<span class="fr-dropdown-item-text">Open Record</span>'
             +       '<div class="fr-dropdown-item-circle">' + openProfileSvg + '</div>'
             +     '</div>'
+            +     '<div class="fr-dropdown-item" onclick="event.stopPropagation();frUpdateRelationship(\'' + idEsc + '\')">'
+            +       '<span class="fr-dropdown-item-text">Edit Relationship</span>'
+            +       '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>'
+            +     '</div>'
+            +     '<div class="fr-dropdown-divider"></div>'
             +     '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frRemove(\'' + idEsc + '\')">'
             +       '<span class="fr-dropdown-item-text">Remove Relationship</span>'
             +       '<div class="fr-dropdown-item-circle">' + trashSvg + '</div>'
@@ -32749,6 +32802,8 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
+'Edit Relationship':'Редактирай връзката',
+
 'Father-in-Law':'Свекър','Mother-in-Law':'Свекърва','Grandson':'Внук','Granddaughter':'Внучка','Adoptive Grandson':'Осиновен внук','Adoptive Granddaughter':'Осиновена внучка','Spouses / Partners':'Съпрузи / партньори',
 
 'Missing Information':'Липсваща информация','Date of Birth is required for Family members':'Датата на раждане е задължителна за членове на семейството','First Name is required':'Собственото име е задължително','Family Name is required':'Фамилията е задължителна','Relationship Type is required':'Типът връзка е задължителен','Specific Role is required for Family members':'Конкретната роля е задължителна за членове на семейството','Species is required':'Видът е задължителен','Pet Name is required':'Името на любимеца е задължително','Please specify the relationship':'Уточни връзката','Choose My Network or My Family':'Избери Моята мрежа или Моето семейство','E-mail is required — the invitation is sent to it':'Имейлът е задължителен — поканата се изпраща на него','Create New Record':'Създай нов запис','Add New Contact':'Добави нов контакт','+ Add New Contact':'+ Добави нов контакт','Create a new person':'Създай нов човек','Create New Family Record':'Създаване на нов семеен запис',

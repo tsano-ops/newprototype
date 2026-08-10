@@ -9369,13 +9369,21 @@
         }
         /* Two-line invite label (Violetka 2026-08-10): verb on top, role
            beneath — clearer read in BOTH languages. */
+        /* КАНОНИЧНИ шрифтове (Violetka 2026-08-11: "веднага сложи каноничните")
+           — placeholder етикетът ползва ТОЧНО типографията на реалната карта:
+           verb = .ftree-name (600 14/17), роля = .ftree-role (400 12/15). */
         .ftree-add-verb {
             display: block;
-            font: normal normal 600 14px/18px 'Inter', sans-serif;
+            font: normal normal 600 14px/17px 'Inter', sans-serif;
         }
         .ftree-add-role {
             display: block;
-            font: normal normal 400 13px/16px 'Inter', sans-serif;
+            font: normal normal 400 12px/15px 'Inter', sans-serif;
+            /* Ролята = ТОЧНО като .ftree-role на попълнена карта (Violetka
+               2026-08-11: "Баба под Добави да е в същия шрифт какъвто са
+               ролите на другите попълнени"). "Празно" се чете от пунктира,
+               сивото "Добави" и плюса — не от ролята. */
+            color: #000;
         }
         /* Hide the + bottom button + life dot on placeholders */
         .ftree-card.ftree-card-add-placeholder .ftree-add,
@@ -14413,7 +14421,11 @@
                  border-radius 25 */
             position: absolute;
             left: auto; right: 0; top: 25px;
-            width: 180px;
+            /* Широк колкото съдържанието (Violetka 2026-08-11: "падовете
+               толкова широки, колкото трябва") — не фиксиран 180. */
+            width: max-content;
+            min-width: 180px;
+            max-width: 260px;
             height: auto;
             background: rgba(255,255,255,0.5);
             box-shadow: 0px 10px 20px #00000014;
@@ -14435,6 +14447,14 @@
             opacity: 1;
             pointer-events: all;
             transform: scale(1) translateY(0);
+        }
+        /* Тематичен разделител в опции менютата (Violetka 2026-08-11 — "като
+           в Google"): действия | деструктивни. Същата черта като
+           .pd-tabs-dd-divider. */
+        .fr-dropdown-divider {
+            height: 1px;
+            background: rgba(0,0,0,0.08);
+            margin: 6px 0;
         }
 
         /* Trigger row — dots inside the pad at top, 50px hit area */
