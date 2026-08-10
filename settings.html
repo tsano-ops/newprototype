@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
+    <link rel="stylesheet" href="_shared.css?v=20260811guided2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
     <style>
     /* ── Plans & Pricing overlay (Take Over / Become / Change Plan — step 1).
@@ -624,15 +624,15 @@
                 <div class="notif-item-title">Task Reminder: Add Emergency Contacts</div>
                 <div class="notif-item-desc">You have a high-priority task that's due today. Adding emergency contacts is crucial for your plan.</div>
             </div>
-            <div class="notif-item priority-info" onclick="markAsRead(this)">
+            <div class="notif-item priority-high" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
                 <div class="notif-item-meta">
-                    <span class="notif-priority info">INFO</span>
+                    <span class="notif-priority high">HIGH PRIORITY</span>
                     <div class="notif-dot-sep"></div>
                     <span class="notif-time">Yesterday</span>
                 </div>
-                <div class="notif-item-title">New Network Member Added</div>
-                <div class="notif-item-desc">Robert Smith has been added as your Executor. They'll receive notifications about important updates.</div>
+                <div class="notif-item-title">Your Plan Has No Executor</div>
+                <div class="notif-item-desc">Without an Executor, your plan cannot activate for your Beneficiaries when the time comes. Choose a trusted person and send them an invitation.</div>
             </div>
             <div class="notif-item priority-low" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
@@ -778,7 +778,7 @@
                 <div class="identity-avatar-mobile" onclick="event.stopPropagation(); paMobilePhotoMenu(event)"><img id="identityAvatarImg" src="https://i.pravatar.cc/200?img=47" alt=""><span class="identity-initials" id="identityInitials" style="display:none;">SJ</span><span class="identity-avatar-edit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
                 <div class="identity-text-wrap">
                     <div class="identity-name">Sarah Johnson</div>
-                    <div class="identity-role">Plan Owner</div>
+                    <div class="identity-role">PlanOwner</div>
                 </div>
                 <!-- Mobile-only chevron — expands the drawer into the Settings menu.
                      Desktop hides it (.identity-chevron display:none); on desktop
@@ -1196,7 +1196,7 @@ What would you like to know?</p>
 <div class="entry-row" data-show-states="sponsored,self,family,grace,seat,gifted" onclick="setEntryToggle(this)"><div class="entry-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg></div><div class="entry-info"><div class="entry-title">Your Data After Death</div><div class="entry-sub">Deliver as configured</div></div></div>
 <div class="entry-expand-body"><div class="ee-field set-pickrow"><div class="ee-input-row" style="width:100%;"><div class="ee-input-wrap" data-options='["Deliver my plan as configured", "Delete everything not yet delivered", "My heirs decide — statutory rules"]' data-pick="setAfterDeathValue" style="cursor:pointer;width:100%;min-width:200px;"><span class="ee-input-value" id="setAfterDeathValue">Deliver my plan as configured</span><span class="ee-input-chevron"></span></div><div class="data-label" style="margin-top:0;padding:0 20px;">My Directive</div></div></div><div class="ee-field set-note"><div class="ap-section-desc" style="margin:0;">Your directive is recorded and versioned. Where national law allows (e.g. France), it is binding; where heirs keep statutory rights (e.g. Bulgaria), we tell you exactly what applies — based on your Legal Jurisdiction. Activation always includes a human review before anything is released.</div></div><div class="ee-field set-actionrow"><div class="ei-save-btn-wrap" onclick="setStub('Directive Recorded','Your after-death data directive is recorded with today’s date and appears in your Consent History.','OK')" ontouchstart="this.classList.add('touching')" ontouchend="setTimeout(()=>this.classList.remove('touching'),300)"><span class="ei-save-btn-label">Record</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div></div></div>
 <div class="entry-row" data-show-states="sponsored,self,family,grace,seat,gifted" onclick="setEntryToggle(this)"><div class="entry-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg></div><div class="entry-info"><div class="entry-title">Trusted Contacts &amp; Roles</div><div class="entry-sub">3 people · <span style="color:#FF9500;">1 pending</span></div></div></div>
-<div class="entry-expand-body"><div class="ci-edit-field" style="padding:0;margin:0 0 20px;"><div class="ci-edit-input-wrap"><input type="text" id="setRosterSearch" placeholder="Search by name or role…" oninput="setRosterFilter(this.value)"></div><div class="ci-edit-label">Search your people</div></div><div id="setRosterList" style="margin-top:8px;"><div class="family-member-row" style="padding:10px 70px 10px 20px;" data-roster="dr. emily white executor accepted"><span class="family-avatar-halo"><img class="family-avatar" src="img/Profile_img_DrEmily.png" alt=""></span><div class="family-info"><div class="family-name">Dr. Emily White</div><div class="family-detail">Executor &nbsp;•&nbsp; <span style="color:#61C553;">Accepted</span> &nbsp;•&nbsp; Post-mortem access</div></div><div class="entry-menu" onclick="event.stopPropagation()" style="margin-left:auto;"><div class="entry-menu-dots" onclick="toggleEntryMenu(this)"><span></span><span></span><span></span></div><div class="entry-menu-dropdown"><div class="entry-menu-item" onclick="event.stopPropagation();navigateTo('family')"><span class="entry-menu-item-text">Open Record</span><div class="entry-menu-item-circle"><img src="img/edit.svg" alt="" style="width:18px;height:18px;object-fit:contain;"></div></div></div></div></div><div class="family-member-row" style="padding:10px 70px 10px 20px;" data-roster="attorney mark davis contributor pending"><span class="family-avatar-halo"><img class="family-avatar" src="img/Profile_img_6.png" alt=""></span><div class="family-info"><div class="family-name">Attorney Mark Davis</div><div class="family-detail">Contributor &nbsp;•&nbsp; <span style="color:#FF9500;">Pending</span> &nbsp;•&nbsp; invited June 28</div></div><div class="entry-menu" onclick="event.stopPropagation()" style="margin-left:auto;"><div class="entry-menu-dots" onclick="toggleEntryMenu(this)"><span></span><span></span><span></span></div><div class="entry-menu-dropdown"><div class="entry-menu-item" onclick="event.stopPropagation();setStub('Resend Invitation','We resend the invitation to Attorney Mark Davis with a fresh link. He can accept or decline.','Resend')"><span class="entry-menu-item-text">Resend</span><div class="entry-menu-item-circle"><img src="img/e-mail.svg" alt="" style="width:18px;height:18px;object-fit:contain;"></div></div><div class="entry-menu-item" onclick="event.stopPropagation();navigateTo('family')"><span class="entry-menu-item-text">Open Record</span><div class="entry-menu-item-circle"><img src="img/edit.svg" alt="" style="width:18px;height:18px;object-fit:contain;"></div></div></div></div></div><div class="family-member-row" style="padding:10px 70px 10px 20px;" data-roster="emma johnson beneficiary accepted"><span class="family-avatar-halo"><img class="family-avatar" src="img/Profile_img_7.png" alt=""></span><div class="family-info"><div class="family-name">Emma Johnson</div><div class="family-detail">Beneficiary &nbsp;•&nbsp; <span style="color:#61C553;">Accepted</span> &nbsp;•&nbsp; Event-based access</div></div><div class="entry-menu" onclick="event.stopPropagation()" style="margin-left:auto;"><div class="entry-menu-dots" onclick="toggleEntryMenu(this)"><span></span><span></span><span></span></div><div class="entry-menu-dropdown"><div class="entry-menu-item" onclick="event.stopPropagation();navigateTo('family')"><span class="entry-menu-item-text">Open Record</span><div class="entry-menu-item-circle"><img src="img/edit.svg" alt="" style="width:18px;height:18px;object-fit:contain;"></div></div></div></div></div></div><div class="ee-field set-note"><div class="ap-section-desc" style="margin:0;">Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.</div></div><div class="ci-add-btn" style="margin:10px 0 0;" onclick="setAddRoleFlow()"><div class="ci-add-btn-circle"><img src="img/plus-circle.png" srcset="img/plus-circle.png 1x, img/plus-circle@2x.png 2x" alt="" width="20" height="20"></div><span class="ci-add-btn-text">Add Role</span></div><div class="ee-field set-actionrow"><button class="ap-manage-roles-btn" type="button" onclick="navigateTo('family')">Manage Roles &amp; Access</button></div></div>
+<div class="entry-expand-body"><div class="ci-edit-field" style="padding:0;margin:0 0 20px;"><div class="ci-edit-input-wrap"><input type="text" id="setRosterSearch" placeholder="Search by name or role…" oninput="setRosterFilter(this.value)"></div><div class="ci-edit-label">Search your people</div></div><div id="setRosterList" style="margin-top:8px;"></div><div class="ap-section-desc" style="margin:22px 0 8px;font-weight:600;color:#000;">Roles and Access in Your Plan</div><div id="paSettingsAccessLive"></div><div class="ee-field set-note"><div class="ap-section-desc" style="margin:0;">Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.</div></div><div class="ci-add-btn" style="margin:10px 0 0;" onclick="setAddRoleFlow()"><div class="ci-add-btn-circle"><img src="img/plus-circle.png" srcset="img/plus-circle.png 1x, img/plus-circle@2x.png 2x" alt="" width="20" height="20"></div><span class="ci-add-btn-text">Add Role</span></div><div class="ee-field set-actionrow"><button class="ap-manage-roles-btn" type="button" onclick="navigateTo('profile')">Manage Roles &amp; Access</button></div></div>
 <div class="entry-row" data-show-states="sponsored,self,family,grace,seat,gifted" onclick="setEntryToggle(this)"><div class="entry-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></div><div class="entry-info"><div class="entry-title">What They Can See</div><div class="entry-sub">Executors: structure only · Limited</div></div></div>
 <div class="entry-expand-body"><div style="margin:0 0 20px;"><label class="ap-toggle-row" style="padding:13px 20px;background:none;border-bottom:1px solid rgba(0,0,0,0.06);"><span class="ap-toggle-label">Executors can preview my plan structure (never the content)</span><input type="checkbox" data-set="pv-exec"><span class="ap-toggle-switch"></span></label></div><div class="ee-field set-pickrow"><div class="ee-input-row" style="width:100%;"><div class="ee-input-wrap" data-options='["Private", "Limited", "Full"]' data-pick="setActVis" style="cursor:pointer;width:100%;min-width:200px;"><span class="ee-input-value" id="setActVis">Limited</span><span class="ee-input-chevron"></span></div><div class="data-label" style="margin-top:0;padding:0 20px;">Activity Visibility for Trusted Contacts</div></div></div><div class="ee-field set-note"><div class="ap-section-desc" style="margin:0;">What the people in your plan see before anything activates. Content opens only by your access rules.</div></div></div>
 </div></div></div>
@@ -1425,7 +1425,13 @@ What would you like to know?</p>
     </div>
 
     <script src="js/zxcvbn.js"></script>
-    <script src="_shared.js?v=20260731menu4"></script>
+    <!-- People data + persistence BEFORE _shared.js — the Manage Access roster
+         and the Account Health Executor step resolve names from peopleStore
+         (single source of truth sync, 2026-08-03). -->
+    <script src="_data/peopleStore.js"></script>
+    <script src="_data/persistence.js?v=20260731session"></script>
+    <script src="_data/i18n-bg.js?v=20260810powner"></script>
+    <script src="_shared.js?v=20260811guided2"></script>
     <script>
     // ══════════ SETTINGS PAGE LOGIC ══════════
     // Full functional prototype per EPICS v2 Epic 4 + Billing Matrix + UX spec.
@@ -3193,7 +3199,20 @@ What would you like to know?</p>
             var idC = ['Identity', L.verified ? [AH_G, 'Verified'] : [AH_R, 'Not verified'], L.verified ? "setAhOpen('settingsAccountCard')" : 'setVerifyWizard()', 'Verify'];
             var faC = ['Two-Factor', L.tfa ? [AH_G, 'On'] : [AH_R, 'Off'], "setAhOpen('settingsSecurityCard')", 'Turn On'];
             var rcC = ['Recovery', [AH_G, 'Set'], "setAhOpen('settingsSecurityCard')", 'Set Up'];
-            var exC = ['Executor', [AH_G, 'Dr. Emily White'], "setAhOpen('settingsLegacyCard')", ''];
+            // Executor step derives from PA.assignments (single source of truth,
+            // 2026-08-03) — green + holder name when a Release-Task grant exists,
+            // red "Not assigned" otherwise.
+            var exHolder = null;
+            try {
+                if (window.PA && PA.assignments) {
+                    var exA = PA.assignments.all().filter(function (a) { return PA.assignments.hasRole(a, 'Executor'); })[0];
+                    if (exA) {
+                        var exP = (window.peopleStore || []).find(function (p) { return p && p.id === exA.personId; });
+                        if (exP) exHolder = exP.name || ((exP.firstName || '') + ' ' + (exP.familyName || '')).trim();
+                    }
+                }
+            } catch (e) {}
+            var exC = ['Executor', exHolder ? [AH_G, exHolder] : [AH_R, 'Not assigned'], "setAhOpen('settingsLegacyCard')", 'Assign'];
             var OWNER_PAY = {
                 sponsored: { sub: 'Family Essential · seat covered by Allianz', pay: [AH_G, 'Seat covered — €0'] },
                 spie: { sub: 'Individual Essential · covered by Allianz', pay: [AH_G, 'Covered — €0'] },

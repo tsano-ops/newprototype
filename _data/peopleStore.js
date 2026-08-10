@@ -34,7 +34,13 @@ window.peopleStore = window.peopleStore || [
               } },
             { toId: 'em', type: 'child' }, { toId: 'li', type: 'child' },
             { toId: 'ls', type: 'child' }, { toId: 'no', type: 'child' },
+            // Foster son (Violetka 2026-08-10 — demo of the dotted foster
+            // descent line + Foster roles across every surface).
+            { toId: 'theo', type: 'foster-child', specificRole: 'Foster Son', dates: { relationshipStart: '2024-09-01' } },
             { toId: 'ms', type: 'parent' }, { toId: 'rs', type: 'parent' },
+            // Adopted brother (adopted son of Robert & Mary) — demo of the
+            // dashed adopted descent line + Adopted roles everywhere.
+            { toId: 'adam', type: 'sibling', specificRole: 'Adopted Brother' },
             { toId: 'enzo', type: 'pet-of', dates: { joinedOurFamily: '2015-06-15' } },
             { toId: 'jd', type: 'former-spouse', dates: { marriageDate: '2002-06-15', separationDate: '2003-01-10', divorceDate: '2003-08-22' } },
             { toId: 'jds', type: 'grandparent' }, { toId: 'jsm', type: 'grandparent' }, { toId: 'bw', type: 'grandparent' }
@@ -92,9 +98,10 @@ window.peopleStore = window.peopleStore || [
             // when John married Sarah.
             { toId: 'em', type: 'step-child', dates: { relationshipStart: '2005-09-28' } },
             { toId: 'li', type: 'child' },
-            { toId: 'ls', type: 'child' }, { toId: 'no', type: 'child' }
+            { toId: 'ls', type: 'child' }, { toId: 'no', type: 'child' },
+            { toId: 'theo', type: 'foster-child', specificRole: 'Foster Son', dates: { relationshipStart: '2024-09-01' } }
         ],
-        categories: ['family'], sharedTo: ['executor', 'beneficiary'],
+        categories: ['family'], sharedTo: [],
         emails: [
             { value: 'john.johnson@email.com', primary: true, label: 'Personal' },
             { value: 'j.johnson@bmw-london.co.uk', primary: false, label: 'Work — BMW Service Manager' }
@@ -133,7 +140,7 @@ window.peopleStore = window.peopleStore || [
             { toId: 'jd', type: 'parent' },        // Jack is Emma's biological father
             { toId: 'jj', type: 'step-parent' }    // John is Emma's step-father (married to Sarah)
         ],
-        categories: ['family'], sharedTo: ['beneficiary'],
+        categories: ['family'], sharedTo: [],
         emails: [
             { value: 'emma.johnson@cantab.ac.uk', primary: true, label: 'University' },
             { value: 'emma.j@gmail.com', primary: false, label: 'Personal' }
@@ -159,7 +166,7 @@ window.peopleStore = window.peopleStore || [
         relationships: [
             { toId: 'sj', type: 'parent' }, { toId: 'jj', type: 'parent' }
         ],
-        categories: ['family'], sharedTo: ['beneficiary'],
+        categories: ['family'], sharedTo: [],
         emails: [
             { value: 'liam.johnson@stpauls.school', primary: true, label: 'School' }
         ],
@@ -183,7 +190,7 @@ window.peopleStore = window.peopleStore || [
         relationships: [
             { toId: 'sj', type: 'parent' }, { toId: 'jj', type: 'parent' }
         ],
-        categories: ['family'], sharedTo: ['beneficiary'],
+        categories: ['family'], sharedTo: [],
         emails: [
             { value: 'lisa.j@highgate.school.uk', primary: true, label: 'School' }
         ],
@@ -205,7 +212,7 @@ window.peopleStore = window.peopleStore || [
         relationships: [
             { toId: 'sj', type: 'parent' }, { toId: 'jj', type: 'parent' }
         ],
-        categories: ['family'], sharedTo: ['beneficiary'],
+        categories: ['family'], sharedTo: [],
         emails: [
             { value: 'noah.j@hollandparkprimary.uk', primary: true, label: 'School' }
         ],
@@ -227,9 +234,10 @@ window.peopleStore = window.peopleStore || [
         relationships: [
             { toId: 'rs', type: 'spouse', dates: { marriageDate: '1973-04-12' } },       // Robert is Mary's husband (married 1973)
             { toId: 'sj', type: 'child' },        // Sarah is Mary's daughter
+            { toId: 'adam', type: 'adopted-child', specificRole: 'Adopted Son', dates: { adoptionDate: '1990-05-10' } },
             { toId: 'bw', type: 'parent' }        // Ben White is Mary's father — Violetka 2026-05-18 corrected
         ],
-        categories: ['family'], sharedTo: ['executor', 'beneficiary'],
+        categories: ['family'], sharedTo: [],
         emails: [
             { value: 'mary.smith@gmail.com', primary: true, label: 'Personal' }
         ],
@@ -253,10 +261,11 @@ window.peopleStore = window.peopleStore || [
         relationships: [
             { toId: 'ms', type: 'spouse', dates: { marriageDate: '1973-04-12' } },       // Mary is Robert's wife (married 1973)
             { toId: 'sj', type: 'child' },        // Sarah is Robert's daughter
+            { toId: 'adam', type: 'adopted-child', specificRole: 'Adopted Son', dates: { adoptionDate: '1990-05-10' } },
             { toId: 'jds', type: 'parent' },      // Jane Doe Smith is Robert's mother — Violetka 2026-05-18 corrected
             { toId: 'jsm', type: 'parent' }       // John Smith is Robert's father — Violetka 2026-05-18 corrected
         ],
-        categories: ['family'], sharedTo: ['executor', 'beneficiary'],
+        categories: ['family'], sharedTo: [],
         emails: [
             { value: 'robert.smith@gmail.com', primary: true, label: 'Personal' }
         ],
@@ -269,6 +278,50 @@ window.peopleStore = window.peopleStore || [
             { platform: 'LinkedIn', handle: 'robertsmithaccountant', url: 'https://linkedin.com/in/robertsmithaccountant' }
         ],
         notes: 'Backup Executor. Retired civil engineer. Coronary artery disease — on aspirin + statin.'
+    },
+    {
+        // ADOPTED demo (Violetka 2026-08-10): adopted son of Robert & Mary →
+        // Sarah's adopted brother. Shows the DASHED adopted descent line on
+        // the tree + "Adopted" roles on records, cards and directory.
+        id: 'adam', firstName: 'Adam', familyName: 'Smith', name: 'Adam Smith',
+        role: 'Adopted Brother', roleLayer1: 'Sibling', roleLayer2: 'Adopted Brother',
+        photo: '',
+        dob: '1987-06-14', alive: true, lifeStatus: 'Living', gender: 'Male',
+        placeOfBirth: 'Brighton, United Kingdom',
+        citizenships: ['United Kingdom'],
+        relationships: [
+            { toId: 'ms', type: 'adoptive-parent', specificRole: 'Adoptive Mother', dates: { adoptionDate: '1990-05-10' } },
+            { toId: 'rs', type: 'adoptive-parent', specificRole: 'Adoptive Father', dates: { adoptionDate: '1990-05-10' } },
+            { toId: 'sj', type: 'sibling', specificRole: 'Sister' }
+        ],
+        categories: ['family'], sharedTo: [],
+        emails: [{ value: 'adam.smith@gmail.com', primary: true, label: 'Personal' }],
+        phones: [{ code: '+44', value: '+44 7700 901003', primary: true, label: 'Mobile' }],
+        address: { city: 'Brighton', country: 'United Kingdom', street: '5 Sea Lane', postal: 'BN1 1AA', label: 'Home' },
+        socials: [],
+        notes: 'Adopted by Robert & Mary in 1990. Works as a paramedic in Brighton.'
+    },
+    {
+        // FOSTER demo (Violetka 2026-08-10): foster son of Sarah & John —
+        // shows the DOTTED foster descent line + "Foster" roles everywhere.
+        // Foster children keep their own surname (legal placement, not
+        // adoption) — hence Carter, not Johnson.
+        id: 'theo', firstName: 'Theo', familyName: 'Carter', name: 'Theo Carter',
+        role: 'Foster Son', roleLayer1: 'Child', roleLayer2: 'Foster Son',
+        photo: '',
+        dob: '2018-03-02', alive: true, lifeStatus: 'Living', gender: 'Male',
+        placeOfBirth: 'London, United Kingdom',
+        citizenships: ['United Kingdom'],
+        relationships: [
+            { toId: 'sj', type: 'foster-parent', specificRole: 'Foster Mother', dates: { relationshipStart: '2024-09-01' } },
+            { toId: 'jj', type: 'foster-parent', specificRole: 'Foster Father', dates: { relationshipStart: '2024-09-01' } }
+        ],
+        categories: ['family'], sharedTo: [],
+        emails: [],
+        phones: [{ code: '+44', value: '+44 7700 900111', primary: true, label: "Sarah's mobile (foster carer)" }],
+        address: { city: 'London', country: 'United Kingdom', street: '12 Oak Avenue, Hampstead', postal: 'NW3 6QY', label: 'Home' },
+        socials: [],
+        notes: 'Minor (8) — foster placement since Sep 2024, reviewed annually with the local authority. Year 3 at Holland Park Primary.'
     },
     {
         id: 'enzo', firstName: 'Enzo', familyName: '', name: 'Enzo',
@@ -405,7 +458,7 @@ window.peopleStore = window.peopleStore || [
         placeOfBirth: 'Oxford, United Kingdom',
         citizenships: ['United Kingdom'],
         relationships: [],
-        categories: ['network'], sharedTo: ['executor'],
+        categories: ['network'], sharedTo: [],
         accessLevel: 'Full Record Access',
         organisation: 'White & Associates Estate Solicitors',
         professionalTitle: 'Senior Partner, PhD Estate Law',
@@ -431,7 +484,7 @@ window.peopleStore = window.peopleStore || [
         placeOfBirth: 'London, United Kingdom',
         citizenships: ['United Kingdom'],
         relationships: [],
-        categories: ['network'], sharedTo: ['contributor'],
+        categories: ['network'], sharedTo: [],
         accessLevel: 'Contributor Suggestive Access',
         organisation: 'Davis & Co. Solicitors',
         professionalTitle: 'Partner, LL.M. Estate Planning',
@@ -569,7 +622,45 @@ window.paDeriveLayer2 = window.paDeriveLayer2 || function(viewedPerson, otherPer
         case 'parent':         return byG('Biological Mother', 'Biological Father', 'Parent');
         case 'step-parent':    return byG('Step-Mother', 'Step-Father', 'Step-Parent');
         case 'adoptive-parent':return byG('Adoptive Mother', 'Adoptive Father', 'Adoptive Parent');
-        case 'sibling':        return byG('Biological Sister', 'Biological Brother', 'Biological Sibling');
+        case 'sibling':        return (function () {
+            // NEVER default a plain sibling edge to "Biological" — derive the
+            // modifier from HOW each side hangs on the SHARED parents
+            // (Violetka 2026-08-10: Adam is Robert & Mary's ADOPTED son, so
+            // Sarah is his ADOPTIVE sister, not biological — no shared blood).
+            //   both bio on 2 shared parents → Biological
+            //   both bio on 1 shared parent  → Half-
+            //   either side adoptive/foster on a shared parent → Adoptive
+            //   shared parent only via step link → Step-
+            //   nothing derivable → honor the neutral gendered label.
+            function parentBonds(p) {
+                var out = {};
+                ((p || {}).relationships || []).forEach(function (r) {
+                    if (!r) return;
+                    var t = String(r.type || '').toLowerCase();
+                    if (t === 'parent') out[r.toId] = 'bio';
+                    else if (t === 'adoptive-parent' || t === 'adopted-parent') out[r.toId] = 'adopted';
+                    else if (t === 'foster-parent') out[r.toId] = 'foster';
+                    else if (t === 'step-parent') out[r.toId] = 'step';
+                });
+                return out;
+            }
+            var a = parentBonds(viewedPerson), b = parentBonds(otherPerson);
+            var sharedIds = Object.keys(a).filter(function (id) { return b[id]; });
+            if (sharedIds.length) {
+                var kinds = sharedIds.map(function (id) { return a[id] === 'bio' && b[id] === 'bio' ? 'bio' : (a[id] === 'step' || b[id] === 'step') ? 'step' : 'adopted'; });
+                // SYMMETRIC term (Violetka 2026-08-10): "Adopted Brother /
+                // Adopted Sister" in BOTH directions — one everyday term,
+                // no adoptive/adopted hair-splitting in the UI.
+                if (kinds.indexOf('adopted') !== -1) return byG('Adopted Sister', 'Adopted Brother', 'Adopted Sibling');
+                if (kinds.indexOf('bio') !== -1) {
+                    var bioCount = kinds.filter(function (k) { return k === 'bio'; }).length;
+                    return bioCount >= 2 ? byG('Biological Sister', 'Biological Brother', 'Biological Sibling')
+                                         : byG('Half-Sister', 'Half-Brother', 'Half-Sibling');
+                }
+                return byG('Step-Sister', 'Step-Brother', 'Step-Sibling');
+            }
+            return byG('Sister', 'Brother', 'Sibling');
+        })();
         case 'half-sibling':   return byG('Half-Sister', 'Half-Brother', 'Half-Sibling');
         case 'step-sibling':   return byG('Step-Sister', 'Step-Brother', 'Step-Sibling');
         case 'grandparent':       return byG('Biological Grandmother', 'Biological Grandfather', 'Grandparent');
@@ -795,8 +886,39 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         } else {
             return;
         }
-        // Sibling is derived (computed from shared parents) → suggested per spec
-        add(sibling, siblingEdgeType, false, {}, true);
+        // TIER A CERTAINTY (Violetka 2026-08-10 redesign): a sibling computed
+        // from SHARED BIOLOGICAL PARENTS is a mathematical fact, not a
+        // suggestion — render as confirmed. (The old isDerived=true made
+        // these "Suggested"; after suggestions became edit-only, Emma's
+        // card silently LOST Lisa and Noah in read mode.)
+        add(sibling, siblingEdgeType, false, {}, false);
+    });
+
+    // 3b. Aunt / Uncle derivation — my parents' siblings (Violetka
+    //     2026-08-10: Adam must read as Emma's Uncle). A parent's sibling
+    //     via shared parents or a stored sibling edge is a certainty.
+    myParentIds.forEach(function (parentId) {
+        var par = people.find(function (p) { return p.id === parentId; });
+        if (!par) return;
+        var parBio = biologicalParentIdsOf(par);
+        people.forEach(function (cand) {
+            if (!cand || cand.id === personId || cand.id === parentId) return;
+            if (myParentIds.indexOf(cand.id) !== -1) return;
+            var isSib = false;
+            // stored sibling edge either side
+            isSib = (par.relationships || []).some(function (r) { return r && r.toId === cand.id && /sibling/i.test(String(r.type)); })
+                 || (cand.relationships || []).some(function (r) { return r && r.toId === parentId && /sibling/i.test(String(r.type)); });
+            // or shared parent (bio/adopted both count — Adam is adopted,
+            // still Emma's uncle)
+            if (!isSib) {
+                var candPar = biologicalParentIdsOf(cand)
+                    .concat((cand.relationships || []).filter(function (r) { return r && /^(adoptive-parent|adopted-parent)$/i.test(String(r.type)); }).map(function (r) { return r.toId; }));
+                var parAll = parBio
+                    .concat((par.relationships || []).filter(function (r) { return r && /^(adoptive-parent|adopted-parent)$/i.test(String(r.type)); }).map(function (r) { return r.toId; }));
+                isSib = candPar.some(function (id) { return parAll.indexOf(id) !== -1; });
+            }
+            if (isSib) add(cand, 'aunt-uncle', false, {}, false);
+        });
     });
 
     // 4. Grandparent + Great-grandparent derivation — 2-level traversal.
@@ -817,7 +939,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         grandparentIds.forEach(function(gpId) {
             var gp = people.find(function(p) { return p.id === gpId; });
             if (!gp) return;
-            add(gp, 'grandparent', false, {}, true);  // derived from parent's parent
+            add(gp, 'grandparent', false, {}, false);  // parent's parent = Tier A certainty (2026-08-10)
             if (collectedGrandparentIds.indexOf(gpId) === -1) collectedGrandparentIds.push(gpId);
         });
     });
@@ -835,7 +957,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         });
         ggParentIds.forEach(function(ggpId) {
             var ggp = people.find(function(p) { return p.id === ggpId; });
-            if (ggp) add(ggp, 'great-grandparent', false, {}, true);  // derived 2 levels up
+            if (ggp) add(ggp, 'great-grandparent', false, {}, false);  // 2 levels up = certainty (2026-08-10)
         });
     });
 
@@ -861,7 +983,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         });
         grandchildIds.forEach(function(gcId) {
             var gc = people.find(function(p) { return p.id === gcId; });
-            if (gc) add(gc, 'grandchild', false, {}, true);  // derived from child's child
+            if (gc) add(gc, 'grandchild', false, {}, false);  // child's child = certainty (2026-08-10)
         });
     });
 
@@ -880,8 +1002,8 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
             (member.relationships || []).forEach(function(r) {
                 if (r.type === 'pet-of') {
                     var pet = people.find(function(p) { return p.id === r.toId; });
-                    // Derived (suggested) — Family Pet via household member
-                    if (pet) add(pet, 'family-pet', false, {}, true);
+                    // Household pet = certainty, shows confirmed (2026-08-10)
+                    if (pet) add(pet, 'family-pet', false, {}, false);
                 }
             });
         });
@@ -897,7 +1019,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         (spouse.relationships || []).forEach(function(srel) {
             if (srel.type !== 'parent') return;
             var inLawParent = people.find(function(p) { return p.id === srel.toId; });
-            if (inLawParent) add(inLawParent, 'in-law-parent', true, {}, true);  // derived
+            if (inLawParent) add(inLawParent, 'in-law-parent', true, {}, false);  // marriage-derived certainty (2026-08-10)
         });
         // Reverse: people whose relationship to spouse is 'child' = also could be in-laws
         // (skipped to avoid double-derivation noise)
@@ -927,7 +1049,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
             if (crel.type !== 'spouse' && crel.type !== 'civil-partner') return;
             var spouseOfChild = people.find(function(p) { return p.id === crel.toId; });
             if (spouseOfChild && spouseOfChild.id !== personId) {
-                add(spouseOfChild, 'in-law-child', true, {}, true);  // derived
+                add(spouseOfChild, 'in-law-child', true, {}, false);  // certainty (2026-08-10)
             }
         });
         // Reverse: people who have child as spouse
@@ -936,7 +1058,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
             var isSpouseOfChild = (p.relationships || []).some(function(r) {
                 return r.toId === childId && (r.type === 'spouse' || r.type === 'civil-partner');
             });
-            if (isSpouseOfChild) add(p, 'in-law-child', true, {}, true);
+            if (isSpouseOfChild) add(p, 'in-law-child', true, {}, false);  // certainty (2026-08-10)
         });
     });
 
@@ -958,7 +1080,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         (sibling.relationships || []).forEach(function(srel) {
             if (srel.type !== 'spouse' && srel.type !== 'civil-partner') return;
             var sIL = people.find(function(p) { return p.id === srel.toId; });
-            if (sIL && sIL.id !== personId) add(sIL, 'in-law-sibling', true, {}, true);
+            if (sIL && sIL.id !== personId) add(sIL, 'in-law-sibling', true, {}, false);  // certainty (2026-08-10)
         });
     });
     spouses.forEach(function(spouseRel) {
@@ -977,7 +1099,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         spouseSiblings.forEach(function(sId) {
             if (sId === personId) return;
             var s = people.find(function(p) { return p.id === sId; });
-            if (s) add(s, 'in-law-sibling', true, {}, true);
+            if (s) add(s, 'in-law-sibling', true, {}, false);  // certainty (2026-08-10)
         });
     });
 
@@ -992,7 +1114,7 @@ window.paGetRelationshipsForPerson = window.paGetRelationshipsForPerson || funct
         (p.relationships || []).forEach(function(srel) {
             if (srel.type !== 'parent') return;
             var inLawParent = people.find(function(pp) { return pp.id === srel.toId; });
-            if (inLawParent) add(inLawParent, 'in-law-parent', true, {}, true);  // derived
+            if (inLawParent) add(inLawParent, 'in-law-parent', true, {}, false);  // marriage-derived certainty (2026-08-10)
         });
     });
 
@@ -1218,6 +1340,155 @@ window.paGroupRelationships = window.paGroupRelationships || function(rels) {
         }
     });
     return groups;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DIRECTORY CATEGORY — additive, never destructive.
+// Historically three call sites did `person.categories = ['family']`, which
+// silently DROPPED every other tag the record carried ('network', 'pet', …).
+// A person promoted My Network → My Family lost their network membership, and
+// a pet promoted this way lost its 'pet' tag and stopped rendering as a pet.
+// Directory membership is a pair of mutually exclusive tags; everything else
+// on the array is orthogonal and must survive.
+window.paSetDirectoryCategory = window.paSetDirectoryCategory || function(person, dir) {
+    var cats = Array.isArray(person && person.categories) ? person.categories.slice() : [];
+    var opposite = (dir === 'family') ? 'network' : 'family';
+    cats = cats.filter(function(c) { return c !== opposite; });
+    if (cats.indexOf(dir) === -1) cats.push(dir);
+    return cats;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GRAPH VALIDATION — the guards that field-level validation cannot express.
+// 2.3.4.B.11 covers dates and duplicate links; nothing anywhere covered the
+// shape of the graph itself. Returns { ok, level, code, message }.
+//   level 'block' → refuse the edit
+//   level 'warn'  → allow, but surface the message and let the user decide
+// Monogamy is a WARNING by decision (Violetka 2026-08-07): the tree already
+// renders several current partners, and a global block would be wrong in the
+// jurisdictions we do not want to legislate for.
+window.paValidateRelationship = window.paValidateRelationship || function(fromId, toId, edgeType, dates) {
+    function ok()               { return { ok: true,  level: null,   code: null, message: '' }; }
+    function block(code, msg)   { return { ok: false, level: 'block', code: code, message: msg }; }
+    function warn(code, msg)    { return { ok: true,  level: 'warn',  code: code, message: msg }; }
+
+    var people = Array.isArray(window.peopleStore) ? window.peopleStore : [];
+    function byId(id) { return people.find(function(p) { return p.id === id; }); }
+    function nameOf(id) { var p = byId(id); return (p && (p.name || p.firstName)) || 'this person'; }
+
+    if (!fromId || !toId) return ok();
+
+    // 1. Self-link.
+    if (fromId === toId) {
+        return block('self', 'A record cannot be related to itself.');
+    }
+
+    var PARENT_TYPES = ['parent', 'step-parent', 'adoptive-parent', 'foster-parent'];
+    var CHILD_TYPES  = ['child', 'step-child', 'adopted-child', 'foster-child'];
+
+    // Walk the ancestor chain of `startId` through blood + legal parent edges,
+    // both stored directions. Depth-capped so a pre-existing cycle in seed data
+    // can never hang the validator.
+    function ancestorsOf(startId) {
+        var seen = {}, queue = [startId], out = {}, guard = 0;
+        while (queue.length && guard++ < 5000) {
+            var cur = queue.shift();
+            if (seen[cur]) continue;
+            seen[cur] = true;
+            var person = byId(cur);
+            if (person) {
+                (person.relationships || []).forEach(function(r) {
+                    if (PARENT_TYPES.indexOf(r.type) !== -1 && !seen[r.toId]) { out[r.toId] = true; queue.push(r.toId); }
+                });
+            }
+            people.forEach(function(p) {
+                (p.relationships || []).forEach(function(r) {
+                    if (r.toId === cur && CHILD_TYPES.indexOf(r.type) !== -1 && !seen[p.id]) { out[p.id] = true; queue.push(p.id); }
+                });
+            });
+        }
+        return out;
+    }
+
+    // 2. Cycle — nobody may become their own ancestor.
+    if (PARENT_TYPES.indexOf(edgeType) !== -1) {
+        // fromId gains `toId` as a parent → toId must not already descend from fromId.
+        if (ancestorsOf(fromId)[toId] === undefined && ancestorsOf(toId)[fromId]) {
+            return block('cycle', nameOf(fromId) + ' is already an ancestor of ' + nameOf(toId) + '. Adding this would make the family tree loop back on itself.');
+        }
+    }
+    if (CHILD_TYPES.indexOf(edgeType) !== -1) {
+        if (ancestorsOf(fromId)[toId]) {
+            return block('cycle', nameOf(toId) + ' is already an ancestor of ' + nameOf(fromId) + '. Adding this would make the family tree loop back on itself.');
+        }
+    }
+
+    // 3. At most two biological parents.
+    if (edgeType === 'parent') {
+        var bio = 0;
+        var self = byId(fromId);
+        if (self) {
+            (self.relationships || []).forEach(function(r) { if (r.type === 'parent' && r.toId !== toId) bio++; });
+        }
+        people.forEach(function(p) {
+            if (p.id === toId) return;
+            (p.relationships || []).forEach(function(r) {
+                if (r.toId === fromId && r.type === 'child') bio++;
+            });
+        });
+        if (bio >= 2) {
+            return block('two-parents', nameOf(fromId) + ' already has two biological parents. Record this person as a step, adoptive or foster parent instead.');
+        }
+    }
+
+    // 4. Dates must be possible.
+    function year(v) { var m = /^(\d{4})/.exec(String(v || '')); return m ? parseInt(m[1], 10) : null; }
+    var a = byId(fromId), b = byId(toId);
+    var MIN_PARENT_GAP = 12;
+    function checkGap(childId, parentId) {
+        var c = byId(childId), pa = byId(parentId);
+        var cy = c && year(c.dob), py = pa && year(pa.dob);
+        if (cy === null || py === null) return null;
+        if (py > cy) return block('parent-younger', nameOf(parentId) + ' was born after ' + nameOf(childId) + '. A parent cannot be younger than their child.');
+        if (cy - py < MIN_PARENT_GAP) return warn('parent-gap', 'Only ' + (cy - py) + ' years separate ' + nameOf(parentId) + ' and ' + nameOf(childId) + '. Check the dates of birth.');
+        return null;
+    }
+    var gap = null;
+    if (PARENT_TYPES.indexOf(edgeType) !== -1) gap = checkGap(fromId, toId);
+    if (CHILD_TYPES.indexOf(edgeType)  !== -1) gap = checkGap(toId, fromId);
+    if (gap && gap.level === 'block') return gap;
+
+    // 5. No relationship may start after either party has died.
+    var deathA = a && (a.dateOfDeath || a.dod), deathB = b && (b.dateOfDeath || b.dod);
+    var startKeys = ['relationshipStart', 'marriage', 'civilPartnershipStart', 'engagement', 'adoption'];
+    var starts = [];
+    if (dates) startKeys.forEach(function(k) { if (dates[k]) starts.push(year(dates[k])); });
+    var earliestDeath = Math.min.apply(null, [deathA, deathB].map(year).filter(function(y) { return y !== null; }).concat([Infinity]));
+    if (earliestDeath !== Infinity) {
+        var late = starts.filter(function(y) { return y !== null && y > earliestDeath; });
+        if (late.length) {
+            return block('after-death', 'This relationship starts after one of the two people had died. Check the dates.');
+        }
+    }
+
+    // 6. Monogamy — warn, never block.
+    if (edgeType === 'spouse' || edgeType === 'civil-partner') {
+        var current = 0;
+        if (a) (a.relationships || []).forEach(function(r) {
+            if (r.toId !== toId && (r.type === 'spouse' || r.type === 'civil-partner')) current++;
+        });
+        people.forEach(function(p) {
+            if (p.id === fromId || p.id === toId) return;
+            (p.relationships || []).forEach(function(r) {
+                if (r.toId === fromId && (r.type === 'spouse' || r.type === 'civil-partner')) current++;
+            });
+        });
+        if (current >= 1) {
+            return warn('monogamy', nameOf(fromId) + ' already has a current spouse or partner on record. If that relationship has ended, move it to Former Spouse / Partners first.');
+        }
+    }
+
+    return gap || ok();
 };
 
 // Resolve the photo URL for a person. Returns empty string when no photo —

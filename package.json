@@ -4,6 +4,7 @@
   "description": "PlanAfter HTML prototype — standalone, runs via npm start.",
   "private": true,
   "scripts": {
+    "test:proto": "node _tests/run-all.js",
     "start": "npx live-server --port=8080 --no-browser --quiet --wait=200 --open=/index.html",
     "dev": "npx live-server --port=8080 --open=/index.html"
   },

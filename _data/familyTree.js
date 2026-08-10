@@ -4,9 +4,13 @@
  * Builds and renders a multi-generation family tree from peopleStore.
  *
  * Canonical direction (LOCKED Violetka 2026-05-18):
- *   TOP    : Great-grandparents → Grandparents → Parents (ancestors UP)
- *   CENTER : Anchor + Spouses (horizontal) + Siblings (same row)
- *   BOTTOM : Children → Grandchildren → Great-grandchildren (descendants DOWN)
+ *   TOP    : Great-grandchildren → Grandchildren → Children (descendants UP)
+ *   CENTER : Anchor + Spouses (left flank) + Siblings (right flank)
+ *   BOTTOM : Parents → Grandparents → Great-grandparents (ancestors DOWN)
+ *
+ * This matches the golden-tree artwork behind the canvas — branches up,
+ * roots down — and it is what the code below actually does. (The comment
+ * previously stated the opposite; corrected, no code change.)
  *
  * Default anchor = Plan Owner ('sj'). Click-to-recenter (Phase 2) will
  * change anchor via window.__paTreeFocusId state.
@@ -145,8 +149,8 @@
         }
 
         // ── 4. Siblings (same gen as anchor) — share a parent with anchor ──
+        var siblingIds = {};
         if (parents.length) {
-            var siblingIds = {};
             parents.forEach(function (parent) {
                 relsOf(parent).forEach(function (r) {
                     if (!r || !r.toId || !isChildType(r.type)) return;
@@ -159,6 +163,34 @@
                 });
             });
         }
+        // DIRECT sibling edges render too (Violetka 2026-08-10: "добавих
+        // Test като брат на Джон и не се вижда никъде" — John has NO
+        // recorded parents, so the shared-parent walk can never find his
+        // brother; the stored edge is the only truth). Both directions.
+        relsOf(anchor).forEach(function (r) {
+            if (!r || !r.toId || !/sibling/i.test(String(r.type || ''))) return;
+            var sib = peopleById(r.toId);
+            if (sib && !siblingIds[sib.id] && !sib._isNew) {
+                layout.siblings.push(sib);
+                siblingIds[sib.id] = true;
+            }
+        });
+        (window.peopleStore || []).forEach(function (p) {
+            if (!p || p.id === anchorId || siblingIds[p.id] || p._isNew) return;
+            var pointsBack = (p.relationships || []).some(function (r) { return r && r.toId === anchorId && /sibling/i.test(String(r.type || '')); });
+            if (pointsBack) { layout.siblings.push(p); siblingIds[p.id] = true; }
+        });
+
+        // AGE ORDER (Violetka 2026-08-10, genogram standard): siblings and
+        // every descendant generation render OLDEST FIRST — oldest sibling
+        // sits closest to the anchor, oldest child leftmost on the row.
+        // Missing dob sorts last. Insertion order was arbitrary before.
+        function byAgeDesc(a, b) {
+            var da = a && a.dob ? String(a.dob) : '9999';
+            var db = b && b.dob ? String(b.dob) : '9999';
+            return da < db ? -1 : da > db ? 1 : 0;
+        }
+        layout.siblings.sort(byAgeDesc);
 
         // ── 5. Children (gen 1 down) ──
         var children = [];
@@ -173,7 +205,7 @@
                 }
             }
         });
-        if (children.length) layout.descendants.push(children);
+        if (children.length) layout.descendants.push(children.sort(byAgeDesc));
 
         // ── 6. Grandchildren+ (recursive walk down) ──
         for (var dlvl = 1; dlvl < depthDown; dlvl++) {
@@ -192,7 +224,7 @@
                 });
             });
             if (!thisDescGen.length) break;
-            layout.descendants.push(thisDescGen);
+            layout.descendants.push(thisDescGen.sort(byAgeDesc));
         }
 
         // ── 7. In-laws (ghost cards) — parents of each spouse ──
@@ -237,6 +269,18 @@
                 });
             });
         });
+
+        // DRAFTS NEVER ENTER A LAYOUT (Violetka 2026-08-10): a _isNew stub
+        // is a form-in-progress, not a person — filter every collection so
+        // no surface can render a nameless "real" card by accident.
+        var noDraft = function (p) { return p && !p._isNew; };
+        layout.siblings = (layout.siblings || []).filter(noDraft);
+        layout.spouses = (layout.spouses || []).filter(function (s) { return s && noDraft(s.person); });
+        layout.exSpouses = (layout.exSpouses || []).filter(function (s) { return s && noDraft(s.person); });
+        layout.descendants = (layout.descendants || []).map(function (g) { return g.filter(noDraft); }).filter(function (g) { return g.length; });
+        layout.ancestors = (layout.ancestors || []).map(function (g) { return g.filter(noDraft); });
+        layout.inLaws = (layout.inLaws || []).filter(function (il) { return il && noDraft(il.person); });
+        layout.descendantSpouses = (layout.descendantSpouses || []).filter(function (ds) { return ds && noDraft(ds.person); });
 
         return layout;
     }
@@ -308,34 +352,59 @@
                     // perspective). Violetka 2026-05-19: "Mary Smith и
                     // Robert Smith са майка и баща на Сара - те трябва
                     // да са под нея" (= grandparents from Emma's view).
+                    // Both walks traverse step/adopted/foster links too and
+                    // CARRY the modifier down the chain — a bio child of a
+                    // step-daughter is a STEP-granddaughter, never biological.
+                    // Violetka 2026-08-10: "защо Сofia в дървото на Джон е
+                    // биологична дъщеря" — the walk skipped John's step-child
+                    // edge to Emma and fell through to Sofia's global
+                    // roleLayer2 (Emma's perspective). Never render a label
+                    // authored from someone else's perspective when a chain
+                    // to the anchor exists.
+                    function edgeMod(rel) {
+                        var t = String(rel.type || '').toLowerCase();
+                        var sr = String(rel.specificRole || '');
+                        if (/^step-/.test(t) || /\bstep\b|^Step-/i.test(sr)) return 'step';
+                        if (/^(adopted|adoptive)-/.test(t) || /Adopt/i.test(sr)) return 'adopted';
+                        if (/^foster-/.test(t) || /Foster/i.test(sr)) return 'foster';
+                        return '';
+                    }
+                    // step outranks adopted outranks foster outranks bio —
+                    // one step link anywhere makes the whole chain "Step-".
+                    function chainMod(a, b) {
+                        var rank = { step: 3, adopted: 2, foster: 1, '': 0 };
+                        return rank[a] >= rank[b] ? a : b;
+                    }
                     var ancVisited = {};
                     ancVisited[ego.id] = true;
-                    var ancQueue = [{ id: ego.id, depth: 0 }];
-                    var ancLevel = -1;
+                    var ancQueue = [{ id: ego.id, depth: 0, mod: '' }];
+                    var ancLevel = -1, ancMod = '';
                     while (ancQueue.length) {
                         var node = ancQueue.shift();
                         if (node.depth > 6) continue;  // sanity cap
                         var nodePerson = peopleById(node.id);
                         if (!nodePerson) continue;
                         var parentEdges = (nodePerson.relationships || [])
-                            .filter(function (rel) { return rel && String(rel.type).toLowerCase() === 'parent'; });
+                            .filter(function (rel) { return rel && /^(parent|step-parent|adoptive-parent|adopted-parent|foster-parent)$/i.test(String(rel.type)); });
                         for (var pi = 0; pi < parentEdges.length; pi++) {
                             var parId = parentEdges[pi].toId;
-                            if (parId === person.id) { ancLevel = node.depth + 1; break; }
+                            var pMod = chainMod(node.mod, edgeMod(parentEdges[pi]));
+                            if (parId === person.id) { ancLevel = node.depth + 1; ancMod = pMod; break; }
                             if (!ancVisited[parId]) {
                                 ancVisited[parId] = true;
-                                ancQueue.push({ id: parId, depth: node.depth + 1 });
+                                ancQueue.push({ id: parId, depth: node.depth + 1, mod: pMod });
                             }
                         }
                         if (ancLevel !== -1) break;
                     }
                     if (ancLevel > 0) {
                         var isFemaleAnc = (person.gender === 'female') || /^female/i.test(person.gender || '');
+                        var preA = ancMod === 'step' ? 'Step-' : ancMod === 'adopted' ? 'Adoptive ' : ancMod === 'foster' ? 'Foster ' : 'Biological ';
                         // gen=1 → parent (already handled by direct edge),
                         // gen=2 → grandparent, gen=3 → great-grandparent, etc.
-                        if (ancLevel === 1) return isFemaleAnc ? 'Biological Mother' : 'Biological Father';
-                        if (ancLevel === 2) return isFemaleAnc ? 'Biological Grandmother' : 'Biological Grandfather';
-                        if (ancLevel === 3) return isFemaleAnc ? 'Great-Grandmother' : 'Great-Grandfather';
+                        if (ancLevel === 1) return preA + (isFemaleAnc ? 'Mother' : 'Father');
+                        if (ancLevel === 2) return preA + (isFemaleAnc ? 'Grandmother' : 'Grandfather');
+                        if (ancLevel === 3) return (ancMod ? preA : '') + 'Great-' + (isFemaleAnc ? 'Grandmother' : 'Grandfather');
                         return (ancLevel - 2) + '× Great-' + (isFemaleAnc ? 'Grandmother' : 'Grandfather');
                     }
                     // ── Descendant-level walk: is person a DESCENDANT of ego
@@ -346,33 +415,59 @@
                     // not "Biological Son" (which is Liam's POV).
                     var descVisited = {};
                     descVisited[ego.id] = true;
-                    var descQueue = [{ id: ego.id, depth: 0 }];
-                    var descLevel = -1;
+                    var descQueue = [{ id: ego.id, depth: 0, mod: '' }];
+                    var descLevel = -1, descMod = '';
                     while (descQueue.length) {
                         var dnode = descQueue.shift();
                         if (dnode.depth > 6) continue;
                         var dnodePerson = peopleById(dnode.id);
                         if (!dnodePerson) continue;
                         var childEdges = (dnodePerson.relationships || [])
-                            .filter(function (rel) { return rel && String(rel.type).toLowerCase() === 'child'; });
+                            .filter(function (rel) { return rel && /^(child|step-child|adopted-child|foster-child)$/i.test(String(rel.type)); });
                         for (var ci = 0; ci < childEdges.length; ci++) {
                             var chId = childEdges[ci].toId;
-                            if (chId === person.id) { descLevel = dnode.depth + 1; break; }
+                            var cMod = chainMod(dnode.mod, edgeMod(childEdges[ci]));
+                            if (chId === person.id) { descLevel = dnode.depth + 1; descMod = cMod; break; }
                             if (!descVisited[chId]) {
                                 descVisited[chId] = true;
-                                descQueue.push({ id: chId, depth: dnode.depth + 1 });
+                                descQueue.push({ id: chId, depth: dnode.depth + 1, mod: cMod });
                             }
                         }
                         if (descLevel !== -1) break;
                     }
                     if (descLevel > 0) {
                         var isFemaleDesc = (person.gender === 'female') || /^female/i.test(person.gender || '');
+                        var preD = descMod === 'step' ? 'Step-' : descMod === 'adopted' ? 'Adopted ' : descMod === 'foster' ? 'Foster ' : 'Biological ';
                         // gen=1 → child (already handled by direct edge),
                         // gen=2 → grandchild, gen=3 → great-grandchild, etc.
-                        if (descLevel === 1) return isFemaleDesc ? 'Biological Daughter' : 'Biological Son';
-                        if (descLevel === 2) return isFemaleDesc ? 'Biological Granddaughter' : 'Biological Grandson';
-                        if (descLevel === 3) return isFemaleDesc ? 'Great-Granddaughter' : 'Great-Grandson';
+                        if (descLevel === 1) return preD + (isFemaleDesc ? 'Daughter' : 'Son');
+                        if (descLevel === 2) return preD + (isFemaleDesc ? 'Granddaughter' : 'Grandson');
+                        if (descLevel === 3) return (descMod ? preD : '') + 'Great-' + (isFemaleDesc ? 'Granddaughter' : 'Grandson');
                         return (descLevel - 2) + '× Great-' + (isFemaleDesc ? 'Granddaughter' : 'Grandson');
+                    }
+                    // ── Aunt / Uncle: person is a SIBLING of ego's parent
+                    // (stored sibling edge or shared parent — adopted links
+                    // count: Adam is Emma's Uncle). Violetka 2026-08-10.
+                    var egoParentEdges = relsOf(ego).filter(function (rel) {
+                        return rel && /^(parent|step-parent|adoptive-parent|adopted-parent|foster-parent)$/i.test(String(rel.type));
+                    });
+                    for (var ui = 0; ui < egoParentEdges.length; ui++) {
+                        var egoPar = peopleById(egoParentEdges[ui].toId);
+                        if (!egoPar) continue;
+                        var sibEdge = relsOf(egoPar).some(function (rel) { return rel && rel.toId === person.id && /sibling/i.test(String(rel.type)); })
+                            || relsOf(person).some(function (rel) { return rel && rel.toId === egoPar.id && /sibling/i.test(String(rel.type)); });
+                        if (!sibEdge) {
+                            var parentIdsOf = function (pp) {
+                                return relsOf(pp).filter(function (rel) { return rel && /^(parent|adoptive-parent|adopted-parent)$/i.test(String(rel.type)); })
+                                    .map(function (rel) { return rel.toId; });
+                            };
+                            var shared = parentIdsOf(egoPar).filter(function (id) { return parentIdsOf(person).indexOf(id) !== -1; });
+                            sibEdge = shared.length > 0;
+                        }
+                        if (sibEdge) {
+                            var isFemU = (person.gender === 'female') || /^female/i.test(person.gender || '');
+                            return isFemU ? 'Aunt' : 'Uncle';
+                        }
                     }
                     // Count BIOLOGICAL parents only (type='parent', not
                     // step/adopted/foster). A shared step-parent does NOT
@@ -432,6 +527,23 @@
                         if (isChildType(sr.type))  return isFemale ? 'Stepdaughter'   : 'Stepson';
                         if (t === 'grandparent')   return isFemale ? 'Grandmother-in-law' : 'Grandfather-in-law';
                         if (t === 'grandchild')    return isFemale ? 'Step-Granddaughter' : 'Step-Grandson';
+                    }
+                    // Child's partner → Son/Daughter-in-Law; child's FORMER
+                    // partner → Former Son/Daughter-in-Law. Violetka
+                    // 2026-08-10: Mary's tree showed John as "Husband" (his
+                    // global role, authored from Sarah's POV) — from Mary the
+                    // truth is "Son-in-Law", Jack is "Former Son-in-Law".
+                    var childEdges2 = relsOf(ego).filter(function (rel) {
+                        return rel && /^(child|step-child|adopted-child|foster-child)$/i.test(String(rel.type));
+                    });
+                    for (var ci2 = 0; ci2 < childEdges2.length; ci2++) {
+                        var kid = peopleById(childEdges2[ci2].toId);
+                        if (!kid) continue;
+                        var kr = relsOf(kid).find(function (rel) { return rel.toId === person.id; });
+                        if (!kr || !kr.type) continue;
+                        var kt = String(kr.type).toLowerCase();
+                        if (isFormerSpouseType(kt)) return isFemale ? 'Former Daughter-in-Law' : 'Former Son-in-Law';
+                        if (isSpouseType(kt))       return isFemale ? 'Daughter-in-Law' : 'Son-in-Law';
                     }
                 }
             }
@@ -592,8 +704,15 @@
         // Violetka 2026-05-19: "ако сложа родителите на Джак - не го виждам
         // в моето (на Сара) дърво - но го видам в неговото и в това на Ема
         // като баба и дядо ... посоките на деца и родители са наобратно".
-        var chipBelow = opts.hasHiddenAncestors  ? '<span class="ftree-hidden-chip ftree-hidden-chip-below"  aria-hidden="true"><span></span><span></span></span>' : '';
-        var chipAbove = opts.hasHiddenDescendants ? '<span class="ftree-hidden-chip ftree-hidden-chip-above" aria-hidden="true"><span></span><span></span></span>' : '';
+        // DIRECTIONAL CHIP with COUNT (Violetka 2026-08-10, replaces the two
+        // "glasses" circles — Ancestry/MyHeritage practice: the indicator
+        // must say DIRECTION + HOW MANY + look clickable). ▴/▾ typographic
+        // chevron points toward the hidden generation in our canopy
+        // (descendants above, ancestors below). Shown only when count > 0.
+        var chipBelow = opts.hasHiddenAncestors
+            ? '<span class="ftree-hidden-chip ftree-hidden-chip-below" aria-hidden="true"><i>▾</i><b>' + (opts.hiddenAncestorsCount || '') + '</b></span>' : '';
+        var chipAbove = opts.hasHiddenDescendants
+            ? '<span class="ftree-hidden-chip ftree-hidden-chip-above" aria-hidden="true"><i>▴</i><b>' + (opts.hiddenDescendantsCount || '') + '</b></span>' : '';
         // Always set branch tooltip when the card has either hidden direction
         // (or is an ex-spouse, original behaviour). The same data attribute
         // wires CSS-driven hover bubble.
@@ -636,7 +755,10 @@
     // поколения ми се появяват празни карти за лесно попълване".
     // ────────────────────────────────────────────────────────────
     function buildPlaceholderCard(role, parentId, idSeed) {
-        var label = 'Add ' + role;
+        // Two-line label (Violetka 2026-08-10): the VERB on the first line,
+        // the role beneath — in both languages ("Add" / "Добави" translates
+        // as its own text node via the dictionary).
+        var label = '<span class="ftree-add-verb">Add</span><span class="ftree-add-role">' + escHtml(role) + '</span>';
         // Canonical 2-circle empty-avatar pattern (Violetka 2026-05-22):
         // outer 80×80 at rgba(255,255,255,0.33) + inner 40×40 solid white
         // that GROWS to 60×60 on hover + plus 20×20 opacity 0.16 → 1 on hover.
@@ -654,7 +776,7 @@
             +     '</svg>'
             +   '</div>'
             +   '<div class="ftree-info">'
-            +     '<div class="ftree-add-placeholder-label">' + escHtml(label) + '</div>'
+            +     '<div class="ftree-add-placeholder-label">' + label + '</div>'
             +   '</div>'
             + '</div>';
     }
@@ -702,20 +824,24 @@
         // Skip the anchor itself — its hidden relatives ARE the layout limit,
         // which is communicated via the Generations selector, not a chip.
         function hiddenFlagsFor(personId) {
-            if (personId === anchorId) return { up: false, down: false };
+            // COUNTS, not booleans (Violetka 2026-08-10 branch-chip redesign
+            // per Ancestry/MyHeritage practice: directional chip + how many).
+            // Numbers stay truthy so the has* flags keep working.
+            if (personId === anchorId) return { up: 0, down: 0 };
             var p = peopleById(personId);
-            if (!p) return { up: false, down: false };
+            if (!p) return { up: 0, down: 0 };
             var rels = p.relationships || [];
-            var hiddenUp = false, hiddenDown = false;
+            var up = 0, down = 0, counted = {};
             for (var i = 0; i < rels.length; i++) {
                 var r = rels[i];
                 if (!r || !r.toId) continue;
-                if (renderedIds[r.toId]) continue;          // already shown
-                if (isParentType(r.type))      hiddenUp = true;
-                else if (isChildType(r.type))  hiddenDown = true;
-                if (hiddenUp && hiddenDown) break;
+                if (renderedIds[r.toId] || counted[r.toId]) continue;   // shown / already counted
+                var other = peopleById(r.toId);
+                if (!other || other._isNew) continue;
+                if (isParentType(r.type))      { up++;   counted[r.toId] = true; }
+                else if (isChildType(r.type))  { down++; counted[r.toId] = true; }
             }
-            return { up: hiddenUp, down: hiddenDown };
+            return { up: up, down: down };
         }
         // Helper that wraps buildCardHtml to inject the hidden-relative flags.
         // Canopy direction note (locked): in our metaphor TOP = descendants,
@@ -724,8 +850,10 @@
         function buildCardWithChips(p, role, opts) {
             opts = opts || {};
             var flags = hiddenFlagsFor(p.id);
-            opts.hasHiddenAncestors = flags.up;
-            opts.hasHiddenDescendants = flags.down;
+            opts.hasHiddenAncestors = flags.up > 0;
+            opts.hasHiddenDescendants = flags.down > 0;
+            opts.hiddenAncestorsCount = flags.up;
+            opts.hiddenDescendantsCount = flags.down;
             return buildCardHtml(p, role, opts);
         }
 
@@ -789,7 +917,7 @@
         var anchorRoleLabel = '';
         var anchorPersonData = (typeof peopleById === 'function') ? peopleById(layout.anchor.id) : null;
         if (anchorPersonData && (anchorPersonData.role === 'Plan Owner' || anchorPersonData.roleLayer1 === 'Plan Owner')) {
-            anchorRoleLabel = 'Plan Owner';
+            anchorRoleLabel = 'PlanOwner';
         }
         var anchorCardHtml = buildCardHtml(layout.anchor, anchorRoleLabel, { isAnchor: true });
         html += '<div class="ftree-row ftree-row-anchor">'
@@ -814,6 +942,11 @@
         var desiredDepthUp = anchorIsPet ? 0
             : ((typeof window.__paTreeGens === 'number' && window.__paTreeGens > 0)
                 ? window.__paTreeGens : (layout.ancestors.length || 1));
+        // Extended family ON implies showing the generation that CONNECTS
+        // the uncles — silently doing nothing at GEN 1 read as a broken
+        // toggle (Violetka 2026-08-10: "не работи филтърът — Adam не се
+        // показва"). Raise the effective depth to the grandparents row.
+        if (window.__paTreeShowExtended && !anchorIsPet && desiredDepthUp < 2) desiredDepthUp = 2;
         var prevGen = [{ person: layout.anchor, isPlaceholder: false, isStepBranch: false }];
         for (var g = 0; g < desiredDepthUp; g++) {
             var thisGen = [];
@@ -846,6 +979,13 @@
                     if (fem) mother = par;
                     else father = par;
                 });
+                // DRAFTS NEVER RENDER (Violetka 2026-08-10: "ако е създаден
+                // рекърд — защо няма задължителните неща" — an abandoned
+                // _isNew stub from an unclosed Add form was rendering as a
+                // real nameless card with a green dot). A draft counts as
+                // MISSING → the Add placeholder stays.
+                if (father && father._isNew) father = null;
+                if (mother && mother._isNew) mother = null;
                 if (father) thisGen.push({ person: father, isPlaceholder: false, isStepBranch: false });
                 else thisGen.push({ isPlaceholder: true, role: ancestorRoleLabel(g, false), parentId: p.id });
                 if (mother) thisGen.push({ person: mother, isPlaceholder: false, isStepBranch: false });
@@ -867,6 +1007,46 @@
                     });
                 }
             });
+            // AUNTS / UNCLES on the canvas (Violetka 2026-08-10: "поправи го
+            // и то навсякъде") — each real parent's siblings render on the
+            // parents row, genogram-style: they hang from the grandparents'
+            // bar, which the grandparent fork picks up automatically for
+            // every RENDERED child (dashed when adopted — Adam). Oldest
+            // first. isStepBranch:true stops their own upward expansion so
+            // the shared grandparents don't render twice.
+            // Gated by the "Extended family" toggle in Filter & view
+            // (Violetka 2026-08-10) — default OFF keeps the direct line
+            // clean; ON reveals the parents' siblings, MyHeritage-style.
+            // Requires the GRANDPARENTS generation on canvas (depthUp ≥ 2):
+            // an uncle hangs from his parents' bar — without it he'd float
+            // lineless, which reads as broken (the pedigree lesson).
+            if (g === 0 && window.__paTreeShowExtended && desiredDepthUp >= 2) {
+                var rowIds = {};
+                thisGen.forEach(function (e) { if (e.person) rowIds[e.person.id] = true; });
+                var uncles = [];
+                thisGen.slice().forEach(function (e) {
+                    if (!e.person || e.isStepBranch) return;
+                    var par = e.person;
+                    var parParentIds = (par.relationships || []).filter(function (r) { return r && /^(parent|adoptive-parent|adopted-parent)$/i.test(String(r.type)); }).map(function (r) { return r.toId; });
+                    (window.peopleStore || []).forEach(function (cand) {
+                        if (!cand || cand.id === anchorId || rowIds[cand.id]) return;
+                        var sib = (par.relationships || []).some(function (r) { return r && r.toId === cand.id && /sibling/i.test(String(r.type)); })
+                               || (cand.relationships || []).some(function (r) { return r && r.toId === par.id && /sibling/i.test(String(r.type)); });
+                        if (!sib) {
+                            var candParIds = (cand.relationships || []).filter(function (r) { return r && /^(parent|adoptive-parent|adopted-parent)$/i.test(String(r.type)); }).map(function (r) { return r.toId; });
+                            sib = candParIds.some(function (id) { return parParentIds.indexOf(id) !== -1; });
+                        }
+                        if (sib) { rowIds[cand.id] = true; uncles.push(cand); }
+                    });
+                });
+                uncles.sort(function (a, b) {
+                    var da = a && a.dob ? String(a.dob) : '9999';
+                    var db = b && b.dob ? String(b.dob) : '9999';
+                    return da < db ? -1 : da > db ? 1 : 0;
+                }).forEach(function (u) {
+                    thisGen.push({ person: u, isPlaceholder: false, isStepBranch: true });
+                });
+            }
             if (!thisGen.length) break;  // nothing to render at this depth
             var label = g === 0 ? 'parents' : (g === 1 ? 'grandparents' : 'great-grandparents-' + g);
             var cards = thisGen.map(function (entry, i) {
@@ -988,19 +1168,35 @@
                 hit.setAttribute('data-link-from', opts.linkFrom);
                 hit.setAttribute('data-link-to',   opts.linkTo);
                 if (opts.linkType) hit.setAttribute('data-link-type', opts.linkType);
+                if (opts.kind)     hit.setAttribute('data-kind', opts.kind);
                 if (opts.forkId)   hit.setAttribute('data-fork', opts.forkId);
                 hit.setAttribute('data-link-role', 'hit');
                 hit.style.pointerEvents = 'stroke';
                 hit.style.cursor = 'pointer';
                 (function (hitEl, svgEl, canvasEl, from, to, forkId) {
+                    // Two-way legend sync (2026-08-06): hovering a LINE also
+                    // lights the matching legend row (when the legend is open).
+                    var KIND_TO_LEGEND = { 'descent-bio': 'bio', 'descent-adopted': 'adopted', 'descent-foster': 'foster',
+                                           'partner-current': 'partner-current', 'partner-informal': 'partner-informal',
+                                           'separated': 'separated', 'divorced': 'divorced' };
+                    function lightLegend(kinds, on) {
+                        kinds.forEach(function (k) {
+                            var key = KIND_TO_LEGEND[k]; if (!key) return;
+                            var row = document.querySelector('.ftree-legend-item[data-legend="' + key + '"]');
+                            if (row) row.classList.toggle('is-hot', on);
+                        });
+                    }
                     function toggle(on) {
                         // Fork-aware: if this path belongs to a registered
                         // couple→children fork, highlight ALL paths + ALL
                         // persons in the fork (both parents + all kids).
                         if (forkId && forkPersons[forkId]) {
+                            var fkKinds = [];
                             svgEl.querySelectorAll('[data-fork="' + forkId + '"][data-link-role="paint"]').forEach(function (p) {
                                 p.classList.toggle('ftree-link-hot', on);
+                                var k = p.getAttribute('data-kind'); if (k && fkKinds.indexOf(k) === -1) fkKinds.push(k);
                             });
+                            lightLegend(fkKinds, on);
                             forkPersons[forkId].forEach(function (pid) {
                                 var c = canvasEl.querySelector('[data-person="' + pid + '"]');
                                 if (c) c.classList.toggle('ftree-card-hot', on);
@@ -1010,9 +1206,12 @@
                         // Fallback: per-edge highlight (used by marriage line,
                         // ex-marriage line, etc. — not part of a fork).
                         var sel = '[data-link-from="' + from + '"][data-link-to="' + to + '"][data-link-role="paint"]';
+                        var edgeKinds = [];
                         svgEl.querySelectorAll(sel).forEach(function (p) {
                             p.classList.toggle('ftree-link-hot', on);
+                            var k = p.getAttribute('data-kind'); if (k && edgeKinds.indexOf(k) === -1) edgeKinds.push(k);
                         });
+                        lightLegend(edgeKinds, on);
                         [from, to].forEach(function (pid) {
                             var card = canvasEl.querySelector('[data-person="' + pid + '"]');
                             if (card) card.classList.toggle('ftree-card-hot', on);
@@ -1038,6 +1237,7 @@
             if (opts.linkFrom) path.setAttribute('data-link-from', opts.linkFrom);
             if (opts.linkTo)   path.setAttribute('data-link-to',   opts.linkTo);
             if (opts.linkType) path.setAttribute('data-link-type', opts.linkType);
+            if (opts.kind)     path.setAttribute('data-kind', opts.kind);
             if (opts.forkId)   path.setAttribute('data-fork', opts.forkId);
             path.setAttribute('data-link-role', 'paint');
             path.style.pointerEvents = 'none';
@@ -1084,20 +1284,39 @@
         //   • child + child   → solid (biological descent)
         //   • adopted-child   → dashed (legal adoption, full inheritance)
         //   • foster-child    → dotted (temporary legal guardianship)
-        //   • step-child      → long dash (Violetka 2026-07-31: a step-child
-        //                       with NO line reads as unconnected — worse than
-        //                       any encoding debate; the bond is real, the
-        //                       legend explains it)
+        //   • step-child      → NO LINE (Violetka 2026-08-06, genogram
+        //                       standard: neither blood nor legal descent —
+        //                       the bond shows through the partnership line
+        //                       of the connecting parent; the card stays).
+        //   • in-law-*        → NO LINE (same rule)
         //   • mixed cases     → use the strongest non-bio marker present
         // Reference: McGoldrick–Gerson genogram standard (1985+), the
         // clinical convention recognized by genealogists worldwide.
         // ────────────────────────────────────────────────────────────
         function determineChildBondStyle(typeA, typeB) {
-            if (typeA === 'step-child' || typeB === 'step-child') return 'step';
+            if (typeA === 'step-child' || typeB === 'step-child') return 'none';
+            if (String(typeA).indexOf('in-law') === 0 || String(typeB).indexOf('in-law') === 0) return 'none';
             if (typeA === 'foster-child' || typeB === 'foster-child') return 'dotted';
             if (typeA === 'adopted-child' || typeB === 'adopted-child') return 'dashed';
             if (typeA === 'child' && typeB === 'child') return 'solid';
             return 'solid';
+        }
+        function kindOfChildStyle(style, fallbackDashed) {
+            if (style === 'dashed') return 'adopted';
+            if (style === 'dotted') return 'foster';
+            if (style === 'solid') return 'bio';
+            return fallbackDashed ? 'adopted' : 'bio';
+        }
+        // Status marks on a partnership line (genogram): ONE slash = separated,
+        // TWO slashes = divorced/dissolved. Drawn at (cx, cy) on the line.
+        function addStatusSlashes(cx, cy, count, kind) {
+            // Proportional to the 2px line (Violetka 2026-08-06): 9px tall,
+            // tight spacing — a mark ON the line, not a badge over it.
+            for (var i = 0; i < count; i++) {
+                var off = (i - (count - 1) / 2) * 6;
+                addPath('M ' + (cx + off - 2.5) + ' ' + (cy + 4.5) + ' L ' + (cx + off + 2.5) + ' ' + (cy - 4.5),
+                    { kind: kind, linkType: 'status-mark' });
+            }
         }
 
         // ────────────────────────────────────────────────────────────
@@ -1129,23 +1348,28 @@
             // straight line when child is directly above the midpoint).
             // Per-child style (solid/dashed/dotted) overrides isDashed
             // when child.style is provided.
-            if (childrenWithRects.length === 1) {
-                var only = childrenWithRects[0];
+            // Genogram rule (2026-08-06): children with style 'none' (step,
+            // in-law) get NO descent line — the card stays, only the line
+            // goes. They are excluded from the fork geometry entirely.
+            var lined = childrenWithRects.filter(function (c) { return c.style !== 'none'; });
+            if (!lined.length) return;
+            if (lined.length === 1) {
+                var only = lined[0];
                 var d0 = buildForkPathD(midX, yMarriage, only.rect.cx, only.rect.bottom, ySiblingBar, radius);
                 addCornerPath(d0, {
                     linkFrom: linkFromId,
                     linkTo:   only.id,
                     linkType: linkType,
                     forkId:   forkId,
+                    kind:     'descent-' + kindOfChildStyle(only.style, isDashed),
                     dashed:   only.style ? only.style === 'dashed' : !!isDashed,
-                    dotted:   only.style === 'dotted',
-                    step:     only.style === 'step'
+                    dotted:   only.style === 'dotted'
                 });
                 return;
             }
 
             // Multi-child: unified trunk + bar + stubs
-            var sorted  = childrenWithRects.slice().sort(function (a, b) { return a.rect.cx - b.rect.cx; });
+            var sorted  = lined.slice().sort(function (a, b) { return a.rect.cx - b.rect.cx; });
             var minCx   = sorted[0].rect.cx;
             var maxCx   = sorted[sorted.length - 1].rect.cx;
             var leftEnd  = Math.min(minCx, midX);
@@ -1202,10 +1426,24 @@
                     linkTo:   c.id,
                     linkType: linkType,
                     forkId:   forkId,
+                    kind:     'descent-' + kindOfChildStyle(c.style, isDashed),
                     dashed:   c.style ? c.style === 'dashed' : !!isDashed,
-                    dotted:   c.style === 'dotted',
-                    step:     c.style === 'step'
+                    dotted:   c.style === 'dotted'
                 });
+                // JUNCTION BEAD (Variant A preview, Violetka 2026-08-10):
+                // a small node where the child's PERSONAL connector attaches
+                // to the shared sibling bar. Makes the style switch (solid
+                // rail → dashed/dotted personal drop) read as "bus + connector"
+                // instead of one line changing style mid-way — critical for
+                // END-of-bar children (Adam) where rail flows into the drop.
+                var bead = document.createElementNS(SVG_NS, 'circle');
+                bead.setAttribute('cx', c.rect.cx); bead.setAttribute('cy', ySiblingBar);
+                bead.setAttribute('r', 3.5);
+                bead.setAttribute('fill', '#FFFFFF');
+                bead.setAttribute('data-link-role', 'junction');
+                bead.setAttribute('data-fork', forkId);
+                bead.style.pointerEvents = 'none';
+                svg.appendChild(bead);
             });
         }
 
@@ -1263,6 +1501,8 @@
                     var m = {};
                     (person && person.relationships || []).forEach(function (r) {
                         if (!r || !r.toId || !r.type) return;
+                        // needsClarification links DO draw (style = kind of bond;
+                        // the amber DOT carries certainty — two separate channels).
                         if (!isChildType(r.type)) return;
                         m[r.toId] = String(r.type).toLowerCase();
                     });
@@ -1288,6 +1528,28 @@
                     .filter(function (c) { return !!c.rect; });
                 if (!shared.length) return;
                 drawUnifiedFork(midX, yMarriage, anchor.top, shared, layout.anchor.id, linkType || 'spouse-children', false, spouseId);
+            }
+
+            // SOLO-PARENT anchor (Violetka 2026-08-06 — Emma with Sofia but
+            // no partner): no spouse → no marriage midpoint → children got
+            // NO line at all. Draw the solo-parent fork from the anchor —
+            // but NEVER for a child whose OTHER parent is on the canvas:
+            // that child hangs from the (former-)partnership line instead.
+            // Violetka 2026-08-10: on Jack's tree Emma got a direct line to
+            // Jack's card even though Sarah (her mother, his ex) is right
+            // there — the descent must read through the Sarah–Jack line.
+            if (!(layout.spouses || []).length && (layout.descendants && layout.descendants[0] || []).length) {
+                var soloKids = layout.descendants[0].filter(function (kid) {
+                    var kp = peopleById(kid.id);
+                    if (!kp) return true;
+                    var otherParentOnCanvas = (kp.relationships || []).some(function (r) {
+                        if (!r || !/^(parent|adoptive-parent|adopted-parent|foster-parent|step-parent)$/i.test(String(r.type))) return false;
+                        if (r.toId === layout.anchor.id) return false;
+                        return !!rectOf(r.toId);
+                    });
+                    return !otherParentOnCanvas;
+                });
+                if (soloKids.length) drawSoloParentFork(layout.anchor.id, soloKids);
             }
 
             // Collect rects for every other card in the SAME row (anchor row).
@@ -1318,7 +1580,8 @@
                 addLine(fromX, yLineCurrent, toX, yLineCurrent, {
                     linkFrom: layout.anchor.id,
                     linkTo:   s.person.id,
-                    linkType: 'spouse'
+                    linkType: 'spouse',
+                    kind:     'partner-current'
                 });
                 // Children fork at the marriage midpoint
                 var midX = (fromX + toX) / 2;
@@ -1356,15 +1619,19 @@
                     linkTo:   s.person.id,
                     linkType: 'former-spouse'
                 };
+                // Genogram standard (2026-08-06): divorce is a SOLID line —
+                // the marriage was a fact — marked with TWO slashes. Dashed
+                // is reserved for informal partnership (and adopted descent).
                 obstacles.forEach(function (o) {
                     var rightStopX = o.rect.right + edgeClearance;
                     var leftStopX  = o.rect.left  - edgeClearance;
-                    addLine(cursor, yLineFormer, rightStopX, yLineFormer, Object.assign({ dashed: true }, linkOpts));
+                    addLine(cursor, yLineFormer, rightStopX, yLineFormer, Object.assign({ kind: 'divorced' }, linkOpts));
                     addLine(rightStopX, yLineFormer - halfTick, rightStopX, yLineFormer + halfTick, linkOpts);
                     addLine(leftStopX,  yLineFormer - halfTick, leftStopX,  yLineFormer + halfTick, linkOpts);
                     cursor = leftStopX;
                 });
-                addLine(cursor, yLineFormer, toX, yLineFormer, Object.assign({ dashed: true }, linkOpts));
+                addLine(cursor, yLineFormer, toX, yLineFormer, Object.assign({ kind: 'divorced' }, linkOpts));
+                addStatusSlashes((cursor + toX) / 2, yLineFormer, 2, 'divorced');
 
                 // Children fork from the segment closest to the ex (so the
                 // vertical never crosses any obstacle).
@@ -1398,6 +1665,24 @@
                 ? [layout.anchor].concat((layout.siblings || []))
                 : layout.ancestors[genIdx - 1];
             if (!childGen || !childGen.length) return;
+            // Extended-family cards (aunts/uncles) live on the child row in
+            // the DOM but NOT in layout.ancestors — include every RENDERED
+            // child of this generation so their descent line draws (dashed
+            // for adopted Adam). Violetka 2026-08-10.
+            if (window.__paTreeShowExtended) {
+                var cgIds = {};
+                childGen.forEach(function (c) { if (c && c.id) cgIds[c.id] = true; });
+                generation.forEach(function (gp) {
+                    var gpd = peopleById(gp.id);
+                    if (!gpd) return;
+                    (gpd.relationships || []).forEach(function (r) {
+                        if (!r || !isChildType(r.type) || cgIds[r.toId]) return;
+                        if (!rectOf(r.toId)) return;
+                        var cp = peopleById(r.toId);
+                        if (cp) { childGen = childGen.concat([cp]); cgIds[r.toId] = true; }
+                    });
+                });
+            }
 
             // 1. Find pairs within this generation. Detects BOTH current
             //    marriages AND former marriages — a parent row can contain
@@ -1566,8 +1851,9 @@
                 linkFrom: idA,
                 linkTo:   idB,
                 linkType: isFormer ? 'former-spouse' : 'spouse',
-                dashed:   !!isFormer
+                kind:     isFormer ? 'divorced' : 'partner-current'
             });
+            if (isFormer) addStatusSlashes((pFromX + pToX) / 2, pYLine, 2, 'divorced');
             // Shared children — both parents must list the child via SOME
             // parent-child link type (bio, adopted, step, foster). Per-child
             // we compute isBlood = (both sides have type 'child'). Anything
@@ -1579,6 +1865,7 @@
                 var m = {};
                 (person && person.relationships || []).forEach(function (r) {
                     if (!r || !r.toId || !r.type) return;
+                    // needsClarification links DO draw (marker carries certainty).
                     if (!isChildType(r.type)) return;
                     m[r.toId] = String(r.type).toLowerCase();
                 });
@@ -1621,18 +1908,20 @@
             //   child           → solid (bio)
             //   adopted-child   → dashed (legal)
             //   foster-child    → dotted (temporary legal)
-            //   step-child      → SKIP (shown via card role label only)
+            //   step-child      → long dash 12/5
+            // Step children used to be SKIPPED here (no line at all). That was
+            // the old rule, overturned by Violetka 2026-07-31: "a step-child with
+            // NO line reads as unconnected — worse than any encoding debate; the
+            // bond is real, the legend explains it." determineChildBondStyle and
+            // the couple fork already draw 'step'; this solo-parent path was the
+            // last place still dropping them.
             var children = childGen
-                .filter(function (c) {
-                    var t = pMap[c.id];
-                    if (!t) return false;
-                    if (t === 'step-child') return false;
-                    return true;
-                })
+                .filter(function (c) { return !!pMap[c.id]; })
                 .map(function (c) {
                     var t = pMap[c.id];
                     var style = (t === 'adopted-child') ? 'dashed'
                               : (t === 'foster-child')  ? 'dotted'
+                              : (t === 'step-child')    ? 'step'
                               : 'solid';
                     return { id: c.id, rect: rectOf(c.id), style: style };
                 })
@@ -1821,7 +2110,24 @@
             var t = e.target.closest('[data-link-from][data-link-to]');
             if (!t) return;
             applyHover(t, true);
-            var label = ftreeLinkTypeLabel(t.getAttribute('data-link-type'));
+            // KIND FIRST (Violetka 2026-08-10: "това е грешка" — Adam's
+            // adopted stub said "Biological descent"). data-kind is the
+            // semantic truth per SEGMENT; data-link-type only knows which
+            // structure drew it, so a mixed bio+adopted fork mislabels.
+            // The shared trunk/bar has no kind → neutral label.
+            var KIND_LABEL = {
+                'descent-bio':     'Biological descent',
+                'descent-adopted': 'Adopted descent',
+                'descent-foster':  'Foster descent',
+                'partner-current': 'Current marriage',
+                'partner-informal':'Partnership',
+                'separated':       'Separated',
+                'divorced':        'Divorced / Dissolved'
+            };
+            var kind = t.getAttribute('data-kind');
+            var label = KIND_LABEL[kind]
+                || (t.getAttribute('data-link-type') === 'couple-trunk' ? 'Parents & children' : '')
+                || ftreeLinkTypeLabel(t.getAttribute('data-link-type'));
             if (label) showTip(label, e.clientX, e.clientY);
         });
         svg.addEventListener('mousemove', function (e) {
@@ -1854,6 +2160,10 @@
                  ? window.__paTreeGens : 1;
         if (opts.depthUp == null)   opts.depthUp   = (gens >= 5) ? 5 : gens;
         if (opts.depthDown == null) opts.depthDown = (gens >= 5) ? 5 : gens;
+        // Extended family ON needs the grandparents IN THE LAYOUT too — the
+        // card renderer raised its own depth, but the LINE renderer walks
+        // layout.ancestors, so uncles floated lineless (2026-08-10).
+        if (window.__paTreeShowExtended && opts.depthUp < 2) opts.depthUp = 2;
         var layout = paBuildTreeForAnchor(anchorId || window.__paTreeFocusId || 'sj', opts);
         if (!layout) return;
         paRenderTree(layout, container);
@@ -1906,6 +2216,11 @@
                 // retry, freshly-rendered placeholders sometimes miss
                 // their connecting lines. Violetka 2026-05-21.
                 try { paRenderTreeLines(layout); } catch (e) {}
+                // Recenter LAST — after the final layout is measurable.
+                // Fixes nested-anchor trees sliding off the left edge
+                // (Violetka 2026-08-06): pan is derived from the NEW
+                // anchor card's real position, never the old width.
+                try { if (window.__paTreeRecenter) window.__paTreeRecenter(); } catch (e) {}
             }, 80);
         });
     }
@@ -2005,13 +2320,14 @@
             existing = document.createElement('div');
             existing.id = 'ftreeBreadcrumb';
             existing.className = 'ftree-breadcrumb';
-            // Mount on top of the .ftree-canvas
+            // Mount IN the tabs row, where the tabs were (2026-08-06):
+            // [← Back to Sarah · Viewing X's family] …… [Find] [⋯]
+            // Falls back to above-canvas only if the row doesn't exist.
+            var tabsRow = document.querySelector('.pd-tabs-row');
             var canvas = document.getElementById('ftreeCanvas');
-            if (canvas && canvas.parentNode) {
-                canvas.parentNode.insertBefore(existing, canvas);
-            } else {
-                document.body.appendChild(existing);
-            }
+            if (tabsRow) tabsRow.insertBefore(existing, tabsRow.firstChild);
+            else if (canvas && canvas.parentNode) canvas.parentNode.insertBefore(existing, canvas);
+            else document.body.appendChild(existing);
         }
         existing.innerHTML = html;
     }
@@ -2023,12 +2339,11 @@
         if (personId === window.__paTreeFocusId) return; // no-op if already focused
         var container = document.getElementById('ftreeMount');
         if (!container) return;
-        // Reset any user pan when switching anchor — the new tree should
-        // appear centered, not at whatever pan offset the previous tree was
-        // dragged to. Violetka 2026-05-20 drag-pan feature.
-        if (typeof window.__paTreeResetPan === 'function') {
-            try { window.__paTreeResetPan(); } catch (e) {}
-        }
+        // Pan reset moved AFTER paFamilyTreeMount (Violetka 2026-08-06):
+        // resetting here measured the OLD canvas width — the remount 220ms
+        // later changed the layout and nobody re-derived the transform, so
+        // nested-anchor trees slid off the left edge. __paTreeRecenter now
+        // runs at the end of every mount instead.
         // Push current focus to back-stack
         if (window.__paTreeFocusId && window.__paTreeFocusId !== personId) {
             focusHistory.push(window.__paTreeFocusId);
@@ -2039,7 +2354,23 @@
         container.style.opacity = '0';
         container.style.transform = 'scale(0.98)';
         setTimeout(function () {
-            paFamilyTreeMount(personId);
+            // MEASUREMENT HYGIENE (2026-08-10): the fade-out left the
+            // container at scale(0.98) — mounting (and __paTreeRecenter's
+            // card measurements) under that scale skews panX by ~2% of the
+            // canvas width (~150px off-center). Neutralize the transform
+            // for the mount, then resume the fade-in.
+            container.style.transition = 'none';
+            container.style.transform = 'none';
+            void container.offsetWidth;
+            // Respect the ACTIVE view (Violetka 2026-08-10: refocusing an
+            // anchor while in Pedigree re-rendered the Family canvas over
+            // the pedigree). paSetTreeView dispatches per __paTreeView.
+            if (window.__paTreeView && window.__paTreeView !== 'family' && typeof window.paSetTreeView === 'function') {
+                window.__paTreeFocusId = personId;
+                window.paSetTreeView(window.__paTreeView);
+            } else {
+                paFamilyTreeMount(personId);
+            }
             container.style.opacity = '0';
             container.style.transform = 'scale(1.02)';
             // Force reflow so next transition runs
@@ -2218,5 +2549,207 @@
             }
         }
     });
+})();
+
+/* ════════════════════════════════════════════════════════════════════
+   NEEDS CLARIFICATION layer (Tier B, Violetka 2026-08-06)
+   State lives ON the relationship link (needsClarification:true, both
+   sides). Here: amber dashed lines between flagged pairs, the inline
+   confirm popover (no modal), the top-bar counter + filter.
+   The amber is the ONLY color with meaning on the canvas.
+   ════════════════════════════════════════════════════════════════════ */
+(function () {
+    function byId(id) { return (window.peopleStore || []).find(function (p) { return p && p.id === id; }); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+    function ncPairs() {
+        var seen = {}, out = [];
+        (window.peopleStore || []).forEach(function (p) {
+            (p.relationships || []).forEach(function (r) {
+                if (!r || !r.needsClarification) return;
+                var k = [p.id, r.toId].sort().join('|');
+                if (seen[k]) return; seen[k] = 1;
+                out.push({ a: p.id, b: r.toId, type: r.type });
+            });
+        });
+        return out;
+    }
+    // AMBER DOT markers (redesign 2026-08-06): the line keeps its semantic
+    // style; an 8px amber dot ON the line carries "the system is not sure".
+    // Click opens the clarify popover. Pairs with no drawn line (e.g. a
+    // grand-relation) get a corner dot on the created person's card.
+    window.paDrawNCLinks = function () {
+        var svg = document.getElementById('ftreeLines');
+        var canvas = document.getElementById('ftreeCanvas');
+        if (!svg || !canvas) return;
+        var cRect = canvas.getBoundingClientRect();
+        ncPairs().forEach(function (pr) {
+            var ea = canvas.querySelector('[data-person="' + pr.a + '"]');
+            var eb = canvas.querySelector('[data-person="' + pr.b + '"]');
+            if (!ea || !eb) return;
+            var ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
+            var hasLine = !!svg.querySelector(
+                '[data-link-role="paint"][data-link-from="' + pr.a + '"][data-link-to="' + pr.b + '"],' +
+                '[data-link-role="paint"][data-link-from="' + pr.b + '"][data-link-to="' + pr.a + '"]');
+            var cx, cy;
+            if (hasLine) {
+                cx = ((ra.left + ra.right) / 2 + (rb.left + rb.right) / 2) / 2 - cRect.left;
+                cy = ((ra.top + ra.bottom) / 2 + (rb.top + rb.bottom) / 2) / 2 - cRect.top;
+            } else {
+                var t = ra.top > rb.top ? ra : rb;   // the lower (younger/created) card
+                cx = t.right - 10 - cRect.left; cy = t.top + 10 - cRect.top;
+            }
+            var g = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            g.setAttribute('cx', cx); g.setAttribute('cy', cy); g.setAttribute('r', 5);
+            g.setAttribute('fill', '#FFD27A');
+            g.setAttribute('stroke', '#8a5a00'); g.setAttribute('stroke-width', 1);
+            g.setAttribute('data-nc-marker', pr.a + '|' + pr.b);
+            g.style.cursor = 'pointer'; g.style.pointerEvents = 'auto';
+            g.addEventListener('click', function (e) { e.stopPropagation(); window.paTreeOpenNCPopover(pr.a, e); });
+            svg.appendChild(g);
+        });
+        window.paUpdateNCCounter();
+    };
+    // Counter in the tabs row: "N relationships need clarification" → filter.
+    window.paUpdateNCCounter = function () {
+        var row = document.querySelector('.pd-tabs-row');
+        if (!row) return;
+        var n = ncPairs().length;
+        var el = document.getElementById('ftreeNCCounter');
+        if (!n) { if (el) el.remove(); return; }
+        if (!el) {
+            el = document.createElement('button');
+            el.id = 'ftreeNCCounter';
+            el.type = 'button';
+            el.onclick = function () { window.paTreeOpenNCList(); };
+            var menu = row.querySelector('.pd-tabs-menu-wrap');
+            row.insertBefore(el, menu || null);
+        }
+        el.textContent = n + ' relationship' + (n > 1 ? 's' : '') + ' need' + (n > 1 ? '' : 's') + ' clarification';
+    };
+    // Inline popover — options are the EXACT Specific Role values.
+    // paFRLayer2ByLayer1 keys are SINGULAR ('Child', 'Parent', …);
+    // grand-relations live under 'Extended Family'.
+    var L1_OF_TYPE = { child: 'Child', parent: 'Parent', sibling: 'Sibling',
+                       grandchild: 'Extended Family', grandparent: 'Extended Family' };
+    window.paTreeOpenNCPopover = function (personId, ev) {
+        var old = document.getElementById('ftreeNCPopover'); if (old) old.remove();
+        var person = byId(personId); if (!person) return;
+        var anchorId = window.__paTreeFocusId || 'sj';
+        var rel = (person.relationships || []).find(function (r) { return r.needsClarification; });
+        if (!rel) return;
+        var other = byId(rel.toId) || { name: 'this person' };
+        var map = (window.paFRLayer2ByLayer1 || {});
+        var opts = map[L1_OF_TYPE[rel.type]] || map['Other'] || ['Step-Relative', 'Biological Relative', 'Adopted Relative'];
+        var pop = document.createElement('div');
+        pop.id = 'ftreeNCPopover';
+        pop.className = 'ftree-nc-popover';
+        pop.innerHTML = '<div class="ftree-nc-q">How is <b>' + esc(person.name) + '</b> related to <b>' + esc(other.name) + '</b>?</div>'
+            + opts.map(function (o) { return '<label class="ftree-nc-opt"><input type="radio" name="ncRole" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>'; }).join('')
+            + '<div class="ftree-nc-actions">'
+            + '<button type="button" class="td-resend" onclick="window.paTreeConfirmNC(\'' + esc(personId) + '\',\'' + esc(rel.toId) + '\')">Confirm</button>'
+            + '<button type="button" class="ftree-nc-later" onclick="document.getElementById(\'ftreeNCPopover\').remove()">Not sure yet</button></div>';
+        document.body.appendChild(pop);
+        var card = document.querySelector('[data-person="' + personId + '"]');
+        var r = card ? card.getBoundingClientRect() : { right: ev.clientX, top: ev.clientY };
+        pop.style.left = Math.min(window.innerWidth - 300, r.right + 12) + 'px';
+        pop.style.top = Math.max(12, r.top) + 'px';
+    };
+    // Bulk clarify LIST (counter click): one place, one rhythm, keyboard
+    // works. "Confirm all as Biological" — in most families that is the
+    // right answer for every row at once.
+    window.paTreeOpenNCList = function () {
+        var old = document.getElementById('ftreeNCList'); if (old) old.remove();
+        var pairs = ncPairs(); if (!pairs.length) return;
+        var wrap = document.createElement('div');
+        wrap.id = 'ftreeNCList';
+        wrap.className = 'ftree-nc-popover ftree-nc-list';
+        var rows = pairs.map(function (pr, i) {
+            var a = byId(pr.a) || {}, b = byId(pr.b) || {};
+            var opts = (window.paFRLayer2ByLayer1 || {})[({ child: 'Child', parent: 'Parent', sibling: 'Sibling', grandchild: 'Extended Family', grandparent: 'Extended Family' })[pr.type]] || [];
+            // Default = the Biological option matching B (shared helper —
+            // uses gender, or derives it from B's role label).
+            var def = (window.paNCDefaultRole ? paNCDefaultRole(opts, b, pr.type) : opts[0]);
+            return '<div class="ftree-nc-row" data-a="' + esc(pr.a) + '" data-b="' + esc(pr.b) + '">'
+                + '<div class="ftree-nc-row-names">' + esc(a.name || pr.a) + ' &rarr; ' + esc(b.name || pr.b) + '</div>'
+                + '<div class="ftree-nc-row-ctl"><select class="ftree-nc-sel">'
+                + opts.map(function (o) { return '<option' + (o === def ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('')
+                + '</select><button type="button" class="td-resend" onclick="window.paTreeNCListConfirm(this)">Confirm</button></div></div>';
+        }).join('');
+        wrap.innerHTML = '<div class="ftree-nc-q"><b>Relationships to confirm</b> &nbsp;' + pairs.length + '</div>' + rows
+            + '<div class="ftree-nc-actions"><button type="button" class="td-resend" onclick="window.paTreeNCConfirmAllBio()">Confirm all as Biological</button>'
+            + '<button type="button" class="ftree-nc-later" onclick="document.getElementById(\'ftreeNCList\').remove()">Close</button></div>';
+        document.body.appendChild(wrap);
+        wrap.style.left = '50%'; wrap.style.top = '120px';
+        wrap.style.transform = 'translateX(-50%)';
+        wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var btn = e.target.closest('.ftree-nc-row') && e.target.closest('.ftree-nc-row').querySelector('button'); if (btn) btn.click(); } });
+    };
+    window.paTreeNCListConfirm = function (btn) {
+        var row = btn.closest('.ftree-nc-row');
+        var role = row.querySelector('.ftree-nc-sel').value;
+        confirmPair(row.getAttribute('data-a'), row.getAttribute('data-b'), role);
+        row.remove();
+        var list = document.getElementById('ftreeNCList');
+        if (list && !list.querySelector('.ftree-nc-row')) list.remove();
+    };
+    window.paTreeNCConfirmAllBio = function () {
+        ncPairs().forEach(function (pr) {
+            var opts = (window.paFRLayer2ByLayer1 || {})[({ child: 'Child', parent: 'Parent', sibling: 'Sibling', grandchild: 'Extended Family', grandparent: 'Extended Family' })[pr.type]] || [];
+            // The role describes B (link a→b: "what b IS to a") — shared
+            // helper picks the Biological option by gender or role label.
+            var bio = window.paNCDefaultRole ? paNCDefaultRole(opts, byId(pr.b), pr.type) : (opts[0] || 'Biological Relative');
+            confirmPair(pr.a, pr.b, bio);
+        });
+        var list = document.getElementById('ftreeNCList'); if (list) list.remove();
+    };
+    // Shared confirm core — removes the flag both sides (confirmation
+    // REMOVES, never adds), refreshes every projection.
+    function confirmPair(aId, bId, role) {
+        // Shared core lives in _shared.js (paConfirmNCPair) — same state
+        // change no matter which surface confirmed. Here: only the tree's
+        // visual extras (marker fade + remount).
+        var mk = document.querySelector('[data-nc-marker="' + aId + '|' + bId + '"], [data-nc-marker="' + bId + '|' + aId + '"]');
+        if (mk) { mk.style.transition = 'opacity 0.2s ease-out'; mk.style.opacity = '0'; }
+        if (window.paConfirmNCPair) paConfirmNCPair(aId, bId, role);
+        // QA 2026-08-10 #6: refresh the counter IMMEDIATELY — it used to
+        // keep the stale number until the next full re-render.
+        try { window.paUpdateNCCounter && paUpdateNCCounter(); } catch (e) {}
+        setTimeout(function () {
+            try { window.paFamilyTreeMount && paFamilyTreeMount(window.__paTreeFocusId || 'sj'); } catch (e) {}
+        }, 220);
+    }
+    window.paTreeConfirmNC = function (aId, bId) {
+        var pop = document.getElementById('ftreeNCPopover');
+        var sel = pop && pop.querySelector('input[name="ncRole"]:checked');
+        if (!sel) return;
+        var role = sel.value;
+        var a = byId(aId), b = byId(bId); if (!a || !b) return;
+        (a.relationships || []).forEach(function (r) {
+            if (r.toId !== bId || !r.needsClarification) return;
+            delete r.needsClarification; r.specificRole = role;
+        });
+        (b.relationships || []).forEach(function (r) {
+            if (r.toId !== aId || !r.needsClarification) return;
+            delete r.needsClarification;
+            try {
+                var inv = window.paComputeInverseRel && paComputeInverseRel(L1_OF_TYPE[r.type] || '', role, a.gender || 'female');
+                if (inv && inv.specificRole) r.specificRole = inv.specificRole;
+            } catch (e) {}
+        });
+        pop.remove();
+        try { window.paRelationshipEngine && paRelationshipEngine(); } catch (e) {}
+        try { window.paUpdateFamilyHeaderStats && paUpdateFamilyHeaderStats(); } catch (e) {}
+        try { window.paSavePeople && paSavePeople(); } catch (e) {}
+        var anchor = window.__paTreeFocusId || 'sj';
+        try { window.paFamilyTreeMount && paFamilyTreeMount(anchor); } catch (e) {}
+        if (typeof window.showToast === 'function') showToast('Relationship confirmed: ' + role);
+    };
+    // Draw NC links after every line render.
+    var origRender = window.paRenderTreeLines;
+    if (typeof origRender === 'function') {
+        window.paRenderTreeLines = function (layout) {
+            origRender(layout);
+            try { window.paDrawNCLinks(); } catch (e) {}
+        };
+    }
 })();
 

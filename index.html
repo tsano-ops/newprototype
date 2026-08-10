@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
+    <link rel="stylesheet" href="_shared.css?v=20260811guided2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body class="ai-fab-host">
@@ -155,15 +155,15 @@
                 <div class="notif-item-title">Task Reminder: Add Emergency Contacts</div>
                 <div class="notif-item-desc">You have a high-priority task that's due today. Adding emergency contacts is crucial for your plan.</div>
             </div>
-            <div class="notif-item priority-info" onclick="markAsRead(this)">
+            <div class="notif-item priority-high" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
                 <div class="notif-item-meta">
-                    <span class="notif-priority info">INFO</span>
+                    <span class="notif-priority high">HIGH PRIORITY</span>
                     <div class="notif-dot-sep"></div>
                     <span class="notif-time">Yesterday</span>
                 </div>
-                <div class="notif-item-title">New Network Member Added</div>
-                <div class="notif-item-desc">Nadya has been added as your Executor. They'll receive notifications about important updates.</div>
+                <div class="notif-item-title">Your Plan Has No Executor</div>
+                <div class="notif-item-desc">Without an Executor, your plan cannot activate for your Beneficiaries when the time comes. Choose a trusted person and send them an invitation.</div>
             </div>
             <div class="notif-item priority-low" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
@@ -309,7 +309,7 @@
                 <div class="identity-avatar-mobile" onclick="event.stopPropagation(); paMobilePhotoMenu(event)"><img id="identityAvatarImg" src="https://i.pravatar.cc/200?img=47" alt=""><span class="identity-initials" id="identityInitials" style="display:none;">SJ</span><span class="identity-avatar-edit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
                 <div class="identity-text-wrap">
                     <div class="identity-name">Sarah Johnson</div>
-                    <div class="identity-role">Plan Owner</div>
+                    <div class="identity-role">PlanOwner</div>
                 </div>
                 <!-- Mobile-only chevron — expands the drawer into the Settings menu.
                      Desktop hides it (.identity-chevron display:none); on desktop
@@ -719,7 +719,7 @@ What would you like to know?</p>
                             <div class="ai-message">
                                 <div class="ai-status-dot"></div>
                                 <div class="ai-bubble">
-                                    <p>Hi <b>Sarah</b>! I'm here to help you navigate your PlanAfter journey. What would you like to know?</p>
+                                    <p>Hi <b>Sarah</b>! Your plan is growing, but no one can activate it for your loved ones yet. Assigning an <b>Executor</b> — the person who confirms the moment so access opens — is your most important next step. Want help choosing one?</p>
                                 </div>
                             </div>
                             <div class="ai-time">Just now</div>
@@ -764,7 +764,7 @@ What would you like to know?</p>
                             <div class="card-content">
                                 <h3 class="card-title">Recent Activity</h3>
                                 <div class="activity-pad"><div class="hover-bar"></div><div class="hover-circle"></div><div class="act-icon-wrap"><div class="act-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 17.5 21.5"><path d="M20.5,14.558V11.865A3.533,3.533,0,0,0,16.9,8.4H15.3A1.178,1.178,0,0,1,14.1,7.25V5.712A3.533,3.533,0,0,0,10.5,2.25h-2m0,13.077h8M8.5,18.4h4M10.9,2.25H5.7A1.178,1.178,0,0,0,4.5,3.4V21.1A1.178,1.178,0,0,0,5.7,22.25H19.3A1.178,1.178,0,0,0,20.5,21.1V11.481A9.421,9.421,0,0,0,10.9,2.25Z" transform="translate(-3.75 -1.5)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></div></div><div class="act-text"><div class="act-title">Uploaded will</div><div class="act-time">2 hours ago</div></div></div>
-                                <div class="activity-pad"><div class="divider"></div><div class="hover-bar"></div><div class="hover-circle"></div><div class="act-icon-wrap"><div class="act-icon"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=128" alt=""></div></div><div class="act-text"><div class="act-title">Added Nadya as Executor</div><div class="act-time">Yesterday</div></div></div>
+                                <div class="activity-pad"><div class="divider"></div><div class="hover-bar"></div><div class="hover-circle"></div><div class="act-icon-wrap"><div class="act-icon"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=128" alt=""></div></div><div class="act-text"><div class="act-title">Added Noah to My Family</div><div class="act-time">Yesterday</div></div></div>
                                 <div class="activity-pad"><div class="divider"></div><div class="hover-bar"></div><div class="hover-circle"></div><div class="act-icon-wrap"><div class="act-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20"><path d="M-137.091,19.889l-.032-.021a36.833,36.833,0,0,1-8.332-7.55h-2.663a.661.661,0,0,1-.663-.657.661.661,0,0,1,.663-.657h1.761c-1.551-2.509-2-4.833-1.343-6.918a5.482,5.482,0,0,1,5-4.07c.138-.009.278-.014.418-.014a6.948,6.948,0,0,1,3.353.89,6.907,6.907,0,0,1,2.211,1.919A6.9,6.9,0,0,1-134.511.89,6.946,6.946,0,0,1-131.16,0c.14,0,.282,0,.42.014a5.482,5.482,0,0,1,5,4.07,7.334,7.334,0,0,1-.436,5.19c1.169-.012,1.4.295,1.4.657s-.292.667-2.06.657a24.391,24.391,0,0,1-5.093,5.9,42.84,42.84,0,0,1-4.387,3.377l-.031.021a.667.667,0,0,1-.369.111A.665.665,0,0,1-137.091,19.889Z" transform="translate(148.781)" fill="currentColor"/></svg></div></div><div class="act-text"><div class="act-title">Completed health questionnaire</div><div class="act-time">2 days ago</div></div></div>
                                 <div class="task-footer"><div class="footer-bg"></div><div class="handle"></div><div class="footer-label">View All Activity</div></div>
                             </div>
@@ -775,12 +775,17 @@ What would you like to know?</p>
                         <div class="card-gradient" style="height:192px"></div>
                         <div class="card-content">
                             <h3 class="card-title">Key People in My Plan</h3>
-                            <div>
-                                <div class="person-pad"><div class="hover-bar"></div><div class="hover-circle"></div><div class="person-avatar-wrap"></div><div class="person-avatar-initials">EW</div><img class="person-avatar" src="img/Profile_img_DrEmily.png" alt="Dr. Emily White" onerror="this.style.display='none';"><div class="person-life-dot"></div><div class="person-name">Dr. Emily White</div><div class="person-meta"><span class="person-role">Executor</span><span class="person-dot">•</span><span class="person-updated">Last updated: 2 weeks ago</span></div><div class="dots-menu"><svg viewBox="0 0 13 3" fill="#000"><circle cx="1.5" cy="1.5" r="1.5"/><circle cx="6.5" cy="1.5" r="1.5"/><circle cx="11.5" cy="1.5" r="1.5"/></svg></div></div>
-                                <div class="person-pad"><div class="divider"></div><div class="hover-bar"></div><div class="hover-circle"></div><div class="person-avatar-wrap"></div><div class="person-avatar-initials">MD</div><img class="person-avatar" src="img/Profile_img_6.png" alt="Attorney Mark Davis" onerror="this.style.display='none';"><div class="person-life-dot"></div><div class="person-name">Attorney Mark Davis</div><div class="person-meta"><span class="person-role">Contributor</span><span class="person-dot">•</span><span class="person-updated">Last updated: 1 month ago</span></div><div class="dots-menu"><svg viewBox="0 0 13 3" fill="#000"><circle cx="1.5" cy="1.5" r="1.5"/><circle cx="6.5" cy="1.5" r="1.5"/><circle cx="11.5" cy="1.5" r="1.5"/></svg></div></div>
-                                <div class="person-pad"><div class="divider"></div><div class="hover-bar"></div><div class="hover-circle"></div><div class="person-avatar-wrap"></div><div class="person-avatar-initials">EJ</div><img class="person-avatar" src="img/Profile_img_7.png" alt="Emma Johnson" onerror="this.style.display='none';"><div class="person-life-dot"></div><div class="person-name">Emma Johnson</div><div class="person-meta"><span class="person-role">Beneficiary</span><span class="person-dot">•</span><span class="person-updated">Last updated: 3 days ago</span></div><div class="dots-menu"><svg viewBox="0 0 13 3" fill="#000"><circle cx="1.5" cy="1.5" r="1.5"/><circle cx="6.5" cy="1.5" r="1.5"/><circle cx="11.5" cy="1.5" r="1.5"/></svg></div></div>
+                            <!-- LIVE projection of PA.assignments (2026-08-03): people who
+                                 hold roles render as canonical person-pads. The static
+                                 markup below is the EMPTY state — three ghost role seats
+                                 (dashed circle = empty seat; Executor first, others 0.33).
+                                 PA.renderKeyPeople keeps it in sync on pa-assignments-change. -->
+                            <div id="kpLive">
+                                <div class="person-pad kp-seat" onclick="PA.openShareAdd && PA.openShareAdd()"><div class="person-avatar-wrap"></div><div class="kp-seat-circle"></div><div class="person-name">Executor</div><div class="person-meta"><span class="person-role">Confirms the moment and activates your plan</span><span class="person-updated">Without one, access never opens — assign it first</span></div><span class="kp-seat-assign">Assign</span></div>
+                                <div class="person-pad kp-seat kp-seat--later" onclick="PA.openShareAdd && PA.openShareAdd()"><div class="divider"></div><div class="person-avatar-wrap"></div><div class="kp-seat-circle"></div><div class="person-name">Beneficiary</div><div class="person-meta"><span class="person-role">Receives access you set aside for them</span><span class="person-updated">Assign after your Executor</span></div><span class="kp-seat-assign">Assign</span></div>
+                                <div class="person-pad kp-seat kp-seat--later" onclick="PA.openShareAdd && PA.openShareAdd()"><div class="divider"></div><div class="person-avatar-wrap"></div><div class="kp-seat-circle"></div><div class="person-name">Contributor</div><div class="person-meta"><span class="person-role">Helps you fill in parts of your plan</span><span class="person-updated">Invite when you need help</span></div><span class="kp-seat-assign">Assign</span></div>
                             </div>
-                            <div class="add-contact-pad"><div class="divider"></div><div class="plus-circle-icon"><svg viewBox="0 0 21.5 21.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.75" cy="10.75" r="10"/><line x1="10.75" y1="6.75" x2="10.75" y2="14.75"/><line x1="6.75" y1="10.75" x2="14.75" y2="10.75"/></svg></div><span class="add-label">Add Key Contact</span></div>
+                            <div class="add-contact-pad" onclick="window.paAddRecord ? paAddRecord({kind:'person', trigger:this}) : (location.href='family.html')"><div class="divider"></div><div class="plus-circle-icon"><svg viewBox="0 0 21.5 21.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.75" cy="10.75" r="10"/><line x1="10.75" y1="6.75" x2="10.75" y2="14.75"/><line x1="6.75" y1="10.75" x2="14.75" y2="10.75"/></svg></div><span class="add-label">Add Contact or Record</span></div>
                         </div>
                     </div>
                     <!-- QUICK ACTIONS -->
@@ -927,6 +932,9 @@ What would you like to know?</p>
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/persistence.js?v=20260731session"></script>
     <script src="_data/timeline.js"></script>
-    <script src="_shared.js?v=20260731menu4"></script>
+    <script src="_data/recordSchema.js?v=20260730a"></script>
+    <script src="_data/addRecord.js?v=20260730a"></script>
+    <script src="_data/i18n-bg.js?v=20260810powner"></script>
+    <script src="_shared.js?v=20260811guided2"></script>
 </body>
 </html>

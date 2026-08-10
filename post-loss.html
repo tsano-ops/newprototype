@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
+    <link rel="stylesheet" href="_shared.css?v=20260811guided2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body>
@@ -144,15 +144,15 @@
                 <div class="notif-item-title">Task Reminder: Add Emergency Contacts</div>
                 <div class="notif-item-desc">You have a high-priority task that's due today. Adding emergency contacts is crucial for your plan.</div>
             </div>
-            <div class="notif-item priority-info" onclick="markAsRead(this)">
+            <div class="notif-item priority-high" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
                 <div class="notif-item-meta">
-                    <span class="notif-priority info">INFO</span>
+                    <span class="notif-priority high">HIGH PRIORITY</span>
                     <div class="notif-dot-sep"></div>
                     <span class="notif-time">Yesterday</span>
                 </div>
-                <div class="notif-item-title">New Network Member Added</div>
-                <div class="notif-item-desc">Robert Smith has been added as your Executor. They'll receive notifications about important updates.</div>
+                <div class="notif-item-title">Your Plan Has No Executor</div>
+                <div class="notif-item-desc">Without an Executor, your plan cannot activate for your Beneficiaries when the time comes. Choose a trusted person and send them an invitation.</div>
             </div>
             <div class="notif-item priority-low" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
@@ -1068,7 +1068,8 @@ What would you like to know?</p>
     </div>
 
 
-    <script src="_shared.js?v=20260731menu4"></script>
+    <script src="_data/i18n-bg.js?v=20260810powner"></script>
+    <script src="_shared.js?v=20260811guided2"></script>
     <script>
         /* Arrow buttons with labels longer than "Save" need the canonical
            auto-measure (label W → wrap W+90, dash W+10, circle W+30). */

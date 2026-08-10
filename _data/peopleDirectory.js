@@ -87,8 +87,10 @@
             if (!(p.name || '').trim() && !(p.firstName || '').trim() && !(p.familyName || '').trim()) return;
             // Network records belong in network directory, NEVER in Family
             // (Violetka 2026-05-13: "my network records have no business here").
-            const isNetwork = (p.categories || []).includes('network');
-            if (isNetwork) return;
+            // Dual membership is legitimate (1.4.5): a person can sit in both
+            // directories. Only exclude records that are network-ONLY.
+            const cats = p.categories || [];
+            if (cats.includes('network') && !cats.includes('family')) return;
             const t = relTypeFor(p);
             const role1 = String(p.roleLayer1 || '').toLowerCase();
             const isPet = /\bpet/.test(t) || /\bpet/.test(role1) || (p.categories || []).includes('pet');
@@ -180,15 +182,23 @@
             }
         }
 
-        // Top-right badge
+        // Top-right badge. Plan roles derive from PA.assignments — the single
+        // source of truth (2026-08-03). A grant made ANYWHERE (Card VIII,
+        // Shared With, a delegated task, Settings) shows here on the next
+        // render; the legacy person.sharedTo field is no longer read.
         let badge = '';
         if (isSelf) {
             badge = '<div class="pd-badge pd-badge-owner">Plan Owner</div>';
         } else if (person.alive === false) {
             badge = '<div class="pd-badge pd-badge-memorial">In Memory</div>';
-        } else if (person.sharedTo && person.sharedTo.length) {
-            const labels = person.sharedTo.map(s => s[0].toUpperCase() + s.slice(1)).join(', ');
-            badge = '<div class="pd-badge pd-badge-role">' + labels + '</div>';
+        } else {
+            const roles = (window.PA && PA.assignments)
+                ? PA.assignments.forPerson(person.id).reduce((acc, a) => acc.concat(PA.assignments.roles(a)), [])
+                : [];
+            const ordered = ['Executor', 'Contributor', 'Beneficiary'].filter(r => roles.indexOf(r) !== -1);
+            if (ordered.length) {
+                badge = '<div class="pd-badge pd-badge-role">' + ordered.join(', ') + '</div>';
+            }
         }
 
         // Violetka 2026-05-16: ".pd-card-menu" was just dots with NO onclick
@@ -597,6 +607,13 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoInit);
     else autoInit();
+
+    // Role badges derive from PA.assignments — re-render the directory when
+    // any grant changes so the badges stay in sync with every other surface.
+    window.addEventListener('pa-assignments-change', function () {
+        if (document.querySelector('[data-fm-mount]') && typeof window.renderFamilyDirectory === 'function') window.renderFamilyDirectory();
+        if (document.querySelector('[data-net-mount]') && typeof window.renderNetworkDirectory === 'function') window.renderNetworkDirectory();
+    });
 
     // ─── openPersonRecord helper ───
     if (typeof window.openPersonRecord !== 'function') {

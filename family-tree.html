@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
+    <link rel="stylesheet" href="_shared.css?v=20260811guided2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body class="page-family-tree ft-sidebar-collapsed ft-ai-collapsed">
@@ -236,15 +236,15 @@
                 <div class="notif-item-title">Task Reminder: Add Emergency Contacts</div>
                 <div class="notif-item-desc">You have a high-priority task that's due today. Adding emergency contacts is crucial for your plan.</div>
             </div>
-            <div class="notif-item priority-info" onclick="markAsRead(this)">
+            <div class="notif-item priority-high" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
                 <div class="notif-item-meta">
-                    <span class="notif-priority info">INFO</span>
+                    <span class="notif-priority high">HIGH PRIORITY</span>
                     <div class="notif-dot-sep"></div>
                     <span class="notif-time">Yesterday</span>
                 </div>
-                <div class="notif-item-title">New Network Member Added</div>
-                <div class="notif-item-desc">Robert Smith has been added as your Executor. They'll receive notifications about important updates.</div>
+                <div class="notif-item-title">Your Plan Has No Executor</div>
+                <div class="notif-item-desc">Without an Executor, your plan cannot activate for your Beneficiaries when the time comes. Choose a trusted person and send them an invitation.</div>
             </div>
             <div class="notif-item priority-low" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
@@ -390,7 +390,7 @@
                 <div class="identity-avatar-mobile" onclick="event.stopPropagation(); paMobilePhotoMenu(event)"><img id="identityAvatarImg" src="https://i.pravatar.cc/200?img=47" alt=""><span class="identity-initials" id="identityInitials" style="display:none;">SJ</span><span class="identity-avatar-edit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
                 <div class="identity-text-wrap">
                     <div class="identity-name">Sarah Johnson</div>
-                    <div class="identity-role">Plan Owner</div>
+                    <div class="identity-role">PlanOwner</div>
                 </div>
                 <!-- Mobile-only chevron — expands the drawer into the Settings menu.
                      Desktop hides it (.identity-chevron display:none); on desktop
@@ -906,12 +906,18 @@ What would you like to know?</p>
                         <div class="profile-tabs-pill" id="tabsPill"></div>
                         <a class="profile-tab active" data-tab="family-tree" href="family-tree.html">Family Tree</a>
                         <a class="profile-tab" data-tab="family-members" href="family.html">Family Members</a>
-                        <a class="profile-tab" data-tab="timeline" href="family-timeline.html">Timeline</a>
+                        <a class="profile-tab" data-tab="timeline" href="family-timeline.html">Family Story</a>
                     </div>
-                    <!-- Find a person — Violetka 2026-05-18. Type-ahead search
-                         that filters peopleStore by name; selecting a result
-                         refocuses the tree via paTreeFocusPerson. -->
-                    <div class="ftree-findperson" id="ftreeFindPerson">
+                    <!-- Find a person — Violetka 2026-05-18; REMOVED from the
+                         row 2026-08-10 ("сърч да отпадне преди филтера"):
+                         three search entry points was two too many. The
+                         header lupa = GLOBAL platform search (untouched);
+                         in-tree name search lives in the Filter & view
+                         panel ("Search by name…"), which drives the same
+                         typeahead + paTreeFocusPerson. Kept in DOM (hidden)
+                         so familyFindPerson.js wiring keeps working for the
+                         panel input. -->
+                    <div class="ftree-findperson" id="ftreeFindPerson" style="display:none" aria-hidden="true">
                         <input id="ftreeFindInput" type="text" placeholder="Find a person…" autocomplete="off">
                         <div class="ftree-findperson-dropdown" id="ftreeFindDropdown"></div>
                     </div>
@@ -943,25 +949,32 @@ What would you like to know?</p>
 
                     <!-- Tree legend — McGoldrick genogram standard (Violetka
                          2026-05-21, research-backed). Solid = biological,
-                         dashed = adopted, dotted = foster, dashed-long =
-                         former marriage. Step relationships shown on the
-                         card via role label only (no separate line). -->
+                         dashed = adopted, dotted = foster, long dash 12/5 =
+                         step descent, dashed = former marriage.
+                         Step relationships carry BOTH a line and the role label
+                         on the card (Violetka 2026-07-31: "a step-child with NO
+                         line reads as unconnected"). The old third legend group,
+                         which explained the absence of a step line, has been
+                         removed — it contradicted the Step swatch above. -->
+                    <!-- Legend per McGoldrick–Gerson genogram standard (2026-08-06):
+                         meaning lives in the LINE STYLE, never in color. Step and
+                         in-law have no descent line at all. -->
                     <div class="ftree-legend" id="ftreeLegend" aria-label="Family tree relationship lines legend">
+                        <button class="ftree-legend-close" type="button" aria-label="Close legend" onclick="this.parentElement.classList.remove('open');var b=document.querySelector('.ftree-ctrl-legend');if(b)b.classList.remove('open');">×</button>
                         <div class="ftree-legend-group">
                             <div class="ftree-legend-group-title">Parent &amp; child</div>
-                            <div class="ftree-legend-item" data-legend="solid"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Biological</span></div>
-                            <div class="ftree-legend-item" data-legend="dashed"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/></svg><span>Adopted</span></div>
-                            <div class="ftree-legend-item" data-legend="dotted"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 8"/></svg><span>Foster</span></div><div class="ftree-legend-item" data-legend="step"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="12 5"/></svg><span>Step</span></div>
+                            <div class="ftree-legend-item" data-legend="bio"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Biological</span></div>
+                            <div class="ftree-legend-item" data-legend="adopted"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/></svg><span>Adopted</span></div>
+                            <div class="ftree-legend-item" data-legend="foster"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 8"/></svg><span>Foster</span></div>
                         </div>
                         <div class="ftree-legend-group">
-                            <div class="ftree-legend-group-title">Marriage</div>
-                            <div class="ftree-legend-item"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Current</span></div>
-                            <div class="ftree-legend-item"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/></svg><span>Former</span></div>
+                            <div class="ftree-legend-group-title">Partnership</div>
+                            <div class="ftree-legend-item" data-legend="partner-current"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Married / Civil partnership</span></div>
+                            <div class="ftree-legend-item" data-legend="partner-informal"><svg width="32" height="2" viewBox="0 0 32 2" aria-hidden="true"><line x1="0" y1="1" x2="32" y2="1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/></svg><span>Partner / Engaged</span></div>
+                            <div class="ftree-legend-item" data-legend="separated"><svg width="32" height="14" viewBox="0 0 32 14" aria-hidden="true"><line x1="0" y1="7" x2="32" y2="7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="14" y1="12" x2="18" y2="2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Separated</span></div>
+                            <div class="ftree-legend-item" data-legend="divorced"><svg width="32" height="14" viewBox="0 0 32 14" aria-hidden="true"><line x1="0" y1="7" x2="32" y2="7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="11" y1="12" x2="15" y2="2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="18" y1="12" x2="22" y2="2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Divorced / Dissolved</span></div>
                         </div>
-                        <div class="ftree-legend-group">
-                            <div class="ftree-legend-group-title">On the card</div>
-                            <div class="ftree-legend-item ftree-legend-item-stacked"><span>Step relationships<br><span class="ftree-legend-subline">shown via role label</span></span></div>
-                        </div>
+                        <div class="ftree-legend-note">Step and in-law relationships have no descent line — they are shown through the partnership line.</div>
                     </div>
 
                     <div class="ftree-canvas" id="ftreeCanvas">
@@ -1173,21 +1186,22 @@ What would you like to know?</p>
 
 
     <script src="_data/entryRules.js"></script>
-    <script src="_data/peopleStore.js?v=20260518ft52"></script>
+    <script src="_data/peopleStore.js?v=20260810clean"></script>
     <script src="_data/entriesStore.js?v=20260717contrib1"></script>
     <!-- Family Tree renderer (Phase 1) — must load AFTER peopleStore.js so
          paBuildTreeForAnchor can traverse the relationship graph at init. -->
-    <script src="_data/familyTree.js?v=20260731lines"></script>
+    <script src="_data/persistence.js"></script>
+    <script src="_data/familyTree.js?v=20260810qa1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
-    <script src="_data/persistence.js"></script>
     <script src="_data/timeline.js"></script>
     <script src="_data/peopleDirectory.js"></script>
     <!-- Find-a-person — shared init across all 3 family tabs. Click magnifier
          circle → expands to 200 px input pill. Replaces the legacy inline
          ftreeFindPersonInit IIFE which only handled typing, not toggle. -->
-    <script src="_data/familyFindPerson.js?v=20260519ftl10"></script>
-    <script src="_shared.js?v=20260731menu4"></script>
+    <script src="_data/familyFindPerson.js?v=20260810anchor"></script>
+    <script src="_data/i18n-bg.js?v=20260810powner"></script>
+    <script src="_shared.js?v=20260811guided2"></script>
     <script>
     // ============ Family Tree card click → open Person Record ============
     // Per spec 3.4 Compact Linked Summary Card — clicking the card body opens
@@ -1511,15 +1525,12 @@ What would you like to know?</p>
         var value = document.getElementById('ftreeGensValue');
         if (!pop || !stops || !value) return;
         function setGens(n) {
+            // ONE source of truth + SAME labels as Filter&view (QA #5):
+            // depth n shows "n+1" generations incl. the anchor's row.
+            if (typeof window.paSetTreeGens === 'function') { window.paSetTreeGens(n); return; }
             window.__paTreeGens = n;
-            value.textContent = (n >= 5) ? '5+' : String(n);
-            stops.querySelectorAll('.ftree-gens-stop').forEach(function (s) {
-                s.classList.toggle('is-active', Number(s.getAttribute('data-gens')) === n);
-            });
-            // Re-mount the tree so the new depth filter applies.
-            if (window.paFamilyTreeMount) {
-                window.paFamilyTreeMount(window.__paTreeFocusId || 'sj');
-            }
+            value.textContent = (n >= 5) ? '5+' : String(n + 1);
+            if (window.paFamilyTreeMount) window.paFamilyTreeMount(window.__paTreeFocusId || 'sj');
         }
         stops.addEventListener('click', function (e) {
             var btn = e.target.closest('.ftree-gens-stop');
@@ -1558,11 +1569,16 @@ What would you like to know?</p>
             var tabsRow = document.querySelector('.pd-tabs-row, .profile-tabs');
             var cx = window.innerWidth / 2;
             var tabsBottom = 200;
+            // Recentered views hide the tabs row — its rect collapses to
+            // 0×0 at (0,0), which used to fling the whole cross to x=0
+            // (Violetka 2026-08-06: "излиза встрани"). Only trust a rect
+            // that actually has width; then clamp so the 600px cross plus
+            // title/skip always stay fully on screen.
             if (tabsRow) {
                 var tR = tabsRow.getBoundingClientRect();
-                cx = tR.left + tR.width / 2;
-                tabsBottom = tR.bottom;
+                if (tR.width > 0) { cx = tR.left + tR.width / 2; tabsBottom = tR.bottom; }
             }
+            cx = Math.min(Math.max(cx, 330), Math.max(330, window.innerWidth - 330));
             // Account for breadcrumb pad ("← Back to Sarah · Viewing X's family")
             // when a non-Sarah anchor is focused. The breadcrumb sits BETWEEN
             // tabs and where the "Add Relatives" title would normally land —
@@ -1765,6 +1781,42 @@ What would you like to know?</p>
         var titleEl = document.getElementById('ftreeAddModalTitle');
         var panel   = document.getElementById('ftreeAddPanel');
         var host    = document.getElementById('ftreeAddFormHost');
+        // SELF-HEALING PANEL (QA 2026-08-10 #1): the canonical save's
+        // teardown can remove #ftreeAddPanel from the DOM; the old closure
+        // then pointed at a detached node and every later Add opened an
+        // empty modal until reload. Keep a pristine template and restore
+        // the panel on every open.
+        var panelTemplate = panel ? panel.outerHTML : '';
+        function ensurePanel() {
+            panel = document.getElementById('ftreeAddPanel');
+            if (!panel && panelTemplate) {
+                var bodyEl = modal.querySelector('.ftree-add-modal-body') || modal.querySelector('.ftree-add-modal-card') || modal;
+                bodyEl.insertAdjacentHTML('beforeend', panelTemplate);
+                panel = document.getElementById('ftreeAddPanel');
+            }
+            host = panel ? panel.querySelector('#ftreeAddFormHost') : null;
+            return !!(panel && host);
+        }
+        // Draft cleanup (QA #2): closing the modal without a successful save
+        // must leave ZERO traces — remove the _isNew stub AND every edge any
+        // record holds toward it (they were attached at open/side-select).
+        function purgeAbandonedDraft() {
+            var form = document.querySelector('#ftreeAddFormHost .lsc-edit-form');
+            var stubId = form && form.getAttribute('data-person-id');
+            if (!stubId) return;
+            var stub = (window.peopleStore || []).find(function (p) { return p && p.id === stubId; });
+            if (!stub || !stub._isNew) return;   // successful saves drop _isNew
+            window.peopleStore = window.peopleStore.filter(function (p) { return p.id !== stubId; });
+            (window.peopleStore || []).forEach(function (p) {
+                if (Array.isArray(p.relationships)) {
+                    p.relationships = p.relationships.filter(function (r) { return r && r.toId !== stubId; });
+                }
+            });
+            if (typeof window.paAutoSave === 'function') { try { window.paAutoSave(); } catch (e) {} }
+        }
+        modal.addEventListener('click', function (e) {
+            if (e.target.closest('[data-close-add-modal]')) purgeAbandonedDraft();
+        }, true);
 
         // Maps picker data-action → F&R type key. F&R types from FR_TYPE_META:
         // spouse, child, parent, sibling, pet, extended, former.
@@ -1798,6 +1850,10 @@ What would you like to know?</p>
 
         window.paTreeOpenAddForm = function (anchorId, action) {
             if (!anchorId || !action) return;
+            if (!ensurePanel()) return;   // self-heal after prior teardown (QA #1)
+            // Фаза Б: create от дървото → след Save записът се отваря в
+            // Guided Fill (карта по карта). Card 3 остава на място (inline).
+            window.__paGuidedAfterCreate = true;
             var type = ACTION_TO_TYPE[action];
             if (!type) return;
             var anchor = (window.peopleStore || []).find(function (p) { return p && p.id === anchorId; });
@@ -2310,7 +2366,9 @@ What would you like to know?</p>
             }
             // Helper to render one .ee-contact-option row
             function optHtml(p, roleOverride) {
-                var role = roleOverride || p.roleLayer2 || p.roleLayer1 || p.role || '';
+                // Anchor-relative (2026-08-10): derive from viewer's POV first.
+                var derived = (typeof window.paGetPlanOwnerRoleFor === 'function') ? window.paGetPlanOwnerRoleFor(p.id) : '';
+                var role = roleOverride || derived || p.roleLayer2 || p.roleLayer1 || p.role || '';
                 return '<div class="ee-contact-option tree-add-other-parent-option" data-value="' + esc(p.id) + '">' +
                        '<div class="ee-contact-option-name">' + esc(p.name || '(unnamed)') + '</div>' +
                        (role ? '<div class="ee-contact-option-role">(' + esc(role) + ')</div>' : '') +
@@ -3029,13 +3087,108 @@ What would you like to know?</p>
         // Expose so the focus-recenter logic in familyTree.js can reset pan
         // when the user clicks a card to switch anchor.
         window.__paTreeResetPan = resetPan;
+        // Recenter on the focused anchor card AFTER a mount (2026-08-06).
+        // Zeroes the pan, waits two frames so the new layout is measurable,
+        // then shifts panX so the anchor card's center matches the visible
+        // area's center. If the whole tree could fit but sits clipped left,
+        // nudges it back in — horizontal scroll is OK, clipping is not.
+        var __lastRecenterFocus = null;
+        window.__paTreeRecenter = function () {
+            // Re-center ONLY when the anchor changed (or first run) — a
+            // re-render after confirm/edit must NOT jump the canvas
+            // (Violetka 2026-08-06: "дървото се мести").
+            var focusNow = window.__paTreeFocusId || 'sj';
+            if (__lastRecenterFocus === focusNow) return;
+            __lastRecenterFocus = focusNow;
+            panX = 0; panY = 0;
+            requestAnimationFrame(function () { requestAnimationFrame(function () {
+                // Measurements below are a synchronous set→measure staircase —
+                // the canvas's 0.4s transform transition would make every rect
+                // a mid-flight lie (the uniform 60px drift). Kill it, restore after.
+                var prevTransition = canvas.style.transition;
+                canvas.style.transition = 'none';
+                // Zoom is USER state (Violetka 2026-08-06): switching anchors
+                // NEVER changes it — nodes stay the size they were when the
+                // tree opened; anything wider is reached by drag-scroll.
+                applyTransform();
+                void canvas.offsetWidth;
+                var focusId = window.__paTreeFocusId || 'sj';
+                var card = document.querySelector('#ftreeMount .ftree-card[data-person="' + focusId + '"]')
+                        || document.querySelector('#ftreeMount .ftree-row-anchor .ftree-card');
+                var wrap = canvas.parentElement;
+                var mount = document.getElementById('ftreeMount');
+                if (!card || !wrap || !mount) return;
+                // MEASUREMENT HYGIENE (2026-08-10): the focus-change fade
+                // animates the MOUNT container's scale (0.98→1.02→1). Any
+                // measurement mid-flight skews panX by ~2% of canvas width.
+                // Neutralize the mount transform for the measurement pass,
+                // restore after — recenter is then immune to caller timing.
+                var prevMountTransition = mount.style.transition;
+                var prevMountTransform = mount.style.transform;
+                mount.style.transition = 'none';
+                mount.style.transform = 'none';
+                void mount.offsetWidth;
+                var wr = wrap.getBoundingClientRect();
+                // 1. FIT around the ANCHOR: with the anchor centered on the
+                //    column, each side must fit its half of the window. So
+                //    the constraint is per-ARM (anchor→leftmost card edge,
+                //    anchor→rightmost), not total width. Cards are measured
+                //    directly — the ex-spouse card sits outside the mount box.
+                var lo = Infinity, hi = -Infinity;
+                mount.querySelectorAll('.ftree-card').forEach(function (c) {
+                    var r = c.getBoundingClientRect();
+                    if (r.left < lo) lo = r.left;
+                    if (r.right > hi) hi = r.right;
+                });
+                var EDGE = 20;
+                // (No auto-fit: zoom stays untouched — user state.)
+                // 2. CENTER the anchor card on the visible column…
+                var cr = card.getBoundingClientRect();
+                panX = (wr.left + wr.width / 2) - (cr.left + cr.width / 2);
+                applyTransform();
+                // 3. …then CLAMP — but ONLY when the whole tree FITS in the
+                //    window. Violetka 2026-08-10: on John's tree the wide
+                //    great-grandparent row hit the left clamp, which shoved
+                //    the ANCHOR far right and clipped the other side. Rule:
+                //    wider-than-window tree → anchor stays centered, both
+                //    sides overflow into scroll/drag (zoom is user state);
+                //    fits → clamp edges so nothing is cut.
+                var lo2 = Infinity, hi2 = -Infinity;
+                mount.querySelectorAll('.ftree-card').forEach(function (c) {
+                    var r2 = c.getBoundingClientRect();
+                    if (r2.left < lo2) lo2 = r2.left;
+                    if (r2.right > hi2) hi2 = r2.right;
+                });
+                var treeFits = (hi2 - lo2) <= (window.innerWidth - 2 * EDGE);
+                if (treeFits) {
+                    if (hi2 > window.innerWidth - EDGE) { panX -= (hi2 - (window.innerWidth - EDGE)); applyTransform(); }
+                    var minLeft = Infinity;
+                    mount.querySelectorAll('.ftree-card').forEach(function (c) {
+                        var l = c.getBoundingClientRect().left;
+                        if (l < minLeft) minLeft = l;
+                    });
+                    if (minLeft < EDGE) { panX += (EDGE - minLeft); applyTransform(); }
+                }
+                void canvas.offsetWidth;
+                canvas.style.transition = prevTransition;
+                mount.style.transform = prevMountTransform;
+                mount.style.transition = prevMountTransition;
+                if (window.paRenderTreeLines && window.__paTreeLayout) {
+                    try { window.paRenderTreeLines(window.__paTreeLayout); } catch (e) {}
+                }
+            }); });
+        };
 
         function isDragTarget(target) {
-            // Drag should NOT start on cards, controls, popovers, breadcrumb,
-            // legend, generation selector, etc. Only on empty canvas space
-            // (the background or .ftree-mount wrapper itself).
+            // Drag starts anywhere on the canvas INCLUDING cards (Violetka
+            // 2026-08-10: "с ръчичката не мога да местя наляво" — cards
+            // cover most of the screen, so excluding them made horizontal
+            // panning feel dead; vertical only "worked" via page scroll).
+            // Safe because the capture-phase click handler suppresses the
+            // card's click/recenter when dragDistance > 5px. Controls,
+            // popovers, legend and form elements stay non-draggable.
             if (!target) return false;
-            if (target.closest('.ftree-card, .ftree-add, .ftree-ctrl, ' +
+            if (target.closest('.ftree-ctrl, ' +
                                '.ftree-controls, .ftree-legend, ' +
                                '.ftree-gens-popover, .ftree-breadcrumb, ' +
                                '.ftree-ctrl-gens-wrap, a, button, input, ' +
@@ -3227,6 +3380,26 @@ What would you like to know?</p>
         } else {
             updateReadout();
         }
+    })();
+
+    // AI panel height = sidebar height (Violetka 2026-08-10: "направи пада
+    // на асистента толкова дълъг колкото е на side менюто — така стрелката
+    // няма да виси в нищото"). The col4 card is flex-column, so the chat
+    // area absorbs the extra height and the input stays pinned at the
+    // bottom. Page-scoped — the 300×400 initial-load canon stays elsewhere.
+    (function syncAiPanelToSidebar() {
+        function sync() {
+            var sb = document.querySelector('.sidebar-fixed');
+            var ai = document.getElementById('aiCardCol4');
+            if (!sb || !ai) return;
+            var h = Math.round(sb.getBoundingClientRect().height);
+            if (h > 200) ai.style.height = h + 'px';
+        }
+        window.addEventListener('resize', sync);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(sync, 150); });
+        else setTimeout(sync, 150);
+        // Re-sync once webfonts/menu accordions settle.
+        setTimeout(sync, 600);
     })();
     </script>
 </body>

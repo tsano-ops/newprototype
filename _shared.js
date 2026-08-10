@@ -5297,7 +5297,7 @@
             showSystemPopup({ title: 'Delete Task', discardLabel: 'Cancel', body: 'Are you sure you want to delete this Task? This action cannot be undone!', actionLabel: 'Delete', onAction: onConfirm });
         }
         function showRemoveRelationshipPopup(onConfirm) {
-            showSystemPopup({ title: 'Remove relationship', discardLabel: 'Cancel', body: 'This will unlink the relationship!\nThe person\'s record will not be deleted.', actionLabel: 'Remove', onAction: onConfirm });
+            showSystemPopup({ title: 'Remove relationship?', discardLabel: 'Cancel', body: 'This will unlink these two records. The person\'s record will not be deleted.', actionLabel: 'Remove', onAction: onConfirm });
         }
         // Expose all popup variants globally so handlers outside this IIFE can use them.
         // showSystemPopup itself exposed for ad-hoc usage (form validation, etc.) —
@@ -6481,7 +6481,7 @@
             { id: 'm1',  name: "US Passport - Sarah Johnson.pdf",   uploaded: 'Uploaded 2 days ago' },
             { id: 'm2',  name: "My Driver's License.pdf",            uploaded: 'Uploaded 2 days ago' },
             { id: 'm3',  name: "Marriage Certificate - John.pdf",    uploaded: 'Uploaded Dec 30, 2024' },
-            { id: 'm4',  name: "Divorce Papers - Jack.docx",         uploaded: 'Uploaded Dec 30, 2024' },
+            { id: 'm4',  name: "Divorce Decree - Jack.docx",         uploaded: 'Uploaded Dec 30, 2024' },
             { id: 'm5',  name: "Lab Blood Test.pdf",                 uploaded: 'Uploaded 2 days ago' },
             { id: 'm6',  name: "Allergy Test.xlsx",                  uploaded: 'Uploaded Feb 3, 2026' },
             { id: 'm7',  name: "Asthma Action Plan.pdf",             uploaded: 'Uploaded Feb 3, 2026' },
@@ -8365,7 +8365,18 @@
         // Ask to contribute + Share — the two people-actions of every entry ⋯
         // menu (spec: Edit · Ask to contribute · Share · Archive · Delete · Info).
         // Link (People & Contacts) stays in the form; these two live ONLY here.
-        var SVG_CONTRIB_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg>';
+        // ONE Ask-to-Contribute glyph for the whole platform — the header
+        // button, every ⋯ menu, every CTA. It is the canonical Add Family
+        // person (img/user-plus.svg, verbatim) with the plus swapped for a
+        // pencil. Before this the menu row carried a user-PLUS, i.e. the very
+        // same icon as Add Family, so two different actions looked identical.
+        // Violetka 2026-08-05.
+        window.paAskIconSvg = function (stroke, cls) {
+            return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21.5 21.5" fill="none">'
+                + '<path d="M13.833,6.75A3.75,3.75,0,1,1,10.083,3a3.75,3.75,0,0,1,3.75,3.75ZM3,21.039v-.122a7.083,7.083,0,1,1,14.167,0v.121A13.766,13.766,0,0,1,3,21.038ZM22.7,6.6,19,10.3l-1.8.5.5-1.8,3.7-3.7a.95.95,0,0,1,1.3,1.3Z" transform="translate(-2.25 -2.25)" fill="none" stroke="'
+                + (stroke || '#000') + '" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>';
+        };
+        var SVG_CONTRIB_MENU = window.paAskIconSvg('#000');
         var SVG_SHARE_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 10.6L16 5.9M7.2 13.4l8.8 4.7"/><circle cx="5" cy="12" r="2.5"/><circle cx="18.5" cy="5" r="2.5"/><circle cx="18.5" cy="19" r="2.5"/></svg>';
         var CONTRIB_ROW_A = '<div class="entry-menu-item" data-contrib-row onclick="event.stopPropagation();paAskContribute(this)"><span class="entry-menu-item-text">Ask to contribute</span><div class="entry-menu-item-circle">' + SVG_CONTRIB_MENU + '</div></div>'
             + '<div class="entry-menu-item" data-entryshare-row onclick="event.stopPropagation();paEntryShare(this)"><span class="entry-menu-item-text">Share</span><div class="entry-menu-item-circle">' + SVG_SHARE_MENU + '</div></div>';
@@ -10453,15 +10464,14 @@
         // ── Relationship Type → Specific Role mapping ──
         const FR_ROLE_MAP = {
             'Spouse / Partner': ['Husband','Wife','Partner (Non-registered)','Civil Partner (Registered)','Fiancé','Fiancée'],
-            'Former Partner / Spouse': ['Ex-husband','Ex-wife','Former Partner','Former Civil Partner'],
-            'Child': ['Biological Son','Biological Daughter','Adopted Son','Adopted Daughter','Stepson','Stepdaughter','Foster Son','Foster Daughter'],
-            'Parent': ['Biological Mother','Biological Father','Adoptive Mother','Adoptive Father','Stepmother','Stepfather','Foster Mother','Foster Father'],
-            'Sibling': ['Biological Brother','Biological Sister','Half-brother','Half-sister','Stepbrother','Stepsister','Adopted Brother','Adopted Sister'],
-            'Grandparent': ['Paternal Grandfather','Paternal Grandmother','Maternal Grandfather','Maternal Grandmother'],
-            'Grandchild': ['Grandson','Granddaughter'],
-            'Extended Family': ['Uncle','Aunt','Nephew','Niece','Cousin (Male)','Cousin (Female)','Other'],
-            'Pet': [],
-            'Other': ['Custom / Other']
+            'Former Partner / Spouse': ['Ex-Husband','Ex-Wife','Former Partner','Former Civil Partner'],
+            'Child': ['Biological Son','Biological Daughter','Adopted Son','Adopted Daughter','Step-Son','Step-Daughter','Foster Son','Foster Daughter'],
+            'Parent': ['Biological Mother','Biological Father','Adoptive Mother','Adoptive Father','Step-Mother','Step-Father','Foster Mother','Foster Father'],
+            'Sibling': ['Biological Brother','Biological Sister','Half-Brother','Half-Sister','Step-Brother','Step-Sister','Adopted Brother','Adopted Sister'],
+            'Grandparent': ['Biological Grandmother','Biological Grandfather','Step-Grandmother','Step-Grandfather','Adoptive Grandmother','Adoptive Grandfather'],
+            'Grandchild': ['Biological Grandson','Biological Granddaughter','Step-Grandson','Step-Granddaughter','Adopted Grandson','Adopted Granddaughter'],
+            'Extended Family': ['Aunt','Uncle','Niece','Nephew','Cousin','In-Law (Parent)','In-Law (Sibling)','In-Law (Child)','Godparent','Godchild','Other (custom)'],
+            'Pet': []
         };
 
         function frOnRelTypeChange(selectEl, memberId) {
@@ -10590,7 +10600,9 @@
                 }
             } else {
                 btn.classList.remove('editing');
-                if (statusBlock) statusBlock.style.display = '';
+                // Minor gate: a minor's record never shows the Marital /
+                // Partnership Status block (Violetka 2026-08-10).
+                if (statusBlock) statusBlock.style.display = (statusBlock.dataset.minorHidden === '1') ? 'none' : '';
                 editOnlyEls.forEach(el => el.style.display = 'none');
                 // Close all edit panels
                 document.querySelectorAll('[id^="fr-edit-panel-"]').forEach(p => p.style.display = 'none');
@@ -11344,7 +11356,7 @@
         // Step 1: Click +Add → button transforms into Step 1 panel:
         //   Title "Adding a <type> to You"
         //   X close (top-right)
-        //   Subtitle "Link an Existing Record or Create New"
+        //   Subtitle "Link an existing person or create a new one"
         //   Searchable picker — grouped by My Family / My Network +
         //   "Create New Record" at the bottom (red).
         //
@@ -11419,8 +11431,12 @@
             //   • Any other type (spouse/sibling/parent/child/extended/former)
             //     → ONLY My Network records. Family records already in tree —
             //     adding an existing family member as another family role would
-            //     duplicate the edge. Network records can be "promoted" to Family
-            //     by picking them here (categories flips to 'family' on save).
+            //     duplicate the edge.
+            //     NOTE: picking a Network record here does NOT currently promote
+            //     them to Family. paFRAddSaveNew writes only the relationship edge
+            //     and never touches person.categories. Promotion works only via the
+            //     Linked Summary Card ⋯ → Edit → "Add This Person to" pill.
+            //     Spec 1.4.5 requires promotion to happen here too (backlog #10).
             //   • Family group is HIDDEN from the picker in all cases.
             const isPetFlow = (type === 'pet');
             const fam = []; // Always empty — family records excluded from picker
@@ -11465,7 +11481,7 @@
                 : '';
             const createNewHtml = `<div class="fr-add-picker-option fr-add-picker-create"
                 role="option" onclick="paFRAddCreateNew('${escHtmlLocal(type)}', event)">
-                <div class="fr-add-picker-name">Create New Record</div>
+                <div class="fr-add-picker-name">Create a new person</div>
             </div>`;
 
             // POV-aware title (Violetka 2026-05-16: "тук не е правилно заглавието
@@ -11488,15 +11504,15 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
                 </button>
                 <div class="fr-add-title">Adding a ${escHtmlLocal(meta.title)} ${escHtmlLocal(titleSuffix)}</div>
-                <div class="fr-add-subtitle">Link an Existing Record or Create New</div>
+                <div class="fr-add-subtitle">Link an existing person or create a new one</div>
                 <div class="fr-add-picker">
                     <div class="fr-add-picker-wrap" onclick="paFRAddOpenPicker(this, event)">
-                        <span class="fr-add-picker-value">Select Record</span>
-                        <input class="fr-add-picker-input" type="text" placeholder="Type to search…" autocomplete="off"
+                        <span class="fr-add-picker-value">Select a person</span>
+                        <input class="fr-add-picker-input" type="text" placeholder="Start typing a name…" autocomplete="off"
                                oninput="paFRAddFilterPicker(this)" onclick="event.stopPropagation()">
                         <span class="fr-add-picker-chevron"></span>
                     </div>
-                    <div class="fr-add-picker-label">Add Record</div>
+                    <div class="fr-add-picker-label">Search or add a person</div>
                     <div class="fr-add-picker-options" role="listbox">
                         ${famHtml}
                         ${netHtml}
@@ -11610,7 +11626,7 @@
             panel.setAttribute('data-fr-mode', 'create-new');
             // Update picker value display + subtitle copy
             const valEl = panel.querySelector('.fr-add-picker-value');
-            if (valEl) valEl.textContent = 'Create New Record';
+            if (valEl) valEl.textContent = 'Create a new person';
             const subtitleEl = panel.querySelector('.fr-add-subtitle');
             if (subtitleEl) subtitleEl.textContent = 'Create New Family Record';
             paFRAddRenderCreateNewPanel(type);
@@ -11680,8 +11696,13 @@
                 alive: true, lifeStatus: 'Living',
                 _isNew: true
             };
-            if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
-            window.peopleStore.push(stub);
+            // NO DRAFTS IN THE STORE (Violetka 2026-08-10, spec RECORD_CREATE_
+            // FLOW v1 §1): the draft lives in an in-memory registry until a
+            // SUCCESSFUL Save materialises it. Closing the form = the draft
+            // never existed. (The old push-at-open leaked ghost cards, edges
+            // and localStorage entries — QA pass 1 findings #1/#2.)
+            window.__paCreateDrafts = window.__paCreateDrafts || {};
+            window.__paCreateDrafts[stubId] = stub;
 
             // Build canonical form via buildContactEditFormHtml with options.
             // hideDirectoryPill: skip "Add This Person to" + Network/Family pill
@@ -11860,8 +11881,8 @@
             const l2OptsJsonCN = JSON.stringify(l2Options).replace(/'/g, '&#39;');
             html += `<div class="ee-input-row fr-ep-field"${isPetCreate ? ' style="display:none"' : ''}>`;
             html += `  <div class="ee-input-wrap fr-ep-select-row fr-ep-role-wrap" data-options='${l2OptsJsonCN}' data-fr-type="${typeEsc}" onclick="event.stopPropagation();eeOpenFieldDropdown(this)">`;
-            // XD canon: empty Specific Role shows "Select Specific Role" placeholder text
-            html += `    <span class="ee-input-value fr-ep-role">Select Specific Role</span>`;
+            // XD canon: empty Specific Role shows "Select a role" placeholder text
+            html += `    <span class="ee-input-value fr-ep-role">Select a role</span>`;
             html +=     '<span class="ee-input-chevron fr-ep-chevron"></span>';
             html +=   '</div>';
             html +=   '<div class="ee-input-label fr-ep-label"><span class="fr-req">*</span>Specific Role</div>';
@@ -11918,7 +11939,7 @@
         }
 
         // Create-flow Type pick (canonical) — refilter L2 + rebuild timeline.
-        // Resets Specific Role to placeholder "Select Specific Role" (NOT
+        // Resets Specific Role to placeholder "Select a role" (NOT
         // auto-selecting first option per XD canon).
         function paFRAddHandleCreateTypeChangeCanonical(type, newL1) {
             const panel = document.querySelector(`.fr-add-panel[data-fr-type="${type}"]`);
@@ -11930,7 +11951,7 @@
             const l2Options = (window.paFRLayer2ByLayer1 && window.paFRLayer2ByLayer1[newL1]) || [];
             const optsJson = JSON.stringify(l2Options).replace(/'/g, '&#39;');
             roleWrap.setAttribute('data-options', optsJson);
-            if (roleValue) roleValue.textContent = 'Select Specific Role';
+            if (roleValue) roleValue.textContent = 'Select a role';
             if (roleRow) roleRow.style.display = (newL1 === 'Pet') ? 'none' : '';
             paFRAddRefreshTimeline(panel, '');
         }
@@ -12019,28 +12040,24 @@
             const personId = form.getAttribute('data-person-id');
             console.log('[paFRAddSaveCreateNewCanonical] personId:', personId);
             let person = (window.peopleStore || []).find(p => p && p.id === personId);
-            // 🔴 FIX: If person not in store (CREATE mode), create stub + add to store
+            // CREATE MODE (no-drafts-in-store rule): the draft comes from the
+            // in-memory registry (правилните categories за pet и т.н.) и се
+            // MATERIALISES в store-а чак тук — точката на Save. Ако
+            // валидацията по-долу пропадне, гейтът връща формата жива и
+            // черновата се маха обратно от store-а.
+            let materialisedNow = false;
             if (!person) {
-                console.log('[paFRAddSaveCreateNewCanonical] Creating new person stub in peopleStore');
-                person = {
+                const draftReg = window.__paCreateDrafts || {};
+                person = draftReg[personId] || {
                     id: personId,
-                    firstName: '',
-                    familyName: '',
-                    name: '',
-                    photo: '',
-                    categories: ['family'],
-                    relationships: [],
-                    emails: [],
-                    phones: [],
-                    socials: [],
-                    notes: '',
-                    alive: true,
-                    lifeStatus: 'Living',
-                    _isNew: true
+                    firstName: '', familyName: '', name: '', photo: '',
+                    categories: ['family'], relationships: [],
+                    emails: [], phones: [], socials: [], notes: '',
+                    alive: true, lifeStatus: 'Living', _isNew: true
                 };
                 window.peopleStore = window.peopleStore || [];
                 window.peopleStore.push(person);
-                console.log('[paFRAddSaveCreateNewCanonical] New person added to peopleStore');
+                materialisedNow = true;
             }
             // Step 1 — run canonical saveContactEdit (mutates person in place).
             // saveContactEdit validates, writes all fields, drops _isNew, calls
@@ -12063,6 +12080,19 @@
             // the relationship logic below silently no-ops.
             const refreshed = (window.peopleStore || []).find(p => p && p.id === personId);
             if (!refreshed) return;
+            // VALIDATION GATE (QA 2026-08-10 finding #1): saveContactEdit
+            // leaves the draft _isNew when validation fails (it shows its
+            // own inline error). LEAVE THE FORM ALIVE — the unconditional
+            // teardown below used to destroy the panel (and the tree modal's
+            // host with it), losing the user's input and breaking every
+            // later Add until reload.
+            if (refreshed._isNew) {
+                if (materialisedNow) {
+                    window.peopleStore = window.peopleStore.filter(p => p.id !== personId);
+                }
+                console.warn('[paFRAddSaveCreateNewCanonical] validation failed — form preserved, nothing written');
+                return;
+            }
             // Step 1.5 — PET-specific fields (Violetka 2026-05-15: persist Breed,
             // Microchip, Primary Vet, Vet Phone, Guardian to person record so
             // they appear in the pet's Essential Info post-save). Same field
@@ -12099,7 +12129,13 @@
             // missed (e.g. specific role mapping via paFRRoleToType or
             // dates from a different form path). Never pushes duplicates.
             const layer1 = refreshed.roleLayer1 || '';
-            const layer2 = refreshed.roleLayer2 || '';
+            let layer2 = refreshed.roleLayer2 || '';
+            // PLACEHOLDER GUARD (2026-08-10): the picker's prompt text
+            // ("Select role" / "Избери роля") must never persist as a role.
+            if (/^(Select role|Избери роля|Select|Избери)\b/i.test(layer2.trim())) {
+                layer2 = '';
+                refreshed.roleLayer2 = '';
+            }
             const edgeType = (window.paFRRoleToType && window.paFRRoleToType[layer2])
                           || (window.paFRLayer1ToType && window.paFRLayer1ToType[layer1])
                           || type;  // fallback to the raw button-type
@@ -12183,6 +12219,21 @@
             //   • F&R header stats (Marital / Number of Children)
             //   • F&R analytics card (counters per group)
             //   • every avatar reference (sidebar, header, etc.) via paSyncPersonAvatars
+            // BUGFIX (Violetka 2026-08-07): tear the Add panel down FIRST.
+            // While it is still in the DOM it holds data-person-id of the new
+            // person, which made the F&R dedupe sweep treat them as already
+            // rendered. Closing first guarantees a clean injection pass.
+            try {
+                var _panelEarly = form.closest('.fr-add-panel');
+                if (_panelEarly) {
+                    var _closeEarly = _panelEarly.querySelector('.fr-add-close');
+                    if (_closeEarly && typeof window.paFRAddClose === 'function') {
+                        window.paFRAddClose(_closeEarly);
+                    } else {
+                        _panelEarly.remove();
+                    }
+                }
+            } catch (e) {}
             if (typeof window.paAutoSave === 'function') {
                 try { window.paAutoSave(); } catch (e) {}
             }
@@ -12205,7 +12256,11 @@
             // reload it so renderFamilyDirectory sees newly added members.
             try {
                 console.log('[paFRAddSaveCreateNewCanonical] Saving peopleStore to localStorage before rendering...');
-                localStorage.setItem('planAfter:peopleStore', JSON.stringify(window.peopleStore || []));
+                // QA 2026-08-10 #8a: the legacy 'planAfter:peopleStore' key is
+                // RETIRED — it was written on add but never cleaned on delete,
+                // so deleted people lived in it forever. persistence.js v2 is
+                // the single channel. One-time cleanup below.
+                try { localStorage.removeItem('planAfter:peopleStore'); } catch (e) {}
                 console.log('[paFRAddSaveCreateNewCanonical] peopleStore persisted');
             } catch (e) {
                 console.error('[paFRAddSaveCreateNewCanonical] Failed to save peopleStore:', e);
@@ -12262,6 +12317,15 @@
                     detail: { msg: `${fullName} created and added as ${roleLabel}` }
                 }));
             } catch (e) {}
+            // ФАЗА Б (RECORD_CREATE_FLOW v1): входните точки, които искат
+            // воденото попълване, вдигат __paGuidedAfterCreate преди Save.
+            // Успешният create ги праща право в записа, карта по карта.
+            if (window.__paGuidedAfterCreate) {
+                window.__paGuidedAfterCreate = false;
+                setTimeout(function () {
+                    location.href = 'record.html?id=' + encodeURIComponent(personId) + '&guided=1';
+                }, 350);
+            }
         }
 
         // LEGACY save handler (kept for backward-compat if anything still calls it):
@@ -12294,10 +12358,10 @@
             const firstName = (firstInp && firstInp.value || '').trim();
             const lastName  = (lastInp  && lastInp.value  || '').trim();
             // Type/Role come from CANONICAL .ee-input-value text. Treat the
-            // placeholder "Select Specific Role" as empty (= not picked yet).
+            // placeholder "Select a role" as empty (= not picked yet).
             const layer1 = typeVal ? (typeVal.textContent || '').trim() : '';
             let specificRole = roleVal ? (roleVal.textContent || '').trim() : '';
-            if (specificRole === 'Select Specific Role') specificRole = '';
+            if (specificRole === 'Select a role') specificRole = '';
             // DOB from the three Y/M/D dropdowns
             const dobY  = (dobYearSel  && dobYearSel.value)  || '';
             const dobMo = (dobMonthSel && dobMonthSel.value) || '';
@@ -12316,7 +12380,7 @@
             if (roleRequired && !specificRole) { errors.push(panel.querySelector('.fr-ep-role-wrap')); }
             if (errors.length) {
                 errors.forEach(w => w && w.classList.add('is-error'));
-                try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'Fill required fields' } })); } catch {}
+                try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'Please fill in the required fields.' } })); } catch {}
                 return;
             }
             // Create new person stub. All +Add Relationship paths route
@@ -12649,7 +12713,7 @@
                 const roleWrap = panel.querySelector('.fr-ep-role-wrap');
                 if (!layer1 && typeWrap) typeWrap.classList.add('is-error');
                 if (roleRequired && !specificRole && roleWrap) roleWrap.classList.add('is-error');
-                try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'Pick Type and Role' } })); } catch {}
+                try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'Select a relationship type and role.' } })); } catch {}
                 return;
             }
             // Duplicate guard — refuse to create a second rel to the same person.
@@ -12658,7 +12722,7 @@
             const anchorGuard = (window.peopleStore || []).find(p => p && p.id === anchorIdGuard);
             const existingRel = anchorGuard && (anchorGuard.relationships || []).find(r => r && r.toId === personId);
             if (existingRel) {
-                try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'Relationship already exists — edit instead' } })); } catch {}
+                try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'This relationship already exists. Edit it instead.' } })); } catch {}
                 return;
             }
             // Canonical edgeType resolution (Role-specific overrides Layer-1 default)
@@ -12709,14 +12773,28 @@
                 if (invType) invRel.type = invType;
                 if (inv && inv.specificRole) invRel.specificRole = inv.specificRole;
                 invRel.dates = Object.assign({}, invRel.dates || {}, newDates);
-                // Persist + re-render F&R
+                // BUGFIX (Violetka 2026-08-07): close the panel BEFORE refreshing,
+                // same reason as the create-new path (its data-person-id was
+                // poisoning the F&R dedupe sweep).
+                try { paFRAddClose(panel.querySelector('.fr-add-close')); } catch (e) {}
+                // FULL refresh chain — was only 4 calls, so a linked person never
+                // reached My Family, the Family Tree, the header stats or the
+                // analytics counters until a page reload.
                 if (typeof window.paAutoSave === 'function') { try { window.paAutoSave(); } catch (e) {} }
                 if (typeof window.paRelationshipEngine === 'function') { try { window.paRelationshipEngine(); } catch (e) {} }
                 if (typeof window.paInjectFamilyMembersIntoFRCard === 'function') { try { window.paInjectFamilyMembersIntoFRCard(); } catch (e) {} }
                 if (typeof window.paRenderFamilyRelationships === 'function') { try { window.paRenderFamilyRelationships(anchorId); } catch (e) {} }
+                if (typeof window.paUpdateFamilyAnalytics === 'function') { try { window.paUpdateFamilyAnalytics(); } catch (e) {} }
+                if (typeof window.paUpdateFamilyHeaderStats === 'function') { try { window.paUpdateFamilyHeaderStats(); } catch (e) {} }
+                if (typeof window.renderFamilyDirectory === 'function') { try { window.renderFamilyDirectory(); } catch (e) {} }
+                if (typeof window.renderNetworkDirectory === 'function') { try { window.renderNetworkDirectory(); } catch (e) {} }
+                if (typeof window.paRecomputeFamilyTreeAnalytics === 'function') { try { window.paRecomputeFamilyTreeAnalytics(); } catch (e) {} }
+                if (typeof window.paInjectNewFamilyMembersIntoTree === 'function') { try { window.paInjectNewFamilyMembersIntoTree(); } catch (e) {} }
+                if (typeof window.renderFamilyTree === 'function') { try { window.renderFamilyTree(); } catch (e) {} }
+                if (typeof window.paSyncPersonAvatars === 'function') { try { window.paSyncPersonAvatars(); } catch (e) {} }
             }
-            // Close the +Add panel and restore +Add button visibility
-            paFRAddClose(panel.querySelector('.fr-add-close'));
+            // Panel already closed above; defensive no-op if the branch was skipped.
+            try { paFRAddClose(panel.querySelector('.fr-add-close')); } catch (e) {}
             try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: `${(person && person.name) || personId} added as ${specificRole}` } })); } catch {}
         }
 
@@ -12747,7 +12825,7 @@
             const personName = personPicker?.querySelector('.ee-contact-picker-value')?.textContent?.trim();
             const role       = rolePicker?.querySelector('.ee-contact-picker-value')?.textContent?.trim();
             const errors = [];
-            if (!personId || !personName || personName === 'Search or add a contact') {
+            if (!personId || !personName || personName === 'Search or add a person') {
                 errors.push(personPicker.querySelector('.ee-input-wrap'));
             }
             if (!role || /^Select /.test(role)) {
@@ -12832,7 +12910,7 @@
                 <div class="ee-person-avatar"><span class="emc-avatar-initials">${escHtml(initials)}</span></div>
                 <div class="ee-person-info">
                     <div class="ee-person-name">${escHtml(personName)}</div>
-                    <div class="ee-person-role">Your ${escHtml(role)}</div>
+                    <div class="ee-person-role">${escHtml(window.paRoleLabel(role, anchorId))}</div>
                 </div>`;
             // Insert before the +Add button (so cards appear above, button stays last)
             const btnEl = panel.previousElementSibling || document.querySelector(`[onclick*="frAddMember('${type}')"]`);
@@ -12850,23 +12928,26 @@
         // that the bottom "+ Add Family Member" button uses. This allows
         // users to add family from ANY member card's dropdown menu.
         function frAddFamily(personId) {
-            // Ignore personId — always open fresh add modal
-            // Ensure modal exists
-            if (!document.getElementById('fmAddModal')) {
-                var modalWrap = document.createElement('div');
-                if (typeof window.buildAddModalHTML === 'function') {
-                    modalWrap.innerHTML = window.buildAddModalHTML();
-                }
-                document.body.appendChild(modalWrap.firstElementChild);
-                if (typeof window.wireAddUI === 'function') {
-                    window.wireAddUI();
-                }
+            // CANONICAL entry (QA 2026-08-10 #9): the row-menu used to open
+            // the superseded .fm-addmodal chooser while every other entry
+            // opened the canonical Entry-Creation card. One flow everywhere.
+            if (typeof window.paAddRecord === 'function') {
+                window.paAddRecord({ kind: 'person', dir: 'family' });
+                return;
             }
-            // Open modal
-            if (typeof window.openAddModal === 'function') {
-                window.openAddModal();
-            }
+            if (typeof window.openAddModal === 'function') window.openAddModal();   // last-resort legacy
         }
+        // QA 2026-08-10 #3: these two row-menu items were dead (guarded
+        // globals that never existed). Route to the person's record — the
+        // single place where relationship and life status are edited.
+        window.frUpdateRelationship = function (personId) {
+            if (!personId) return;
+            location.href = 'record.html?id=' + encodeURIComponent(personId) + '#fr';
+        };
+        window.frUpdateLifeStatus = function (personId) {
+            if (!personId) return;
+            location.href = 'record.html?id=' + encodeURIComponent(personId) + '#life-status';
+        };
 
         window.frAddMember = frAddMember;
         window.frCloseAddPanel = frCloseAddPanel;
@@ -13036,6 +13117,19 @@
                     requestAnimationFrame(() => { pill.style.transition = 'left 0.3s ease-out, width 0.3s ease-out'; });
                 }
             }, 300);
+            // Re-measure after every translation pass — BG labels are wider
+            // than EN and the pill was measured before the dictionary ran
+            // (Violetka 2026-08-10: "как може да оправим табовете").
+            window.addEventListener('pa:i18n', function () {
+                paUpdateTabEdges();
+                const at = document.querySelector('.profile-tab.active');
+                if (pill && at && at.offsetWidth > 0) {
+                    pill.style.transition = 'none';
+                    pill.style.left = at.offsetLeft + 'px';
+                    pill.style.width = at.offsetWidth + 'px';
+                    requestAnimationFrame(function () { pill.style.transition = 'left 0.3s ease-out, width 0.3s ease-out'; });
+                }
+            });
             // Initialize pill position
             if (tabs.length > 0) {
                 const activeTab = tabsContainer.querySelector('.profile-tab.active');
@@ -13555,6 +13649,10 @@
         documents:  { btn: 'docsAddBtn',   form: 'docsEntryForm' },
         reflections: { btn: 'reflAddBtn',  form: 'reflectionsEntryForm' },
         dreams:      { btn: 'dreamsAddBtn', form: 'dreamsEntryForm' },
+        // Life Story "Add moment" (2a) — a manual moment IS an entry
+        // (approved Life Story rebuild spec): canonical ANEF shell,
+        // cardKey 'lifestory', media → Album, contribute/share for free.
+        lifestory:   { btn: 'lifeStoryAddEventBtn', form: 'lifestoryEntryForm' },
     };
 
     function openEntryForm(card) {
@@ -16080,7 +16178,21 @@
         ],
         // \u2500\u2500 DREAMS & ASPIRATIONS (Epic 9.2 \u2014 title + description + category +
         // attachments; no extra fields per spec; description = the Notes pad) \u2500\u2500
-        'Personal': [], 'Career': [], 'Financial': [], 'Family': [], 'Lifestyle': []
+        'Personal': [], 'Career': [], 'Financial': [], 'Family': [], 'Lifestyle': [],
+        // \u2500\u2500 LIFE STORY MOMENTS (approved Life Story rebuild spec) \u2014 Title =
+        // Entry Name \u00b7 Moment Type = category \u00b7 Date = Timeline Builder
+        // ('Moment Date') \u00b7 Place optional \u00b7 The Story = the Notes pad \u2500\u2500
+        'Birth':             [ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'Wedding':           [ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'Anniversary':       [ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'Graduation':        [ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'Career Milestone':  [ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'New Home':          [ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'Travel':            [ { label: 'Place', required: false, placeholder: 'Where you went\u2026', options: [] } ],
+        'Family Moment':     [ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'Loss & Remembrance':[ { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ],
+        'Other Moment':      [ { label: 'What kind of moment', required: true, placeholder: 'Name it yourself\u2026', options: [] },
+                               { label: 'Place', required: false, placeholder: 'Where it happened\u2026', options: [] } ]
     };
     // Helper: is the first field value a confirmed-negative "No Known X" marker?
     // Matches both first-person ("I have no known allergies") and 3rd-person legacy
@@ -16665,13 +16777,17 @@
             </div>`;
     }
     // ── People & Contacts: linked-card stacking ──
-    // Maps a peopleStore role/sharedTo to the badge label shown on the linked card.
+    // Plan-role badge on a linked card — derives from PA.assignments (single
+    // source of truth, 2026-08-03); legacy person.sharedTo is no longer read.
     function planRoleBadge(person) {
-        const s = (person.sharedTo || [])[0];
-        if (s === 'executor')    return 'Executor';
-        if (s === 'beneficiary') return 'Beneficiary';
-        if (s === 'contributor') return 'Contributor';
-        return '';
+        if (!(window.PA && PA.assignments && person && person.id)) return '';
+        // A person may hold several roles, across several assignments. The
+        // badge is small, so it shows the weightiest one; the full set is on
+        // the Roles & Access row (spec 1.5.2).
+        const roles = PA.assignments.forPerson(person.id)
+            .reduce((acc, a) => acc.concat(PA.assignments.roles(a)), []);
+        const ordered = ['Executor', 'Contributor', 'Beneficiary'].filter(r => roles.indexOf(r) !== -1);
+        return ordered[0] || '';
     }
     function personSourceLabel(person) {
         return (person.categories || []).includes('network') ? 'My Network' : 'My Family';
@@ -16756,6 +16872,23 @@
         const body = wrap?.querySelector('.lsc-expand-body');
         if (!body) return;
         const isOpen = body.classList.contains('open');
+        // Spec 1.5.7 (locked): only ONE row may be open at a time. Opening a
+        // row closes any other open row in the same list, and cancels an
+        // unsaved edit inside it so two edits can never conflict.
+        if (!isOpen) {
+            const list = wrap.parentElement;
+            if (list) [].slice.call(list.querySelectorAll('.linked-summary-wrap')).forEach(function (w) {
+                if (w === wrap) return;
+                const b = w.querySelector('.lsc-expand-body');
+                const c = w.querySelector('.linked-summary-card');
+                if (b && b.classList.contains('open')) {
+                    const editing = b.querySelector('.pa-share-edit');
+                    if (editing && window.PA && PA.shareCancelEdit) { try { PA.shareCancelEdit(editing); } catch (e) {} }
+                    b.classList.remove('open');
+                }
+                if (c) c.classList.remove('expanded');
+            });
+        }
         body.classList.toggle('open', !isOpen);
         cardEl.classList.toggle('expanded', !isOpen);
     }
@@ -16790,7 +16923,7 @@
         return `
             <div class="ee-input-row ee-contact-picker anef-person-picker">
                 <div class="ee-input-wrap" onclick="openContactPicker(this)">
-                    <span class="ee-input-value ee-contact-picker-value">Search or add a contact</span>
+                    <span class="ee-input-value ee-contact-picker-value">Search or add a person</span>
                     <input class="ee-contact-picker-input" type="text" aria-label="Add contact">
                     <span class="ee-input-chevron"></span>
                 </div>
@@ -17326,8 +17459,11 @@
         const isPetForm            = !!options.isPetForm;
         // Apply presetDir to person.categories so isFamily/isNetwork logic below
         // resolves correctly. NON-destructive — only mutates if presetDir given.
-        if (presetDir === 'family')  person.categories = ['family'];
-        if (presetDir === 'network') person.categories = ['network'];
+        if (presetDir === 'family' || presetDir === 'network') {
+            person.categories = window.paSetDirectoryCategory
+                ? window.paSetDirectoryCategory(person, presetDir)
+                : [presetDir];
+        }
         const isFamily = (person.categories || []).includes('family');
         const directory = isFamily ? 'My Family' : 'My Network';
         const emails = (person.emails && person.emails.length) ? person.emails : [{ value: '' }];
@@ -17462,7 +17598,7 @@
                             <div class="tl-date-sel-wrap tl-sel-day"></div>
                         </div>
                         <div class="ee-input-label">
-                            <span class="ee-input-required lsc-edit-dob-required">*</span>Date of Birth
+                            ${isPetForm ? '' : '<span class="ee-input-required lsc-edit-dob-required">*</span>'}Date of Birth
                         </div>
                     </div>
                 </div>
@@ -17551,7 +17687,7 @@
                          the canonical "Specific Role" label stays. -->
                     <div class="ee-input-row ee-contact-picker lsc-edit-rolelayer2-picker" style="display:none">
                         <div class="ee-input-wrap" onclick="openContactPicker(this)">
-                            <span class="ee-input-value ee-contact-picker-value">${isPetForm ? 'Select Species' : 'Select Specific Role'}</span>
+                            <span class="ee-input-value ee-contact-picker-value">${isPetForm ? 'Select Species' : 'Select a role'}</span>
                             <input class="ee-contact-picker-input lsc-edit-rolelayer2" type="text" aria-label="${isPetForm ? 'Species' : 'Specific Role'}">
                             <span class="ee-input-chevron"></span>
                         </div>
@@ -18455,10 +18591,10 @@
         if (!host || !picker || !list || !textRow) return;
         const dir = (form.querySelector('.lsc-edit-dir-btn.active')?.getAttribute('data-dir')) || 'network';
         // Reset any prior picker value when Layer 1 changes. PET FORM uses
-        // "Select Species" instead of "Select Specific Role" (Violetka 2026-05-15:
+        // "Select Species" instead of "Select a role" (Violetka 2026-05-15:
         // "Specific Role лейбъла за пет форма е друго нещо — Species").
         const isPetForm = form.classList.contains('pet-form');
-        const placeholderLabel = isPetForm ? 'Select Species' : 'Select Specific Role';
+        const placeholderLabel = isPetForm ? 'Select Species' : 'Select a role';
         const pickerValueEl = picker.querySelector('.ee-contact-picker-value');
         if (pickerValueEl) {
             pickerValueEl.textContent = placeholderLabel;
@@ -18828,7 +18964,7 @@
             // Layer 2 — REQUIRED for both Family humans (Specific Role) AND
             // Pets (Species). Different error message for clarity.
             const layer2Val = form.querySelector('.lsc-edit-rolelayer2-picker .ee-contact-picker-value')?.textContent.trim() || '';
-            const isPlaceholder = !layer2Val || layer2Val === 'Select Specific Role' || layer2Val === 'Select Species';
+            const isPlaceholder = !layer2Val || layer2Val === 'Select a role' || layer2Val === 'Select Species';
             if (isPlaceholder) {
                 errors.push({
                     field: 'specificRole',
@@ -18923,6 +19059,18 @@
         const personId = form.getAttribute('data-person-id');
         const person = window.paResolvePersonById ? window.paResolvePersonById(personId) : (window.peopleById && window.peopleById(personId));
         if (!person) return;
+        // HARD GUARD (Violetka 2026-08-06): the contact/relative form must
+        // NEVER mutate the Plan Owner's record. Sarah's identity is edited
+        // only through Essential Info. A form that resolved to 'sj' is a bug
+        // upstream (anchor leaked in as the edit target) — refuse loudly.
+        if (person.id === 'sj') {
+            console.error('[saveContactEdit] BLOCKED write to Plan Owner record — form data-person-id resolved to sj. Upstream bug: the add/edit form must target a stub or the actual contact, never the owner.');
+            if (typeof window.showSystemPopup === 'function') window.showSystemPopup({
+                title: 'Cannot Edit Plan Owner Here', discardLabel: 'Close',
+                body: 'This form edits family and network contacts. Your own record is edited from My Profile → Essential Info.'
+            });
+            return;
+        }
         // Create mode (Add New Contact flow) — finalise the stub + auto-link
         // to the entry. Edit mode (existing contact) — update in place.
         const isCreate = form.hasAttribute('data-create-mode');
@@ -18947,7 +19095,7 @@
         if (dir === 'family') {
             const layer2El = form.querySelector('.lsc-edit-rolelayer2-picker .ee-contact-picker-value');
             const t = layer2El ? layer2El.textContent.trim() : '';
-            layer2 = (t === 'Select Specific Role' || t === 'Select Species') ? '' : t;
+            layer2 = (t === 'Select a role' || t === 'Select Species') ? '' : t;
             if (layer2 === 'Other (custom)') {
                 const customVal = (form.querySelector('.lsc-edit-rolelayer2-custom-input')?.value || '').trim();
                 if (customVal) layer2 = customVal;
@@ -18986,20 +19134,30 @@
         const phones = Array.from(form.querySelectorAll('.lsc-edit-phone'))
             .map(e => e.value.trim()).filter(Boolean)
             .map((v, i) => ({ value: v, primary: i === 0 }));
-        // Read all social rows (Platform + Handle/URL)
-        const socials = Array.from(form.querySelectorAll('.lsc-edit-social-row'))
-            .map(row => {
-                const platform = row.querySelector('.lsc-edit-social-platform-picker .ee-contact-picker-value')?.textContent.trim() || '';
-                const handle   = row.querySelector('.lsc-edit-social-handle')?.value.trim() || '';
-                if (!handle || platform === 'Select Platform') return null;
-                return { platform, handle, url: handle };
+        // Read all social blocks (Platform + Handle + URL).
+        // FIXED: the selector was '.lsc-edit-social-row', which buildSocialBlockHtml
+        // never emits — it emits '.lsc-edit-social-block' (with an inner
+        // '.lsc-edit-social-row-2col'). The query matched nothing, so person.socials
+        // was written as an empty array on every save and social profiles were
+        // silently lost. The URL was also being overwritten with the handle; the
+        // real '.lsc-edit-social-url' input is now read.
+        // Platform placeholder is 'Select' (see buildSocialBlockHtml).
+        const socials = Array.from(form.querySelectorAll('.lsc-edit-social-block'))
+            .map(block => {
+                const platform = block.querySelector('.lsc-edit-social-platform-picker .ee-contact-picker-value')?.textContent.trim() || '';
+                const handle   = block.querySelector('.lsc-edit-social-handle')?.value.trim() || '';
+                const url      = block.querySelector('.lsc-edit-social-url')?.value.trim() || '';
+                if (!handle || !platform || platform === 'Select' || platform === 'Select Platform') return null;
+                return { platform, handle, url: url || handle };
             }).filter(Boolean);
         // Update authoritative peopleStore record (mutates in place — every
         // linked card across the platform reads from the same reference).
         person.firstName  = firstName;
         person.familyName = familyName;
         person.name       = (firstName + ' ' + familyName).trim();
-        person.categories = dir === 'family' ? ['family'] : ['network'];
+        person.categories = window.paSetDirectoryCategory
+            ? window.paSetDirectoryCategory(person, dir === 'family' ? 'family' : 'network')
+            : [dir === 'family' ? 'family' : 'network'];
         person.roleLayer1 = layer1;
         person.roleLayer2 = layer2;
         person.role       = layer2 || layer1;
@@ -19091,6 +19249,64 @@
             var anchorId = window.__paViewedPersonRealId || 'sj';
             var anchorPerson = (window.peopleStore || []).find(function(pp){ return pp.id === anchorId; });
             var anchorGender = (anchorPerson && anchorPerson.gender) || 'female';
+            // ── IMPOSSIBLE-STATE GUARD (spec 2.4.6, Violetka 2026-08-06) ──
+            // Exactly one Biological Mother, one Biological Father, one
+            // CURRENT spouse per record. Second attempt → canonical popup,
+            // never a silent second edge.
+            if (anchorPerson && form.getAttribute('data-exclusive-ok') !== '1') {
+                var findHolder = function (match) {
+                    var rels = anchorPerson.relationships || [];
+                    for (var i = 0; i < rels.length; i++) {
+                        var other = (window.peopleStore || []).find(function (x) { return x && x.id === rels[i].toId; });
+                        if (!other || other.id === person.id) continue;
+                        if (match(rels[i], other)) return other;
+                    }
+                    return null;
+                };
+                var conflict = null;
+                if (layer2 === 'Biological Mother' || layer2 === 'Biological Father') {
+                    var holder = findHolder(function (rel, other) {
+                        return (rel.specificRole || other.roleLayer2 || other.role) === layer2;
+                    });
+                    if (holder) conflict = {
+                        body: holder.name + ' is already recorded as the ' + layer2.toLowerCase() + '. Replace ' + (layer2 === 'Biological Mother' ? 'her' : 'him') + ', or choose a different role.',
+                        actionLabel: 'Replace',
+                        fix: function () {
+                            anchorPerson.relationships = (anchorPerson.relationships || []).filter(function (r) { return r.toId !== holder.id; });
+                            holder.relationships = (holder.relationships || []).filter(function (r) { return r.toId !== anchorPerson.id; });
+                        }
+                    };
+                }
+                var CUR_SPOUSE = ['Husband', 'Wife', 'Partner (non-registered partnership)', 'Civil Partner (Registered Partnership)'];
+                if (!conflict && CUR_SPOUSE.indexOf(layer2) !== -1) {
+                    var sp = findHolder(function (rel, other) {
+                        return rel.type === 'spouse' || CUR_SPOUSE.indexOf(rel.specificRole || other.role) !== -1 && rel.type !== 'former-spouse';
+                    });
+                    if (sp) conflict = {
+                        body: sp.name + ' is already recorded as the current spouse or partner. Move them to Former Partners first — a record has one current spouse.',
+                        actionLabel: 'Move to Former',
+                        fix: function () {
+                            (anchorPerson.relationships || []).forEach(function (r) { if (r.toId === sp.id) r.type = 'former-spouse'; });
+                            (sp.relationships || []).forEach(function (r) { if (r.toId === anchorPerson.id) r.type = 'former-spouse'; });
+                            if (sp.role === 'Husband') sp.role = 'Ex-Husband';
+                            if (sp.role === 'Wife') sp.role = 'Ex-Wife';
+                        }
+                    };
+                }
+                if (conflict) {
+                    if (typeof window.showSystemPopup === 'function') window.showSystemPopup({
+                        title: 'Only One ' + (layer2 || 'Such Role') + ' Possible', discardLabel: 'Cancel',
+                        body: conflict.body, actionLabel: conflict.actionLabel,
+                        onAction: function () {
+                            conflict.fix();
+                            form.setAttribute('data-exclusive-ok', '1');
+                            saveBtn.click();
+                        }
+                    });
+                    return;
+                }
+            }
+            form.removeAttribute('data-exclusive-ok');
             // Canonical edge type — uses paCanonicalRelType (Violetka 2026-05-16
             // audit fix) which inspects BOTH layer1 + layer2 so step/adopted/
             // foster children get the correct sub-type ('step-child', etc.)
@@ -19302,6 +19518,12 @@
     // reflection) + Dreams & Aspirations (Epic 9.2 — spec-exact categories).
     const REFLECTIONS_CATEGORIES = ['Yearly Reflection', 'Highlight', 'Memory', 'Personal Answer'];
     const DREAMS_CATEGORIES      = ['Personal', 'Career', 'Financial', 'Family', 'Lifestyle'];
+    // Life Story moments (approved Life Story rebuild spec — "Add New Life
+    // Moment"): Moment Type list per spec, Other → custom.
+    // NB: subcategory labels are a GLOBAL namespace in ANEF_CONDITIONAL /
+    // SUBCAT_TO_GROUP — plain 'Career' belongs to Dreams and plain 'Other'
+    // to Essential Info, so the two lifestory variants carry a qualifier.
+    const LIFESTORY_CATEGORIES = ['Birth', 'Wedding', 'Anniversary', 'Graduation', 'Career Milestone', 'New Home', 'Travel', 'Family Moment', 'Loss & Remembrance', 'Other Moment'];
     // Map subcategory \u2192 group title shown in the card's data-group-title (per
     // existing markup). Used by saveCanonicalEntry to find the correct anchor.
     const SUBCAT_TO_GROUP = {
@@ -19334,7 +19556,8 @@
         beliefsEntryForm:    { cardKey: 'beliefs',    categories: BELIEFS_CATEGORIES,    sectionTitle: 'About this Belief / Hobby',             pickerLabel: 'Category',      pickerPlaceholder: 'Select Category' },
         docsEntryForm:       { cardKey: 'documents',  categories: ['Contract','Bank Statement','Service Agreement','ID Document','Notarial Deed','Other'], sectionTitle: 'About This Document Entry', pickerLabel: 'Document Type', pickerPlaceholder: 'Select Document Type', entryNameLabel: 'Document Entry Name', description: 'You can upload a digital file, register the location of a paper or digital original, or both. This ensures your loved ones can find everything.' },
         reflectionsEntryForm: { cardKey: 'reflections', categories: REFLECTIONS_CATEGORIES, sectionTitle: 'About this Reflection',  pickerLabel: 'Reflection Type', pickerPlaceholder: 'Select Reflection Type' },
-        dreamsEntryForm:      { cardKey: 'dreams',      categories: DREAMS_CATEGORIES,      sectionTitle: 'About this Aspiration', pickerLabel: 'Category',        pickerPlaceholder: 'Select Category' }
+        dreamsEntryForm:      { cardKey: 'dreams',      categories: DREAMS_CATEGORIES,      sectionTitle: 'About this Aspiration', pickerLabel: 'Category',        pickerPlaceholder: 'Select Category' },
+        lifestoryEntryForm:   { cardKey: 'lifestory',   categories: LIFESTORY_CATEGORIES,   sectionTitle: 'About this Life Moment', pickerLabel: 'Moment Type',    pickerPlaceholder: 'Select Moment Type', entryNameLabel: 'Moment Title', notesLabel: 'The Story', notesPlaceholder: 'What happened, and why it matters…' }
     };
     // After the form is built, swap the Medical category options with Essential
     // ones for the Essential Info entry form. Same UI, different category set.
@@ -19377,6 +19600,27 @@
             if (nameLabel) nameLabel.innerHTML = `<span class="ee-input-required">*</span>${escHtml(meta.entryNameLabel)}`;
             const nameInput = document.querySelector(`#${formId} .anef-entry-name-input`);
             if (nameInput) nameInput.setAttribute('placeholder', meta.entryNameLabel);
+        }
+        // Custom Notes label (Life Story → "The Story" — the pad is the heart
+        // of the moment, per the approved Life Story rebuild spec).
+        if (meta.notesLabel) {
+            // Anchor on the wording, not the position — the form also holds
+            // "Location Details" pads with the same classes.
+            document.querySelectorAll(`#${formId} .ee-section-title, #${formId} .data-label.ee-pad-below-lbl`).forEach(el => {
+                if (/^Notes\s*&\s*Instructions$/.test((el.textContent || '').trim())) {
+                    el.textContent = meta.notesLabel;
+                    if (el.classList.contains('ee-section-title')) {
+                        const pad = el.nextElementSibling;
+                        const ta = pad && pad.querySelector && pad.querySelector('.ee-pad-textarea-input');
+                        if (ta) {
+                            // Structural marker so anefReadFormValues still finds
+                            // the notes pad after the placeholder is customized.
+                            ta.classList.add('anef-notes-input');
+                            if (meta.notesPlaceholder) ta.setAttribute('placeholder', meta.notesPlaceholder);
+                        }
+                    }
+                }
+            });
         }
         // Optional form description, injected right under the section title.
         if (meta.description) {
@@ -19526,7 +19770,10 @@
             educationEntryForm:  'education',
             employmentEntryForm: 'employment',
             beliefsEntryForm:    'beliefs',
-            docsEntryForm:       'documents'
+            docsEntryForm:       'documents',
+            reflectionsEntryForm:'reflections',
+            dreamsEntryForm:     'dreams',
+            lifestoryEntryForm:  'lifestory'
         };
         const cardKey = (form && FORM_TO_CARDKEY[form.id]) || 'medical';
         if (form) form.setAttribute('data-category', category);
@@ -19652,7 +19899,11 @@
         // one in the form, after People & Contacts. NOT the Location textareas.)
         const notesEl = form.querySelector('.ee-save-row')?.previousElementSibling;  // data-label
         // The Notes textarea is the one inside the Notes section specifically.
-        const notesTextarea = [...form.querySelectorAll('.ee-pad-textarea-input')].find(t => t.placeholder.includes('Add notes or instructions'));
+        // Prefer the structural marker (.anef-notes-input — stamped when a form
+        // renames the section, e.g. Life Story → "The Story"); fall back to the
+        // default placeholder match for untouched forms.
+        const notesTextarea = form.querySelector('.ee-pad-textarea-input.anef-notes-input')
+            || [...form.querySelectorAll('.ee-pad-textarea-input')].find(t => t.placeholder.includes('Add notes or instructions'));
         const notes = notesTextarea ? notesTextarea.value.trim() : '';
         // "No Known X" shortcut: if first field is a confirmation-negative value,
         // skip validation on remaining required fields (confirmed absence, no details needed).
@@ -19981,6 +20232,9 @@
         if (form.id === 'beliefsEntryForm')    return saveCanonicalEntry(form, data, { cardKey: 'beliefs' });
         if (form.id === 'reflectionsEntryForm') return saveCanonicalEntry(form, data, { cardKey: 'reflections' });
         if (form.id === 'dreamsEntryForm')      return saveCanonicalEntry(form, data, { cardKey: 'dreams' });
+        // Life Story moments all land in one group; the stream renders from
+        // entriesStore, so no data-group-title section is required on the page.
+        if (form.id === 'lifestoryEntryForm')   return saveCanonicalEntry(form, data, { cardKey: 'lifestory', groupTitle: 'Life Moments' });
         // Validation — mark every required-but-empty field with .is-error
         // (red bottom border). Errors persist until the user fills the field;
         // anefWireErrorClears attaches listeners that clear .is-error on input.
@@ -21312,6 +21566,7 @@
         // components into the same .entry-form-wrap; ANEF stays as fallback.
         if (card === 'reflections') { if (window.paReflQuizMount) { window.paReflQuizMount(); } else { ensureAnefBuilt('reflectionsEntryForm'); refreshAnefCategoryOptionsByForm('reflectionsEntryForm'); } }
         if (card === 'dreams')      { ensureAnefBuilt('dreamsEntryForm');      refreshAnefCategoryOptionsByForm('dreamsEntryForm'); }
+        if (card === 'lifestory')   { ensureAnefBuilt('lifestoryEntryForm');   refreshAnefCategoryOptionsByForm('lifestoryEntryForm'); }
         if (typeof _origOpenEntryForm === 'function') _origOpenEntryForm(card);
         // Hide the per-card empty-state pad while the entry form is open —
         // once the user has clicked "+ Add X", the empty-state CTA copy
@@ -22104,6 +22359,9 @@ function fmInitTabPill() {
         pill.style.transition = 'left 0.3s ease-out, width 0.3s ease-out';
     });
 }
+
+// Re-measure the My Family pill after translation too (labels widen on BG).
+window.addEventListener('pa:i18n', function () { try { fmInitTabPill(); } catch (e) {} });
 
 function fmSwitchTab(tab) {
     fmCurrentTab = tab;
@@ -26021,7 +26279,7 @@ window.paFRLayer2ByLayer1 = {
     'Parent':                  ['Biological Mother','Biological Father','Step-Mother','Step-Father','Adoptive Mother','Adoptive Father'],
     'Sibling':                 ['Biological Brother','Biological Sister','Half-Brother','Half-Sister','Step-Brother','Step-Sister'],
     'Pet':                     [], // uses Species/Breed instead of Specific Role
-    'Extended Family':         ['Biological Grandmother','Biological Grandfather','Step-Grandmother','Step-Grandfather','Adoptive Grandmother','Adoptive Grandfather','Biological Grandson','Biological Granddaughter','Step Grandson','Step Granddaughter','Adopted Grandson','Adopted Granddaughter','Aunt','Uncle','Cousin','Niece','Nephew','In-Law']
+    'Extended Family':         ['Biological Grandmother','Biological Grandfather','Step-Grandmother','Step-Grandfather','Adoptive Grandmother','Adoptive Grandfather','Biological Grandson','Biological Granddaughter','Step Grandson','Step Granddaughter','Adopted Grandson','Adopted Granddaughter','Aunt','Uncle','Cousin','Niece','Nephew','In-Law (Parent)','In-Law (Sibling)','In-Law (Child)','Godparent','Godchild','Other (custom)']
 };
 
 // Inverse map — Specific Role → Layer 1. Used when rendering the Edit
@@ -26181,6 +26439,65 @@ window.paFRMilestoneHints = {
 // dates are stored in rel.dates[key]) and a label (displayed in Read Mode).
 // Roles with empty arrays have NO required milestones (Biological Son,
 // Biological Daughter, Biological Brother, etc. — per spec Tables A–G).
+// ─────────────────────────────────────────────────────────────────────────
+// paFormatDate — SINGLE canonical date format for the whole platform.
+//   Mon DD, YYYY   →  "Jul 04, 1978"
+// Accepts a Date, an ISO string, or {y,m,d} with partial precision.
+// Partial dates degrade gracefully: "Jul 1978" (no day), "1978" (year only).
+// Deceased ranges use an en-dash: paFormatDateRange(dob, dod)
+//   →  "Jan 01, 1920 – Dec 06, 2000"
+// (Replaces the three formats that used to coexist in the F&R card:
+//  "July 4, 1978", "Sep 5, 2008", "Oct 17, 1927 • July 22, 1990".)
+// ─────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────
+// paRoleLabel — SPEC 1.2 "Anchor-relative role display".
+//   anchor IS the Plan Owner   →  "Your Biological Mother"
+//   anchor is anyone else      →  "Emma\u2019s Biological Mother"
+// Every place that renders a role under a name in a Linked Summary Card must
+// go through this. The hardcoded 'Your ' prefix that used to live inline was
+// the reason a family member's record still read "Your Husband" when viewing
+// somebody else's record.
+// ─────────────────────────────────────────────────────────────────────────
+window.paRoleLabel = function paRoleLabel(role, anchorId) {
+    if (!role) return '';
+    var id = anchorId || window.__paViewedPersonRealId || 'sj';
+    if (id === 'sj') return 'Your ' + role;
+    var p = null;
+    try { p = (typeof window.peopleById === 'function') ? window.peopleById(id) : null; } catch (e) {}
+    if (!p) p = (window.peopleStore || []).find(function (x) { return x && x.id === id; });
+    var first = (p && (p.firstName || String(p.name || '').split(' ')[0])) || '';
+    return first ? (first + '\u2019s ' + role) : ('Your ' + role);
+};
+window.paMonthsShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+window.paFormatDate = function paFormatDate(input) {
+    if (input == null || input === '') return '';
+    var y, m, d;
+    if (input instanceof Date && !isNaN(input)) {
+        y = input.getFullYear(); m = input.getMonth() + 1; d = input.getDate();
+    } else if (typeof input === 'object') {
+        y = input.y || input.year; m = input.m || input.month; d = input.d || input.day;
+    } else {
+        var str = String(input).trim();
+        var iso = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(str);
+        if (iso) { y = +iso[1]; m = iso[2] ? +iso[2] : null; d = iso[3] ? +iso[3] : null; }
+        else {
+            var parsed = new Date(str);
+            if (isNaN(parsed)) return str;
+            y = parsed.getFullYear(); m = parsed.getMonth() + 1; d = parsed.getDate();
+        }
+    }
+    if (!y) return '';
+    if (!m) return String(y);
+    var mon = window.paMonthsShort[m - 1] || '';
+    if (!d) return mon + ' ' + y;
+    return mon + ' ' + String(d).padStart(2, '0') + ', ' + y;
+};
+window.paFormatDateRange = function paFormatDateRange(from, to) {
+    var a = window.paFormatDate(from), b = window.paFormatDate(to);
+    if (a && b) return a + ' \u2013 ' + b;
+    return a || b || '';
+};
+
 window.paFRMilestones = {
     // Partner / Spouse — Current
     'Husband':                    [{key:'relationshipStart', label:'Relationship Start Date'}, {key:'marriageDate', label:'Marriage Date'}],
@@ -26201,8 +26518,8 @@ window.paFRMilestones = {
     'Biological Daughter':        [],
     'Step-Son':                   [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Step-Daughter':              [{key:'relationshipStart', label:'Relationship Start Date'}],
-    'Stepson':                    [{key:'relationshipStart', label:'Relationship Start Date'}],
-    'Stepdaughter':               [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Step-Son':                    [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Step-Daughter':               [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Adopted Son':                [{key:'relationshipStart', label:'Relationship Start Date'}, {key:'adoptionDate', label:'Adoption Date'}],
     'Adopted Daughter':           [{key:'relationshipStart', label:'Relationship Start Date'}, {key:'adoptionDate', label:'Adoption Date'}],
     // Parents — biological have no milestones
@@ -26210,8 +26527,8 @@ window.paFRMilestones = {
     'Biological Father':          [],
     'Step-Mother':                [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Step-Father':                [{key:'relationshipStart', label:'Relationship Start Date'}],
-    'Stepmother':                 [{key:'relationshipStart', label:'Relationship Start Date'}],
-    'Stepfather':                 [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Step-Mother':                 [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Step-Father':                 [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Adoptive Mother':            [{key:'relationshipStart', label:'Relationship Start Date'}, {key:'adoptionDate', label:'Adoption Date'}],
     'Adoptive Father':            [{key:'relationshipStart', label:'Relationship Start Date'}, {key:'adoptionDate', label:'Adoption Date'}],
     // Siblings
@@ -26223,8 +26540,8 @@ window.paFRMilestones = {
     'Half-Sister':                [],
     'Step-Brother':               [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Step-Sister':                [{key:'relationshipStart', label:'Relationship Start Date'}],
-    'Stepbrother':                [{key:'relationshipStart', label:'Relationship Start Date'}],
-    'Stepsister':                 [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Step-Brother':                [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Step-Sister':                 [{key:'relationshipStart', label:'Relationship Start Date'}],
     // Grandparents (biological — no milestones)
     'Biological Grandmother':     [],
     'Biological Grandfather':     [],
@@ -26247,6 +26564,12 @@ window.paFRMilestones = {
     'Cousin':                     [],
     // In-Laws (custom — Relationship Start Date)
     'In-Law':                     [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'In-Law (Parent)':            [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'In-Law (Sibling)':           [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'In-Law (Child)':             [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Godparent':                  [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Godchild':                   [{key:'relationshipStart', label:'Relationship Start Date'}],
+    'Other (custom)':             [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Mother-in-Law':              [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Father-in-Law':              [{key:'relationshipStart', label:'Relationship Start Date'}],
     'Sister-in-Law':              [{key:'relationshipStart', label:'Relationship Start Date'}],
@@ -27176,7 +27499,7 @@ window.paComputeInverseRel = function paComputeInverseRel(type, specificRole, fr
         var mom = 'Biological Mother', dad = 'Biological Father';
         var invType = 'parent';
         if (/^adopted-child$/.test(t) || /adopt/.test(srL))   { mom = 'Adoptive Mother'; dad = 'Adoptive Father'; invType = 'adoptive-parent'; }
-        else if (/^step-child$/.test(t) || /step/.test(srL)) { mom = 'Stepmother';       dad = 'Stepfather';      invType = 'step-parent';     }
+        else if (/^step-child$/.test(t) || /step/.test(srL)) { mom = 'Step-Mother';       dad = 'Step-Father';      invType = 'step-parent';     }
         else if (/^foster-child$/.test(t) || /foster/.test(srL)) { mom = 'Foster Mother'; dad = 'Foster Father';  invType = 'foster-parent';   }
         if (g === 'female') return { type: invType, specificRole: mom };
         if (g === 'male')   return { type: invType, specificRole: dad };
@@ -27186,7 +27509,7 @@ window.paComputeInverseRel = function paComputeInverseRel(type, specificRole, fr
         var son = 'Biological Son', dau = 'Biological Daughter';
         var invType2 = 'child';
         if (/^adoptive-parent$/.test(t) || /adopt/.test(srL))   { son = 'Adopted Son'; dau = 'Adopted Daughter'; invType2 = 'adopted-child'; }
-        else if (/^step-parent$/.test(t) || /step/.test(srL)) { son = 'Stepson';      dau = 'Stepdaughter';     invType2 = 'step-child';    }
+        else if (/^step-parent$/.test(t) || /step/.test(srL)) { son = 'Step-Son';      dau = 'Step-Daughter';     invType2 = 'step-child';    }
         else if (/^foster-parent$/.test(t) || /foster/.test(srL)) { son = 'Foster Son'; dau = 'Foster Daughter'; invType2 = 'foster-child';  }
         if (g === 'female') return { type: invType2, specificRole: dau };
         if (g === 'male')   return { type: invType2, specificRole: son };
@@ -27196,7 +27519,7 @@ window.paComputeInverseRel = function paComputeInverseRel(type, specificRole, fr
         var bro = 'Brother', sis = 'Sister';
         var invType3 = 'sibling';
         if (/^half-sibling$/.test(t) || /half/.test(srL))     { bro = 'Half-Brother'; sis = 'Half-Sister'; invType3 = 'half-sibling'; }
-        else if (/^step-sibling$/.test(t) || /step/.test(srL)) { bro = 'Stepbrother';  sis = 'Stepsister';  invType3 = 'step-sibling'; }
+        else if (/^step-sibling$/.test(t) || /step/.test(srL)) { bro = 'Step-Brother';  sis = 'Step-Sister';  invType3 = 'step-sibling'; }
         if (g === 'female') return { type: invType3, specificRole: sis };
         if (g === 'male')   return { type: invType3, specificRole: bro };
         return { type: invType3, specificRole: '' };
@@ -27249,28 +27572,26 @@ window.paRelationshipEngine = function paRelationshipEngine() {
     // Idempotent: only add suggestion if NOT already in confirmed rels AND
     // NOT already in suggestions.
     function ensureSuggestion(personA, fromId, type, reason, specificRole) {
+        // VARIANT A (Violetka 2026-08-06): Tier B writes needsClarification
+        // ON THE LINK itself, both call-site directions. The old
+        // suggestedRelationships side-array is retired — it duplicated
+        // state and polluted cards. Idempotent: any existing link (normal
+        // or flagged) to fromId blocks a rewrite.
         if (!personA || !fromId || personA.id === fromId) return;
-        // Already confirmed? skip
-        var confirmed = (personA.relationships || []).some(function(r){ return r && r.toId === fromId; });
-        if (confirmed) return;
-        if (!Array.isArray(personA.suggestedRelationships)) personA.suggestedRelationships = [];
-        var existing = personA.suggestedRelationships.find(function(s){ return s && s.fromId === fromId; });
-        if (existing) {
-            if (!existing.type && type) existing.type = type;
-            if (!existing.reason && reason) existing.reason = reason;
-            return existing;
-        }
-        var sug = {
-            fromId: fromId,
-            type: type,
-            confidence: 'tier-B',
-            reason: reason,
-            addedAt: new Date().toISOString(),
-            confirmed: false
-        };
-        if (specificRole) sug.specificRole = specificRole;
-        personA.suggestedRelationships.push(sug);
-        return sug;
+        // GATE (Violetka 2026-08-06 redesign): the flag goes ONLY on links the
+        // ENGINE itself invents for a USER-CREATED record. Never on anything
+        // the user typed, never retroactively on seed data — "Brother" is a
+        // choice, not uncertainty. A marker that sits on everything is
+        // background, not a marker.
+        var userMade = /^(fr_new_|fr_quick_|share_new_|new_|nc_)/;
+        if (!userMade.test(String(personA.id)) && !userMade.test(String(fromId))) return;
+        if (!Array.isArray(personA.relationships)) personA.relationships = [];
+        if (personA.relationships.some(function (r) { return r && r.toId === fromId; })) return;
+        var t = (typeof window.paNormalizeRelType === 'function') ? window.paNormalizeRelType(type) : type;
+        var link = { toId: fromId, type: t, needsClarification: true, ncSource: 'engine', reason: reason || '' };
+        if (specificRole) link.specificRole = specificRole;
+        personA.relationships.push(link);
+        return link;
     }
     // ──── ORPHAN CLEANUP — first pass, before anything else ────
     // Removes relationship links + suggestion links pointing to deleted persons.
@@ -27447,6 +27768,67 @@ window.paRelationshipEngine = function paRelationshipEngine() {
                 'Parent of your parent ' + ownerName + '.', '');
         });
     });
+    // TIER A extension (Violetka 2026-08-06/10): a grandchild through
+    // CONFIRMED child links is a certainty, not a question — but ONLY when
+    // every link in the chain is biological or adopted. A step/foster link
+    // anywhere makes it a RELATIONAL view (Step-Granddaughter), computed by
+    // roleForCard at render time, never a stored "Biological" edge —
+    // "защо Sofia в дървото на Джон е биологична дъщеря" (2026-08-10).
+    (function tierAGrandchildren() {
+        function bondOf(r) {
+            var t = String(r.type || '').toLowerCase(), sr = String(r.specificRole || '');
+            if (/^step-/.test(t) || /^Step-|\bStep\b/i.test(sr)) return 'step';
+            if (/^foster-/.test(t) || /Foster/i.test(sr)) return 'foster';
+            if (/^(adopted|adoptive)-/.test(t) || /Adopt/i.test(sr)) return 'adopted';
+            return 'bio';
+        }
+        function gOf(p) {
+            var g = String((p || {}).gender || '').toLowerCase();
+            if (g) return g;
+            var lbl = String((p || {}).roleLayer2 || (p || {}).role || '');
+            if (/(Daughter|Sister|Mother|Wife)/i.test(lbl)) return 'female';
+            if (/(Son|Brother|Father|Husband)/i.test(lbl)) return 'male';
+            return '';
+        }
+        var byId2 = function (id) { return store.find(function (x) { return x && x.id === id; }); };
+        store.forEach(function (P) {
+            (P.relationships || []).filter(function (r) { return r && String(r.type).toLowerCase() === 'child' && !r.needsClarification; })
+                .forEach(function (rc) {
+                    var b1 = bondOf(rc); if (b1 === 'step' || b1 === 'foster') return;
+                    var X = byId2(rc.toId); if (!X) return;
+                    (X.relationships || []).filter(function (r) { return r && String(r.type).toLowerCase() === 'child' && !r.needsClarification; })
+                        .forEach(function (ry) {
+                            var b2 = bondOf(ry); if (b2 === 'step' || b2 === 'foster') return;
+                            var Y = byId2(ry.toId); if (!Y || Y.id === P.id) return;
+                            var adopted = (b1 === 'adopted' || b2 === 'adopted');
+                            var gy = gOf(Y), gp = gOf(P);
+                            ensureRel(P, Y.id, 'grandchild', gy === 'female' ? (adopted ? 'Adopted Granddaughter' : 'Biological Granddaughter') : gy === 'male' ? (adopted ? 'Adopted Grandson' : 'Biological Grandson') : '');
+                            ensureRel(Y, P.id, 'grandparent', gp === 'female' ? (adopted ? 'Adoptive Grandmother' : 'Biological Grandmother') : gp === 'male' ? (adopted ? 'Adoptive Grandfather' : 'Biological Grandfather') : '');
+                        });
+                });
+        });
+        // HEAL (idempotent): drop engine-written "Biological Grand*" edges
+        // whose chain actually runs through a step/foster link (written by
+        // the pre-guard pass). User-authored labels and Tier B flags stay.
+        store.forEach(function (P) {
+            if (!P || !P.relationships) return;
+            P.relationships = P.relationships.filter(function (r) {
+                if (!r || !/^(grandchild|grandparent)$/i.test(String(r.type))) return true;
+                if (r.ncSource || r.needsClarification) return true;
+                if (!/^Biological /.test(String(r.specificRole || ''))) return true;
+                var down = String(r.type).toLowerCase() === 'grandchild';
+                var A = down ? P : byId2(r.toId), B = down ? byId2(r.toId) : P;
+                if (!A || !B) return true;
+                return (A.relationships || []).some(function (rc) {
+                    if (!rc || String(rc.type).toLowerCase() !== 'child' || bondOf(rc) !== 'bio' && bondOf(rc) !== 'adopted') return false;
+                    var X = byId2(rc.toId);
+                    return X && (X.relationships || []).some(function (ry) {
+                        return ry && ry.toId === B.id && String(ry.type).toLowerCase() === 'child' && (bondOf(ry) === 'bio' || bondOf(ry) === 'adopted');
+                    });
+                });
+            });
+        });
+    })();
     // Persist
     if (typeof window.paSaveAll === 'function') {
         try { window.paSaveAll(); } catch (e) {}
@@ -27482,107 +27864,11 @@ window.paRelationshipEngine = function paRelationshipEngine() {
 // The Family & Relationships card on each record reads this array and shows
 // a "Suggested" pill with Confirm/Reject actions. On confirm, the suggested
 // rel moves into person.relationships[]. On reject, it's marked rejected.
-window._legacy_paRelationshipEngine_full = function paRelationshipEngineFull() {
-    if (!Array.isArray(window.peopleStore)) return;
-    var store = window.peopleStore;
-    var planOwnerId = 'sj';
-    var planOwner = store.find(function(p){ return p.id === planOwnerId; });
-    if (!planOwner) return;
-    // Helper: ensure rel link from A → B with given type. Returns the rel obj.
-    function ensureRel(personA, toId, type, specificRole) {
-        if (!personA) return null;
-        if (!Array.isArray(personA.relationships)) personA.relationships = [];
-        var existing = personA.relationships.find(function(r){ return r.toId === toId; });
-        if (existing) {
-            // Don't overwrite explicit user data — only fill blanks
-            if (!existing.type) existing.type = type;
-            if (!existing.specificRole && specificRole) existing.specificRole = specificRole;
-            return existing;
-        }
-        var newRel = { toId: toId, type: type };
-        if (specificRole) newRel.specificRole = specificRole;
-        personA.relationships.push(newRel);
-        return newRel;
-    }
-    // Helper: ensure SUGGESTED rel (Tier B). Doesn't add to .relationships[].
-    function ensureSuggestion(personA, fromId, type, reason, specificRole) {
-        if (!personA || personA.id === fromId) return;
-        if (!Array.isArray(personA.suggestedRelationships)) personA.suggestedRelationships = [];
-        // Don't re-suggest if already in confirmed relationships
-        var alreadyConfirmed = (personA.relationships || []).some(function(r){ return r.toId === fromId; });
-        if (alreadyConfirmed) return;
-        var existing = personA.suggestedRelationships.find(function(s){ return s.fromId === fromId; });
-        if (existing) {
-            // Refresh reason/type if more specific
-            if (!existing.type) existing.type = type;
-            return existing;
-        }
-        var sug = {
-            fromId: fromId,
-            type: type,
-            confidence: 'tier-B',
-            reason: reason,
-            addedAt: new Date().toISOString(),
-            confirmed: false
-        };
-        if (specificRole) sug.specificRole = specificRole;
-        personA.suggestedRelationships.push(sug);
-        return sug;
-    }
-    // Inverse role mapping for Tier A bidirectional creation.
-    // Returns the canonical reverse type+specificRole given the perspective.
-    function inverseOf(type, specificRole, viewerGender) {
-        var t = (type || '').toLowerCase();
-        var sr = (specificRole || '').toLowerCase();
-        if (/children|child/.test(t)) {
-            // Victor.parent of Sarah — if Sarah is female → Mother, else Father.
-            // Default to ungendered "Parent" if unknown.
-            if (viewerGender === 'female') return { type: 'Parents', specificRole: 'Biological Mother' };
-            if (viewerGender === 'male')   return { type: 'Parents', specificRole: 'Biological Father' };
-            return { type: 'Parents', specificRole: '' };
-        }
-        if (/parents|parent/.test(t)) return { type: 'Children', specificRole: '' };
-        if (/siblings|sibling/.test(t)) return { type: 'Siblings', specificRole: sr };
-        if (/grandparents|grandparent/.test(t)) return { type: 'Grandchildren', specificRole: '' };
-        if (/grandchildren|grandchild/.test(t)) return { type: 'Grandparents', specificRole: '' };
-        if (/spouses|partner|husband|wife|civil|fianc/.test(t) && !/former|ex-/.test(t)) {
-            if (sr === 'husband') return { type: 'Spouses / Partners', specificRole: 'Wife' };
-            if (sr === 'wife')    return { type: 'Spouses / Partners', specificRole: 'Husband' };
-            return { type: 'Spouses / Partners', specificRole: sr };
-        }
-        if (/former/.test(t)) return { type: 'Former Partner / Spouse', specificRole: sr };
-        return null;
-    }
-    // TIER A: bidirectional auto-create.
-    // For every family record P that has rel{toId='sj'}, add the inverse rel
-    // on Sarah's record. This guarantees Sarah's ownerRels reflects new
-    // contacts so groupFamily / paInjectNewFamilyMembersIntoTree see them.
-    store.forEach(function(p) {
-        if (!p || p.id === planOwnerId || p._isNew) return;
-        if ((p.categories || []).indexOf('network') !== -1) return;
-        if ((p.categories || []).indexOf('family') === -1) return;
-        var relToOwner = (p.relationships || []).find(function(r){ return r.toId === planOwnerId; });
-        if (!relToOwner) return;
-        var inv = inverseOf(relToOwner.type, relToOwner.specificRole, planOwner.gender);
-        if (inv) {
-            ensureRel(planOwner, p.id, inv.type, inv.specificRole);
-        }
-    });
-    // TIER B suggestions DISABLED for now (Violetka 2026-05-13).
-    // The Tier B logic was writing duplicates into person.relationships /
-    // suggestedRelationships, polluting Victor's F&R card with duplicate
-    // Sarah entries. Re-enabling requires:
-    //   1) proper de-duplication (single source of truth per pair)
-    //   2) UI on each F&R card to surface suggestions with Confirm/Reject
-    //   3) data shape decision: store on the recipient or on Plan Owner
-    // Until that's done, only Tier A bidirectional inverse runs.
-    // Persist Tier A changes only.
-    if (typeof window.paSaveAll === 'function') {
-        try { window.paSaveAll(); } catch (e) {}
-    } else if (typeof window.paAutoSave === 'function') {
-        try { window.paAutoSave(); } catch (e) {}
-    }
-};
+// Legacy full engine DELETED 2026-08-10 (Violetka: "изтрий ненужното").
+// The active engine is window.paRelationshipEngine above; the legacy copy
+// was 41KB of dead code holding an orphaned duplicate tierA block that
+// kept confusing merges between sessions.
+
 
 // Live My Family analytics — XD-LOCKED Violetka 2026-05-13.
 // Reads peopleStore on every call → updates the vault-header card on
@@ -28217,11 +28503,13 @@ window.paInjectNewFamilyMembersIntoTree = function paInjectNewFamilyMembersIntoT
         return null; // siblings / extended / pets / former / in-laws — no canonical row, skip
     }
     function fmtDate(iso) {
+        // Canonical platform format (Mon DD, YYYY — day zero-padded).
+        if (typeof window.paFormatDate === 'function') return window.paFormatDate(iso);
         if (!iso) return '';
         var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (!m) return iso;
         var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        return MONTHS[parseInt(m[2],10)-1] + ' ' + parseInt(m[3],10) + ', ' + m[1];
+        return MONTHS[parseInt(m[2],10)-1] + ' ' + String(parseInt(m[3],10)).padStart(2,'0') + ', ' + m[1];
     }
     function ageOf(dob) {
         if (!dob) return '';
@@ -28311,6 +28599,59 @@ window.paInjectNewFamilyMembersIntoTree = function paInjectNewFamilyMembersIntoT
 //
 // Safe to call repeatedly — idempotent by fr-card-<id> existence check.
 // ──────────────────────────────────────────────────────────────────────────
+// ── Needs-clarification: ONE confirm core for every surface (2026-08-06).
+// The tree's dot popover, the bulk list, and the F&R card row all call this.
+// Confirmation REMOVES the flag (both sides) and writes the role — nothing
+// is added visually; a confirmed link looks like any normal link.
+window.paConfirmNCPair = function (aId, bId, role) {
+    var byId = function (id) { return (window.peopleStore || []).find(function (x) { return x && x.id === id; }); };
+    var a = byId(aId), b = byId(bId); if (!a || !b) return;
+    (a.relationships || []).forEach(function (r) {
+        if (r.toId !== bId || !r.needsClarification) return;
+        delete r.needsClarification; delete r.ncSource; r.specificRole = role;
+    });
+    (b.relationships || []).forEach(function (r) {
+        if (r.toId !== aId || !r.needsClarification) return;
+        delete r.needsClarification; delete r.ncSource;
+    });
+    try { window.paUpdateFamilyHeaderStats && paUpdateFamilyHeaderStats(); } catch (e) {}
+    try { window.paSavePeople && paSavePeople(); } catch (e) {}
+    if (typeof window.showToast === 'function') showToast('Relationship confirmed: ' + role);
+};
+// Gender-aware Biological default for a role option list describing person B.
+// No explicit gender → derive it from B's own role label (a "Biological
+// Daughter" is female even when the gender field was never filled).
+window.paNCDefaultRole = function (opts, b, relType) {
+    var g = String((b || {}).gender || '').toLowerCase();
+    if (!g) {
+        var lbl = String((b || {}).roleLayer2 || (b || {}).role || '');
+        if (/(Daughter|Sister|Mother|Grandmother|Granddaughter|Wife|Aunt|Niece)/i.test(lbl)) g = 'female';
+        else if (/(Son|Brother|Father|Grandfather|Grandson|Husband|Uncle|Nephew)/i.test(lbl)) g = 'male';
+    }
+    var pool = (opts || []).filter(function (o) { return /^Biological/.test(o); });
+    // The role DESCRIBES B — direction first (a grandchild is a Grandson/
+    // Granddaughter, never a Grandmother), then gender.
+    if (relType === 'grandchild')  pool = pool.filter(function (o) { return /Grandson|Granddaughter/.test(o); }).concat(pool);
+    if (relType === 'grandparent') pool = pool.filter(function (o) { return /Grandmother|Grandfather/.test(o); }).concat(pool);
+    return pool.filter(function (o) {
+        if (g === 'female') return /(Daughter|Sister|Mother|Grandmother|Granddaughter)/.test(o);
+        if (g === 'male')   return /(Son|Brother|Father|Grandfather|Grandson)/.test(o);
+        return true;
+    })[0] || pool[0] || (opts || [])[0] || 'Biological Relative';
+};
+window.paFRConfirmNC = function (btn, anchorId, personId) {
+    var sel = btn.parentElement.querySelector('select');
+    window.paConfirmNCPair(anchorId, personId, sel ? sel.value : 'Biological Relative');
+    // Confirmation REMOVES — clear the marker + row in place (the card node
+    // may not be re-rendered immediately on every page).
+    var cardEl = btn.closest('.fr-member-card');
+    if (cardEl) {
+        var d = cardEl.querySelector('.fr-nc-dot'); if (d) d.remove();
+        var row = cardEl.querySelector('.fr-nc-confirm');
+        if (row) { row.style.transition = 'opacity 0.2s ease-out'; row.style.opacity = '0'; setTimeout(function () { row.remove(); }, 200); }
+    }
+    if (typeof window.paInjectFamilyMembersIntoFRCard === 'function') { try { paInjectFamilyMembersIntoFRCard(); } catch (e) {} }
+};
 window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCard() {
     if (!Array.isArray(window.peopleStore)) return;
     var planOwnerId = 'sj';
@@ -28325,6 +28666,11 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
                  document.querySelector('.family-relationships-card') ||
                  document.querySelector('#fr-content');
     if (!frCard) return;
+    // Record-POV derivation source for card role labels (computed once per
+    // injection pass, not per card — paGetRelationshipsForPerson walks the
+    // whole store). Anchor-relative rule, Violetka 2026-08-10.
+    var viewedRelItems = (typeof window.paGetRelationshipsForPerson === 'function')
+        ? (window.paGetRelationshipsForPerson(viewedId) || []) : [];
     // CLEANUP — remove any legacy Linked-Summary-Card (ee-person-card.ee-view-only)
     // entries from earlier paRenderPersistedFamilyCards runs. Those were the
     // small no-avatar, no-DOB cards that duplicated my canonical fr-card-wrap.
@@ -28341,9 +28687,9 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
     // Order matters: 'former-spouse' must match BEFORE 'spouse' (otherwise the
     // 'spouse' pattern would steal it).
     var GROUP_MAP = [
-        { label: /^former\s*spouses?\s*\/?\s*partners?$/i,
+        { label: /^former\s*(spouses?\s*\/?\s*)?partners?$/i,
           types: /^former[-\s]?(partner|spouse|civil[-\s]partner|husband|wife)$|^former\s*partner\s*\/\s*spouse$|^ex-/i },
-        { label: /^spouse\s*\/?\s*partner$/i,
+        { label: /^(spouse\s*\/?\s*partner|partner\s*\/?\s*spouse)$/i,
           types: /^spouse$|^spouses?\s*\/\s*partners?$|^partner$|^husband$|^wife$|^civil[-\s]partner$|^fianc/i },
         { label: /^children$/i,
           types: /^child$|^children$|^step-child$|^adopted-child$|^stepson$|^stepdaughter$|^foster-child$/i },
@@ -28398,15 +28744,25 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
         // Skip elements inside any picker / suggestion dropdown
         if (el.closest('.ee-contact-option, .ee-contact-suggestions, .ee-contact-picker')) return;
         if (el.classList && el.classList.contains('ee-contact-option')) return;
+        // BUGFIX (Violetka 2026-08-07): skip the OPEN "+ Add" / inline create
+        // form. `.lsc-edit-form` carries data-person-id="<the person being
+        // created right now>", so the sweep marked the brand-new person as
+        // "already rendered" and Pass 1 skipped injecting their card. The
+        // panel is then destroyed → the card never appeared at all. This was
+        // the reason a record created from Card 3 showed up nowhere until a
+        // full page reload.
+        if (el.closest('.fr-add-panel, .lsc-edit-form, .fr-edit-panel')) return;
         var id = (el.getAttribute('data-person-id') || '').toLowerCase();
         markExisting(id);
     });
     function fmtDate(iso) {
+        // Canonical platform format (Mon DD, YYYY — day zero-padded).
+        if (typeof window.paFormatDate === 'function') return window.paFormatDate(iso);
         if (!iso) return '';
         var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
         if (!m) return iso;
         var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        return MONTHS[parseInt(m[2],10)-1] + ' ' + parseInt(m[3],10) + ', ' + m[1];
+        return MONTHS[parseInt(m[2],10)-1] + ' ' + String(parseInt(m[3],10)).padStart(2,'0') + ', ' + m[1];
     }
     function ageOf(dob) {
         if (!dob) return '';
@@ -28424,21 +28780,20 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
         var firstChar = ((p.firstName || (p.name||'').split(' ')[0] || '?')[0] || '?').toUpperCase();
         var lastChar  = ((p.familyName || (p.name||'').split(' ').slice(-1)[0] || '')[0] || '').toUpperCase();
         var initials  = firstChar + lastChar;
-        // ROLE LABEL — DUAL POV (Violetka 2026-05-16):
-        //   • Card SECTION = viewed record's POV (handled by findGroupLabel —
-        //     Mary appears in John's "Parents-in-Law" section).
-        //   • Card LABEL    = PLAN OWNER's POV ("Your Mother") so Sarah never
-        //     loses context of how each person relates to HER, even when
-        //     browsing someone else's family structure.
-        // On profile.html (Sarah's own record) both POVs are Sarah's → label
-        // and section align naturally. On record.html#<other> they diverge:
-        // section follows the record, label follows Sarah.
-        // Fallback chain when Plan Owner has no relationship to the person:
-        //   1. rel.derivedLayer2 — viewed person's POV
-        //   2. rel.specificRole / p.roleLayer2 / rel.type / p.roleLayer1
-        var planOwnerRole = (typeof window.paGetPlanOwnerRoleFor === 'function')
-            ? window.paGetPlanOwnerRoleFor(p.id) : '';
-        var roleLabel = planOwnerRole || rel.derivedLayer2 || rel.specificRole || p.roleLayer2 || rel.type || p.roleLayer1 || '';
+        // ROLE LABEL — ANCHOR-RELATIVE (Violetka 2026-08-10, replaces the
+        // 2026-05-16 DUAL-POV rule): the F&R card's anchor is THE RECORD,
+        // like the tree. Section AND label both read from the record's POV;
+        // paRoleLabel adds the anchor possessive ("Your X" on Sarah's own
+        // record, "Sofia's X" elsewhere). The viewer appearing in the card
+        // gets an "It's You" badge next to the name — role stays visible.
+        // Fallback chain when derivation finds nothing:
+        //   rel.derivedLayer2 (record POV) → rel.specificRole → p.roleLayer2
+        var recordPovRole = '';
+        try {
+            var __it = (viewedRelItems || []).find(function (x) { return x && x.person && x.person.id === p.id; });
+            if (__it) recordPovRole = __it.derivedLayer2 || '';
+        } catch (e) {}
+        var roleLabel = recordPovRole || rel.derivedLayer2 || rel.specificRole || p.roleLayer2 || rel.type || p.roleLayer1 || '';
         var fullName  = (p.name || ((p.firstName||'') + ' ' + (p.familyName||'')).trim()) || 'Unnamed';
         var dobStr = '';
         if (p.dob) {
@@ -28459,15 +28814,33 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
             ? '<div class="fr-in-memory-badge">In Memory</div>'
             : '<div class="fr-role-badge">Beneficiary</div>';
         var idEsc = escHtml(p.id);
+        // Needs-clarification (2026-08-06): ONE state, shown in the tree AND
+        // here. Amber dot next to the role + inline confirm row — same
+        // confirm core (paConfirmNCPair) as the tree's popover and list.
+        var ncRel = ((window.peopleStore || []).find(function (x) { return x && x.id === viewedId; }) || { relationships: [] })
+            .relationships.filter(function (r) { return r && r.toId === p.id && r.needsClarification; })[0];
+        var ncDot = '', ncRow = '';
+        if (ncRel) {
+            var ncL1 = ({ child: 'Child', parent: 'Parent', sibling: 'Sibling', grandchild: 'Extended Family', grandparent: 'Extended Family' })[ncRel.type] || 'Extended Family';
+            var ncOpts = (window.paFRLayer2ByLayer1 || {})[ncL1] || [];
+            var ncDef = window.paNCDefaultRole(ncOpts, p, ncRel.type);
+            ncDot = ' <span class="fr-nc-dot" title="Needs clarification"></span>';
+            ncRow = '<div class="fr-nc-confirm" onclick="event.stopPropagation()">'
+                + '<span class="fr-nc-confirm-q">How related?</span>'
+                + '<select class="ftree-nc-sel">' + ncOpts.map(function (o) { return '<option' + (o === ncDef ? ' selected' : '') + '>' + escHtml(o) + '</option>'; }).join('') + '</select>'
+                + '<button type="button" class="td-resend" onclick="window.paFRConfirmNC(this,\'' + escHtml(viewedId) + '\',\'' + idEsc + '\')">Confirm</button>'
+                + '</div>';
+        }
         return '<div class="fr-card-wrap" id="fr-wrap-' + idEsc + '" onclick="frToggleMember(\'' + idEsc + '\',event)">'
              +   '<div class="fr-member-card" id="fr-card-' + idEsc + '" data-person-id="' + idEsc + '">'
              +     '<div class="fr-card-top">'
              +       '<div class="fr-avatar-wrap">' + avatarInner + '</div>'
              +       '<div class="' + lifeDotCls + '"></div>'
              +       '<div class="fr-card-info">'
-             +         '<div class="fr-card-name">' + escHtml(fullName) + '</div>'
-             +         '<div class="fr-card-role">Your ' + escHtml(roleLabel) + '</div>'
+             +         '<div class="fr-card-name">' + escHtml(fullName) + (p.id === 'sj' ? ' <span class="fr-you-badge">It’s You</span>' : '') + '</div>'
+             +         '<div class="fr-card-role">' + escHtml(window.paRoleLabel(roleLabel, viewedId)) + ncDot + '</div>'
              +         (dobStr ? '<div class="fr-card-dob">' + dobStr + '</div>' : '')
+             +         ncRow
              +       '</div>'
              +       '<div class="fr-card-right">' + rightBadge + '</div>'
              +       '<div class="fr-menu-btn" onclick="frOpenMenu(\'' + idEsc + '\',event)">'
@@ -28477,7 +28850,7 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
              +     '<div class="fr-dropdown" id="fr-dd-' + idEsc + '" onclick="event.stopPropagation()">'
              +       '<div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div>'
              +       '<div class="fr-dropdown-item" onclick="event.stopPropagation();frOpenProfile(\'' + idEsc + '\')">'
-             +         '<span class="fr-dropdown-item-text">Open Profile</span>'
+             +         '<span class="fr-dropdown-item-text">Open Record</span>'
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>'
              +       '</div>'
              +       '<div class="fr-dropdown-item" onclick="event.stopPropagation();frShare(\'' + idEsc + '\')">'
@@ -28485,7 +28858,7 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>'
              +       '</div>'
              +       '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frRemove(\'' + idEsc + '\')">'
-             +         '<span class="fr-dropdown-item-text">Remove</span>'
+             +         '<span class="fr-dropdown-item-text">Remove Relationship</span>'
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></div>'
              +       '</div>'
              +       '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frDelete(\'' + idEsc + '\')">'
@@ -28519,7 +28892,7 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
         if (fromPerson.dob) {
             dobStr = fmtDate(fromPerson.dob) + ' &nbsp;(Age ' + ageOf(fromPerson.dob) + ')';
         }
-        return '<div class="fr-card-wrap fr-card-suggested" id="fr-wrap-suggested-' + idEsc + '" data-suggested-from="' + idEsc + '">'
+        return '<div class="fr-card-wrap fr-card-suggested fr-edit-only" id="fr-wrap-suggested-' + idEsc + '" data-suggested-from="' + idEsc + '"' + (window.frEditMode ? '' : ' style="display:none"') + '>'
              +   '<div class="fr-member-card" id="fr-card-suggested-' + idEsc + '" data-person-id="' + idEsc + '">'
              +     '<div class="fr-card-top">'
              +       '<div class="fr-avatar-wrap">' + avatarInner + '</div>'
@@ -29183,11 +29556,11 @@ window.paRenderFamilyPage = function paRenderFamilyPage() {
             +   '<div class="fr-dropdown" id="fr-dd-' + idEsc + '">'
             +     '<div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div>'
             +     '<div class="fr-dropdown-item" onclick="event.stopPropagation();frOpenProfile(\'' + idEsc + '\')">'
-            +       '<span class="fr-dropdown-item-text">Open Profile</span>'
+            +       '<span class="fr-dropdown-item-text">Open Record</span>'
             +       '<div class="fr-dropdown-item-circle">' + openProfileSvg + '</div>'
             +     '</div>'
             +     '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frRemove(\'' + idEsc + '\')">'
-            +       '<span class="fr-dropdown-item-text">Remove</span>'
+            +       '<span class="fr-dropdown-item-text">Remove Relationship</span>'
             +       '<div class="fr-dropdown-item-circle">' + trashSvg + '</div>'
             +     '</div>'
             +   '</div>'
@@ -29621,8 +29994,11 @@ if (typeof document !== 'undefined'
         wrapper.innerHTML = buildFilterControlsHTML();
         if (menuWrap) tabsRow.insertBefore(wrapper, menuWrap);
         else tabsRow.appendChild(wrapper);
-        // Hide the legacy find-person magnifier (Cmd-K covers person search)
-        tabsRow.classList.add('fm-filter-active');
+        // Hide the legacy find-person magnifier ONLY on the directory page —
+        // on the Family Tree "Find a person…" is the one path to a specific
+        // record and must stay visible, including in nested-anchor views
+        // (Violetka 2026-08-06).
+        if (!document.getElementById('ftreeCanvas')) tabsRow.classList.add('fm-filter-active');
         return document.getElementById('fmFilterPanel');
     }
 
@@ -29718,6 +30094,11 @@ if (typeof document !== 'undefined'
         }
     }
 
+    // QA 2026-08-10 #8b: counters must follow every store mutation, not
+    // only the initial render. Exposed + re-run on the same events the
+    // directory refresh uses.
+    window.paRefreshFilterCounts = function () { try { updateCounts(); } catch (e) {} };
+    window.addEventListener('storage', function () { setTimeout(function () { try { updateCounts(); } catch (e) {} }, 100); });
     function updateCounts() {
         var panel = document.getElementById('fmFilterPanel');
         if (!panel) return;
@@ -29830,6 +30211,23 @@ if (typeof document !== 'undefined'
                     return '<button class="fm-depth-btn' + (gens === d ? ' is-active' : '') + '" data-fm-depth="' + d + '" type="button">'
                          + (d === 5 ? 'All' : d + 1) + '</button>';
                 }).join('');
+            /* Extended family toggle (Violetka 2026-08-10) — shows the
+               parents' siblings (aunts/uncles) on the canvas. Default OFF:
+               the direct line stays clean; MyHeritage-style opt-in. */
+            var extHost = host.querySelector('.fm-tree-ext');
+            if (!extHost) {
+                extHost = document.createElement('div');
+                extHost.className = 'fm-tree-depth fm-tree-ext';
+                depthHost.parentNode.insertBefore(extHost, depthHost.nextSibling);
+            }
+            /* Canonical switch (Violetka 2026-08-10, iOS-style reference):
+               capsule track + sliding WHITE knob with the state word
+               ("On"/"Off") INSIDE the knob. First use — .pa-switch is the
+               platform switch from here on. */
+            extHost.innerHTML = '<span class="fm-tree-depth-label">Extended family</span>'
+                + '<button class="pa-switch' + (window.__paTreeShowExtended ? ' is-on' : '') + '" data-fm-ext="switch" type="button" role="switch" aria-checked="' + (!!window.__paTreeShowExtended) + '">'
+                +   '<span class="pa-switch-knob">' + (window.__paTreeShowExtended ? 'On' : 'Off') + '</span>'
+                + '</button>';
         } else if (tab === 'timeline') {
             setViewNote('lifebars');
             title.textContent = 'Show';
@@ -29849,15 +30247,24 @@ if (typeof document !== 'undefined'
 
     /* depth control for the tree */
     document.addEventListener('click', function (e) {
+        var extBtn = e.target.closest('[data-fm-ext]');
+        if (extBtn) {
+            window.__paTreeShowExtended = !window.__paTreeShowExtended;
+            extBtn.classList.toggle('is-on', !!window.__paTreeShowExtended);
+            extBtn.setAttribute('aria-checked', String(!!window.__paTreeShowExtended));
+            var knob = extBtn.querySelector('.pa-switch-knob');
+            if (knob) knob.textContent = window.__paTreeShowExtended ? 'On' : 'Off';
+            if (typeof window.paSetTreeView === 'function') {
+                try { window.paSetTreeView(window.__paTreeView || 'family'); } catch (err) {}
+            }
+            return;
+        }
         var btn = e.target.closest('[data-fm-depth]');
         if (btn) {
             var panel0 = document.getElementById('fmFilterPanel');
             if (panel0) panel0.querySelectorAll('[data-fm-depth]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
             var d = Number(btn.getAttribute('data-fm-depth'));
-            window.__paTreeGens = d;                       /* canonical depth state */
-            if (typeof window.paFamilyTreeMount === 'function') {
-                try { window.paFamilyTreeMount(window.__paTreeFocusId || 'sj', { depthUp: d, depthDown: d }); } catch (err) {}
-            }
+            if (typeof window.paSetTreeGens === 'function') { try { window.paSetTreeGens(d); } catch (err) {} }
             return;
         }
         /* re-render the view section whenever the tab changes */
@@ -32475,18 +32882,185 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
-'Me, Family & Network':'Аз, семейство и мрежа','My Plan':'Моят план','Post-Loss Support':'Подкрепа след загуба','Vault':'Трезор','Tasks & Reminders':'Задачи и напомняния','Marketplace':'Услуги','Plans Shared With Me':'Споделени с мен планове','My Profile':'Моят профил','My Family':'Моето семейство','My Network':'Моята мрежа','Settings':'Настройки','Account & Profile Verification':'Акаунт и верификация','Login and identity':'Вход и самоличност','Platform':'Платформа','Security':'Сигурност','2FA, devices and recovery':'2FA, устройства и възстановяване','Legacy Mode Activation & Roles':'Активиране на Legacy режим и роли','How your plan activates, and who carries it forward':'Как се активира планът ти и кой го продължава','Subscription & Billing':'Абонамент и плащания','Plan, payments and gifts':'План, плащания и подаръци','Preferences & Communication':'Предпочитания и комуникация','Notifications, AI and privacy':'Известия, AI и поверителност','Support':'Поддръжка','Answers, tickets and services':'Отговори, запитвания и услуги','Legal & Compliance':'Право и съответствие','Policies, consents and audit trail':'Политики, съгласия и одитна следа','Log Out':'Изход','End your session securely':'Приключи сесията си сигурно','Account Health':'Здраве на акаунта','Identity':'Самоличност','Two-Factor':'Два фактора','Recovery':'Възстановяване','Executor':'Изпълнител','Payment':'Плащане','Activation':'Активиране','Building':'Изгражда се','Verify':'Верифицирай','Search…':'Търсене…','Profile & Legal Context':'Профил и правен контекст','Language':'Език','Contact Information':'Данни за контакт','Identity Verification':'Верификация на самоличността','Password':'Парола','Your Data':'Твоите данни','Export or delete your data':'Изтегли или изтрий данните си','Unverified':'Непотвърдена','Verified':'Потвърдена','Full Legal Name':'Пълно юридическо име','Date of Birth':'Дата на раждане','Primary Citizenship':'Основно гражданство','Country of Residence':'Държава на пребиваване','Marital Status':'Семейно положение','Legal Jurisdiction':'Правна юрисдикция','Edit':'Редактирай','Save':'Запази','Export my data':'Изтегли данните ми','Delete your account':'Изтрий акаунта си','Delete':'Изтрий','Verification Status':'Статус на верификация','Verification Method':'Метод на верификация','Verify Now':'Верифицирай сега','Platform Language':'Език на платформата','Document Language':'Език на документите','Appearance':'Изглед','Date & Number Format':'Формат на дати и числа','Auto — matches jurisdiction':'Авто — по юрисдикцията','Auto — matches system':'Авто — по устройството','Light':'Светъл','Dark':'Тъмен','Two-Factor Authentication':'Двуфакторна защита','Method':'Метод','Biometrics — Passkey':'Биометрия — Passkey','Authenticator App':'Приложение за кодове','Security Key':'Хардуерен ключ','Devices & Active Sessions':'Устройства и активни сесии','Account Recovery':'Възстановяване на акаунта','Security Alerts':'Известия за сигурност','Session Timeout':'Изтичане на сесията','Update Method':'Обнови метода','Revoke':'Прекрати','Revoke All Sessions':'Прекрати всички сесии','Backup Codes':'Резервни кодове','Generate':'Генерирай','Change':'Промени','Set Up':'Настрой','This device':'Това устройство','Legacy Mode':'Legacy режим','Plan Activation Method':'Метод на активиране на плана','Executor Activation':'Активиране от изпълнител','Inactivity Check-In':'Проверка при неактивност','Your Data After Death':'Данните ти след смъртта','Trusted Contacts & Roles':'Доверени хора и роли','Add Role':'Добави роля','Manage Roles & Access':'Управлявай роли и достъп','Current Plan':'Текущ план','People You Pay For':'Хора, за които плащаш','Gifting':'Подаряване','Payment Methods':'Начини на плащане','Billing Details':'Данни за фактуриране','Billing History':'История на плащанията','Referrals & Credits':'Препоръки и кредити','Renewal Date':'Дата на подновяване','Next Charge':'Следващо плащане','Notifications':'Известия','Billing & Renewal Notices':'Известия за плащания','Accessibility':'Достъпност','AI Preferences':'AI предпочитания','Channels':'Канали','E-mail':'Имейл','In-App':'В платформата','Frequency':'Честота','Immediate':'Незабавно','Tone':'Тон','Proactivity':'Проактивност','Personal suggestions':'Лични предложения','Health information':'Здравна информация','Tasks & reminders':'Задачи и напомняния','Help Center':'Помощен център','Support Tickets':'Запитвания','Ask & Give Feedback':'Питай и дай обратна връзка','Professional Services':'Професионални услуги','Open Chat':'Отвори чата','Send Feedback':'Изпрати','Submit Ticket':'Изпрати запитване','Subject':'Тема','Description':'Описание','Priority':'Приоритет','Normal':'Нормален','Policies':'Политики','GDPR Rights Portal':'GDPR права','Consent History':'История на съгласията','Audit Log':'Одитен дневник','Terms of Service':'Общи условия','Privacy Policy':'Политика за поверителност','Cookie Policy':'Политика за бисквитки','Open':'Отвори','Request':'Заяви','Contact':'Свържи се','Download':'Изтегли','Export CSV':'Изтегли CSV','Log Out This Device':'Изход от това устройство','Log Out All Devices':'Изход от всички устройства','Ends your current session':'Приключва текущата ти сесия','Ends every active session everywhere':'Приключва всяка активна сесия навсякъде','Log Out All':'Изход навсякъде','Current Password':'Текуща парола','Create Password':'Създай парола','Confirm Password':'Потвърди паролата','Password Strength':'Сила на паролата','Sign out of all other devices':'Излез от всички други устройства',"Your login and identity. Personal details sync with My Profile — edit them in either place.":"Твоят вход и самоличност. Личните данни се синхронизират с Моят профил — редактирай ги на което място избереш.","How the platform looks and speaks — and the language the law expects your documents in.":"Как изглежда и говори платформата — и на какъв език законът очаква документите ти.","Extra protection for your account — and for everything your plan holds.":"Допълнителна защита за акаунта ти — и за всичко, което планът ти пази.","How your plan switches on when you can no longer manage it — and who carries it forward.":"Как се включва планът ти, когато вече не можеш да го управляваш — и кой го продължава.","Who pays for what — your plan, your people, your gifts.":"Кой за какво плаща — планът ти, хората ти, подаръците ти.","How PlanAfter talks to you, and how the AI works for you.":"Как PlanAfter говори с теб и как AI работи за теб.","Answers, help and professional services. Premium plans get priority.":"Отговори, помощ и професионални услуги. Premium плановете са с приоритет.","Our policies, your consents, and every change on record.":"Нашите политики, твоите съгласия и всяка промяна — записани.","Two different choices. ":"Два различни избора. "," is every menu, button and message you see. ":" е всяко меню, бутон и съобщение, което виждаш. "," is what your legal templates are written in — the language your executors, notaries and authorities will read. Auto follows your legal jurisdiction, so documents stay enforceable.":" е езикът на правните ти шаблони — това, което изпълнителите, нотариусите и властите ще четат. Авто следва юрисдикцията ти, за да останат документите валидни.","Appearance follows your device by default. Formats decide how dates and amounts read everywhere — documents included.":"Изгледът следва устройството ти по подразбиране. Форматите определят как се четат дати и суми навсякъде — включително в документите.","Verify your identity":"Верифицирай самоличността си","— it unlocks sharing, roles and automated protection.":"— отключва споделяне, роли и автоматична защита.","European (1 234,56 · 17.04.2027)":"Европейски (1 234,56 · 17.04.2027)","US (1,234.56 · 04/17/2027)":"Американски (1,234.56 · 04/17/2027)","Members":"Членове","Family":"Семейство","Friends":"Приятели","Health Professionals":"Здравни специалисти","Legal Professionals":"Правни специалисти","Financial Professionals":"Финансови специалисти","Professional":"Професионални","Spiritual":"Духовни","Other":"Други","These are all the people in your trusted network.":"Това са всички хора в доверената ти мрежа."," is currently your largest category ":" в момента е най-голямата ти категория ","You haven't added any ":"Не си добавяла "," contacts in the last 6 months.":" контакти през последните 6 месеца.","Contacts":"Контакти","By Category":"По категория","List View":"Списък","All Active":"Всички активни","Doctor":"Лекар","Lawyer":"Адвокат","Date of Birth:":"Дата на раждане:","Age:":"Възраст:","Contributor":"Сътрудник","Beneficiary":"Бенефициент","Plan Owner":"Собственик на плана","Add New":"Добави нов","Share":"Сподели","Ready to help with your planning":"Готов да помага с планирането ти","How can I help you?":"Как да ти помогна?","What would you like to know?":"Какво искаш да научиш?","Just now":"Току-що","Ask me anything about your planning...":"Питай ме всичко за планирането си…","Covered By":"Покрит от","Take Over":"Поеми го","Manage":"Управлявай","your seat":"твоето място","Family Essential":"Family Essential","Today's Tasks":"Днешни задачи","Recent Activity":"Последна активност","View All Tasks":"Виж всички задачи","View All Activity":"Виж цялата активност","Key People in My Plan":"Ключови хора в плана ми","Your PlanAfter Progress":"Твоят напредък в PlanAfter","Overall":"Общо","Assets & Liabilities":"Активи и задължения","Emotional Legacy":"Емоционално наследство","Body & Health":"Тяло и здраве","Goals & Aspirations":"Цели и стремежи","Will & Legal Actions":"Завещание и правни действия","Complete Now":"Довърши сега","Add emergency contacts":"Добави спешни контакти","Review bank accounts":"Прегледай банковите сметки","Set up healthcare directive":"Настрой здравна директива","Uploaded will":"Качено завещание","Added Nadya as Executor":"Надя добавена като изпълнител","Completed health question...":"Попълнен здравен въпросник…","My Network":"Моята мрежа","My Family":"Моето семейство","Last updated:":"Последна промяна:","Yesterday":"Вчера","2 hours ago":"преди 2 часа","2 days ago":"преди 2 дни","Personalized Plan":"Персонализиран план","Practical Support":"Практическа подкрепа","Emotional Support":"Емоционална подкрепа","Obituary":"Некролог","Memorial Page":"Възпоменателна страница","Back":"Назад","This is You":"Това си ти","Role in Your Plan:":"Роля в плана ти:","Shared To:":"Споделено с:","Overview":"Преглед","Album":"Албум","Life Story":"Житейска история","Essential Info":"Основна информация","Contact Info":"Контактна информация","Family & Relationships":"Семейство и връзки","Medical Info":"Медицинска информация","Education":"Образование","Employment":"Заетост","Your core identity information - the foundation of your entire plan":"Основната ти идентичност — фундаментът на целия ти план","Your key contact details":"Ключовите ти данни за контакт","The family structure that shapes your legal plan":"Семейната структура, която оформя правния ти план","Health Information & Records":"Здравна информация и записи","Banker":"Банкер","Nurse":"Медицинска сестра","Accountant":"Счетоводител","Name and birth date lock after identity verification — re-verify to change them. Your citizenship and country of residence decide which inheritance law applies to your plan.":"Името и рождената дата се заключват след верификация — нова верификация ги променя. Гражданството и държавата на пребиваване определят кое наследствено право важи за плана ти.","Saving updates My Profile too — one identity, one record.":"Записът обновява и Моят профил — една самоличност, един запис.","Hi":"Здравей,","! I'm here to help you navigate your PlanAfter journey.":"! Тук съм да ти помагам по пътя ти в PlanAfter.","Family Essential · your seat":"Family Essential · твоето място","! I'm here to help you navigate your PlanAfter journey.\n\nWhat would you like to know?":"! Тук съм да ти помагам по пътя ти в PlanAfter.\n\nКакво искаш да научиш?","Documents":"Документи","Identity & Vital Documents":"Лични и жизненоважни документи","Relationship & Status Documents":"Документи за връзки и статус","Filtering The Documents":"Филтриране на документите","Profile Verification":"Верификация на профила","KYC Verification Flow":"KYC верификационен поток","Verification is required for legally enforceable documents. We use Eurotrust/eID standards.":"Верификацията е нужна за правно валидни документи. Използваме стандартите Eurotrust/eID.","Steps":"Стъпки","Complete":"Завършено","Continue":"Продължи","1. ID Upload (OCR)":"1. Качване на документ (OCR)","Scan front/back of a valid official ID (Passport/ID Card). We extract key data (Name, DOB, ID number).":"Сканирай лице/гръб на валиден официален документ (паспорт/лична карта). Извличаме ключовите данни (име, дата на раждане, номер).","Upload File":"Качи файл","Or":"или","Drag and Drop":"Плъзни и пусни","File Here":"файла тук","Accepted formats: PDF, JPG, PNG.":"Приети формати: PDF, JPG, PNG.","Max size: 25 Mb.":"Макс. размер: 25 МБ.","Important!":"Важно!","All files are encrypted with AES-256. Not even PlanAfter staff can see them.":"Всички файлове са криптирани с AES-256. Дори екипът на PlanAfter не може да ги види.","Selfie / Face Match":"Селфи / съпоставяне на лице","Liveness Detection":"Проверка за живост","Processing & Result":"Обработка и резултат","Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.":"Ролите, времето и обхватът на достъп се управляват на ЕДНО място — в записа на всеки човек. Хората, които добавяш, се уведомяват какво PlanAfter пази за тях и могат да възразят, дори без акаунт.","Accepted":"Прието","Pending":"Изчаква","Event-based access":"Достъп при събитие","Post-mortem access":"Достъп след смъртта","invited June 28":"поканен на 28 юни","Add Role":"Добави роля","Unlocks sharing, roles and automated protection. Keeps impostors out.":"Отключва споделяне, роли и автоматична защита. Пази никой да не се представя за теб.","No one gets in with your password alone.":"Само парола не стига, за да влезе някой в акаунта ти.","You can always get back in — backup codes, e-mail and phone.":"Винаги можеш да си върнеш достъпа — резервни кодове, имейл и телефон.","The person who carries your plan forward. Nothing moves without them.":"Човекът, който продължава плана ти. Нищо не се задвижва без него.","Keeps your plan renewing without interruption.":"Поддържа плана ти подновяван без прекъсване.","How your plan switches on when you can no longer manage it.":"Как се включва планът ти, когато вече не можеш да го управляваш.","Verify your identity":"Верифицирай самоличността си"," — it unlocks sharing, roles and automated protection.":" — отключва споделяне, роли и автоматична защита.","Turn two-factor on":"Включи два фактора"," — no one gets in with your password alone.":" — така само парола не е достатъчна, за да влезе някой.","Set up recovery":"Настрой възстановяване"," — so you can always get back in.":" — за да си върнеш достъпа винаги.","Choose how your plan activates":"Избери как се активира планът ти"," — for when you can no longer manage it.":" — за когато вече не можеш да го управляваш.","Net Worth":"Нетна стойност","Assets":"Активи","Liabilities":"Задължения","Your Progress":"Твоят напредък","Completed":"Завършено","Learn & Understand":"Учи и разбирай","Add, Organize & Manage":"Добавяй, организирай и управлявай","This is the value that will":"Това е стойността, която ще ","remain for your loved ones":"остане за близките ти","Want to optimize this?":"Искаш да оптимизираш? ","Link life insurance":"Свържи животозастраховка","or restructure your mortgage.":" или преструктурирай ипотеката си.","You’ve documented":"Документирал си ","of your net estate. Let’s secure the remaining parts.":" от нетното си имущество. Нека подсигурим останалото.","Renew car insurance":"Поднови авто застраховката","Review investment allocations":"Прегледай инвестиционните разпределения","Update beneficiary information":"Обнови данните за бенефициент","Quarterly review due":"Тримесечен преглед","Pending for 401(k)":"Изчаква за 401(k)","Uploaded Investment Portfolio Q4":"Качено инвестиционно портфолио Q4","Shared Real Estate with Nadya":"Споделен имот с Надя","Updated Home Insurance Policy":"Обновена застраховка на дома","Employment & Affiliations":"Заетост и принадлежности","Work history and memberships":"Трудова история и членства","Education & qualifications":"Образование и квалификации","Beliefs, Hobbies & Interests":"Убеждения, хобита и интереси","Personal values & interests":"Лични ценности и интереси","Full Name":"Пълно име","Gender":"Пол","Place of Birth":"Място на раждане","Citizenship(s)":"Гражданство(а)","Blood Type":"Кръвна група","Primary E-mail (Login)":"Основен имейл (вход)","Secondary E-mail":"Втори имейл","Phone Number":"Телефонен номер","Primary Phone Number":"Основен телефон","Additional E-mail(s)":"Допълнителни имейли","Additional Phone Number(s)":"Допълнителни телефони","Primary Address":"Основен адрес","Location of the Original Document or File":"Местоположение на оригинала","Female":"Жена","Male":"Мъж","Married":"Омъжена","Single":"Несемейна","Registered Partnership":"Регистрирано партньорство","Divorced":"Разведена","Widowed":"Вдовица","Prefer Not to Say":"Предпочитам да не казвам","United States":"САЩ","Germany":"Германия","Canada":"Канада","United Kingdom":"Обединено кралство","France":"Франция","Bulgaria":"България","New York, United States":"Ню Йорк, САЩ","United States, Canada, United Kingdom":"САЩ, Канада, Обединено кралство","E-mail verified":"Имейл потвърден","Phone verified":"Телефон потвърден","All core identity details and important documents are kept here in one organised space. You no longer need to search through folders or messages - everything essential about you is always one click away. A complete profile strengthens your entire plan and ensures your loved ones can quickly find the information they may one day need.":"Всички основни данни за самоличността и важните документи стоят тук, на едно подредено място. Вече не търсиш из папки или съобщения — всичко съществено за теб е на един клик. Пълният профил укрепва целия ти план и гарантира, че близките ти бързо ще намерят това, което един ден може да им потрябва.","Add Document":"Добави документ","Add New Entry":"Добави нов запис","Add Family Member":"Добави член на семейството","Save Entry":"Запази записа","View File":"Виж файла","Archive":"Архивирай","Download":"Изтегли","Manage":"Управлявай","Take Over":"Поеми го"
+'Record setup':'Попълване на записа','Skip':'Пропусни','Next':'Напред','Finish':'Край',
+
+'Due: As soon as possible':'Срок: възможно най-скоро','As soon as possible':'Възможно най-скоро',
+
+'Extend your tree':'Разшири дървото си','Click the':'Натисни','on any card to add a parent, child, sibling or partner.':'върху която и да е карта, за да добавиш родител, дете, брат/сестра или партньор.',
+
+/* ── QA #7 + #10: попъпи и последните EN низове ── */
+'Delete Record':'Изтриване на запис','Remove relationship?':'Премахване на връзката?',
+"This will unlink these two records. The person's record will not be deleted.":'Това ще разкачи двата записа. Записът на човека няма да бъде изтрит.',
+'No medications':'Няма лекарства','No known medical devices':'Няма известни медицински устройства','No role in your plan yet':'Още няма роля в плана ти','Not shared with anyone yet':'Още не е споделено с никого','Nothing is waiting on you.':'Нищо не чака от теб.','Yours':'Твои','Asked of others':'Поискани от други','IMPORTANT':'ВАЖНО','HEALTH':'ЗДРАВЕ','Due:':'Срок:','Issued:':'Издаден:','Expiry Date:':'Валиден до:','Plan Foundation':'Основа на плана','Health Maintenance':'Поддържане на здравето','Age':'Възраст','Maiden Name':'Моминско име','Married Name':'Име след брака','Organization':'Организация','Specify Relationship':'Конкретна роля','Skip tour':'Пропусни обиколката','Got it':'Разбрах','Foster-child':'Приемно дете',
+
+'Your Album holds the photos and videos that matter. Group them into folders, find them in seconds, and decide who receives them one day.':'Твоят Албум пази снимките и видеата, които имат значение. Групирай ги в папки, намирай ги за секунди и реши кой да ги получи един ден.',
+
+'Ask to contribute':'Покани да допълни','National ID Card':'Лична карта','50% off for family members':'50% отстъпка за членове на семейството','Linked Entries':'Свързани записи','View Source':'Виж източника','Step-child':'Доведено дете','First Home Purchase':'Покупка на първи дом',
+
+'Father':'Баща','Mother':'Майка','Grandfather':'Дядо','Grandmother':'Баба','Son':'Син','Daughter':'Дъщеря','Brother':'Брат','Sister':'Сестра',
+
+'Add':'Добави',
+
+'Add Relatives':'Добавяне на роднини','Add Partner':'Добави партньор','Skip for Later':'Пропусни засега','Add Relative':'Добави роднина','Viewing':'Разглеждаш',
+
+/* ── Генеалогична терминология (източници: БАН „Как да изследваме своя род", Семеен кодекс — 2026-08-10) ── */
+'Biological':'Кръвна връзка','Married / Civil partnership':'Брак / Регистрирано партньорство','Partner / Engaged':'Съжителство / Годеж','Partner / Informal':'Съжителство','Parent & child':'Родство (родител и дете)',
+
+'More options':'Още опции','Filter & view':'Филтър и изглед','Scroll to bottom':'Към края','Needs clarification':'Чака уточнение','Toggle AI Assistant':'Покажи/скрий AI асистента','Toggle Sidebar':'Покажи/скрий менюто',
+
+/* ── SWEEP 5 (2026-08-10): дропдаун опции ── */
+'January':'Януари','February':'Февруари','March':'Март','April':'Април','May':'Май','June':'Юни','July':'Юли','August':'Август','September':'Септември','October':'Октомври','November':'Ноември','December':'Декември',
+'Partner / Spouse':'Партньор / Съпруг','Child':'Дете','Parent':'Родител','Sibling':'Брат / Сестра','Pet':'Домашен любимец','Former Partner / Spouse':'Бивш партньор / съпруг','Grandparent':'Баба / Дядо','Grandchild':'Внуче',
+'Digital':'Дигитален','Physical Location':'Физическо местоположение','Both':'И двете','Digital File':'Дигитален файл','Digital File & Location':'Дигитален файл и локация','Location':'Локация',
+'Passport':'Паспорт','ID Card':'Лична карта','Birth Certificate':'Акт за раждане','Marriage Certificate':'Удостоверение за брак','Divorce Decree':'Съдебно решение за развод','Death Certificate':'Акт за смърт','Driving License':'Шофьорска книжка','Insurance Policy':'Застрахователна полица','Property Deed':'Нотариален акт','Bank Statement':'Банково извлечение','Other Document':'Друг документ',
+'Year':'Година','Month':'Месец','Day':'Ден','Select':'Избери','Select…':'Избери…','Choose':'Избери','None':'Няма','Unknown':'Неизвестно','Not specified':'Не е посочено',
+'Fiancé / Fiancée':'Годеник / Годеница','Civil Partner (Registered)':'Граждански партньор (регистриран)','Partner (Non-registered)':'Партньор (без регистрация)','Ex-Wife':'Бивша съпруга','Former Partner':'Бивш партньор',
+'Aunt / Uncle':'Леля / Чичо','Niece / Nephew':'Племенница / Племенник','Godparent':'Кръстник','Godchild':'Кръщелник','Cousin':'Братовчед(ка)','In-Law (Parent)':'Родител на партньора','In-Law (Sibling)':'Брат/сестра на партньора','In-Law (Child)':'Партньор на детето','Other (custom)':'Друго (по избор)',
+'Dog':'Куче','Cat':'Котка','Bird':'Птица','Parrot':'Папагал','Horse':'Кон','Rabbit':'Заек','Hamster':'Хамстер','Guinea Pig':'Морско свинче','Turtle':'Костенурка','Fish':'Риба','Snake':'Змия','Lizard':'Гущер','Ferret':'Пор',
+
+/* ── SWEEP 4 (2026-08-10): менюта, изгледи, разцепени insight фрази ── */
+'Gallery':'Галерия','List':'Списък','Table':'Таблица','Print':'Печат','Download':'Изтегли','Menu':'Меню','Home':'Начало','Profile':'Профил','AI Assistant':'AI Асистент','Recent Searches':'Скорошни търсения','Emergency contacts':'Спешни контакти','Add Family Member to You':'Добави член на семейството към теб','Choose Add Option':'Избери начин на добавяне','Quick Add':'Бързо добавяне','You can add only the most important data.':'Можеш да добавиш само най-важните данни.',
+'is your largest group —':'е най-голямата ти група —','Your map spans':'Картата ти обхваща','across':'сред','recorded.':'записа.','generations':'поколения','people.':'души.',
+'Update Relationship':'Обнови връзката','Update Life Status':'Обнови жизнения статус','Sibling-in-Law':'Брат/сестра на партньора','Pet · Dog':'Любимец · Куче','Pet · Cat':'Любимец · Котка',
+'Your family timeline is coming together':'Семейната ти хронология се подрежда',
+
+/* ── SWEEP 3 (2026-08-10): полета на формите, verification, аватар едит ── */
+'First Name':'Собствено име','Middle Name':'Бащино / средно име','Family Name':'Фамилия','Last Name':'Фамилия','Pet Name':'Име на любимеца','Species':'Вид','Breed':'Порода','Microchip ID':'Номер на микрочип','Primary Vet':'Основен ветеринар','Guardian / Caretaker':'Настойник / грижещ се','Organisation':'Организация','Professional Title':'Професионална титла','Notes':'Бележки','Life Status':'Жизнен статус','Date of Death':'Дата на смърт','Place of Death':'Място на смъртта','Cause of Death':'Причина за смъртта','Burial / Cemetery Location':'Място на погребение / гробище','Additional Notes':'Допълнителни бележки','Start Date':'Начална дата','Role in Your Life':'Роля в живота ти','Timeline & Milestones':'Хронология и събития','Styles':'Стилове','Zoom':'Мащаб','Add or Change Profile Image':'Добави или смени профилната снимка','Gender':'Пол','Male':'Мъж','Female':'Жена',
+'Verification confirms this is truly your identity and unlocks more secure features for you and your loved ones.':'Верификацията потвърждава, че това наистина си ти, и отключва по-сигурни функции за теб и близките ти.',
+'Your profile has been verified successfully. All security features are active.':'Профилът ти е верифициран успешно. Всички функции за сигурност са активни.',
+'Your identity is verified. If your legal details have changed (marriage, legal name change, new ID), you will need to re-verify. This will set your status to Pending until the new submission is approved.':'Самоличността ти е потвърдена. Ако правните ти данни са се променили (брак, смяна на име, нов документ), ще е нужна повторна верификация. Статусът ще е „Изчакващ", докато новата заявка бъде одобрена.',
+'All core identity details and important documents about this family member are kept here in one organised space. You never need to search through folders or messages—everything essential about them is always one click away. A complete and accurate profile strengthens your entire plan and ensures you and your loved ones can quickly find the information you may one day need.':'Всички основни данни и важни документи за този член на семейството се пазят тук, на едно организирано място. Не търсиш из папки и съобщения — всичко съществено е на един клик. Пълният и точен профил укрепва целия ти план и гарантира, че ти и близките ти бързо ще откриете нужната информация.',
+'The first name as it should appear across your plan and any linked items.':'Собственото име, както трябва да се показва в плана ти и свързаните елементи.',
+'Optional. Useful when initials or middle names matter in legal documents.':'По избор. Полезно, когато инициали или средни имена имат значение в правни документи.',
+"Your pet's name appears across your plan and in all related sections.":'Името на любимеца ти се показва в плана и всички свързани раздели.',
+'Photos saved to this profile.':'Снимки, запазени в този профил.',
+'Drag to move. Slide to zoom.':'Влачи за преместване. Плъзни за мащаб.',
+'Drag inside the circle to reposition':'Влачи в кръга за позициониране',
+
+/* ── SWEEP 2 (2026-08-10): известия, сайдбар подменюта, verification, misc ── */
+'Account':'Акаунт','Legacy & Roles':'Наследство и роли','Preferences':'Предпочитания','Mark All as Read':'Маркирай всички като прочетени','Clear All':'Изчисти всички','INFO':'ИНФО','Just Now':'Току-що','View All Notifications':'Виж всички известия','Progress':'Напредък',
+'MEDIUM PRIORITY':'СРЕДЕН ПРИОРИТЕТ','HIGH PRIORITY':'ВИСОК ПРИОРИТЕТ','LOW PRIORITY':'НИСЪК ПРИОРИТЕТ',
+'Document Successfully Uploaded':'Документът е качен успешно','Upcoming Task Deadline':'Наближаващ срок на задача','Task Reminder: Add Emergency Contacts':'Напомняне: добави спешни контакти','Your Plan Has No Executor':'Планът ти няма Изпълнител','Completed health questionnaire':'Завършен здравен въпросник','Letter Draft Saved':'Черновата на писмото е запазена','Insurance Policy Expiring Soon':'Застрахователната полица изтича скоро','Profile Updated Successfully':'Профилът е обновен успешно','Beneficiary Confirmation Required':'Нужно е потвърждение на бенефициент','New Article: Digital Legacy Guide':'Нова статия: Наръчник за дигиталното наследство','Annual Plan Review Reminder':'Напомняне за годишен преглед на плана',
+"Your will document has been securely uploaded and verified. It's now part of your digital legacy.":'Завещанието ти е качено и потвърдено сигурно. Вече е част от дигиталното ти наследство.',
+"Your bank account review is due in 2 days. Don't forget to complete this important task.":'Прегледът на банковата ти сметка е след 2 дни. Не забравяй да завършиш тази важна задача.',
+"You have a high-priority task that's due today. Adding emergency contacts is crucial for your plan.":'Имаш високоприоритетна задача със срок днес. Спешните контакти са ключови за плана ти.',
+'Without an Executor, your plan cannot activate for your Beneficiaries when the time comes. Choose a trusted person and send them an invitation.':'Без Изпълнител планът ти не може да се активира за бенефициентите, когато настъпи моментът. Избери доверен човек и му изпрати покана.',
+'Congratulations! You have completed your entire health questionnaire.':'Поздравления! Завърши целия здравен въпросник.',
+'Your letter to Emily has been automatically saved as a draft in your Emotional Legacy section.':'Писмото ти до Emily е запазено автоматично като чернова в раздела Емоционално наследство.',
+'Your life insurance policy expires in 30 days. Review and update your coverage details.':'Животозастрахователната ти полица изтича след 30 дни. Прегледай и обнови покритието.',
+'Your contact information has been updated. All linked family members have been notified.':'Данните ти за контакт са обновени. Всички свързани членове на семейството са уведомени.',
+'Please confirm the beneficiary details for your retirement account to keep your plan current.':'Потвърди данните на бенефициента по пенсионната си сметка, за да е актуален планът.',
+'A new resource is available in your library about managing digital accounts after passing.':'В библиотеката ти има нов ресурс за управление на дигитални акаунти след смъртта.',
+"It's been a year since your last full plan review. Consider scheduling time to update your records.":'Мина година от последния пълен преглед на плана ти. Планирай време да обновиш записите.',
+'Psychological Support':'Психологическа подкрепа','Life Reflection':'Житейска рефлексия','Family Tree & Story':'Семейно дърво и история','Letters to Loved Ones':'Писма до близките','In Case of Emergency':'При спешен случай','Getting Old':'Остаряване','When I\'m Gone':'Когато си отида','Annual Goals':'Годишни цели','Dreams and Aspirations':'Мечти и стремежи','Will':'Завещание','Trust':'Тръст','Power of Attorney':'Пълномощно','Guardianship Declaration':'Декларация за настойничество','Advanced Directive':'Предварителни здравни указания',
+'You are Beneficiary':'Ти си Бенефициент','You are Executor':'Ти си Изпълнител','You are Contributor':'Ти си Сътрудник',
+'Drop files here':'Пусни файловете тук','Press Enter ↵':'Натисни Enter ↵','Search':'Търсене','Edit Photo':'Редактирай снимката','Reposition':'Позиционирай','Add or Change Your Poster Image':'Добави или смени основното изображение','Uploading File':'Качване на файл...','File Uploaded Successfully':'Файлът е качен успешно','Re-verify your identity?':'Повторна верификация на самоличността?','Profile verification is awaiting final approval.':'Верификацията на профила чака финално одобрение.','You will be notified of your profile verification result.':'Ще бъдеш уведомен(а) за резултата от верификацията.',
+'Care Plan':'План за грижа','Memorial':'Мемориал','Overview':'Преглед','Documents':'Документи','Album':'Албум','Life Story':'Житейска история',
+'Essential Info':'Основна информация','Contact Info':'Данни за контакт','Medical Info':'Медицинска информация','Education':'Образование','Employment & Affiliations':'Работа и членства','Beliefs, Hobbies & Interests':'Убеждения, хобита и интереси','Roles & Access in Your PlanAfter':'Роли и достъп в твоя PlanAfter','Shared With':'Споделено с','Document Entries':'Документни записи','Emergency':'Спешност','Emergency Card':'Спешна карта',
+
+/* ── FAMILY SEGMENT (Violetka 2026-08-10: пълен превод на дървото и записите; user данни не се пипат) ── */
+'Family Tree':'Семейно дърво','Family Members':'Членове на семейството','Family Story':'Семейна история','All Family Members':'Всички членове на семейството','Records':'Записи','Immediate Family':'Близко семейство','Extended Family':'Разширено семейство','Members':'Членове',
+'Spouse / Partner':'Съпруг / Партньор','Former Spouse / Partners':'Бивши съпрузи / партньори','Former Partners':'Бивши партньори','Children':'Деца','Parents':'Родители','Siblings':'Братя и сестри','Grandparents':'Баби и дядовци','Grandchildren':'Внуци','Pets':'Домашни любимци','Extended':'Разширени','Your generation':'Твоето поколение','Partner / Spouse':'Партньор / Съпруг',
+'Husband':'Съпруг','Wife':'Съпруга','Ex-Husband':'Бивш съпруг','Ex-husband':'Бивш съпруг','Ex-Wife':'Бивша съпруга','Ex-wife':'Бивша съпруга','Plan Owner':'Собственик на PlanAfter','PlanOwner':'Собственик на PlanAfter','Partner':'Партньор',
+'Biological Daughter':'Биологична дъщеря','Biological Son':'Биологичен син','Biological Mother':'Биологична майка','Biological Father':'Биологичен баща','Biological Sister':'Биологична сестра','Biological Brother':'Биологичен брат','Biological Sibling':'Биологичен брат/сестра',
+'Biological Grandmother':'Биологична баба','Biological Grandfather':'Биологичен дядо','Biological Granddaughter':'Биологична внучка','Biological Grandson':'Биологичен внук',
+'Step-Father':'Доведен баща','Step-Mother':'Доведена майка','Step-Daughter':'Доведена дъщеря','Step-Son':'Доведен син','Stepfather':'Доведен баща','Stepmother':'Доведена майка','Stepdaughter':'Доведена дъщеря','Stepson':'Доведен син','Stepbrother':'Доведен брат','Stepsister':'Доведена сестра','Step-Brother':'Доведен брат','Step-Sister':'Доведена сестра','Step-Granddaughter':'Доведена внучка','Step-Grandson':'Доведен внук','Step-Grandmother':'Доведена баба','Step-Grandfather':'Доведен дядо',
+'Half-Brother':'Полубрат','Half-brother':'Полубрат','Half-Sister':'Полусестра','Half-sister':'Полусестра','Half-Sibling':'Полубрат/полусестра',
+'Adopted Son':'Осиновен син','Adopted Daughter':'Осиновена дъщеря','Adopted Brother':'Осиновен брат','Adopted Sister':'Осиновена сестра','Adopted Sibling':'Осиновен брат/сестра','Adoptive Mother':'Осиновителка','Adoptive Father':'Осиновител','Adopted Granddaughter':'Осиновена внучка','Adopted Grandson':'Осиновен внук','Adoptive Grandmother':'Баба (осиновителка)','Adoptive Grandfather':'Дядо (осиновител)',
+'Foster Son':'Приемен син','Foster Daughter':'Приемна дъщеря','Foster Mother':'Приемна майка','Foster Father':'Приемен баща','Foster Brother':'Приемен брат','Foster Sister':'Приемна сестра',
+'Great-Grandmother':'Прабаба','Great-Grandfather':'Прадядо','Great-Granddaughter':'Правнучка','Great-Grandson':'Правнук',
+'Uncle':'Чичо','Aunt':'Леля','Cousin':'Братовчед(ка)','Niece':'Племенница','Nephew':'Племенник',
+'Son-in-Law':'Зет','Daughter-in-Law':'Снаха','Former Son-in-Law':'Бивш зет','Former Daughter-in-Law':'Бивша снаха','Mother-in-law':'Майка на партньора','Father-in-law':'Баща на партньора','Sister-in-law':'Сестра на партньора','Brother-in-law':'Брат на партньора','In-Law':'Сват / роднина по сватовство',
+'Add Father':'Добави баща','Add Mother':'Добави майка','Add Grandfather':'Добави дядо','Add Grandmother':'Добави баба','Add Great-Grandfather':'Добави прадядо','Add Great-Grandmother':'Добави прабаба','Add Child':'Добави дете','Add Parent':'Добави родител','Add Sibling':'Добави брат/сестра','Add Partner / Spouse':'Добави партньор / съпруг','Add Pet':'Добави любимец','Add Grandchild':'Добави внуче','Add Extended Family':'Добави разширено семейство','Add Former Partner / Spouse':'Добави бивш партньор','Add Family Member':'Добави член на семейството','Add Family':'Добави роднина','Add Document':'Добави документ',
+'View':'Изглед','Family':'Семейство','Pedigree':'Родословие','Generations':'Поколения','Extended family':'Разширено семейство','By status':'По статус','By generation':'По поколение','By data':'По данни','All':'Всички','Living':'Живи','In memory':'Светла памет','Missing photo':'Без снимка','Clear filters':'Изчисти филтрите','Off':'Изкл','On':'Вкл','Search by name…':'Търсене по име…','Find a person…':'Намери човек…',
+'Parent & child':'Родител и дете','Partnership':'Брак и партньорство','Adopted':'Осиновяване','Foster':'Приемна грижа','Separated':'Разделени','Divorced / Dissolved':'Разведени','Current marriage':'Настоящ брак','Former marriage':'Предишен брак','Biological descent':'Кръвно родство','Adopted descent':'Осиновяване','Foster descent':'Приемна грижа','Parents & children':'Родители и деца','Divorced':'Разведени',
+'Step and in-law relationships have no descent line — they are shown through the partnership line.':'Доведените/заварените деца и роднините по сватовство нямат низходяща линия — връзката се чете през брачната линия.',
+'Marital / Partnership Status':'Семейно / партньорско положение','Married':'В брак','Single':'Несемеен(на)','Widowed':'Вдовец / Вдовица','Number of Children':'Брой деца','Minors':'Непълнолетни','Minor':'Непълнолетен','MINOR':'НЕПЪЛНОЛЕТЕН',
+'Role in Your Plan:':'Роля в плана ти:','Not assigned':'Не е зададена','Shared To:':'Споделено с:','Only you':'Още никого','Date of Birth:':'Дата на раждане:','Age:':'Възраст:','Date of Death:':'Дата на смърт:','Age at Passing:':'Възраст при смъртта:','In Memory':'Светла памет','Verified':'Потвърден','Active':'Активен','Archived':'Архивиран',
+'Open Record':'Отвори записа','Share':'Сподели','Remove Relationship':'Премахни връзката','Delete':'Изтрий','Edit':'Редактирай','Confirm':'Потвърди','Suggested':'Предложено','SUGGESTED':'ПРЕДЛОЖЕНО','How related?':'Каква е връзката?','Hide Details':'Скрий детайлите','Save':'Запази','Cancel':'Отказ',
+"It's You":'Това си ти',"IT'S YOU":'ТОВА СИ ТИ','This is You':'Това си ти','Relationship & Status Documents':'Документи за връзки и статус','Relationship Timeline':'Хронология на връзката','Specific Role':'Конкретна роля','Relationship Type':'Тип връзка','Family & Relationships':'Семейство и връзки','My Profile':'Моят профил',
+'It\u2019s You':'Това си ти','IT\u2019S YOU':'ТОВА СИ ТИ',
+
+'Me, Family & Network':'Аз, семейство и мрежа','My Plan':'Моят план','Post-Loss Support':'Подкрепа след загуба','Vault':'Трезор','Tasks & Reminders':'Задачи и напомняния','Marketplace':'Услуги','Plans Shared With Me':'Споделени с мен планове','My Profile':'Моят профил','My Family':'Моето семейство','My Network':'Моята мрежа','Settings':'Настройки','Account & Profile Verification':'Акаунт и верификация','Login and identity':'Вход и самоличност','Platform':'Платформа','Security':'Сигурност','2FA, devices and recovery':'2FA, устройства и възстановяване','Legacy Mode Activation & Roles':'Активиране на Legacy режим и роли','How your plan activates, and who carries it forward':'Как се активира планът ти и кой го продължава','Subscription & Billing':'Абонамент и плащания','Plan, payments and gifts':'План, плащания и подаръци','Preferences & Communication':'Предпочитания и комуникация','Notifications, AI and privacy':'Известия, AI и поверителност','Support':'Поддръжка','Answers, tickets and services':'Отговори, запитвания и услуги','Legal & Compliance':'Право и съответствие','Policies, consents and audit trail':'Политики, съгласия и одитна следа','Log Out':'Изход','End your session securely':'Приключи сесията си сигурно','Account Health':'Здраве на акаунта','Identity':'Самоличност','Two-Factor':'Два фактора','Recovery':'Възстановяване','Executor':'Изпълнител','Payment':'Плащане','Activation':'Активиране','Building':'Изгражда се','Verify':'Верифицирай','Search…':'Търсене…','Profile & Legal Context':'Профил и правен контекст','Language':'Език','Contact Information':'Данни за контакт','Identity Verification':'Верификация на самоличността','Password':'Парола','Your Data':'Твоите данни','Export or delete your data':'Изтегли или изтрий данните си','Unverified':'Непотвърдена','Verified':'Потвърдена','Full Legal Name':'Пълно юридическо име','Date of Birth':'Дата на раждане','Primary Citizenship':'Основно гражданство','Country of Residence':'Държава на пребиваване','Marital Status':'Семейно положение','Legal Jurisdiction':'Правна юрисдикция','Edit':'Редактирай','Save':'Запази','Export my data':'Изтегли данните ми','Delete your account':'Изтрий акаунта си','Delete':'Изтрий','Verification Status':'Статус на верификация','Verification Method':'Метод на верификация','Verify Now':'Верифицирай сега','Platform Language':'Език на платформата','Document Language':'Език на документите','Appearance':'Изглед','Date & Number Format':'Формат на дати и числа','Auto — matches jurisdiction':'Авто — по юрисдикцията','Auto — matches system':'Авто — по устройството','Light':'Светъл','Dark':'Тъмен','Two-Factor Authentication':'Двуфакторна защита','Method':'Метод','Biometrics — Passkey':'Биометрия — Passkey','Authenticator App':'Приложение за кодове','Security Key':'Хардуерен ключ','Devices & Active Sessions':'Устройства и активни сесии','Account Recovery':'Възстановяване на акаунта','Security Alerts':'Известия за сигурност','Session Timeout':'Изтичане на сесията','Update Method':'Обнови метода','Revoke':'Прекрати','Revoke All Sessions':'Прекрати всички сесии','Backup Codes':'Резервни кодове','Generate':'Генерирай','Change':'Промени','Set Up':'Настрой','This device':'Това устройство','Legacy Mode':'Legacy режим','Plan Activation Method':'Метод на активиране на плана','Executor Activation':'Активиране от изпълнител','Inactivity Check-In':'Проверка при неактивност','Your Data After Death':'Данните ти след смъртта','Trusted Contacts & Roles':'Доверени хора и роли','Add Role':'Добави роля','Manage Roles & Access':'Управлявай роли и достъп','Current Plan':'Текущ план','People You Pay For':'Хора, за които плащаш','Gifting':'Подаряване','Payment Methods':'Начини на плащане','Billing Details':'Данни за фактуриране','Billing History':'История на плащанията','Referrals & Credits':'Препоръки и кредити','Renewal Date':'Дата на подновяване','Next Charge':'Следващо плащане','Notifications':'Известия','Billing & Renewal Notices':'Известия за плащания','Accessibility':'Достъпност','AI Preferences':'AI предпочитания','Channels':'Канали','E-mail':'Имейл','In-App':'В платформата','Frequency':'Честота','Immediate':'Незабавно','Tone':'Тон','Proactivity':'Проактивност','Personal suggestions':'Лични предложения','Health information':'Здравна информация','Tasks & reminders':'Задачи и напомняния','Help Center':'Помощен център','Support Tickets':'Запитвания','Ask & Give Feedback':'Питай и дай обратна връзка','Professional Services':'Професионални услуги','Open Chat':'Отвори чата','Send Feedback':'Изпрати','Submit Ticket':'Изпрати запитване','Subject':'Тема','Description':'Описание','Priority':'Приоритет','Normal':'Нормален','Policies':'Политики','GDPR Rights Portal':'GDPR права','Consent History':'История на съгласията','Audit Log':'Одитен дневник','Terms of Service':'Общи условия','Privacy Policy':'Политика за поверителност','Cookie Policy':'Политика за бисквитки','Open':'Отвори','Request':'Заяви','Contact':'Свържи се','Download':'Изтегли','Export CSV':'Изтегли CSV','Log Out This Device':'Изход от това устройство','Log Out All Devices':'Изход от всички устройства','Ends your current session':'Приключва текущата ти сесия','Ends every active session everywhere':'Приключва всяка активна сесия навсякъде','Log Out All':'Изход навсякъде','Current Password':'Текуща парола','Create Password':'Създай парола','Confirm Password':'Потвърди паролата','Password Strength':'Сила на паролата','Sign out of all other devices':'Излез от всички други устройства',"Your login and identity. Personal details sync with My Profile — edit them in either place.":"Твоят вход и самоличност. Личните данни се синхронизират с Моят профил — редактирай ги на което място избереш.","How the platform looks and speaks — and the language the law expects your documents in.":"Как изглежда и говори платформата — и на какъв език законът очаква документите ти.","Extra protection for your account — and for everything your plan holds.":"Допълнителна защита за акаунта ти — и за всичко, което планът ти пази.","How your plan switches on when you can no longer manage it — and who carries it forward.":"Как се включва планът ти, когато вече не можеш да го управляваш — и кой го продължава.","Who pays for what — your plan, your people, your gifts.":"Кой за какво плаща — планът ти, хората ти, подаръците ти.","How PlanAfter talks to you, and how the AI works for you.":"Как PlanAfter говори с теб и как AI работи за теб.","Answers, help and professional services. Premium plans get priority.":"Отговори, помощ и професионални услуги. Premium плановете са с приоритет.","Our policies, your consents, and every change on record.":"Нашите политики, твоите съгласия и всяка промяна — записани.","Two different choices. ":"Два различни избора. "," is every menu, button and message you see. ":" е всяко меню, бутон и съобщение, което виждаш. "," is what your legal templates are written in — the language your executors, notaries and authorities will read. Auto follows your legal jurisdiction, so documents stay enforceable.":" е езикът на правните ти шаблони — това, което изпълнителите, нотариусите и властите ще четат. Авто следва юрисдикцията ти, за да останат документите валидни.","Appearance follows your device by default. Formats decide how dates and amounts read everywhere — documents included.":"Изгледът следва устройството ти по подразбиране. Форматите определят как се четат дати и суми навсякъде — включително в документите.","Verify your identity":"Верифицирай самоличността си","— it unlocks sharing, roles and automated protection.":"— отключва споделяне, роли и автоматична защита.","European (1 234,56 · 17.04.2027)":"Европейски (1 234,56 · 17.04.2027)","US (1,234.56 · 04/17/2027)":"Американски (1,234.56 · 04/17/2027)","Members":"Членове","Family":"Семейство","Friends":"Приятели","Health Professionals":"Здравни специалисти","Legal Professionals":"Правни специалисти","Financial Professionals":"Финансови специалисти","Professional":"Професионални","Spiritual":"Духовни","Other":"Други","These are all the people in your trusted network.":"Това са всички хора в доверената ти мрежа."," is currently your largest category ":" в момента е най-голямата ти категория ","You haven't added any ":"Не си добавяла "," contacts in the last 6 months.":" контакти през последните 6 месеца.","Contacts":"Контакти","By Category":"По категория","List View":"Списък","All Active":"Всички активни","Doctor":"Лекар","Lawyer":"Адвокат","Date of Birth:":"Дата на раждане:","Age:":"Възраст:","Contributor":"Сътрудник","Beneficiary":"Бенефициент","Plan Owner":"Собственик на PlanAfter","Add New":"Добави нов","Share":"Сподели","Ready to help with your planning":"Готов да помага с планирането ти","How can I help you?":"Как да ти помогна?","What would you like to know?":"Какво искаш да научиш?","Just now":"Току-що","Ask me anything about your planning...":"Питай ме всичко за планирането си…","Covered By":"Покрит от","Take Over":"Поеми го","Manage":"Управлявай","your seat":"твоето място","Family Essential":"Family Essential","Today's Tasks":"Днешни задачи","Recent Activity":"Последна активност","View All Tasks":"Виж всички задачи","View All Activity":"Виж цялата активност","Key People in My Plan":"Ключови хора в плана ми","Your PlanAfter Progress":"Твоят напредък в PlanAfter","Overall":"Общо","Assets & Liabilities":"Активи и задължения","Emotional Legacy":"Емоционално наследство","Body & Health":"Тяло и здраве","Goals & Aspirations":"Цели и стремежи","Will & Legal Actions":"Завещание и правни действия","Complete Now":"Довърши сега","Add emergency contacts":"Добави спешни контакти","Review bank accounts":"Прегледай банковите сметки","Set up healthcare directive":"Настрой здравна директива","Uploaded will":"Качено завещание","Added Nadya as Executor":"Надя добавена като изпълнител","Completed health question...":"Попълнен здравен въпросник…","My Network":"Моята мрежа","My Family":"Моето семейство","Last updated:":"Последна промяна:","Yesterday":"Вчера","2 hours ago":"преди 2 часа","2 days ago":"преди 2 дни","Personalized Plan":"Персонализиран план","Practical Support":"Практическа подкрепа","Emotional Support":"Емоционална подкрепа","Obituary":"Некролог","Memorial Page":"Възпоменателна страница","Back":"Назад","This is You":"Това си ти","Role in Your Plan:":"Роля в плана ти:","Shared To:":"Споделено с:","Overview":"Преглед","Album":"Албум","Life Story":"Житейска история","Essential Info":"Основна информация","Contact Info":"Контактна информация","Family & Relationships":"Семейство и връзки","Medical Info":"Медицинска информация","Education":"Образование","Employment":"Заетост","Your core identity information - the foundation of your entire plan":"Основната ти идентичност — фундаментът на целия ти план","Your key contact details":"Ключовите ти данни за контакт","The family structure that shapes your plan.":"Семейната структура, която оформя правния ти план","Health Information & Records":"Здравна информация и записи","Banker":"Банкер","Nurse":"Медицинска сестра","Accountant":"Счетоводител","Name and birth date lock after identity verification — re-verify to change them. Your citizenship and country of residence decide which inheritance law applies to your plan.":"Името и рождената дата се заключват след верификация — нова верификация ги променя. Гражданството и държавата на пребиваване определят кое наследствено право важи за плана ти.","Saving updates My Profile too — one identity, one record.":"Записът обновява и Моят профил — една самоличност, един запис.","Hi":"Здравей,","! I'm here to help you navigate your PlanAfter journey.":"! Тук съм да ти помагам по пътя ти в PlanAfter.","Family Essential · your seat":"Family Essential · твоето място","! I'm here to help you navigate your PlanAfter journey.\n\nWhat would you like to know?":"! Тук съм да ти помагам по пътя ти в PlanAfter.\n\nКакво искаш да научиш?","Documents":"Документи","Identity & Vital Documents":"Лични и официални документи","Relationship & Status Documents":"Документи за връзки и статус","Filtering The Documents":"Филтриране на документите","Profile Verification":"Верификация на профила","KYC Verification Flow":"KYC верификационен поток","Verification is required for legally enforceable documents. We use Eurotrust/eID standards.":"Верификацията е нужна за правно валидни документи. Използваме стандартите Eurotrust/eID.","Steps":"Стъпки","Complete":"Завършено","Continue":"Продължи","1. ID Upload (OCR)":"1. Качване на документ (OCR)","Scan front/back of a valid official ID (Passport/ID Card). We extract key data (Name, DOB, ID number).":"Сканирай лице/гръб на валиден официален документ (паспорт/лична карта). Извличаме ключовите данни (име, дата на раждане, номер).","Upload File":"Качи файл","Or":"или","Drag and Drop":"Плъзни и пусни","File Here":"файла тук","Accepted formats: PDF, JPG, PNG.":"Приети формати: PDF, JPG, PNG.","Max size: 25 Mb.":"Макс. размер: 25 МБ.","Important!":"Важно!","All files are encrypted with AES-256. Not even PlanAfter staff can see them.":"Всички файлове са криптирани с AES-256. Дори екипът на PlanAfter не може да ги види.","Selfie / Face Match":"Селфи / съпоставяне на лице","Liveness Detection":"Проверка за живост","Processing & Result":"Обработка и резултат","Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.":"Ролите, времето и обхватът на достъп се управляват на ЕДНО място — в записа на всеки човек. Хората, които добавяш, се уведомяват какво PlanAfter пази за тях и могат да възразят, дори без акаунт.","Accepted":"Прието","Pending":"Изчаква","Event-based access":"Достъп при събитие","Post-mortem access":"Достъп след смъртта","invited June 28":"поканен на 28 юни","Add Role":"Добави роля","Unlocks sharing, roles and automated protection. Keeps impostors out.":"Отключва споделяне, роли и автоматична защита. Пази никой да не се представя за теб.","No one gets in with your password alone.":"Само парола не стига, за да влезе някой в акаунта ти.","You can always get back in — backup codes, e-mail and phone.":"Винаги можеш да си върнеш достъпа — резервни кодове, имейл и телефон.","The person who carries your plan forward. Nothing moves without them.":"Човекът, който продължава плана ти. Нищо не се задвижва без него.","Keeps your plan renewing without interruption.":"Поддържа плана ти подновяван без прекъсване.","How your plan switches on when you can no longer manage it.":"Как се включва планът ти, когато вече не можеш да го управляваш.","Verify your identity":"Верифицирай самоличността си"," — it unlocks sharing, roles and automated protection.":" — отключва споделяне, роли и автоматична защита.","Turn two-factor on":"Включи два фактора"," — no one gets in with your password alone.":" — така само парола не е достатъчна, за да влезе някой.","Set up recovery":"Настрой възстановяване"," — so you can always get back in.":" — за да си върнеш достъпа винаги.","Choose how your plan activates":"Избери как се активира планът ти"," — for when you can no longer manage it.":" — за когато вече не можеш да го управляваш.","Net Worth":"Нетна стойност","Assets":"Активи","Liabilities":"Задължения","Your Progress":"Твоят напредък","Completed":"Завършено","Learn & Understand":"Учи и разбирай","Add, Organize & Manage":"Добавяй, организирай и управлявай","This is the value that will":"Това е стойността, която ще ","remain for your loved ones":"остане за близките ти","Want to optimize this?":"Искаш да оптимизираш? ","Link life insurance":"Свържи животозастраховка","or restructure your mortgage.":" или преструктурирай ипотеката си.","You’ve documented":"Документирал си ","of your net estate. Let’s secure the remaining parts.":" от нетното си имущество. Нека подсигурим останалото.","Renew car insurance":"Поднови авто застраховката","Review investment allocations":"Прегледай инвестиционните разпределения","Update beneficiary information":"Обнови данните за бенефициент","Quarterly review due":"Тримесечен преглед","Pending for 401(k)":"Изчаква за 401(k)","Uploaded Investment Portfolio Q4":"Качено инвестиционно портфолио Q4","Shared Real Estate with Nadya":"Споделен имот с Надя","Updated Home Insurance Policy":"Обновена застраховка на дома","Employment & Affiliations":"Заетост и принадлежности","Work history and memberships":"Трудова история и членства","Education & qualifications":"Образование и квалификации","Beliefs, Hobbies & Interests":"Убеждения, хобита и интереси","Personal values & interests":"Лични ценности и интереси","Full Name":"Пълно име","Gender":"Пол","Place of Birth":"Място на раждане","Citizenship(s)":"Гражданство(а)","Blood Type":"Кръвна група","Primary E-mail (Login)":"Основен имейл (вход)","Secondary E-mail":"Втори имейл","Phone Number":"Телефонен номер","Primary Phone Number":"Основен телефон","Additional E-mail(s)":"Допълнителни имейли","Additional Phone Number(s)":"Допълнителни телефони","Primary Address":"Основен адрес","Location of the Original Document or File":"Местоположение на оригинала","Female":"Жена","Male":"Мъж","Married":"Омъжена","Single":"Несемейна","Registered Partnership":"Регистрирано партньорство","Divorced":"Разведен(а)","Widowed":"Вдовица","Prefer Not to Say":"Предпочитам да не казвам","United States":"САЩ","Germany":"Германия","Canada":"Канада","United Kingdom":"Обединено кралство","France":"Франция","Bulgaria":"България","New York, United States":"Ню Йорк, САЩ","United States, Canada, United Kingdom":"САЩ, Канада, Обединено кралство","E-mail verified":"Имейл потвърден","Phone verified":"Телефон потвърден","All core identity details and important documents are kept here in one organised space. You no longer need to search through folders or messages - everything essential about you is always one click away. A complete profile strengthens your entire plan and ensures your loved ones can quickly find the information they may one day need.":"Всички основни данни за самоличността и важните документи стоят тук, на едно подредено място. Вече не търсиш из папки или съобщения — всичко съществено за теб е на един клик. Пълният профил укрепва целия ти план и гарантира, че близките ти бързо ще намерят това, което един ден може да им потрябва.","Add Document":"Добави документ","Add New Entry":"Добави нов запис","Add Family Member":"Добави член на семейството","Save Entry":"Запази записа","View File":"Виж файла","Archive":"Архивирай","Download":"Изтегли","Manage":"Управлявай","Take Over":"Поеми го"
 },
 de: {
-'Me, Family & Network':'Ich, Familie & Netzwerk','My Plan':'Mein Plan','Post-Loss Support':'Unterstützung im Trauerfall','Vault':'Tresor','Tasks & Reminders':'Aufgaben & Erinnerungen','Marketplace':'Marktplatz','Plans Shared With Me':'Mit mir geteilte Pläne','My Profile':'Mein Profil','Settings':'Einstellungen','Account & Profile Verification':'Konto & Verifizierung','Login and identity':'Anmeldung und Identität','Platform':'Plattform','Security':'Sicherheit','2FA, devices and recovery':'2FA, Geräte und Wiederherstellung','Legacy Mode Activation & Roles':'Legacy-Aktivierung & Rollen','How your plan activates, and who carries it forward':'Wie dein Plan aktiviert wird und wer ihn weiterführt','Subscription & Billing':'Abo & Zahlungen','Plan, payments and gifts':'Plan, Zahlungen und Geschenke','Preferences & Communication':'Einstellungen & Kommunikation','Notifications, AI and privacy':'Benachrichtigungen, KI und Datenschutz','Support':'Support','Answers, tickets and services':'Antworten, Tickets und Services','Legal & Compliance':'Recht & Compliance','Policies, consents and audit trail':'Richtlinien, Einwilligungen und Audit-Trail','Log Out':'Abmelden','End your session securely':'Sitzung sicher beenden','Account Health':'Kontostatus','Identity':'Identität','Two-Factor':'Zwei-Faktor','Recovery':'Wiederherstellung','Executor':'Nachlassverwalter','Payment':'Zahlung','Activation':'Aktivierung','Building':'Im Aufbau','Verify':'Verifizieren','Search…':'Suchen…','Profile & Legal Context':'Profil & rechtlicher Kontext','Language':'Sprache','Contact Information':'Kontaktdaten','Identity Verification':'Identitätsprüfung','Password':'Passwort','Your Data':'Deine Daten','Export or delete your data':'Daten exportieren oder löschen','Unverified':'Nicht verifiziert','Verified':'Verifiziert','Full Legal Name':'Vollständiger Name','Date of Birth':'Geburtsdatum','Primary Citizenship':'Staatsangehörigkeit','Country of Residence':'Wohnsitzland','Marital Status':'Familienstand','Legal Jurisdiction':'Rechtsordnung','Edit':'Bearbeiten','Save':'Speichern','Export my data':'Meine Daten exportieren','Delete your account':'Konto löschen','Delete':'Löschen','Verification Status':'Verifizierungsstatus','Verification Method':'Verifizierungsmethode','Verify Now':'Jetzt verifizieren','Platform Language':'Plattformsprache','Document Language':'Dokumentensprache','Appearance':'Darstellung','Date & Number Format':'Datums- & Zahlenformat','Auto — matches jurisdiction':'Auto — nach Rechtsordnung','Auto — matches system':'Auto — wie System','Light':'Hell','Dark':'Dunkel','Two-Factor Authentication':'Zwei-Faktor-Authentifizierung','Method':'Methode','Biometrics — Passkey':'Biometrie — Passkey','Authenticator App':'Authenticator-App','Security Key':'Sicherheitsschlüssel','Devices & Active Sessions':'Geräte & aktive Sitzungen','Account Recovery':'Kontowiederherstellung','Security Alerts':'Sicherheitswarnungen','Session Timeout':'Sitzungs-Timeout','Update Method':'Methode aktualisieren','Revoke':'Beenden','Revoke All Sessions':'Alle Sitzungen beenden','Backup Codes':'Backup-Codes','Generate':'Erzeugen','Change':'Ändern','Set Up':'Einrichten','This device':'Dieses Gerät','Legacy Mode':'Legacy-Modus','Plan Activation Method':'Aktivierungsmethode','Executor Activation':'Aktivierung durch Verwalter','Inactivity Check-In':'Inaktivitätsprüfung','Your Data After Death':'Deine Daten nach dem Tod','Trusted Contacts & Roles':'Vertraute Personen & Rollen','Add Role':'Rolle hinzufügen','Manage Roles & Access':'Rollen & Zugriff verwalten','Current Plan':'Aktueller Plan','People You Pay For':'Personen, für die du zahlst','Gifting':'Verschenken','Payment Methods':'Zahlungsmethoden','Billing Details':'Rechnungsdaten','Billing History':'Zahlungsverlauf','Referrals & Credits':'Empfehlungen & Guthaben','Renewal Date':'Verlängerungsdatum','Next Charge':'Nächste Abbuchung','Notifications':'Benachrichtigungen','Billing & Renewal Notices':'Zahlungs-Hinweise','Accessibility':'Barrierefreiheit','AI Preferences':'KI-Einstellungen','Channels':'Kanäle','E-mail':'E-Mail','In-App':'In-App','Frequency':'Häufigkeit','Immediate':'Sofort','Tone':'Ton','Proactivity':'Proaktivität','Personal suggestions':'Persönliche Vorschläge','Health information':'Gesundheitsdaten','Tasks & reminders':'Aufgaben & Erinnerungen','Help Center':'Hilfezentrum','Support Tickets':'Support-Tickets','Ask & Give Feedback':'Fragen & Feedback','Professional Services':'Professionelle Dienste','Open Chat':'Chat öffnen','Send Feedback':'Feedback senden','Submit Ticket':'Ticket senden','Subject':'Betreff','Description':'Beschreibung','Priority':'Priorität','Normal':'Normal','Policies':'Richtlinien','GDPR Rights Portal':'DSGVO-Rechte','Consent History':'Einwilligungsverlauf','Audit Log':'Audit-Protokoll','Terms of Service':'Nutzungsbedingungen','Privacy Policy':'Datenschutzerklärung','Cookie Policy':'Cookie-Richtlinie','Open':'Öffnen','Request':'Anfordern','Contact':'Kontakt','Download':'Herunterladen','Export CSV':'CSV exportieren','Log Out This Device':'Dieses Gerät abmelden','Log Out All Devices':'Alle Geräte abmelden','Ends your current session':'Beendet deine aktuelle Sitzung','Ends every active session everywhere':'Beendet jede aktive Sitzung überall','Log Out All':'Überall abmelden','Current Password':'Aktuelles Passwort','Create Password':'Passwort erstellen','Confirm Password':'Passwort bestätigen','Password Strength':'Passwortstärke','Sign out of all other devices':'Von allen anderen Geräten abmelden',"Your login and identity. Personal details sync with My Profile — edit them in either place.":"Deine Anmeldung und Identität. Persönliche Daten synchronisieren sich mit Mein Profil — bearbeite sie an beiden Orten.","How the platform looks and speaks — and the language the law expects your documents in.":"Wie die Plattform aussieht und spricht — und in welcher Sprache das Gesetz deine Dokumente erwartet.","Extra protection for your account — and for everything your plan holds.":"Zusätzlicher Schutz für dein Konto — und für alles, was dein Plan enthält.","How your plan switches on when you can no longer manage it — and who carries it forward.":"Wie dein Plan aktiviert wird, wenn du ihn nicht mehr führen kannst — und wer ihn weiterführt.","Who pays for what — your plan, your people, your gifts.":"Wer wofür zahlt — dein Plan, deine Menschen, deine Geschenke.","How PlanAfter talks to you, and how the AI works for you.":"Wie PlanAfter mit dir spricht und wie die KI für dich arbeitet.","Answers, help and professional services. Premium plans get priority.":"Antworten, Hilfe und professionelle Dienste. Premium-Pläne haben Priorität.","Our policies, your consents, and every change on record.":"Unsere Richtlinien, deine Einwilligungen und jede Änderung — dokumentiert.","Two different choices. ":"Zwei verschiedene Entscheidungen. "," is every menu, button and message you see. ":" ist jedes Menü, jeder Button und jede Meldung. "," is what your legal templates are written in — the language your executors, notaries and authorities will read. Auto follows your legal jurisdiction, so documents stay enforceable.":" ist die Sprache deiner Rechtsvorlagen — das, was Verwalter, Notare und Behörden lesen. Auto folgt deiner Rechtsordnung, damit Dokumente wirksam bleiben.","Appearance follows your device by default. Formats decide how dates and amounts read everywhere — documents included.":"Die Darstellung folgt standardmäßig deinem Gerät. Formate bestimmen, wie Daten und Beträge überall gelesen werden — auch in Dokumenten.","Verify your identity":"Verifiziere deine Identität","— it unlocks sharing, roles and automated protection.":"— schaltet Teilen, Rollen und automatischen Schutz frei.","European (1 234,56 · 17.04.2027)":"Europäisch (1 234,56 · 17.04.2027)","Members":"Mitglieder","Family":"Familie","Friends":"Freunde","Health Professionals":"Gesundheitsexperten","Legal Professionals":"Rechtsexperten","Financial Professionals":"Finanzexperten","Professional":"Beruflich","Spiritual":"Spirituell","Other":"Sonstige","These are all the people in your trusted network.":"Das sind alle Personen in deinem vertrauten Netzwerk."," is currently your largest category ":" ist derzeit deine größte Kategorie ","You haven't added any ":"Du hast keine "," contacts in the last 6 months.":" Kontakte in den letzten 6 Monaten hinzugefügt.","Contacts":"Kontakte","By Category":"Nach Kategorie","List View":"Liste","All Active":"Alle aktiven","Doctor":"Arzt","Lawyer":"Anwalt","Date of Birth:":"Geburtsdatum:","Age:":"Alter:","Contributor":"Mitwirkender","Beneficiary":"Begünstigter","Plan Owner":"Planinhaber","Add New":"Neu hinzufügen","Share":"Teilen","Ready to help with your planning":"Bereit, bei deiner Planung zu helfen","How can I help you?":"Wie kann ich dir helfen?","What would you like to know?":"Was möchtest du wissen?","Just now":"Gerade eben","Ask me anything about your planning...":"Frag mich alles zu deiner Planung …","Covered By":"Übernommen von","Take Over":"Übernehmen","Manage":"Verwalten","your seat":"dein Platz","Today's Tasks":"Heutige Aufgaben","Recent Activity":"Letzte Aktivität","View All Tasks":"Alle Aufgaben","View All Activity":"Gesamte Aktivität","Key People in My Plan":"Schlüsselpersonen in meinem Plan","Your PlanAfter Progress":"Dein PlanAfter-Fortschritt","Overall":"Gesamt","Assets & Liabilities":"Vermögen & Verbindlichkeiten","Emotional Legacy":"Emotionales Erbe","Body & Health":"Körper & Gesundheit","Goals & Aspirations":"Ziele & Wünsche","Will & Legal Actions":"Testament & Rechtliches","Complete Now":"Jetzt vervollständigen","My Network":"Mein Netzwerk","My Family":"Meine Familie","Last updated:":"Zuletzt aktualisiert:","Yesterday":"Gestern","Personalized Plan":"Persönlicher Plan","Practical Support":"Praktische Unterstützung","Emotional Support":"Emotionale Unterstützung","Obituary":"Nachruf","Memorial Page":"Gedenkseite","Back":"Zurück","This is You":"Das bist du","Role in Your Plan:":"Rolle in deinem Plan:","Shared To:":"Geteilt mit:","Overview":"Übersicht","Album":"Album","Life Story":"Lebensgeschichte","Essential Info":"Wesentliche Angaben","Contact Info":"Kontaktdaten","Family & Relationships":"Familie & Beziehungen","Medical Info":"Medizinische Daten","Education":"Bildung","Employment":"Beschäftigung","Your core identity information - the foundation of your entire plan":"Deine Kernidentität — das Fundament deines gesamten Plans","Your key contact details":"Deine wichtigsten Kontaktdaten","The family structure that shapes your legal plan":"Die Familienstruktur, die deinen rechtlichen Plan prägt","Health Information & Records":"Gesundheitsdaten & Unterlagen","Banker":"Banker","Name and birth date lock after identity verification — re-verify to change them. Your citizenship and country of residence decide which inheritance law applies to your plan.":"Name und Geburtsdatum werden nach der Verifizierung gesperrt — eine erneute Verifizierung ändert sie. Staatsangehörigkeit und Wohnsitzland bestimmen das anwendbare Erbrecht.","Saving updates My Profile too — one identity, one record.":"Speichern aktualisiert auch Mein Profil — eine Identität, ein Datensatz.","Hi":"Hallo","! I'm here to help you navigate your PlanAfter journey.":"! Ich begleite dich durch PlanAfter.","Family Essential · your seat":"Family Essential · dein Platz","! I'm here to help you navigate your PlanAfter journey.\n\nWhat would you like to know?":"! Ich begleite dich durch PlanAfter.\n\nWas möchtest du wissen?","Documents":"Dokumente","Identity & Vital Documents":"Identitäts- & wichtige Dokumente","Relationship & Status Documents":"Beziehungs- & Statusdokumente","Filtering The Documents":"Dokumente filtern","Profile Verification":"Profilverifizierung","KYC Verification Flow":"KYC-Verifizierung","Verification is required for legally enforceable documents. We use Eurotrust/eID standards.":"Für rechtsgültige Dokumente ist eine Verifizierung nötig. Wir nutzen Eurotrust/eID-Standards.","Steps":"Schritte","Complete":"Abgeschlossen","Continue":"Weiter","1. ID Upload (OCR)":"1. Ausweis hochladen (OCR)","Scan front/back of a valid official ID (Passport/ID Card). We extract key data (Name, DOB, ID number).":"Scanne Vorder-/Rückseite eines gültigen Ausweises (Pass/Personalausweis). Wir erfassen die Kerndaten (Name, Geburtsdatum, Nummer).","Upload File":"Datei hochladen","Or":"oder","Drag and Drop":"Ziehen & ablegen","File Here":"Datei hier","Accepted formats: PDF, JPG, PNG.":"Akzeptierte Formate: PDF, JPG, PNG.","Max size: 25 Mb.":"Max. Größe: 25 MB.","Important!":"Wichtig!","All files are encrypted with AES-256. Not even PlanAfter staff can see them.":"Alle Dateien sind mit AES-256 verschlüsselt. Nicht einmal PlanAfter-Mitarbeiter sehen sie.","Selfie / Face Match":"Selfie / Gesichtsabgleich","Liveness Detection":"Lebenderkennung","Processing & Result":"Verarbeitung & Ergebnis","Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.":"Rollen, Zugriffszeitpunkt und -umfang werden an EINEM Ort verwaltet — im Datensatz jeder Person. Hinzugefügte Personen werden über gespeicherte Daten informiert und können widersprechen, auch ohne Konto.","Accepted":"Angenommen","Pending":"Ausstehend","Event-based access":"Ereignisbasierter Zugriff","Post-mortem access":"Zugriff nach dem Tod","invited June 28":"eingeladen am 28. Juni","Add Role":"Rolle hinzufügen","Unlocks sharing, roles and automated protection. Keeps impostors out.":"Schaltet Teilen, Rollen und automatischen Schutz frei. Hält Betrüger fern.","No one gets in with your password alone.":"Niemand kommt allein mit deinem Passwort rein.","You can always get back in — backup codes, e-mail and phone.":"Du kommst immer wieder rein — Backup-Codes, E-Mail und Telefon.","The person who carries your plan forward. Nothing moves without them.":"Die Person, die deinen Plan weiterführt. Ohne sie bewegt sich nichts.","Keeps your plan renewing without interruption.":"Hält deinen Plan ohne Unterbrechung am Laufen.","How your plan switches on when you can no longer manage it.":"Wie dein Plan aktiviert wird, wenn du ihn nicht mehr führen kannst.","Verify your identity":"Verifiziere deine Identität"," — it unlocks sharing, roles and automated protection.":" — schaltet Teilen, Rollen und automatischen Schutz frei.","Turn two-factor on":"Zwei-Faktor aktivieren"," — no one gets in with your password alone.":" — niemand kommt allein mit deinem Passwort rein.","Set up recovery":"Wiederherstellung einrichten"," — so you can always get back in.":" — damit du immer wieder reinkommst.","Choose how your plan activates":"Wähle, wie dein Plan aktiviert wird"," — for when you can no longer manage it.":" — für den Fall, dass du ihn nicht mehr führen kannst.","Net Worth":"Nettovermögen","Assets":"Vermögen","Liabilities":"Verbindlichkeiten","Your Progress":"Dein Fortschritt","Completed":"Abgeschlossen","Learn & Understand":"Lernen & verstehen","Add, Organize & Manage":"Hinzufügen, organisieren & verwalten","This is the value that will":"Das ist der Wert, der ","remain for your loved ones":"deinen Liebsten bleibt","Want to optimize this?":"Optimieren? ","Link life insurance":"Lebensversicherung verknüpfen","or restructure your mortgage.":" oder Hypothek umstrukturieren.","You’ve documented":"Du hast ","of your net estate. Let’s secure the remaining parts.":" deines Nettonachlasses dokumentiert. Sichern wir den Rest.","Renew car insurance":"Kfz-Versicherung verlängern","Review investment allocations":"Anlageaufteilung prüfen","Update beneficiary information":"Begünstigtendaten aktualisieren","Quarterly review due":"Vierteljährliche Prüfung fällig","Pending for 401(k)":"Ausstehend für 401(k)","Uploaded Investment Portfolio Q4":"Anlageportfolio Q4 hochgeladen","Shared Real Estate with Nadya":"Immobilie mit Nadya geteilt","Updated Home Insurance Policy":"Hausratversicherung aktualisiert","Employment & Affiliations":"Beschäftigung & Zugehörigkeiten","Work history and memberships":"Berufsverlauf und Mitgliedschaften","Education & qualifications":"Bildung & Qualifikationen","Beliefs, Hobbies & Interests":"Überzeugungen, Hobbys & Interessen","Personal values & interests":"Persönliche Werte & Interessen","Full Name":"Vollständiger Name","Gender":"Geschlecht","Place of Birth":"Geburtsort","Citizenship(s)":"Staatsangehörigkeit(en)","Blood Type":"Blutgruppe","Primary E-mail (Login)":"Primäre E-Mail (Login)","Secondary E-mail":"Zweite E-Mail","Phone Number":"Telefonnummer","Primary Phone Number":"Primäre Telefonnummer","Additional E-mail(s)":"Weitere E-Mails","Additional Phone Number(s)":"Weitere Telefonnummern","Primary Address":"Primäre Adresse","Location of the Original Document or File":"Ort des Originaldokuments","Female":"Weiblich","Male":"Männlich","Married":"Verheiratet","Single":"Ledig","Registered Partnership":"Eingetragene Partnerschaft","Divorced":"Geschieden","Widowed":"Verwitwet","Prefer Not to Say":"Keine Angabe","United States":"USA","Germany":"Deutschland","Canada":"Kanada","United Kingdom":"Vereinigtes Königreich","France":"Frankreich","Bulgaria":"Bulgarien","New York, United States":"New York, USA","United States, Canada, United Kingdom":"USA, Kanada, Vereinigtes Königreich","E-mail verified":"E-Mail bestätigt","Phone verified":"Telefon bestätigt","All core identity details and important documents are kept here in one organised space. You no longer need to search through folders or messages - everything essential about you is always one click away. A complete profile strengthens your entire plan and ensures your loved ones can quickly find the information they may one day need.":"Alle wichtigen Identitätsdaten und Dokumente liegen hier an einem geordneten Ort. Kein Suchen mehr in Ordnern oder Nachrichten — alles Wesentliche ist einen Klick entfernt. Ein vollständiges Profil stärkt deinen ganzen Plan und sorgt dafür, dass deine Liebsten schnell finden, was sie eines Tages brauchen könnten.","Add Document":"Dokument hinzufügen","Add New Entry":"Neuen Eintrag hinzufügen","Add Family Member":"Familienmitglied hinzufügen","Save Entry":"Eintrag speichern","View File":"Datei ansehen","Archive":"Archivieren","Download":"Herunterladen","Manage":"Verwalten","Take Over":"Übernehmen"
+'Me, Family & Network':'Ich, Familie & Netzwerk','My Plan':'Mein Plan','Post-Loss Support':'Unterstützung im Trauerfall','Vault':'Tresor','Tasks & Reminders':'Aufgaben & Erinnerungen','Marketplace':'Marktplatz','Plans Shared With Me':'Mit mir geteilte Pläne','My Profile':'Mein Profil','Settings':'Einstellungen','Account & Profile Verification':'Konto & Verifizierung','Login and identity':'Anmeldung und Identität','Platform':'Plattform','Security':'Sicherheit','2FA, devices and recovery':'2FA, Geräte und Wiederherstellung','Legacy Mode Activation & Roles':'Legacy-Aktivierung & Rollen','How your plan activates, and who carries it forward':'Wie dein Plan aktiviert wird und wer ihn weiterführt','Subscription & Billing':'Abo & Zahlungen','Plan, payments and gifts':'Plan, Zahlungen und Geschenke','Preferences & Communication':'Einstellungen & Kommunikation','Notifications, AI and privacy':'Benachrichtigungen, KI und Datenschutz','Support':'Support','Answers, tickets and services':'Antworten, Tickets und Services','Legal & Compliance':'Recht & Compliance','Policies, consents and audit trail':'Richtlinien, Einwilligungen und Audit-Trail','Log Out':'Abmelden','End your session securely':'Sitzung sicher beenden','Account Health':'Kontostatus','Identity':'Identität','Two-Factor':'Zwei-Faktor','Recovery':'Wiederherstellung','Executor':'Nachlassverwalter','Payment':'Zahlung','Activation':'Aktivierung','Building':'Im Aufbau','Verify':'Verifizieren','Search…':'Suchen…','Profile & Legal Context':'Profil & rechtlicher Kontext','Language':'Sprache','Contact Information':'Kontaktdaten','Identity Verification':'Identitätsprüfung','Password':'Passwort','Your Data':'Deine Daten','Export or delete your data':'Daten exportieren oder löschen','Unverified':'Nicht verifiziert','Verified':'Verifiziert','Full Legal Name':'Vollständiger Name','Date of Birth':'Geburtsdatum','Primary Citizenship':'Staatsangehörigkeit','Country of Residence':'Wohnsitzland','Marital Status':'Familienstand','Legal Jurisdiction':'Rechtsordnung','Edit':'Bearbeiten','Save':'Speichern','Export my data':'Meine Daten exportieren','Delete your account':'Konto löschen','Delete':'Löschen','Verification Status':'Verifizierungsstatus','Verification Method':'Verifizierungsmethode','Verify Now':'Jetzt verifizieren','Platform Language':'Plattformsprache','Document Language':'Dokumentensprache','Appearance':'Darstellung','Date & Number Format':'Datums- & Zahlenformat','Auto — matches jurisdiction':'Auto — nach Rechtsordnung','Auto — matches system':'Auto — wie System','Light':'Hell','Dark':'Dunkel','Two-Factor Authentication':'Zwei-Faktor-Authentifizierung','Method':'Methode','Biometrics — Passkey':'Biometrie — Passkey','Authenticator App':'Authenticator-App','Security Key':'Sicherheitsschlüssel','Devices & Active Sessions':'Geräte & aktive Sitzungen','Account Recovery':'Kontowiederherstellung','Security Alerts':'Sicherheitswarnungen','Session Timeout':'Sitzungs-Timeout','Update Method':'Methode aktualisieren','Revoke':'Beenden','Revoke All Sessions':'Alle Sitzungen beenden','Backup Codes':'Backup-Codes','Generate':'Erzeugen','Change':'Ändern','Set Up':'Einrichten','This device':'Dieses Gerät','Legacy Mode':'Legacy-Modus','Plan Activation Method':'Aktivierungsmethode','Executor Activation':'Aktivierung durch Verwalter','Inactivity Check-In':'Inaktivitätsprüfung','Your Data After Death':'Deine Daten nach dem Tod','Trusted Contacts & Roles':'Vertraute Personen & Rollen','Add Role':'Rolle hinzufügen','Manage Roles & Access':'Rollen & Zugriff verwalten','Current Plan':'Aktueller Plan','People You Pay For':'Personen, für die du zahlst','Gifting':'Verschenken','Payment Methods':'Zahlungsmethoden','Billing Details':'Rechnungsdaten','Billing History':'Zahlungsverlauf','Referrals & Credits':'Empfehlungen & Guthaben','Renewal Date':'Verlängerungsdatum','Next Charge':'Nächste Abbuchung','Notifications':'Benachrichtigungen','Billing & Renewal Notices':'Zahlungs-Hinweise','Accessibility':'Barrierefreiheit','AI Preferences':'KI-Einstellungen','Channels':'Kanäle','E-mail':'E-Mail','In-App':'In-App','Frequency':'Häufigkeit','Immediate':'Sofort','Tone':'Ton','Proactivity':'Proaktivität','Personal suggestions':'Persönliche Vorschläge','Health information':'Gesundheitsdaten','Tasks & reminders':'Aufgaben & Erinnerungen','Help Center':'Hilfezentrum','Support Tickets':'Support-Tickets','Ask & Give Feedback':'Fragen & Feedback','Professional Services':'Professionelle Dienste','Open Chat':'Chat öffnen','Send Feedback':'Feedback senden','Submit Ticket':'Ticket senden','Subject':'Betreff','Description':'Beschreibung','Priority':'Priorität','Normal':'Normal','Policies':'Richtlinien','GDPR Rights Portal':'DSGVO-Rechte','Consent History':'Einwilligungsverlauf','Audit Log':'Audit-Protokoll','Terms of Service':'Nutzungsbedingungen','Privacy Policy':'Datenschutzerklärung','Cookie Policy':'Cookie-Richtlinie','Open':'Öffnen','Request':'Anfordern','Contact':'Kontakt','Download':'Herunterladen','Export CSV':'CSV exportieren','Log Out This Device':'Dieses Gerät abmelden','Log Out All Devices':'Alle Geräte abmelden','Ends your current session':'Beendet deine aktuelle Sitzung','Ends every active session everywhere':'Beendet jede aktive Sitzung überall','Log Out All':'Überall abmelden','Current Password':'Aktuelles Passwort','Create Password':'Passwort erstellen','Confirm Password':'Passwort bestätigen','Password Strength':'Passwortstärke','Sign out of all other devices':'Von allen anderen Geräten abmelden',"Your login and identity. Personal details sync with My Profile — edit them in either place.":"Deine Anmeldung und Identität. Persönliche Daten synchronisieren sich mit Mein Profil — bearbeite sie an beiden Orten.","How the platform looks and speaks — and the language the law expects your documents in.":"Wie die Plattform aussieht und spricht — und in welcher Sprache das Gesetz deine Dokumente erwartet.","Extra protection for your account — and for everything your plan holds.":"Zusätzlicher Schutz für dein Konto — und für alles, was dein Plan enthält.","How your plan switches on when you can no longer manage it — and who carries it forward.":"Wie dein Plan aktiviert wird, wenn du ihn nicht mehr führen kannst — und wer ihn weiterführt.","Who pays for what — your plan, your people, your gifts.":"Wer wofür zahlt — dein Plan, deine Menschen, deine Geschenke.","How PlanAfter talks to you, and how the AI works for you.":"Wie PlanAfter mit dir spricht und wie die KI für dich arbeitet.","Answers, help and professional services. Premium plans get priority.":"Antworten, Hilfe und professionelle Dienste. Premium-Pläne haben Priorität.","Our policies, your consents, and every change on record.":"Unsere Richtlinien, deine Einwilligungen und jede Änderung — dokumentiert.","Two different choices. ":"Zwei verschiedene Entscheidungen. "," is every menu, button and message you see. ":" ist jedes Menü, jeder Button und jede Meldung. "," is what your legal templates are written in — the language your executors, notaries and authorities will read. Auto follows your legal jurisdiction, so documents stay enforceable.":" ist die Sprache deiner Rechtsvorlagen — das, was Verwalter, Notare und Behörden lesen. Auto folgt deiner Rechtsordnung, damit Dokumente wirksam bleiben.","Appearance follows your device by default. Formats decide how dates and amounts read everywhere — documents included.":"Die Darstellung folgt standardmäßig deinem Gerät. Formate bestimmen, wie Daten und Beträge überall gelesen werden — auch in Dokumenten.","Verify your identity":"Verifiziere deine Identität","— it unlocks sharing, roles and automated protection.":"— schaltet Teilen, Rollen und automatischen Schutz frei.","European (1 234,56 · 17.04.2027)":"Europäisch (1 234,56 · 17.04.2027)","Members":"Mitglieder","Family":"Familie","Friends":"Freunde","Health Professionals":"Gesundheitsexperten","Legal Professionals":"Rechtsexperten","Financial Professionals":"Finanzexperten","Professional":"Beruflich","Spiritual":"Spirituell","Other":"Sonstige","These are all the people in your trusted network.":"Das sind alle Personen in deinem vertrauten Netzwerk."," is currently your largest category ":" ist derzeit deine größte Kategorie ","You haven't added any ":"Du hast keine "," contacts in the last 6 months.":" Kontakte in den letzten 6 Monaten hinzugefügt.","Contacts":"Kontakte","By Category":"Nach Kategorie","List View":"Liste","All Active":"Alle aktiven","Doctor":"Arzt","Lawyer":"Anwalt","Date of Birth:":"Geburtsdatum:","Age:":"Alter:","Contributor":"Mitwirkender","Beneficiary":"Begünstigter","Plan Owner":"Planinhaber","Add New":"Neu hinzufügen","Share":"Teilen","Ready to help with your planning":"Bereit, bei deiner Planung zu helfen","How can I help you?":"Wie kann ich dir helfen?","What would you like to know?":"Was möchtest du wissen?","Just now":"Gerade eben","Ask me anything about your planning...":"Frag mich alles zu deiner Planung …","Covered By":"Übernommen von","Take Over":"Übernehmen","Manage":"Verwalten","your seat":"dein Platz","Today's Tasks":"Heutige Aufgaben","Recent Activity":"Letzte Aktivität","View All Tasks":"Alle Aufgaben","View All Activity":"Gesamte Aktivität","Key People in My Plan":"Schlüsselpersonen in meinem Plan","Your PlanAfter Progress":"Dein PlanAfter-Fortschritt","Overall":"Gesamt","Assets & Liabilities":"Vermögen & Verbindlichkeiten","Emotional Legacy":"Emotionales Erbe","Body & Health":"Körper & Gesundheit","Goals & Aspirations":"Ziele & Wünsche","Will & Legal Actions":"Testament & Rechtliches","Complete Now":"Jetzt vervollständigen","My Network":"Mein Netzwerk","My Family":"Meine Familie","Last updated:":"Zuletzt aktualisiert:","Yesterday":"Gestern","Personalized Plan":"Persönlicher Plan","Practical Support":"Praktische Unterstützung","Emotional Support":"Emotionale Unterstützung","Obituary":"Nachruf","Memorial Page":"Gedenkseite","Back":"Zurück","This is You":"Das bist du","Role in Your Plan:":"Rolle in deinem Plan:","Shared To:":"Geteilt mit:","Overview":"Übersicht","Album":"Album","Life Story":"Lebensgeschichte","Essential Info":"Wesentliche Angaben","Contact Info":"Kontaktdaten","Family & Relationships":"Familie & Beziehungen","Medical Info":"Medizinische Daten","Education":"Bildung","Employment":"Beschäftigung","Your core identity information - the foundation of your entire plan":"Deine Kernidentität — das Fundament deines gesamten Plans","Your key contact details":"Deine wichtigsten Kontaktdaten","The family structure that shapes your plan.":"Die Familienstruktur, die deinen rechtlichen Plan prägt","Health Information & Records":"Gesundheitsdaten & Unterlagen","Banker":"Banker","Name and birth date lock after identity verification — re-verify to change them. Your citizenship and country of residence decide which inheritance law applies to your plan.":"Name und Geburtsdatum werden nach der Verifizierung gesperrt — eine erneute Verifizierung ändert sie. Staatsangehörigkeit und Wohnsitzland bestimmen das anwendbare Erbrecht.","Saving updates My Profile too — one identity, one record.":"Speichern aktualisiert auch Mein Profil — eine Identität, ein Datensatz.","Hi":"Hallo","! I'm here to help you navigate your PlanAfter journey.":"! Ich begleite dich durch PlanAfter.","Family Essential · your seat":"Family Essential · dein Platz","! I'm here to help you navigate your PlanAfter journey.\n\nWhat would you like to know?":"! Ich begleite dich durch PlanAfter.\n\nWas möchtest du wissen?","Documents":"Dokumente","Identity & Vital Documents":"Identitäts- & wichtige Dokumente","Relationship & Status Documents":"Beziehungs- & Statusdokumente","Filtering The Documents":"Dokumente filtern","Profile Verification":"Profilverifizierung","KYC Verification Flow":"KYC-Verifizierung","Verification is required for legally enforceable documents. We use Eurotrust/eID standards.":"Für rechtsgültige Dokumente ist eine Verifizierung nötig. Wir nutzen Eurotrust/eID-Standards.","Steps":"Schritte","Complete":"Abgeschlossen","Continue":"Weiter","1. ID Upload (OCR)":"1. Ausweis hochladen (OCR)","Scan front/back of a valid official ID (Passport/ID Card). We extract key data (Name, DOB, ID number).":"Scanne Vorder-/Rückseite eines gültigen Ausweises (Pass/Personalausweis). Wir erfassen die Kerndaten (Name, Geburtsdatum, Nummer).","Upload File":"Datei hochladen","Or":"oder","Drag and Drop":"Ziehen & ablegen","File Here":"Datei hier","Accepted formats: PDF, JPG, PNG.":"Akzeptierte Formate: PDF, JPG, PNG.","Max size: 25 Mb.":"Max. Größe: 25 MB.","Important!":"Wichtig!","All files are encrypted with AES-256. Not even PlanAfter staff can see them.":"Alle Dateien sind mit AES-256 verschlüsselt. Nicht einmal PlanAfter-Mitarbeiter sehen sie.","Selfie / Face Match":"Selfie / Gesichtsabgleich","Liveness Detection":"Lebenderkennung","Processing & Result":"Verarbeitung & Ergebnis","Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.":"Rollen, Zugriffszeitpunkt und -umfang werden an EINEM Ort verwaltet — im Datensatz jeder Person. Hinzugefügte Personen werden über gespeicherte Daten informiert und können widersprechen, auch ohne Konto.","Accepted":"Angenommen","Pending":"Ausstehend","Event-based access":"Ereignisbasierter Zugriff","Post-mortem access":"Zugriff nach dem Tod","invited June 28":"eingeladen am 28. Juni","Add Role":"Rolle hinzufügen","Unlocks sharing, roles and automated protection. Keeps impostors out.":"Schaltet Teilen, Rollen und automatischen Schutz frei. Hält Betrüger fern.","No one gets in with your password alone.":"Niemand kommt allein mit deinem Passwort rein.","You can always get back in — backup codes, e-mail and phone.":"Du kommst immer wieder rein — Backup-Codes, E-Mail und Telefon.","The person who carries your plan forward. Nothing moves without them.":"Die Person, die deinen Plan weiterführt. Ohne sie bewegt sich nichts.","Keeps your plan renewing without interruption.":"Hält deinen Plan ohne Unterbrechung am Laufen.","How your plan switches on when you can no longer manage it.":"Wie dein Plan aktiviert wird, wenn du ihn nicht mehr führen kannst.","Verify your identity":"Verifiziere deine Identität"," — it unlocks sharing, roles and automated protection.":" — schaltet Teilen, Rollen und automatischen Schutz frei.","Turn two-factor on":"Zwei-Faktor aktivieren"," — no one gets in with your password alone.":" — niemand kommt allein mit deinem Passwort rein.","Set up recovery":"Wiederherstellung einrichten"," — so you can always get back in.":" — damit du immer wieder reinkommst.","Choose how your plan activates":"Wähle, wie dein Plan aktiviert wird"," — for when you can no longer manage it.":" — für den Fall, dass du ihn nicht mehr führen kannst.","Net Worth":"Nettovermögen","Assets":"Vermögen","Liabilities":"Verbindlichkeiten","Your Progress":"Dein Fortschritt","Completed":"Abgeschlossen","Learn & Understand":"Lernen & verstehen","Add, Organize & Manage":"Hinzufügen, organisieren & verwalten","This is the value that will":"Das ist der Wert, der ","remain for your loved ones":"deinen Liebsten bleibt","Want to optimize this?":"Optimieren? ","Link life insurance":"Lebensversicherung verknüpfen","or restructure your mortgage.":" oder Hypothek umstrukturieren.","You’ve documented":"Du hast ","of your net estate. Let’s secure the remaining parts.":" deines Nettonachlasses dokumentiert. Sichern wir den Rest.","Renew car insurance":"Kfz-Versicherung verlängern","Review investment allocations":"Anlageaufteilung prüfen","Update beneficiary information":"Begünstigtendaten aktualisieren","Quarterly review due":"Vierteljährliche Prüfung fällig","Pending for 401(k)":"Ausstehend für 401(k)","Uploaded Investment Portfolio Q4":"Anlageportfolio Q4 hochgeladen","Shared Real Estate with Nadya":"Immobilie mit Nadya geteilt","Updated Home Insurance Policy":"Hausratversicherung aktualisiert","Employment & Affiliations":"Beschäftigung & Zugehörigkeiten","Work history and memberships":"Berufsverlauf und Mitgliedschaften","Education & qualifications":"Bildung & Qualifikationen","Beliefs, Hobbies & Interests":"Überzeugungen, Hobbys & Interessen","Personal values & interests":"Persönliche Werte & Interessen","Full Name":"Vollständiger Name","Gender":"Geschlecht","Place of Birth":"Geburtsort","Citizenship(s)":"Staatsangehörigkeit(en)","Blood Type":"Blutgruppe","Primary E-mail (Login)":"Primäre E-Mail (Login)","Secondary E-mail":"Zweite E-Mail","Phone Number":"Telefonnummer","Primary Phone Number":"Primäre Telefonnummer","Additional E-mail(s)":"Weitere E-Mails","Additional Phone Number(s)":"Weitere Telefonnummern","Primary Address":"Primäre Adresse","Location of the Original Document or File":"Ort des Originaldokuments","Female":"Weiblich","Male":"Männlich","Married":"Verheiratet","Single":"Ledig","Registered Partnership":"Eingetragene Partnerschaft","Divorced":"Geschieden","Widowed":"Verwitwet","Prefer Not to Say":"Keine Angabe","United States":"USA","Germany":"Deutschland","Canada":"Kanada","United Kingdom":"Vereinigtes Königreich","France":"Frankreich","Bulgaria":"Bulgarien","New York, United States":"New York, USA","United States, Canada, United Kingdom":"USA, Kanada, Vereinigtes Königreich","E-mail verified":"E-Mail bestätigt","Phone verified":"Telefon bestätigt","All core identity details and important documents are kept here in one organised space. You no longer need to search through folders or messages - everything essential about you is always one click away. A complete profile strengthens your entire plan and ensures your loved ones can quickly find the information they may one day need.":"Alle wichtigen Identitätsdaten und Dokumente liegen hier an einem geordneten Ort. Kein Suchen mehr in Ordnern oder Nachrichten — alles Wesentliche ist einen Klick entfernt. Ein vollständiges Profil stärkt deinen ganzen Plan und sorgt dafür, dass deine Liebsten schnell finden, was sie eines Tages brauchen könnten.","Add Document":"Dokument hinzufügen","Add New Entry":"Neuen Eintrag hinzufügen","Add Family Member":"Familienmitglied hinzufügen","Save Entry":"Eintrag speichern","View File":"Datei ansehen","Archive":"Archivieren","Download":"Herunterladen","Manage":"Verwalten","Take Over":"Übernehmen"
 },
 fr: {
-'Me, Family & Network':'Moi, famille & réseau','My Plan':'Mon plan','Post-Loss Support':'Accompagnement après décès','Vault':'Coffre-fort','Tasks & Reminders':'Tâches & rappels','Marketplace':'Services','Plans Shared With Me':'Plans partagés avec moi','My Profile':'Mon profil','Settings':'Paramètres','Account & Profile Verification':'Compte & vérification','Login and identity':'Connexion et identité','Platform':'Plateforme','Security':'Sécurité','2FA, devices and recovery':'2FA, appareils et récupération','Legacy Mode Activation & Roles':'Activation Legacy & rôles','How your plan activates, and who carries it forward':'Comment votre plan s’active et qui le poursuit','Subscription & Billing':'Abonnement & facturation','Plan, payments and gifts':'Plan, paiements et cadeaux','Preferences & Communication':'Préférences & communication','Notifications, AI and privacy':'Notifications, IA et confidentialité','Support':'Assistance','Answers, tickets and services':'Réponses, tickets et services','Legal & Compliance':'Juridique & conformité','Policies, consents and audit trail':'Politiques, consentements et journal d’audit','Log Out':'Déconnexion','End your session securely':'Terminez votre session en sécurité','Account Health':'Santé du compte','Identity':'Identité','Two-Factor':'Deux facteurs','Recovery':'Récupération','Executor':'Exécuteur','Payment':'Paiement','Activation':'Activation','Building':'En cours','Verify':'Vérifier','Search…':'Rechercher…','Profile & Legal Context':'Profil & contexte juridique','Language':'Langue','Contact Information':'Coordonnées','Identity Verification':'Vérification d’identité','Password':'Mot de passe','Your Data':'Vos données','Export or delete your data':'Exporter ou supprimer vos données','Unverified':'Non vérifiée','Verified':'Vérifiée','Full Legal Name':'Nom légal complet','Date of Birth':'Date de naissance','Primary Citizenship':'Nationalité principale','Country of Residence':'Pays de résidence','Marital Status':'État civil','Legal Jurisdiction':'Juridiction','Edit':'Modifier','Save':'Enregistrer','Export my data':'Exporter mes données','Delete your account':'Supprimer votre compte','Delete':'Supprimer','Verification Status':'Statut de vérification','Verification Method':'Méthode de vérification','Verify Now':'Vérifier maintenant','Platform Language':'Langue de la plateforme','Document Language':'Langue des documents','Appearance':'Apparence','Date & Number Format':'Format des dates & nombres','Auto — matches jurisdiction':'Auto — selon la juridiction','Auto — matches system':'Auto — selon l’appareil','Light':'Clair','Dark':'Sombre','Two-Factor Authentication':'Authentification à deux facteurs','Method':'Méthode','Biometrics — Passkey':'Biométrie — Passkey','Authenticator App':'App d’authentification','Security Key':'Clé de sécurité','Devices & Active Sessions':'Appareils & sessions actives','Account Recovery':'Récupération du compte','Security Alerts':'Alertes de sécurité','Session Timeout':'Expiration de session','Update Method':'Mettre à jour','Revoke':'Révoquer','Revoke All Sessions':'Révoquer toutes les sessions','Backup Codes':'Codes de secours','Generate':'Générer','Change':'Changer','Set Up':'Configurer','This device':'Cet appareil','Legacy Mode':'Mode Legacy','Plan Activation Method':'Méthode d’activation','Executor Activation':'Activation par l’exécuteur','Inactivity Check-In':'Contrôle d’inactivité','Your Data After Death':'Vos données après le décès','Trusted Contacts & Roles':'Contacts de confiance & rôles','Add Role':'Ajouter un rôle','Manage Roles & Access':'Gérer rôles & accès','Current Plan':'Plan actuel','People You Pay For':'Personnes que vous payez','Gifting':'Offrir','Payment Methods':'Moyens de paiement','Billing Details':'Coordonnées de facturation','Billing History':'Historique de facturation','Referrals & Credits':'Parrainages & crédits','Renewal Date':'Date de renouvellement','Next Charge':'Prochain prélèvement','Notifications':'Notifications','Billing & Renewal Notices':'Avis de facturation','Accessibility':'Accessibilité','AI Preferences':'Préférences IA','Channels':'Canaux','E-mail':'E-mail','In-App':'In-app','Frequency':'Fréquence','Immediate':'Immédiat','Tone':'Ton','Proactivity':'Proactivité','Personal suggestions':'Suggestions personnelles','Health information':'Informations de santé','Tasks & reminders':'Tâches & rappels','Help Center':'Centre d’aide','Support Tickets':'Tickets d’assistance','Ask & Give Feedback':'Questions & retours','Professional Services':'Services professionnels','Open Chat':'Ouvrir le chat','Send Feedback':'Envoyer','Submit Ticket':'Envoyer le ticket','Subject':'Objet','Description':'Description','Priority':'Priorité','Normal':'Normale','Policies':'Politiques','GDPR Rights Portal':'Droits RGPD','Consent History':'Historique des consentements','Audit Log':'Journal d’audit','Terms of Service':'Conditions d’utilisation','Privacy Policy':'Politique de confidentialité','Cookie Policy':'Politique des cookies','Open':'Ouvrir','Request':'Demander','Contact':'Contacter','Download':'Télécharger','Export CSV':'Exporter CSV','Log Out This Device':'Déconnecter cet appareil','Log Out All Devices':'Déconnecter tous les appareils','Ends your current session':'Termine votre session actuelle','Ends every active session everywhere':'Termine chaque session active partout','Log Out All':'Tout déconnecter','Current Password':'Mot de passe actuel','Create Password':'Créer un mot de passe','Confirm Password':'Confirmer le mot de passe','Password Strength':'Robustesse du mot de passe','Sign out of all other devices':'Se déconnecter des autres appareils',"Your login and identity. Personal details sync with My Profile — edit them in either place.":"Votre connexion et votre identité. Les données personnelles se synchronisent avec Mon profil — modifiez-les où vous voulez.","How the platform looks and speaks — and the language the law expects your documents in.":"L’apparence et la langue de la plateforme — et la langue que la loi attend pour vos documents.","Extra protection for your account — and for everything your plan holds.":"Une protection renforcée pour votre compte — et pour tout ce que contient votre plan.","How your plan switches on when you can no longer manage it — and who carries it forward.":"Comment votre plan s’active quand vous ne pouvez plus le gérer — et qui le poursuit.","Who pays for what — your plan, your people, your gifts.":"Qui paie quoi — votre plan, vos proches, vos cadeaux.","How PlanAfter talks to you, and how the AI works for you.":"Comment PlanAfter vous parle et comment l’IA travaille pour vous.","Answers, help and professional services. Premium plans get priority.":"Réponses, aide et services professionnels. Les plans Premium sont prioritaires.","Our policies, your consents, and every change on record.":"Nos politiques, vos consentements et chaque changement — enregistrés.","Two different choices. ":"Deux choix différents. "," is every menu, button and message you see. ":" est chaque menu, bouton et message affiché. "," is what your legal templates are written in — the language your executors, notaries and authorities will read. Auto follows your legal jurisdiction, so documents stay enforceable.":" est la langue de vos modèles juridiques — celle que liront exécuteurs, notaires et autorités. Auto suit votre juridiction pour garder vos documents valables.","Appearance follows your device by default. Formats decide how dates and amounts read everywhere — documents included.":"L’apparence suit votre appareil par défaut. Les formats déterminent la lecture des dates et montants partout — documents compris.","Verify your identity":"Vérifiez votre identité","— it unlocks sharing, roles and automated protection.":"— débloque le partage, les rôles et la protection automatique.","European (1 234,56 · 17.04.2027)":"Européen (1 234,56 · 17.04.2027)","Members":"Membres","Family":"Famille","Friends":"Amis","Health Professionals":"Professionnels de santé","Legal Professionals":"Professionnels du droit","Financial Professionals":"Professionnels financiers","Professional":"Professionnels","Spiritual":"Spirituels","Other":"Autres","These are all the people in your trusted network.":"Voici toutes les personnes de votre réseau de confiance."," is currently your largest category ":" est actuellement votre plus grande catégorie ","You haven't added any ":"Vous n’avez ajouté aucun contact "," contacts in the last 6 months.":" au cours des 6 derniers mois.","Contacts":"Contacts","By Category":"Par catégorie","List View":"Liste","All Active":"Tous actifs","Doctor":"Médecin","Lawyer":"Avocat","Date of Birth:":"Date de naissance :","Age:":"Âge :","Contributor":"Contributeur","Beneficiary":"Bénéficiaire","Plan Owner":"Titulaire du plan","Add New":"Ajouter","Share":"Partager","Ready to help with your planning":"Prêt à vous aider dans votre planification","How can I help you?":"Comment puis-je vous aider ?","What would you like to know?":"Que souhaitez-vous savoir ?","Just now":"À l’instant","Ask me anything about your planning...":"Posez-moi vos questions de planification…","Covered By":"Pris en charge par","Take Over":"Reprendre","Manage":"Gérer","your seat":"votre place","Today's Tasks":"Tâches du jour","Recent Activity":"Activité récente","View All Tasks":"Toutes les tâches","View All Activity":"Toute l’activité","Key People in My Plan":"Personnes clés de mon plan","Your PlanAfter Progress":"Votre progression PlanAfter","Overall":"Global","Assets & Liabilities":"Actifs & passifs","Emotional Legacy":"Héritage émotionnel","Body & Health":"Corps & santé","Goals & Aspirations":"Objectifs & aspirations","Will & Legal Actions":"Testament & actions juridiques","Complete Now":"Compléter","My Network":"Mon réseau","My Family":"Ma famille","Last updated:":"Dernière mise à jour :","Yesterday":"Hier","Personalized Plan":"Plan personnalisé","Practical Support":"Soutien pratique","Emotional Support":"Soutien émotionnel","Obituary":"Nécrologie","Memorial Page":"Page commémorative","Back":"Retour","This is You":"C’est vous","Role in Your Plan:":"Rôle dans votre plan :","Shared To:":"Partagé avec :","Overview":"Aperçu","Album":"Album","Life Story":"Histoire de vie","Essential Info":"Informations essentielles","Contact Info":"Coordonnées","Family & Relationships":"Famille & relations","Medical Info":"Informations médicales","Education":"Éducation","Employment":"Emploi","Your core identity information - the foundation of your entire plan":"Votre identité de base — le fondement de tout votre plan","Your key contact details":"Vos coordonnées clés","The family structure that shapes your legal plan":"La structure familiale qui façonne votre plan juridique","Health Information & Records":"Informations et dossiers de santé","Banker":"Banquier","Name and birth date lock after identity verification — re-verify to change them. Your citizenship and country of residence decide which inheritance law applies to your plan.":"Le nom et la date de naissance se verrouillent après vérification — re-vérifiez pour les changer. Nationalité et pays de résidence déterminent le droit successoral applicable.","Saving updates My Profile too — one identity, one record.":"L’enregistrement met aussi à jour Mon profil — une identité, un dossier.","Hi":"Bonjour","! I'm here to help you navigate your PlanAfter journey.":"! Je vous accompagne dans PlanAfter.","Family Essential · your seat":"Family Essential · votre place","! I'm here to help you navigate your PlanAfter journey.\n\nWhat would you like to know?":"! Je vous accompagne dans PlanAfter.\n\nQue souhaitez-vous savoir ?","Documents":"Documents","Identity & Vital Documents":"Documents d’identité & essentiels","Relationship & Status Documents":"Documents de relations & statut","Filtering The Documents":"Filtrer les documents","Profile Verification":"Vérification du profil","KYC Verification Flow":"Processus de vérification KYC","Verification is required for legally enforceable documents. We use Eurotrust/eID standards.":"La vérification est requise pour des documents juridiquement valables. Nous utilisons les normes Eurotrust/eID.","Steps":"Étapes","Complete":"Terminé","Continue":"Continuer","1. ID Upload (OCR)":"1. Téléversement de la pièce (OCR)","Scan front/back of a valid official ID (Passport/ID Card). We extract key data (Name, DOB, ID number).":"Scannez le recto/verso d’une pièce officielle valide (passeport/carte d’identité). Nous extrayons les données clés (nom, date de naissance, numéro).","Upload File":"Téléverser","Or":"ou","Drag and Drop":"Glisser-déposer","File Here":"le fichier ici","Accepted formats: PDF, JPG, PNG.":"Formats acceptés : PDF, JPG, PNG.","Max size: 25 Mb.":"Taille max : 25 Mo.","Important!":"Important !","All files are encrypted with AES-256. Not even PlanAfter staff can see them.":"Tous les fichiers sont chiffrés en AES-256. Même le personnel de PlanAfter ne peut pas les voir.","Selfie / Face Match":"Selfie / correspondance faciale","Liveness Detection":"Détection de vivacité","Processing & Result":"Traitement & résultat","Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.":"Les rôles, le moment et l’étendue de l’accès se gèrent en UN SEUL endroit — le dossier de chaque personne. Les personnes ajoutées sont informées de ce que PlanAfter stocke à leur sujet et peuvent s’y opposer, même sans compte.","Accepted":"Accepté","Pending":"En attente","Event-based access":"Accès selon événement","Post-mortem access":"Accès après le décès","invited June 28":"invité le 28 juin","Add Role":"Ajouter un rôle","Unlocks sharing, roles and automated protection. Keeps impostors out.":"Débloque le partage, les rôles et la protection automatique. Écarte les imposteurs.","No one gets in with your password alone.":"Personne n’entre avec votre seul mot de passe.","You can always get back in — backup codes, e-mail and phone.":"Vous pouvez toujours revenir — codes de secours, e-mail et téléphone.","The person who carries your plan forward. Nothing moves without them.":"La personne qui poursuit votre plan. Rien ne bouge sans elle.","Keeps your plan renewing without interruption.":"Maintient le renouvellement de votre plan sans interruption.","How your plan switches on when you can no longer manage it.":"Comment votre plan s’active quand vous ne pouvez plus le gérer.","Verify your identity":"Vérifiez votre identité"," — it unlocks sharing, roles and automated protection.":" — débloque le partage, les rôles et la protection automatique.","Turn two-factor on":"Activez le double facteur"," — no one gets in with your password alone.":" — personne n’entre avec votre seul mot de passe.","Set up recovery":"Configurez la récupération"," — so you can always get back in.":" — pour toujours pouvoir revenir.","Choose how your plan activates":"Choisissez l’activation de votre plan"," — for when you can no longer manage it.":" — pour quand vous ne pourrez plus le gérer.","Net Worth":"Valeur nette","Assets":"Actifs","Liabilities":"Passifs","Your Progress":"Votre progression","Completed":"Terminé","Learn & Understand":"Apprendre & comprendre","Add, Organize & Manage":"Ajouter, organiser & gérer","This is the value that will":"C’est la valeur qui ","remain for your loved ones":"reviendra à vos proches","Want to optimize this?":"Optimiser ? ","Link life insurance":"Lier une assurance-vie","or restructure your mortgage.":" ou restructurer votre prêt.","You’ve documented":"Vous avez documenté ","of your net estate. Let’s secure the remaining parts.":" de votre patrimoine net. Sécurisons le reste.","Renew car insurance":"Renouveler l’assurance auto","Review investment allocations":"Revoir les allocations d’investissement","Update beneficiary information":"Mettre à jour le bénéficiaire","Quarterly review due":"Revue trimestrielle à faire","Pending for 401(k)":"En attente pour 401(k)","Uploaded Investment Portfolio Q4":"Portefeuille d’investissement T4 téléversé","Shared Real Estate with Nadya":"Bien immobilier partagé avec Nadya","Updated Home Insurance Policy":"Assurance habitation mise à jour","Employment & Affiliations":"Emploi & affiliations","Work history and memberships":"Parcours et adhésions","Education & qualifications":"Éducation & qualifications","Beliefs, Hobbies & Interests":"Convictions, loisirs & intérêts","Personal values & interests":"Valeurs & intérêts personnels","Full Name":"Nom complet","Gender":"Genre","Place of Birth":"Lieu de naissance","Citizenship(s)":"Nationalité(s)","Blood Type":"Groupe sanguin","Primary E-mail (Login)":"E-mail principal (connexion)","Secondary E-mail":"E-mail secondaire","Phone Number":"Numéro de téléphone","Primary Phone Number":"Téléphone principal","Additional E-mail(s)":"E-mails supplémentaires","Additional Phone Number(s)":"Téléphones supplémentaires","Primary Address":"Adresse principale","Location of the Original Document or File":"Emplacement du document original","Female":"Femme","Male":"Homme","Married":"Mariée","Single":"Célibataire","Registered Partnership":"Partenariat enregistré","Divorced":"Divorcée","Widowed":"Veuve","Prefer Not to Say":"Ne préfère pas dire","United States":"États-Unis","Germany":"Allemagne","Canada":"Canada","United Kingdom":"Royaume-Uni","France":"France","Bulgaria":"Bulgarie","New York, United States":"New York, États-Unis","United States, Canada, United Kingdom":"États-Unis, Canada, Royaume-Uni","E-mail verified":"E-mail vérifié","Phone verified":"Téléphone vérifié","All core identity details and important documents are kept here in one organised space. You no longer need to search through folders or messages - everything essential about you is always one click away. A complete profile strengthens your entire plan and ensures your loved ones can quickly find the information they may one day need.":"Toutes vos données d’identité et documents importants sont réunis ici, à un seul endroit organisé. Fini de chercher dans des dossiers ou des messages — l’essentiel est à un clic. Un profil complet renforce tout votre plan et permet à vos proches de trouver vite ce dont ils pourraient un jour avoir besoin.","Add Document":"Ajouter un document","Add New Entry":"Ajouter une entrée","Add Family Member":"Ajouter un proche","Save Entry":"Enregistrer l’entrée","View File":"Voir le fichier","Archive":"Archiver","Download":"Télécharger","Manage":"Gérer","Take Over":"Reprendre"
+'Me, Family & Network':'Moi, famille & réseau','My Plan':'Mon plan','Post-Loss Support':'Accompagnement après décès','Vault':'Coffre-fort','Tasks & Reminders':'Tâches & rappels','Marketplace':'Services','Plans Shared With Me':'Plans partagés avec moi','My Profile':'Mon profil','Settings':'Paramètres','Account & Profile Verification':'Compte & vérification','Login and identity':'Connexion et identité','Platform':'Plateforme','Security':'Sécurité','2FA, devices and recovery':'2FA, appareils et récupération','Legacy Mode Activation & Roles':'Activation Legacy & rôles','How your plan activates, and who carries it forward':'Comment votre plan s’active et qui le poursuit','Subscription & Billing':'Abonnement & facturation','Plan, payments and gifts':'Plan, paiements et cadeaux','Preferences & Communication':'Préférences & communication','Notifications, AI and privacy':'Notifications, IA et confidentialité','Support':'Assistance','Answers, tickets and services':'Réponses, tickets et services','Legal & Compliance':'Juridique & conformité','Policies, consents and audit trail':'Politiques, consentements et journal d’audit','Log Out':'Déconnexion','End your session securely':'Terminez votre session en sécurité','Account Health':'Santé du compte','Identity':'Identité','Two-Factor':'Deux facteurs','Recovery':'Récupération','Executor':'Exécuteur','Payment':'Paiement','Activation':'Activation','Building':'En cours','Verify':'Vérifier','Search…':'Rechercher…','Profile & Legal Context':'Profil & contexte juridique','Language':'Langue','Contact Information':'Coordonnées','Identity Verification':'Vérification d’identité','Password':'Mot de passe','Your Data':'Vos données','Export or delete your data':'Exporter ou supprimer vos données','Unverified':'Non vérifiée','Verified':'Vérifiée','Full Legal Name':'Nom légal complet','Date of Birth':'Date de naissance','Primary Citizenship':'Nationalité principale','Country of Residence':'Pays de résidence','Marital Status':'État civil','Legal Jurisdiction':'Juridiction','Edit':'Modifier','Save':'Enregistrer','Export my data':'Exporter mes données','Delete your account':'Supprimer votre compte','Delete':'Supprimer','Verification Status':'Statut de vérification','Verification Method':'Méthode de vérification','Verify Now':'Vérifier maintenant','Platform Language':'Langue de la plateforme','Document Language':'Langue des documents','Appearance':'Apparence','Date & Number Format':'Format des dates & nombres','Auto — matches jurisdiction':'Auto — selon la juridiction','Auto — matches system':'Auto — selon l’appareil','Light':'Clair','Dark':'Sombre','Two-Factor Authentication':'Authentification à deux facteurs','Method':'Méthode','Biometrics — Passkey':'Biométrie — Passkey','Authenticator App':'App d’authentification','Security Key':'Clé de sécurité','Devices & Active Sessions':'Appareils & sessions actives','Account Recovery':'Récupération du compte','Security Alerts':'Alertes de sécurité','Session Timeout':'Expiration de session','Update Method':'Mettre à jour','Revoke':'Révoquer','Revoke All Sessions':'Révoquer toutes les sessions','Backup Codes':'Codes de secours','Generate':'Générer','Change':'Changer','Set Up':'Configurer','This device':'Cet appareil','Legacy Mode':'Mode Legacy','Plan Activation Method':'Méthode d’activation','Executor Activation':'Activation par l’exécuteur','Inactivity Check-In':'Contrôle d’inactivité','Your Data After Death':'Vos données après le décès','Trusted Contacts & Roles':'Contacts de confiance & rôles','Add Role':'Ajouter un rôle','Manage Roles & Access':'Gérer rôles & accès','Current Plan':'Plan actuel','People You Pay For':'Personnes que vous payez','Gifting':'Offrir','Payment Methods':'Moyens de paiement','Billing Details':'Coordonnées de facturation','Billing History':'Historique de facturation','Referrals & Credits':'Parrainages & crédits','Renewal Date':'Date de renouvellement','Next Charge':'Prochain prélèvement','Notifications':'Notifications','Billing & Renewal Notices':'Avis de facturation','Accessibility':'Accessibilité','AI Preferences':'Préférences IA','Channels':'Canaux','E-mail':'E-mail','In-App':'In-app','Frequency':'Fréquence','Immediate':'Immédiat','Tone':'Ton','Proactivity':'Proactivité','Personal suggestions':'Suggestions personnelles','Health information':'Informations de santé','Tasks & reminders':'Tâches & rappels','Help Center':'Centre d’aide','Support Tickets':'Tickets d’assistance','Ask & Give Feedback':'Questions & retours','Professional Services':'Services professionnels','Open Chat':'Ouvrir le chat','Send Feedback':'Envoyer','Submit Ticket':'Envoyer le ticket','Subject':'Objet','Description':'Description','Priority':'Priorité','Normal':'Normale','Policies':'Politiques','GDPR Rights Portal':'Droits RGPD','Consent History':'Historique des consentements','Audit Log':'Journal d’audit','Terms of Service':'Conditions d’utilisation','Privacy Policy':'Politique de confidentialité','Cookie Policy':'Politique des cookies','Open':'Ouvrir','Request':'Demander','Contact':'Contacter','Download':'Télécharger','Export CSV':'Exporter CSV','Log Out This Device':'Déconnecter cet appareil','Log Out All Devices':'Déconnecter tous les appareils','Ends your current session':'Termine votre session actuelle','Ends every active session everywhere':'Termine chaque session active partout','Log Out All':'Tout déconnecter','Current Password':'Mot de passe actuel','Create Password':'Créer un mot de passe','Confirm Password':'Confirmer le mot de passe','Password Strength':'Robustesse du mot de passe','Sign out of all other devices':'Se déconnecter des autres appareils',"Your login and identity. Personal details sync with My Profile — edit them in either place.":"Votre connexion et votre identité. Les données personnelles se synchronisent avec Mon profil — modifiez-les où vous voulez.","How the platform looks and speaks — and the language the law expects your documents in.":"L’apparence et la langue de la plateforme — et la langue que la loi attend pour vos documents.","Extra protection for your account — and for everything your plan holds.":"Une protection renforcée pour votre compte — et pour tout ce que contient votre plan.","How your plan switches on when you can no longer manage it — and who carries it forward.":"Comment votre plan s’active quand vous ne pouvez plus le gérer — et qui le poursuit.","Who pays for what — your plan, your people, your gifts.":"Qui paie quoi — votre plan, vos proches, vos cadeaux.","How PlanAfter talks to you, and how the AI works for you.":"Comment PlanAfter vous parle et comment l’IA travaille pour vous.","Answers, help and professional services. Premium plans get priority.":"Réponses, aide et services professionnels. Les plans Premium sont prioritaires.","Our policies, your consents, and every change on record.":"Nos politiques, vos consentements et chaque changement — enregistrés.","Two different choices. ":"Deux choix différents. "," is every menu, button and message you see. ":" est chaque menu, bouton et message affiché. "," is what your legal templates are written in — the language your executors, notaries and authorities will read. Auto follows your legal jurisdiction, so documents stay enforceable.":" est la langue de vos modèles juridiques — celle que liront exécuteurs, notaires et autorités. Auto suit votre juridiction pour garder vos documents valables.","Appearance follows your device by default. Formats decide how dates and amounts read everywhere — documents included.":"L’apparence suit votre appareil par défaut. Les formats déterminent la lecture des dates et montants partout — documents compris.","Verify your identity":"Vérifiez votre identité","— it unlocks sharing, roles and automated protection.":"— débloque le partage, les rôles et la protection automatique.","European (1 234,56 · 17.04.2027)":"Européen (1 234,56 · 17.04.2027)","Members":"Membres","Family":"Famille","Friends":"Amis","Health Professionals":"Professionnels de santé","Legal Professionals":"Professionnels du droit","Financial Professionals":"Professionnels financiers","Professional":"Professionnels","Spiritual":"Spirituels","Other":"Autres","These are all the people in your trusted network.":"Voici toutes les personnes de votre réseau de confiance."," is currently your largest category ":" est actuellement votre plus grande catégorie ","You haven't added any ":"Vous n’avez ajouté aucun contact "," contacts in the last 6 months.":" au cours des 6 derniers mois.","Contacts":"Contacts","By Category":"Par catégorie","List View":"Liste","All Active":"Tous actifs","Doctor":"Médecin","Lawyer":"Avocat","Date of Birth:":"Date de naissance :","Age:":"Âge :","Contributor":"Contributeur","Beneficiary":"Bénéficiaire","Plan Owner":"Titulaire du plan","Add New":"Ajouter","Share":"Partager","Ready to help with your planning":"Prêt à vous aider dans votre planification","How can I help you?":"Comment puis-je vous aider ?","What would you like to know?":"Que souhaitez-vous savoir ?","Just now":"À l’instant","Ask me anything about your planning...":"Posez-moi vos questions de planification…","Covered By":"Pris en charge par","Take Over":"Reprendre","Manage":"Gérer","your seat":"votre place","Today's Tasks":"Tâches du jour","Recent Activity":"Activité récente","View All Tasks":"Toutes les tâches","View All Activity":"Toute l’activité","Key People in My Plan":"Personnes clés de mon plan","Your PlanAfter Progress":"Votre progression PlanAfter","Overall":"Global","Assets & Liabilities":"Actifs & passifs","Emotional Legacy":"Héritage émotionnel","Body & Health":"Corps & santé","Goals & Aspirations":"Objectifs & aspirations","Will & Legal Actions":"Testament & actions juridiques","Complete Now":"Compléter","My Network":"Mon réseau","My Family":"Ma famille","Last updated:":"Dernière mise à jour :","Yesterday":"Hier","Personalized Plan":"Plan personnalisé","Practical Support":"Soutien pratique","Emotional Support":"Soutien émotionnel","Obituary":"Nécrologie","Memorial Page":"Page commémorative","Back":"Retour","This is You":"C’est vous","Role in Your Plan:":"Rôle dans votre plan :","Shared To:":"Partagé avec :","Overview":"Aperçu","Album":"Album","Life Story":"Histoire de vie","Essential Info":"Informations essentielles","Contact Info":"Coordonnées","Family & Relationships":"Famille & relations","Medical Info":"Informations médicales","Education":"Éducation","Employment":"Emploi","Your core identity information - the foundation of your entire plan":"Votre identité de base — le fondement de tout votre plan","Your key contact details":"Vos coordonnées clés","The family structure that shapes your plan.":"La structure familiale qui façonne votre plan juridique","Health Information & Records":"Informations et dossiers de santé","Banker":"Banquier","Name and birth date lock after identity verification — re-verify to change them. Your citizenship and country of residence decide which inheritance law applies to your plan.":"Le nom et la date de naissance se verrouillent après vérification — re-vérifiez pour les changer. Nationalité et pays de résidence déterminent le droit successoral applicable.","Saving updates My Profile too — one identity, one record.":"L’enregistrement met aussi à jour Mon profil — une identité, un dossier.","Hi":"Bonjour","! I'm here to help you navigate your PlanAfter journey.":"! Je vous accompagne dans PlanAfter.","Family Essential · your seat":"Family Essential · votre place","! I'm here to help you navigate your PlanAfter journey.\n\nWhat would you like to know?":"! Je vous accompagne dans PlanAfter.\n\nQue souhaitez-vous savoir ?","Documents":"Documents","Identity & Vital Documents":"Documents d’identité & essentiels","Relationship & Status Documents":"Documents de relations & statut","Filtering The Documents":"Filtrer les documents","Profile Verification":"Vérification du profil","KYC Verification Flow":"Processus de vérification KYC","Verification is required for legally enforceable documents. We use Eurotrust/eID standards.":"La vérification est requise pour des documents juridiquement valables. Nous utilisons les normes Eurotrust/eID.","Steps":"Étapes","Complete":"Terminé","Continue":"Continuer","1. ID Upload (OCR)":"1. Téléversement de la pièce (OCR)","Scan front/back of a valid official ID (Passport/ID Card). We extract key data (Name, DOB, ID number).":"Scannez le recto/verso d’une pièce officielle valide (passeport/carte d’identité). Nous extrayons les données clés (nom, date de naissance, numéro).","Upload File":"Téléverser","Or":"ou","Drag and Drop":"Glisser-déposer","File Here":"le fichier ici","Accepted formats: PDF, JPG, PNG.":"Formats acceptés : PDF, JPG, PNG.","Max size: 25 Mb.":"Taille max : 25 Mo.","Important!":"Important !","All files are encrypted with AES-256. Not even PlanAfter staff can see them.":"Tous les fichiers sont chiffrés en AES-256. Même le personnel de PlanAfter ne peut pas les voir.","Selfie / Face Match":"Selfie / correspondance faciale","Liveness Detection":"Détection de vivacité","Processing & Result":"Traitement & résultat","Roles, access timing and scope are managed in ONE place — each person’s record. People you add are notified about what PlanAfter stores about them and can object, even without an account.":"Les rôles, le moment et l’étendue de l’accès se gèrent en UN SEUL endroit — le dossier de chaque personne. Les personnes ajoutées sont informées de ce que PlanAfter stocke à leur sujet et peuvent s’y opposer, même sans compte.","Accepted":"Accepté","Pending":"En attente","Event-based access":"Accès selon événement","Post-mortem access":"Accès après le décès","invited June 28":"invité le 28 juin","Add Role":"Ajouter un rôle","Unlocks sharing, roles and automated protection. Keeps impostors out.":"Débloque le partage, les rôles et la protection automatique. Écarte les imposteurs.","No one gets in with your password alone.":"Personne n’entre avec votre seul mot de passe.","You can always get back in — backup codes, e-mail and phone.":"Vous pouvez toujours revenir — codes de secours, e-mail et téléphone.","The person who carries your plan forward. Nothing moves without them.":"La personne qui poursuit votre plan. Rien ne bouge sans elle.","Keeps your plan renewing without interruption.":"Maintient le renouvellement de votre plan sans interruption.","How your plan switches on when you can no longer manage it.":"Comment votre plan s’active quand vous ne pouvez plus le gérer.","Verify your identity":"Vérifiez votre identité"," — it unlocks sharing, roles and automated protection.":" — débloque le partage, les rôles et la protection automatique.","Turn two-factor on":"Activez le double facteur"," — no one gets in with your password alone.":" — personne n’entre avec votre seul mot de passe.","Set up recovery":"Configurez la récupération"," — so you can always get back in.":" — pour toujours pouvoir revenir.","Choose how your plan activates":"Choisissez l’activation de votre plan"," — for when you can no longer manage it.":" — pour quand vous ne pourrez plus le gérer.","Net Worth":"Valeur nette","Assets":"Actifs","Liabilities":"Passifs","Your Progress":"Votre progression","Completed":"Terminé","Learn & Understand":"Apprendre & comprendre","Add, Organize & Manage":"Ajouter, organiser & gérer","This is the value that will":"C’est la valeur qui ","remain for your loved ones":"reviendra à vos proches","Want to optimize this?":"Optimiser ? ","Link life insurance":"Lier une assurance-vie","or restructure your mortgage.":" ou restructurer votre prêt.","You’ve documented":"Vous avez documenté ","of your net estate. Let’s secure the remaining parts.":" de votre patrimoine net. Sécurisons le reste.","Renew car insurance":"Renouveler l’assurance auto","Review investment allocations":"Revoir les allocations d’investissement","Update beneficiary information":"Mettre à jour le bénéficiaire","Quarterly review due":"Revue trimestrielle à faire","Pending for 401(k)":"En attente pour 401(k)","Uploaded Investment Portfolio Q4":"Portefeuille d’investissement T4 téléversé","Shared Real Estate with Nadya":"Bien immobilier partagé avec Nadya","Updated Home Insurance Policy":"Assurance habitation mise à jour","Employment & Affiliations":"Emploi & affiliations","Work history and memberships":"Parcours et adhésions","Education & qualifications":"Éducation & qualifications","Beliefs, Hobbies & Interests":"Convictions, loisirs & intérêts","Personal values & interests":"Valeurs & intérêts personnels","Full Name":"Nom complet","Gender":"Genre","Place of Birth":"Lieu de naissance","Citizenship(s)":"Nationalité(s)","Blood Type":"Groupe sanguin","Primary E-mail (Login)":"E-mail principal (connexion)","Secondary E-mail":"E-mail secondaire","Phone Number":"Numéro de téléphone","Primary Phone Number":"Téléphone principal","Additional E-mail(s)":"E-mails supplémentaires","Additional Phone Number(s)":"Téléphones supplémentaires","Primary Address":"Adresse principale","Location of the Original Document or File":"Emplacement du document original","Female":"Femme","Male":"Homme","Married":"Mariée","Single":"Célibataire","Registered Partnership":"Partenariat enregistré","Divorced":"Divorcée","Widowed":"Veuve","Prefer Not to Say":"Ne préfère pas dire","United States":"États-Unis","Germany":"Allemagne","Canada":"Canada","United Kingdom":"Royaume-Uni","France":"France","Bulgaria":"Bulgarie","New York, United States":"New York, États-Unis","United States, Canada, United Kingdom":"États-Unis, Canada, Royaume-Uni","E-mail verified":"E-mail vérifié","Phone verified":"Téléphone vérifié","All core identity details and important documents are kept here in one organised space. You no longer need to search through folders or messages - everything essential about you is always one click away. A complete profile strengthens your entire plan and ensures your loved ones can quickly find the information they may one day need.":"Toutes vos données d’identité et documents importants sont réunis ici, à un seul endroit organisé. Fini de chercher dans des dossiers ou des messages — l’essentiel est à un clic. Un profil complet renforce tout votre plan et permet à vos proches de trouver vite ce dont ils pourraient un jour avoir besoin.","Add Document":"Ajouter un document","Add New Entry":"Ajouter une entrée","Add Family Member":"Ajouter un proche","Save Entry":"Enregistrer l’entrée","View File":"Voir le fichier","Archive":"Archiver","Download":"Télécharger","Manage":"Gérer","Take Over":"Reprendre"
 }
     };
 
     /* Regex templates for DYNAMIC strings (JS-built after load) */
+    /* Extra dictionary file (_data/i18n-bg.js — пълният инвентар, партиди).
+       Основният речник печели при дублиран ключ. */
+    try {
+        if (window.PA_I18N_BG_EXTRA) {
+            Object.keys(window.PA_I18N_BG_EXTRA).forEach(function (k) {
+                if (PA.I18N.bg[k] === undefined) PA.I18N.bg[k] = window.PA_I18N_BG_EXTRA[k];
+            });
+        }
+    } catch (e) {}
     PA.I18N_TPL = [
+        { re: /^Step (\d+) of (\d+) \u00b7 (.+)$/, fn: function(lang, s0, a, b, name) {
+            if (lang !== 'bg') return s0;
+            return 'Стъпка ' + a + ' от ' + b + ' \u00b7 ' + (PA.I18N.bg[name] || name);
+        } },
+
+        { re: /^Are you sure you want to delete (.+)\? This will permanently remove their record and unlink them from all entries\. This action cannot be undone\.$/,
+          bg: 'Наистина ли искаш да изтриеш $1? Това премахва записа завинаги и разкача връзките му от всички записи. Действието не може да бъде отменено.' },
+
+        { re: /^Permanently delete the record for (.+)\? This removes them from your plan everywhere \u2014 every record\u2019s relationships, the family tree, statistics, and any shared access\. This action cannot be undone!$/,
+          bg: 'Изтриване на записа на $1 завинаги? Това го премахва от плана ти навсякъде — връзките във всички записи, семейното дърво, статистиките и всеки споделен достъп. Действието не може да бъде отменено.' },
+        { re: /^Next: add your (.+) \u2014 one click away\.?$/, bg: 'Следващо: добави $1 — на един клик разстояние.' },
+
+        { re: /^(\d+)\u00d7 Great-Grandfather$/, fn: function(lang, s, n) { return lang==='bg' ? Array(parseInt(n,10)+1).join('пра') + 'прадядо' : s; } },
+        { re: /^(\d+)\u00d7 Great-Grandmother$/, fn: function(lang, s, n) { return lang==='bg' ? Array(parseInt(n,10)+1).join('пра') + 'прабаба' : s; } },
+        { re: /^(\d+)\u00d7 Great-(Granddaughter)$/, fn: function(lang, s, n) { return lang==='bg' ? Array(parseInt(n,10)+1).join('пра') + 'правнучка' : s; } },
+        { re: /^(\d+)\u00d7 Great-(Grandson)$/, fn: function(lang, s, n) { return lang==='bg' ? Array(parseInt(n,10)+1).join('пра') + 'правнук' : s; } },
+
+        { re: /^(.+?)[\u2019']s family$/, bg: 'семейството на $1' },
+
+        { re: /^Click to view the family branch of (.+)$/, bg: 'Виж семейния клон на $1' },
+
+        { re: /^(\d+) recorded$/, bg: '$1 записа' },
+        { re: /^(\d+) generations$/, bg: '$1 поколения' },
+        { re: /^(\d+) people$/, bg: '$1 души' },
+
+        { re: /^of (\d+) steps$/, bg: 'от $1 стъпки' },
+        { re: /^(.+) \u2014 (.+)$/, fn: function(lang, m, a, b) {
+            if (lang !== 'bg') return m;
+            var d = PA.I18N.bg;
+            return (d[a] && d[b]) ? (d[a] + ' \u2014 ' + d[b]) : m;
+        } },
+
+        /* ── FAMILY dynamic strings (2026-08-10) ── */
+        { re: /^(.+?)[\u2019']s (.+)$/, fn: function(lang, m, name, role) {
+            if (lang !== 'bg') return m;
+            var d = PA.I18N.bg[role];
+            return d ? (d + ' на ' + name) : m;
+        } },
+        { re: /^Your (.+)$/, fn: function(lang, m, role) {
+            if (lang !== 'bg') return m;
+            var d = PA.I18N.bg[role];
+            if (!d) return m;
+            var fem = /[ая]$|ка$|ца$/.test(d.split(' ')[0]);
+            return (fem ? 'Твоята ' : 'Твоят ') + d.charAt(0).toLowerCase() + d.slice(1);
+        } },
+        { re: /^Back to (.+)$/, bg: 'Обратно към $1' },
+        { re: /^Viewing (.+)$/, bg: 'Разглеждаш $1' },
+        { re: /^(.+) is your largest group \u2014 (\d+) recorded\.$/, fn: function(lang, m, grp, n) {
+            if (lang !== 'bg') return m;
+            return '„' + (PA.I18N.bg[grp] || grp) + '\u201c е най-голямата ти група \u2014 ' + n + ' записа.';
+        } },
+        { re: /^Your map spans (\d+) generations across (\d+) people\.$/, bg: 'Картата ти обхваща $1 поколения и $2 души.' },
+        { re: /^(\d+) relationships? needs? clarification$/, bg: '$1 връзки чакат уточнение' },
+        { re: /^Adding (a|an) (.+) for (.+)$/, fn: function(lang, m, art, what, who) {
+            if (lang !== 'bg') return m;
+            var W = { 'Partner':'партньор','Child':'дете','Parent':'родител','Sibling':'брат/сестра','Pet':'любимец','Extended Relative':'разширен роднина','Former Partner':'бивш партньор','Relative':'роднина' };
+            return 'Добавяне на ' + (W[what] || what) + ' за ' + who;
+        } },
+
         { re: /^(\d+) of (\d+) areas in good shape$/, bg: '$1 от $2 области са наред', de: '$1 von $2 Bereichen in Ordnung', fr: '$1 domaines sur $2 en ordre' },
         { re: /^(\d+) of (\d+) steps$/, bg: '$1 от $2 стъпки', de: '$1 von $2 Schritten', fr: '$1 étapes sur $2' },
         { re: /^(\d+) active sessions$/, bg: '$1 активни сесии', de: '$1 aktive Sitzungen', fr: '$1 sessions actives' },
@@ -32520,6 +33094,10 @@ fr: {
     PA.translatePage = function() {
         var lang = PA.lang();
         var dict = PA.I18N[lang] || {};
+        /* Language marker for layout-critical rows: longer BG strings need
+           per-language CSS corrections (Violetka 2026-08-10: "защо така се
+           е разместило на български"). */
+        try { document.body.setAttribute('data-pa-lang', lang); } catch (e) {}
         var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
             acceptNode: function(n) {
                 var p = n.parentElement;
@@ -32543,6 +33121,15 @@ fr: {
                 if (cur !== n.__paEn) { n.textContent = n.__paEn; n.__paOut = n.__paEn; }
                 return;
             }
+            /* Context override (Violetka 2026-08-10): the Life Status radio
+               pills describe ONE person — "Жив(а)/Починал(а)", never the
+               plural filter forms ("Живи"). Scoped by the canonical
+               .ei-radio-label class so the tree filter keeps its plurals. */
+            var pEl = n.parentElement;
+            if (lang === 'bg' && pEl && pEl.classList && pEl.classList.contains('ei-radio-label')) {
+                var RADIO_BG = { Living: 'Жив(а)', Deceased: 'Починал(а)', Unknown: 'Неизвестен' };
+                if (RADIO_BG[key]) { n.textContent = base.replace(key, RADIO_BG[key]); n.__paOut = n.textContent; return; }
+            }
             var hit = dict[key];
             if (hit !== undefined) {
                 n.textContent = base.replace(key, hit); n.__paOut = n.textContent; return;
@@ -32555,6 +33142,46 @@ fr: {
                 else if (t[lang]) out = key.replace(t.re, t[lang]);
                 if (out !== null) { n.textContent = base.replace(key, out); n.__paOut = n.textContent; return; }
             }
+            /* DATE LOCALIZER (Violetka 2026-08-10: "това защо не е на
+               български") — the date FORMAT is interface, not data:
+               "Sep 19, 1968 (Age 58)" → "19 сеп 1968 (58 г.)". Runs last,
+               only on date-looking nodes, keeps user values intact. */
+            if (lang === 'bg' && /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2},? \d{4}/.test(key)) {
+                var MONBG = { Jan:'яну.', Feb:'февр.', Mar:'март', Apr:'апр.', May:'май', Jun:'юни', Jul:'юли', Aug:'авг.', Sep:'септ.', Oct:'окт.', Nov:'ноем.', Dec:'дек.' };  /* БАН: съкратените с точка; март/май/юни/юли цели */
+                var out3 = key
+                    .replace(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}),? (\d{4})/g, function (_, mn, d, y) { return d + ' ' + MONBG[mn] + ' ' + y; })
+                    .replace(/\(Age (\d+)\)/g, '($1 г.)')
+                    .replace(/^Since /, 'От ')
+                    .replace(/^Married since /, 'В брак от ')
+                    .replace(/^Ended /, 'Приключила ')
+                    .replace(/^Due: /, 'Срок: ')
+                    .replace(/^Issued: /, 'Издаден: ')
+                    .replace(/^Expiry Date: /, 'Валиден до: ');
+                if (out3 !== key) { n.textContent = base.replace(key, out3); n.__paOut = n.textContent; return; }
+            }
+        });
+        /* ATTRIBUTE translation (Violetka 2026-08-10: tooltip-ите като
+           "Click to view the family branch of Emma" идват от data-branch-
+           tooltip/title атрибути — walker-ът не ги вижда). Same pipeline:
+           exact dict → templates. */
+        ['data-branch-tooltip', 'title', 'aria-label', 'data-label'].forEach(function (attr) {
+            document.querySelectorAll('[' + attr + ']').forEach(function (el) {
+                var baseKey = '__paEnAttr_' + attr;
+                if (el[baseKey] === undefined) el[baseKey] = el.getAttribute(attr);
+                var base = el[baseKey] || '';
+                var key = base.trim();
+                if (!key) return;
+                if (lang === 'en') { el.setAttribute(attr, base); return; }
+                if (dict[key] !== undefined) { el.setAttribute(attr, dict[key]); return; }
+                for (var ti = 0; ti < PA.I18N_TPL.length; ti++) {
+                    var tt = PA.I18N_TPL[ti];
+                    if (!tt.re.test(key)) continue;
+                    var out2 = null;
+                    if (tt.fn) out2 = key.replace(tt.re, function () { var a = [lang].concat(Array.prototype.slice.call(arguments)); return tt.fn.apply(null, a); });
+                    else if (tt[lang]) out2 = key.replace(tt.re, tt[lang]);
+                    if (out2 !== null) { el.setAttribute(attr, out2); return; }
+                }
+            });
         });
         document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(function(inp) {
             if (inp.__paEnPl === undefined) inp.__paEnPl = inp.getAttribute('placeholder');
@@ -32582,6 +33209,10 @@ fr: {
     }
     function boot() {
         PA.applyTheme();
+        /* IMMEDIATE pass (Violetka 2026-08-10: "при клик първо се показва на
+           английски") — kill the EN flash on navigation. The 450ms second
+           pass still catches late JS-built UI, then the observer takes over. */
+        if (PA.lang() !== 'en') { try { PA.translatePage(); } catch (e) {} }
         setTimeout(function() { PA.translatePage(); paWatchDynamic(); }, 450);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -33419,7 +34050,9 @@ fr: {
        accessLevel: 'readonly'|'contributor'|'release-task',
        scope: { full:Boolean, items:[label,...] },
        timing: 'immediate'|'date'|'event'|'postmortem', timingValue,
+       executorId, executorName,             // timing==='event' — who confirms it
        expiresAt,
+       specificTask, notes,
        invitation: { status:'none'|'pending'|'accepted'|'rejected', sentAt, reason },
        createdAt, updatedAt }
    ═══════════════════════════════════════════════════════════════════ */
@@ -33433,7 +34066,22 @@ fr: {
         // Self-heal: drop malformed rows (missing id or personId — e.g. legacy
         // id:null bug) so they can't render as blank tiles / inflate the card.
         var clean = list.filter(function (a) { return a && a.id && a.personId; });
-        if (clean.length !== list.length) { try { localStorage.setItem(AKEY, JSON.stringify(clean)); } catch (e) {} }
+        // ── Migration to the stored-roles model (2026-08-05) ──────────────
+        // Spec 1.5.1/1.5.2: a role is a DECISION, not a function of the access
+        // level, and one person may hold all three at once. Rows written before
+        // this get their previously-derived role seeded once, so nothing
+        // disappears from Card VIII — after which the two can diverge.
+        var migrated = false;
+        clean.forEach(function (a) {
+            if (!Array.isArray(a.roles)) {
+                a.roles = [ a.accessLevel === 'release-task' ? 'Executor'
+                          : a.accessLevel === 'readonly'     ? 'Beneficiary'
+                          : 'Contributor' ];
+                migrated = true;
+            }
+            if (!a.roleTasks || typeof a.roleTasks !== 'object') { a.roleTasks = {}; migrated = true; }
+        });
+        if (migrated || clean.length !== list.length) { try { localStorage.setItem(AKEY, JSON.stringify(clean)); } catch (e) {} }
         return clean;
     }
     function persist(list) { try { localStorage.setItem(AKEY, JSON.stringify(list)); } catch (e) {} emit(); }
@@ -33463,6 +34111,7 @@ fr: {
             var a = Object.assign({
                 createdAt: now, updatedAt: now,
                 personId: '', recordId: 'sj', source: 'share', tasks: [],
+                roles: [], roleTasks: {},
                 accessLevel: 'contributor', scope: { full: false, items: [] },
                 timing: 'immediate', timingValue: '', expiresAt: '',
                 invitation: { status: 'none' }
@@ -33473,27 +34122,47 @@ fr: {
             return a.id;
         },
 
-        // Find an existing (person×record) assignment so a second task on the
-        // same person extends it (no duplicate assignment — spec §7 / Card VIII 2.5).
+        // Look up ONE grant for (person × record). Grants accumulate, so this
+        // is a convenience lookup only — it must never be used to decide
+        // whether a new action overwrites an existing grant.
         findFor: function (personId, recordId) {
             return load().filter(function (a) { return a.personId === personId && a.recordId === (recordId || 'sj'); })[0] || null;
         },
 
-        revoke: function (id) { persist(load().filter(function (a) { return a.id !== id; })); },
+        // Revoking is not deleting (spec 1.5.8): the assignment keeps its dates
+        // and stays visible as "Access Revoked · Revoked on <date>". Use
+        // remove() to clear a dead row out of the list.
+        revoke: function (id) {
+            var list = load();
+            var a = list.filter(function (x) { return x.id === id; })[0];
+            if (!a) return;
+            a.revokedAt = new Date().toISOString().slice(0, 10);
+            a.updatedAt = new Date().toISOString();
+            persist(list);
+            if (PA.tasks) PA.tasks.syncFromAssignment(a);
+        },
+        remove: function (id) { persist(load().filter(function (a) { return a.id !== id; })); },
 
-        // Derived plan role — the spec's permission formula:
-        //   Access + Task → Contributor/Executor
-        //   Access, no Task → Beneficiary/Executor
-        //   Task, no Access → Executor
+        // ── Roles are STORED, not derived (spec 1.5.1) ────────────────────
+        // "A person's role and access level are connected but managed
+        // explicitly. This prevents assumptions such as 'important role =
+        // full access'." And 1.5.2: one person may hold all three at once.
+        ROLES: ['Contributor', 'Executor', 'Beneficiary'],
+        roles: function (a) { return (a && Array.isArray(a.roles)) ? a.roles.slice() : []; },
+        hasRole: function (a, r) { return A.roles(a).indexOf(r) !== -1; },
+        // Display string for a row — every role the person holds, in the
+        // canonical order, joined. Never collapsed to one "highest" role.
+        rolesLabel: function (a) {
+            var held = A.roles(a);
+            return A.ROLES.filter(function (r) { return held.indexOf(r) !== -1; }).join(' · ');
+        },
+        // Back-compat for call sites that still want a single word. Returns
+        // the FIRST role held, in canonical order — never a guess from the
+        // access level.
         role: function (a) {
-            // Plan role follows the access level primarily (Release-Task = Executor,
-            // Contributor Suggestive = Contributor, Read-Only = Beneficiary); a linked
-            // task can still elevate a bare grant to Contributor.
-            if (a.accessLevel === 'release-task') return 'Executor';
-            if (a.accessLevel === 'contributor') return 'Contributor';
-            if (a.accessLevel === 'readonly') return 'Beneficiary';
-            var hasTask = !!(a.tasks && a.tasks.length) || a.source === 'task';
-            return hasTask ? 'Contributor' : 'Beneficiary';
+            var held = A.roles(a);
+            var first = A.ROLES.filter(function (r) { return held.indexOf(r) !== -1; })[0];
+            return first || '';
         },
         // Access tag shown on VIII / X rows — {label, tone} (blue/orange/green).
         accessTag: function (a) {
@@ -33503,6 +34172,140 @@ fr: {
         }
     };
 
+    // ══════════════════════════════════════════════════════════════════
+    //  TASKS — a real object, at last (Violetka 2026-08-05)
+    //  A grant used to carry `tasks: []`, an array of ids pointing at nothing,
+    //  so a task written in the Share or Ask modal was stored on the grant and
+    //  appeared in NO list anywhere. A task now exists in its own right:
+    //    { id, title, ownerId, requesterId, recordId, role, assignmentId,
+    //      scopeLabel, dueAt, status:'open'|'done', createdAt, doneAt }
+    //  ownerId is who must DO it — that is the axis Card IX turns on: what I
+    //  owe (mine) versus what I asked of others (delegated).
+    // ══════════════════════════════════════════════════════════════════
+    var TKEY = 'planafter:tasks:v1';
+    function tLoad() { try { var l = JSON.parse(localStorage.getItem(TKEY)) || []; return Array.isArray(l) ? l.filter(function (t) { return t && t.id; }) : []; } catch (e) { return []; } }
+    function tSave(l) { try { localStorage.setItem(TKEY, JSON.stringify(l)); } catch (e) {} try { window.dispatchEvent(new CustomEvent('pa-tasks-change')); } catch (e) {} }
+    PA.tasks = {
+        all: tLoad,
+        get: function (id) { return tLoad().filter(function (t) { return t.id === id; })[0] || null; },
+        forOwner: function (pid) { return tLoad().filter(function (t) { return t.ownerId === pid; }); },
+        delegatedBy: function (pid) { return tLoad().filter(function (t) { return t.requesterId === pid && t.ownerId !== pid; }); },
+        // One task per (assignment × role): re-sending a request edits it
+        // instead of breeding duplicates — the same no-duplication rule the
+        // grants follow.
+        upsert: function (t) {
+            var l = tLoad(), i = -1;
+            if (t.id) i = l.map(function (x) { return x.id; }).indexOf(t.id);
+            else i = l.map(function (x) { return x.assignmentId + '|' + x.role; }).indexOf(t.assignmentId + '|' + t.role);
+            var now = new Date().toISOString();
+            if (i >= 0) { l[i] = Object.assign({}, l[i], t, { updatedAt: now }); tSave(l); return l[i].id; }
+            var n = Object.assign({ status: 'open', createdAt: now, updatedAt: now }, t);
+            if (!n.id) n.id = 'tsk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            l.push(n); tSave(l); return n.id;
+        },
+        toggle: function (id) {
+            var l = tLoad(), t = l.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+            t.status = t.status === 'done' ? 'open' : 'done';
+            t.doneAt = t.status === 'done' ? new Date().toISOString().slice(0, 10) : '';
+            tSave(l);
+        },
+        remove: function (id) { tSave(tLoad().filter(function (t) { return t.id !== id; })); },
+        // Keep the tasks in step with a grant: revoked or role dropped → the
+        // task goes with it, because a task without a grant cannot be done.
+        syncFromAssignment: function (a, requesterId) {
+            if (!a) return;
+            var l = tLoad(), changed = false;
+            PA.assignments.ROLES.forEach(function (r) {
+                var title = (a.roleTasks || {})[r];
+                var has = PA.assignments.hasRole(a, r) && !a.revokedAt && !!title;
+                var idx = l.map(function (x) { return x.assignmentId + '|' + x.role; }).indexOf(a.id + '|' + r);
+                if (has) {
+                    var rec = { assignmentId: a.id, role: r, title: title, ownerId: a.personId,
+                                requesterId: requesterId || a.recordId || 'sj', recordId: a.recordId,
+                                scopeLabel: (a.scope && a.scope.full) ? 'the whole record' : ((a.scope && a.scope.items || [])[0] || ''),
+                                dueAt: a.expiresAt || '' };
+                    if (idx >= 0) { l[idx] = Object.assign({}, l[idx], rec); }
+                    else { l.push(Object.assign({ id: 'tsk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), status: 'open', createdAt: new Date().toISOString() }, rec)); }
+                    changed = true;
+                } else if (idx >= 0) { l.splice(idx, 1); changed = true; }
+            });
+            if (changed) tSave(l);
+        }
+    };
+    // Card IX — two lists, one axis: what I owe, and what I asked of others.
+    // A delegated task is shown WITH the person, because a task without the
+    // person does not say who is doing it, whether they have access, or
+    // whether they accepted.
+    PA.renderTasks = function (host, opts) {
+        if (!host) return; opts = opts || {};
+        var me = opts.ownerId || (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
+        var esc2 = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+        var nameOf = function (id) { var p = (typeof window.peopleById === 'function') ? window.peopleById(id) : null; return (p && p.name) || ''; };
+        var invOf = function (t) {
+            var a = t.assignmentId && PA.assignments.get(t.assignmentId); if (!a) return '';
+            var st = (a.invitation || {}).status;
+            return st === 'accepted' ? '<span class="pa-task-chip is-ok">Accepted</span>'
+                 : st === 'rejected' ? '<span class="pa-task-chip is-no">Declined</span>'
+                 : '<span class="pa-task-chip is-wait">Pending</span>';
+        };
+        // The canonical .task-entry row, verbatim from Card IX: priority bar,
+        // title, "Assigned To" / "Due Date", completion circle. A live task
+        // must look like the ones already on the card, not like a second
+        // species. Violetka 2026-08-05.
+        var prio = function (t) {
+            if (!t.dueAt) return { c: '#8E8E93', l: 'NORMAL' };
+            var d = Math.ceil((new Date(t.dueAt) - new Date()) / 86400000);
+            return d < 0 ? { c: '#FF2C55', l: 'OVERDUE' } : d <= 7 ? { c: '#FF9500', l: 'SOON' } : { c: '#61C553', l: 'NORMAL' };
+        };
+        var row = function (t, withWho) {
+            var pr = prio(t);
+            var who = withWho ? nameOf(t.ownerId) : 'Sarah Johnson (You)';
+            var due = t.dueAt ? esc2(fmtShort(t.dueAt)) : 'No date';
+            return '<div class="task-entry pa-task-entry' + (t.status === 'done' ? ' is-done' : '') + '" data-id="' + esc2(t.id) + '" data-priority-label="' + pr.l + '">'
+                + '<div class="task-priority-dot" style="background:' + pr.c + '"></div>'
+                + '<div class="task-entry-info"><div class="task-entry-title">' + esc2(t.title) + '</div>'
+                +   '<div class="task-entry-sub">'
+                +     '<span class="task-sub-label">Assigned To:</span><span class="task-sub-value">' + esc2(who) + '</span>'
+                +     (withWho ? ' ' + invOf(t) : '') + '<br>'
+                +     '<span class="task-sub-label">Due Date:</span><span class="task-sub-value">' + due + '</span>'
+                +     (t.role ? '<br><span class="task-sub-label">As:</span><span class="task-sub-value">' + esc2(t.role) + '</span>' : '')
+                +     (t.scopeLabel ? '<span class="task-sub-label"> &middot; on</span><span class="task-sub-value">' + esc2(t.scopeLabel) + '</span>' : '')
+                +   '</div></div>'
+                + '<div class="task-check" onclick="event.stopPropagation();PA.taskToggle(this)">'
+                +   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>'
+                + '</div>';
+        };
+        // Active Tasks holds the two sub-groups; a task that a Contributor or
+        // an Executor has completed leaves them and lands in Completed Tasks —
+        // the card's own two sections, not a third list of my invention.
+        var open_ = function (t) { return t.status !== 'done'; };
+        var done_ = function (t) { return t.status === 'done'; };
+        var mine = PA.tasks.forOwner(me), del = PA.tasks.delegatedBy(me);
+        var h = '<div class="pa-task-sub-head">Yours</div>'
+           + (mine.filter(open_).length ? mine.filter(open_).map(function (t) { return row(t, false); }).join('')
+              : '<div class="pa-task-empty">Nothing is waiting on you.</div>')
+           + '<div class="pa-task-sub-head">Asked of others</div>'
+           + (del.filter(open_).length ? del.filter(open_).map(function (t) { return row(t, true); }).join('')
+              : '<div class="pa-task-empty">You have not asked anyone for anything yet.</div>');
+        host.innerHTML = h;
+        var dh = document.getElementById('paTasksDone');
+        if (dh) {
+            var dn = mine.filter(done_).concat(del.filter(done_));
+            dh.innerHTML = dn.length ? dn.map(function (t) { return row(t, t.ownerId !== me); }).join('') : '';
+        }
+    };
+    PA.taskToggle = function (el) {
+        var r = el.closest('.pa-task-entry') || el.closest('.pa-task-row'); if (!r) return;
+        PA.tasks.toggle(r.getAttribute('data-id'));
+    };
+    function mountTasks() {
+        var h = document.getElementById('paTasksLive');
+        if (h && PA.renderTasks) PA.renderTasks(h);
+    }
+    window.addEventListener('pa-tasks-change', mountTasks);
+    window.addEventListener('pa-assignments-change', mountTasks);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mountTasks, 320); });
+    else setTimeout(mountTasks, 320);
     // ── Universal entry points ──────────────────────────────────────────
     // Callable from the ⋯ menu of ANY entry / card / record. `ctx` carries
     // where the action started so the form can prefill scope + title.
@@ -33522,11 +34325,28 @@ fr: {
     PA.quickShare = function (ctx) {
         ctx = ctx || {};
         try { sessionStorage.setItem('paQuickShareCtx', JSON.stringify(ctx)); } catch (e) {}
-        // The canonical inline Add-Share form (Card X) is the share flow.
-        if (document.getElementById('paShareAddHost') && PA.openShareAdd) { PA.openShareAdd(); return; }
-        if (typeof window.paOpenShareFlow === 'function') { window.paOpenShareFlow(ctx); return; }
-        // Shared With add-flow not present on this page → route to profile.
+        // Two flows, one presentation, reachable from every page — the ⋯ rule.
+        if (PA.openShareAdd) { PA.openShareAdd(ctx.mode === 'contribute' ? 'contribute' : 'share'); return; }
         if (typeof navigateTo === 'function') navigateTo('profile'); else window.location.href = 'profile.html';
+    };
+    // Canonical popup pad wrapper for the share form (2026-08-04). Used only
+    // when the page has no #paShareAddHost — e.g. sharing a Life Story
+    // milestone or an entry from a directory page.
+    PA.openShareModal = function (mode) {
+        if (document.querySelector('.pa-share-modal-overlay')) return;
+        var ov = document.createElement('div');
+        ov.className = 'unsaved-overlay pa-share-modal-overlay open';
+        // Distinct id — the inline #paShareAddHost still exists in Card X's
+        // markup, and two nodes with the same id would make getElementById
+        // return the wrong (earlier) one.
+        ov.innerHTML = '<div class="unsaved-popup pa-share-modal"><div id="paShareAddHostModal"></div></div>';
+        ov.addEventListener('click', function (e) { if (e.target === ov) PA.closeShareModal(); });
+        document.body.appendChild(ov);
+        if (PA.openShareAdd) PA.openShareAdd(mode);
+    };
+    PA.closeShareModal = function () {
+        var ov = document.querySelector('.pa-share-modal-overlay');
+        if (ov) ov.remove();
     };
 
     window.addEventListener('storage', function (e) { if (e.key === AKEY) emit(); });
@@ -33567,8 +34387,9 @@ fr: {
     // when = relative expiry or unlock detail.
     PA.statusLine = function (a) {
         var inv = a.invitation || {};
+        if (a.revokedAt) return { state: 'Access Revoked', when: 'Revoked on ' + (fmtDate(a.revokedAt) || '—'), tone: 'red' };
         if (inv.status === 'rejected') return { state: 'Access Rejected', when: 'Rejected on ' + (fmtDate(inv.decidedAt || inv.sentAt) || '—'), tone: 'red' };
-        if (inv.status === 'pending')  return { state: 'Access Pending', when: a.expiresAt ? relDays(a.expiresAt) : 'Awaiting reply', tone: 'amber' };
+        if (inv.status === 'pending')  return { state: 'Access Pending', when: 'Awaiting reply' + (a.expiresAt ? ' \u00B7 ' + relDays(a.expiresAt) : ''), tone: 'amber' };
         if (a.timing === 'postmortem') return { state: 'Access Inactive', when: 'Post-Mortem Unlock', tone: 'grey' };
         if (a.timing === 'date')       return { state: 'Access Inactive', when: (a.timingValue ? fmtDate(a.timingValue) : 'Specific Date') + ' unlock', tone: 'grey' };
         if (a.timing === 'event')      return { state: 'Access Inactive', when: (a.timingValue || 'Event') + ' unlock', tone: 'grey' };
@@ -33583,7 +34404,14 @@ fr: {
         card.classList.add('pa-assign-card');
         var info = card.querySelector('.lsc-info');
         var meta = card.querySelector('.lsc-meta');
-        if (meta) meta.innerHTML = '<span>' + esc(PA.assignments.role(a)) + '</span>';
+        // Every role the person holds, in canonical order. When they hold none
+        // this is a pure record share, so fall back to their relationship role.
+        var rl = PA.assignments.rolesLabel(a);
+        if (!rl) {
+            var rp = (typeof window.peopleById === 'function') ? window.peopleById(a.personId) : null;
+            rl = (rp && (rp.roleLayer2 || rp.role)) || 'Shared with';
+        }
+        if (meta) meta.innerHTML = '<span>' + esc(rl) + '</span>';
         var badge = card.querySelector('.lsc-badge'); if (badge) badge.remove();
         if (info) {
             var sl = PA.statusLine(a);
@@ -33622,11 +34450,28 @@ fr: {
         if (isNaN(d.getTime())) return iso;
         return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
+    // The trigger NAME only. The trigger's detail (which date, which event,
+    // who confirms it) is rendered as its own labelled field by
+    // shareConfigSummaryHtml — it used to be concatenated in here, or worse,
+    // to REPLACE the label, so an event grant with no description silently
+    // read "On a Specific Event" and the event itself was nowhere on screen.
+    // Violetka 2026-08-05.
     function timingLabel(a) {
         if (a.timing === 'postmortem') return 'Post-Mortem Activation';
-        if (a.timing === 'date') return 'On a Specific Date' + (a.timingValue ? ' - ' + fmtShort(a.timingValue) : '');
-        if (a.timing === 'event') return a.timingValue || 'On a Specific Event';
+        if (a.timing === 'date') return 'On a Specific Date';
+        if (a.timing === 'event') return 'On a Specific Event';
         return 'Immediately';
+    }
+    // Who confirms the event that releases this grant. Stored on the grant as
+    // executorId (id is the truth; executorName is a fallback for grants
+    // written before the id was stored).
+    function execName(a) {
+        if (!a) return '';
+        if (a.executorId && typeof window.peopleById === 'function') {
+            var p = window.peopleById(a.executorId);
+            if (p && p.name) return p.name;
+        }
+        return a.executorName || '';
     }
     function invLabel(a) {
         var s = (a.invitation || {}).status;
@@ -33661,8 +34506,38 @@ fr: {
         if (a.accessLevel === 'release-task') h += padField(a.specificTask, 'Specific Task');
         h += '<div class="ee-field ee-view-only">' + scopeDisplayHtml(a.scope) + '<div class="data-label">Data Access Scope</div></div>';
         h += field(timingLabel(a), 'Access Granted');
-        h += field(fmtDate(a.expiresAt), 'Access Expiration Date');
+        // The trigger's own detail. A grant that opens "on a specific event"
+        // is meaningless without the event and without the person who can
+        // confirm it — both were stored (or discarded) and never displayed.
+        if (a.timing === 'date')  h += field(fmtShort(a.timingValue), 'Date Access Opens');
+        if (a.timing === 'event') {
+            h += padField(a.timingValue, 'The Event');
+            h += field(execName(a), 'Confirmed By');
+        }
+        // Temporary access is the whole point of a due date on a contribution:
+        // the window must read as a WINDOW — when it opened, when it closes,
+        // and how much is left — not as a lone date. Violetka 2026-08-05.
+        if (a.expiresAt) {
+            var _d = Math.ceil((new Date(a.expiresAt) - new Date()) / 86400000);
+            var _left = _d < 0 ? '<b class="pa-exist-gap">expired ' + Math.abs(_d) + ' day' + (Math.abs(_d) === 1 ? '' : 's') + ' ago</b>'
+                      : _d === 0 ? '<b class="pa-exist-gap">closes today</b>'
+                      : '<b>' + _d + ' day' + (_d === 1 ? '' : 's') + ' left</b>';
+            h += '<div class="ee-field ee-view-only"><div class="data-value">'
+               + esc(fmtShort((a.createdAt || '').slice(0, 10))) + ' \u2192 ' + esc(fmtShort(a.expiresAt)) + ' &middot; ' + _left
+               + '</div><div class="data-label">Temporary access</div></div>';
+        }
+        // When this share was set up, and when its invitation last went out.
+        h += field(fmtShort((a.createdAt || '').slice(0, 10)), 'Shared On');
+        h += field(fmtShort(((a.invitation || {}).sentAt) || ''), 'Invitation Sent');
         h += invRowHtml(a);
+        // Role Tasks — one clearly-labelled section per role held, in the
+        // canonical order, and only where that role actually has a task.
+        PA.assignments.ROLES.forEach(function (r) {
+            if (!PA.assignments.hasRole(a, r)) return;
+            var t = (a.roleTasks || {})[r];
+            if (!t) return;
+            h += padField(t, r + '\u2019s Tasks');
+        });
         h += padField(a.notes, 'Notes & Instructions');
         h += '</div>';
         return h;
@@ -33675,7 +34550,14 @@ fr: {
         if (typeof window.showSystemPopup === 'function') {
             window.showSystemPopup({ title: 'Invitation Resent', discardLabel: 'OK', body: 'Invitation successfully resent to ' + nm + ' with a fresh link. They can accept or decline.' });
         }
-        if (a) PA.assignments.upsert({ id: a.id, invitation: { status: 'pending', sentAt: new Date().toISOString().slice(0, 10) } });
+        // Merge, never replace — a shallow write here used to drop the address
+        // the invitation was sent to.
+        if (a) {
+            var inv = a.invitation || {};
+            PA.assignments.upsert({ id: a.id, invitation: {
+                status: 'pending', sentAt: new Date().toISOString().slice(0, 10), email: inv.email || ''
+            } });
+        }
     };
     PA.buildShareRow = function (a) {
         var wrap = baseCard(a); if (!wrap) return '';
@@ -33696,15 +34578,112 @@ fr: {
     // Only render rows whose person resolves — a stray/broken assignment must
     // never paint a blank tile (that was the phantom empty space).
     function resolvable(a) { return a && a.id && a.personId && (typeof window.peopleById !== 'function' || !!window.peopleById(a.personId)); }
+    // ── Card VIII — Roles and Access in Your Plan (PLAN level) ───────────
+    // Spec 1.5.4: "Plan Governance Center (Plan-level, not record-level)".
+    // It answers "who supports my plan, and with what responsibility" — so it
+    // lists assignments that carry a ROLE. Before this, it called the same
+    // filter as Card X and the two showed a literally identical list.
     PA.renderAssignmentList = function (host, opts) {
         if (!host) return; opts = opts || {};
-        var list = (opts.personId ? PA.assignments.forPerson(opts.personId) : PA.assignments.forRecord(opts.recordId || 'sj')).filter(resolvable);
-        host.innerHTML = list.length ? list.map(PA.buildAssignmentRow).join('') : '<div class="pa-assign-empty">No roles or access granted yet.</div>';
+        var list = (opts.personId ? PA.assignments.forPerson(opts.personId) : PA.assignments.forRecord(opts.recordId || 'sj'))
+            .filter(resolvable)
+            .filter(function (a) { return PA.assignments.roles(a).length > 0; });
+        // Empty states (2026-08-03): context-aware — the owner card pushes the
+        // first Executor assignment; a person's record explains how to give
+        // THIS person a role.
+        var empty = opts.personId
+            ? '<div class="pa-assign-empty"><div class="pa-assign-empty-title">No role in your plan yet</div><div class="pa-assign-empty-desc">This person has no access and no tasks. Share a record or assign a task to give them a role.</div></div>'
+            : '<div class="pa-assign-empty"><div class="pa-assign-empty-title">No roles granted yet</div><div class="pa-assign-empty-desc">Your plan needs an Executor — they confirm when the time comes, and the platform opens access for your Beneficiaries. Assign one first.</div></div>';
+        host.innerHTML = list.length ? list.map(PA.buildAssignmentRow).join('') : empty;
     };
+    // ── Card X — Shared With (RECORD level) ─────────────────────────────
+    // Spec 1.5.4: "Who can access THIS record and what they can see." So it
+    // lists assignments that actually grant something here. A plan role with
+    // no data scope (a bare Executor holding the key) belongs to Card VIII
+    // only — there is nothing of this record for them to see.
     PA.renderSharedWith = function (host, recordId) {
         if (!host) return;
-        var list = PA.assignments.forRecord(recordId || 'sj').filter(resolvable);
-        host.innerHTML = list.length ? list.map(PA.buildShareRow).join('') : '<div class="pa-assign-empty">No one has access to this record yet.</div>';
+        var list = PA.assignments.forRecord(recordId || 'sj').filter(resolvable)
+            .filter(function (a) { var sc = a.scope || {}; return !!sc.full || ((sc.items || []).length > 0); });
+        host.innerHTML = list.length ? list.map(PA.buildShareRow).join('')
+            : '<div class="pa-assign-empty"><div class="pa-assign-empty-title">Not shared with anyone yet</div><div class="pa-assign-empty-desc">Only you can see this record. Use Add New Share to give a trusted person access — start with your Executor.</div></div>';
+    };
+
+    // ── Grantee view (a person's record · Roles & Access) ────────────────
+    // Violetka 2026-08-03: on a person's record the owner must see THREE
+    // things per grant, not just a summary row:
+    //   1. the role itself (the assignment row — edit/revoke lives there),
+    //   2. THEIR TASKS — what this person has been asked to do, and whether
+    //      they accepted (accepting an Executor duty requires identity
+    //      verification via Evrotrust),
+    //   3. WHAT THEY CAN ACCESS — a live map of the plan derived from the
+    //      grant's scope + timing. All from PA.assignments; nothing static.
+    var PLAN_TREE_SECTIONS = ['My Profile', 'Family & Network', 'Assets & Liabilities',
+        'Emotional Legacy', 'Body & Health', 'Goals & Aspirations', 'Will & Legal Actions', 'Vault'];
+    PA.renderGranteeAccess = function (host, personId) {
+        if (!host) return;
+        var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+        var list = PA.assignments.forPerson(personId).filter(resolvable);
+        if (!list.length) {
+            host.innerHTML = '<div class="pa-assign-empty"><div class="pa-assign-empty-title">No role in your plan yet</div><div class="pa-assign-empty-desc">This person has no access and no tasks. Share a record or assign a task to give them a role.</div></div>';
+            return;
+        }
+        var p = (window.peopleStore || []).find(function (x) { return x && x.id === personId; }) || {};
+        var first = p.firstName || (p.name || 'They').split(' ')[0];
+        host.innerHTML = list.map(function (a) {
+            var roles = PA.assignments.roles(a);
+            var role = PA.assignments.rolesLabel(a);
+            var isExec = PA.assignments.hasRole(a, 'Executor');
+            var inv = (a.invitation && a.invitation.status) || 'none';
+            // ── 2. Their Tasks ──
+            var taskTitle = a.specificTask
+                || (isExec ? 'Report when the time comes' : '')
+                || ((a.tasks && a.tasks.length) ? (a.tasks.length + ' delegated task' + (a.tasks.length > 1 ? 's' : '')) : '');
+            var tasksHtml = '';
+            if (taskTitle) {
+                var st = inv === 'accepted'
+                    ? '<span class="gr-status gr-status-ok">Accepted · Identity verified via Evrotrust</span>'
+                    : inv === 'pending'
+                    ? '<span class="gr-status gr-status-wait">Awaiting acceptance — to accept, ' + esc(first) + ' verifies their identity via Evrotrust</span>'
+                    : inv === 'rejected'
+                    ? '<span class="gr-status gr-status-no">Declined — choose another person or resend</span>'
+                    : '<span class="gr-status">Invitation not sent yet</span>';
+                tasksHtml = '<div class="data-group-title">Their Tasks</div>'
+                    + '<div class="gr-task-row">'
+                    +   '<div class="gr-task-dot' + (inv === 'accepted' ? ' is-ok' : '') + '"></div>'
+                    +   '<div class="gr-task-info">'
+                    +     '<div class="gr-task-title">' + esc(taskTitle) + '</div>'
+                    +     (isExec ? '<div class="gr-task-sub">Confirming the event is what opens access for your Beneficiaries — nothing is shown to ' + esc(first) + ' beyond their own grant.</div>' : '')
+                    +     '<div class="gr-task-status">' + st + '</div>'
+                    +   '</div>'
+                    + '</div>';
+            }
+            // ── 3. What they can access ──
+            var full = !!(a.scope && a.scope.full);
+            var items = (a.scope && a.scope.items) || [];
+            var timing = a.timing === 'postmortem' ? 'Post-mortem — after the event is confirmed'
+                       : a.timing === 'event' ? 'When the defined event is confirmed'
+                       : a.timing === 'date' ? ('From ' + (a.timingValue || 'a set date')) : 'Immediately';
+            var rows = '';
+            if (full) {
+                rows = PLAN_TREE_SECTIONS.map(function (sec) {
+                    return '<div class="gr-tree-row is-granted"><span class="gr-tree-dot"></span><span class="gr-tree-label">' + esc(sec) + '</span><span class="gr-tree-note">Full access</span></div>';
+                }).join('');
+            } else if (items.length) {
+                rows = items.map(function (it) {
+                    return '<div class="gr-tree-row is-granted"><span class="gr-tree-dot"></span><span class="gr-tree-label">' + esc(it) + '</span><span class="gr-tree-note">Granted</span></div>';
+                }).join('')
+                + '<div class="gr-tree-row is-rest"><span class="gr-tree-dot gr-tree-dot-off"></span><span class="gr-tree-label">Everything else</span><span class="gr-tree-note">No access</span></div>';
+            } else {
+                rows = '<div class="gr-tree-row is-rest"><span class="gr-tree-dot gr-tree-dot-off"></span><span class="gr-tree-label">No data scope selected yet</span><span class="gr-tree-note">Edit the grant to choose</span></div>';
+            }
+            var treeHtml = '<div class="data-group-title">What ' + esc(first) + ' Can Access</div>'
+                + '<div class="gr-access-timing">Opens: ' + esc(timing) + (a.expiresAt ? ' · Expires ' + esc(a.expiresAt) : '') + '</div>'
+                + '<div class="gr-access-tree">' + rows + '</div>'
+                + '<div class="gr-access-timing" style="padding-top:12px;"><a href="shared.html?viewAs=' + esc(personId) + '" style="color:#000;font-weight:600;text-decoration:none;">Preview what ' + esc(first) + ' sees &rarr;</a></div>';
+            // ── 1. the assignment row (edit / revoke / expand live there) ──
+            return PA.buildAssignmentRow(a) + tasksHtml + treeHtml;
+        }).join('');
     };
     // ⋯ actions on share tiles.
     PA.shareRevoke = function (el) {
@@ -33726,7 +34705,7 @@ fr: {
     var SCOPE_ENTRIES = {
         'Essential Info': ['US Passport - Sarah Johnson', 'My Driver’s License', 'My Birth Certificate'],
         'Contact Info': [],
-        'Family & Relationships': ['Marriage Certificate - John', 'Divorce Papers - Jack', 'Prenuptial Agreement - John'],
+        'Family & Relationships': ['Marriage Certificate - John', 'Divorce Decree - Jack', 'Prenuptial Agreement - John'],
         'Medical Info': ['Blood Type - AB+', 'Allergies - Peanuts', 'Allergies - Milk', 'Medical Conditions - Asthma', 'Medical Conditions - Epilepsy', 'Medical Devices & Implants - Pacemaker'],
         'Education': ['Educational Qualifications - Harvard University', 'Professional Certifications - Graphic Design', 'Other Educations - Coding Bootcamp'],
         'Employment & Affiliations': ['Employment Entries - Founder & CEO', 'Memberships & Affiliations - Rotary Club'],
@@ -33779,14 +34758,34 @@ fr: {
                 r.querySelector('.ta-check').classList.toggle('checked', all);
             }
         }
+        var addF = chk.closest('.pa-share-add-form');
+        if (addF) { if (PA.shareRefreshStages) PA.shareRefreshStages(addF); return; }
+        var shareForm = chk.closest('.pa-share-edit');
+        if (shareForm && PA.updateShareSummary) PA.updateShareSummary(shareForm);
     };
     function radios(name, opts, selVal) {
         return '<div class="ei-radio-group pa-share-radios" data-radio="' + name + '">'
             + opts.map(function (o) {
                 return '<div class="ei-radio-item' + (o.val === selVal ? ' selected' : '') + '" data-val="' + o.val + '" onclick="event.stopPropagation();PA.shareRadioPick(this)">'
-                    + '<div class="ei-radio-circle"><div class="ei-radio-dot"></div></div><div class="ei-radio-label">' + esc(o.label) + '</div></div>';
+                    + '<div class="ei-radio-circle"><div class="ei-radio-dot"></div></div>'
+                    + '<div class="ei-radio-text"><div class="ei-radio-label">' + esc(o.label) + '</div>'
+                    + (o.desc ? '<div class="ei-radio-desc">' + esc(o.desc) + '</div>' : '')
+                    + '</div></div>';
             }).join('') + '</div>';
     }
+    // Plain-language option sets (Violetka 2026-08-04: "нищо не се разбира" —
+    // every option says what it DOES; the model term stays in the description).
+    var LEVEL_OPTS = [
+        { val: 'readonly',     label: 'View Only',         desc: 'They see what you share — nothing more. The typical Beneficiary.' },
+        { val: 'contributor',  label: 'Contribute',        desc: 'They comment, fill in and add files — nothing enters your plan without your approval.' },
+        { val: 'release-task', label: 'Activate & Release', desc: 'The Executor duty: they confirm the moment and the platform opens access. They never see the content.' }
+    ];
+    var TIMING_OPTS = [
+        { val: 'immediate',  label: 'Immediately',         desc: 'As soon as they accept.' },
+        { val: 'postmortem', label: 'Post-Mortem',         desc: 'Only after your plan activates.' },
+        { val: 'date',       label: 'On a Specific Date',  desc: 'On the date you choose.' },
+        { val: 'event',      label: 'On a Specific Event', desc: 'When your Executor confirms it.' }
+    ];
     function dateDD(field, val, opts, ph) {
         // ph = XD placeholder ("Year *" …) — bold black per the global placeholder
         // canon, NOT greyed. readDateRow treats non-option text as empty.
@@ -33809,6 +34808,118 @@ fr: {
     function dateRowPh() {
         var o = dateOpts();
         return '<div class="pa-date-row">' + dateDD('year', '', o.years, 'Year *') + dateDD('month', '', MONTHS, 'Month *') + dateDD('day', '', o.days, 'Day *') + '</div>';
+    }
+    // Living people from Family + Network, as a ready data-options attribute
+    // for the Choose-Executor dropdown. Built per recipient block now that
+    // every recipient carries their own timing. (SHARE_FLOW_v5)
+    function execOptsAttr() {
+        var names = (window.peopleStore || [])
+            .filter(function (p) { return p && p.id !== 'sj' && p.alive !== false && (p.categories || []).indexOf('pet') === -1; })
+            .map(function (p) { return p.name || ((p.firstName || '') + ' ' + (p.familyName || '')).trim(); })
+            .filter(Boolean).sort();
+        return "data-options='" + JSON.stringify(names).replace(/'/g, '&#39;') + "'";
+    }
+    // ── One recipient's TERMS ──────────────────────────────────────────────
+    // Level + task + timing + executor, all scoped to this person. The panel
+    // carries .pa-share-edit so the existing radio handler resolves its
+    // queries inside this block and not across the whole form.
+    // Role chips — MULTI-select, because one person may hold all three at once
+    // (spec 1.5.2), and because the role is a decision of its own, never read
+    // off the access level (spec 1.5.1).
+    var ROLE_HINT = {
+        'Contributor': 'Helps while you are here — fills in, writes, uploads.',
+        'Executor':    'Acts when you no longer can — confirms the moment.',
+        'Beneficiary': 'Receives. The reason the plan exists.'
+    };
+    function roleChipsHtml(held) {
+        held = held || [];
+        return '<div class="pa-role-chips">' + PA.assignments.ROLES.map(function (r) {
+            return '<div class="pa-role-chip' + (held.indexOf(r) !== -1 ? ' on' : '') + '" data-role="' + r + '"'
+                 + ' onclick="event.stopPropagation();PA.roleChipToggle(this)" title="' + esc(ROLE_HINT[r]) + '">' + r + '</div>';
+        }).join('') + '</div>';
+    }
+    // One task field per role held — the expanded row renders these back as
+    // Contributor's / Executor's / Beneficiary's Tasks (spec 1.5.3).
+    function roleTasksHtml(held, roleTasks) {
+        held = held || []; roleTasks = roleTasks || {};
+        return '<div class="pa-role-tasks">' + PA.assignments.ROLES.map(function (r) {
+            var on = held.indexOf(r) !== -1;
+            return '<div class="ee-input-row pa-role-task-row" data-role="' + r + '"' + (on ? '' : ' hidden') + '>'
+                 + '<div class="ee-input-wrap"><input class="ee-input-value pa-role-task" type="text"'
+                 + ' placeholder="' + (r === 'Executor' ? 'What must they confirm?' : r === 'Contributor' ? 'What should they help with?' : 'Anything they need to do?') + '"'
+                 + ' value="' + esc(roleTasks[r] || '') + '"></div>'
+                 + '<div class="ee-input-label">' + r + '&rsquo;s Task</div></div>';
+        }).join('') + '</div>';
+    }
+    PA.roleChipToggle = function (el) {
+        el.classList.toggle('on');
+        var box = el.closest('.pa-recip-terms') || el.closest('.pa-share-edit');
+        if (box) {
+            var held = [].slice.call(box.querySelectorAll('.pa-role-chip.on')).map(function (c) { return c.getAttribute('data-role'); });
+            [].slice.call(box.querySelectorAll('.pa-role-task-row')).forEach(function (row) {
+                row.hidden = held.indexOf(row.getAttribute('data-role')) === -1;
+            });
+        }
+        var addForm = el.closest('.pa-share-add-form');
+        if (addForm && PA.shareRefreshStages) PA.shareRefreshStages(addForm);
+    };
+    // ── SHARE_FLOW_v6 (Violetka 2026-08-05) — two flows, two buttons ─────
+    // mode 'share' : you are giving someone sight of an ITEM. Two questions
+    //               only — who, and when. No role, no access level: sharing
+    //               is sharing. Reached from Card X and from any ⋯ → Share.
+    // mode 'contribute' : you are ASKING someone to add something. Who, what
+    //               you are asking for, and by when. A due date, not an
+    //               unlock trigger — a request is a now thing.
+    // The roles are consequences of these two flows, never a third form:
+    // Share makes a Beneficiary (and, for pm/event, an Executor); Ask makes a
+    // Contributor.
+    // Both post-mortem and event triggers need an Executor, because somebody
+    // has to confirm the moment — and that person does NOT get sight of the
+    // item; they only turn the key.
+    var EXEC_NOTE_EVENT = 'This person confirms the event has happened and that confirmation activates the key for the people above. They do not get access to what you are sharing.';
+    var EXEC_NOTE_PM    = 'This person confirms the moment has come and that confirmation activates the key for the people above. They do not get access to what you are sharing.';
+    function planExecutorName() {
+        var a = (window.PA && PA.assignments ? PA.assignments.all() : [])
+            .filter(function (x) { return PA.assignments.hasRole(x, 'Executor'); })[0];
+        if (!a) return '';
+        var p = (typeof window.peopleById === 'function') ? window.peopleById(a.personId) : null;
+        return (p && p.name) || '';
+    }
+    function execBlockHtml() {
+        var cur = planExecutorName();
+        return '<div class="pa-exec-block" hidden>'
+            + '<div class="ee-input-row"><div class="ee-input-wrap pa-edit-event-exec-wrap" ' + execOptsAttr()
+            +   ' onclick="event.stopPropagation();eeOpenFieldDropdown(this)">'
+            +   '<span class="ee-input-value pa-edit-event-exec' + (cur ? '' : ' taf-placeholder') + '">' + esc(cur || 'Choose Executor') + '</span>'
+            +   '<span class="ee-input-chevron"></span></div>'
+            + '<div class="ee-input-label">Confirmed By</div></div>'
+            + '<div class="pa-exec-note"></div>'
+            + '</div>';
+    }
+    function recipientTermsHtml(person, preLevel, preTask, mode) {
+        var first = person.firstName || (person.name || 'they').split(' ')[0];
+        if (mode === 'contribute') {
+            // Two questions: what am I asking for, and by when. Nothing else —
+            // the level is Contribute by definition and the scope is the item.
+            return '<div class="pa-share-edit pa-recip-terms" data-mode="contribute">'
+                + '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-ask-task" rows="3" placeholder="e.g. Add the photos from the wedding, fill in the missing dates…">' + esc(preTask || '') + '</textarea></div>'
+                + '<div class="data-label ee-pad-below-lbl">What are you asking ' + esc(first) + ' for?</div>'
+                + '<div class="pa-ask-due">' + dateRowPh() + '<div class="data-label pa-date-lbl">By when? (optional)</div></div>'
+                + '<div class="pa-role-hint">' + esc(first) + ' will be able to add to this — nothing enters your plan until you approve it.</div>'
+                + '</div>';
+        }
+        return '<div class="pa-share-edit pa-recip-terms" data-mode="share">'
+            + '<div class="pa-stage pa-recip-when">'
+            +   '<div class="taf-section-label">When can ' + esc(first) + ' see it?</div>'
+            +   radios('timing', TIMING_OPTS, null)
+            +   '<div class="pa-edit-grant-date" hidden>' + dateRowPh() + '<div class="data-label pa-date-lbl">Select a Date When Access Will be Granted</div></div>'
+            +   '<div class="pa-edit-event" hidden>'
+            +     '<div class="ee-input-row"><div class="ee-input-wrap"><input class="ee-input-value pa-edit-event-desc" type="text" placeholder="Describe the event"></div>'
+            +     '<div class="ee-input-label">Event Description</div></div>'
+            +   '</div>'
+            +   execBlockHtml()
+            + '</div>'
+            + '</div>';
     }
     // ── PAST dates ─────────────────────────────────────────────────────────
     // dateOpts() runs 2026→2056 because it was built for access-expiry dates,
@@ -33836,9 +34947,14 @@ fr: {
         var lvl = a.accessLevel || 'contributor';
         var timing = a.timing || 'immediate';
         var h = '<div class="lsc-expand-inner pa-share-edit">';
+        // Role — a decision of its own, separate from the access level below.
+        h += '<div class="taf-section-label">Responsibility in your plan</div>'
+            + roleChipsHtml(PA.assignments.roles(a))
+            + '<div class="pa-role-hint">Role and access are two decisions. Leave this empty for a plain record share.</div>'
+            + roleTasksHtml(PA.assignments.roles(a), a.roleTasks || {});
         // Access Level
         h += '<div class="taf-section-label">Access Level</div>'
-            + radios('level', [{ val: 'readonly', label: 'Read Only' }, { val: 'contributor', label: 'Contributor Suggestive Access' }, { val: 'release-task', label: 'Release Task Access' }], lvl);
+            + radios('level', LEVEL_OPTS, lvl);
         h += '<div class="pa-edit-task-row" ' + (lvl === 'release-task' ? '' : 'hidden') + '>'
             + '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-task" rows="4" placeholder="Describe the task">' + esc(a.specificTask || '') + '</textarea></div>'
             + '<div class="data-label ee-pad-below-lbl">Specific Task</div></div>';
@@ -33846,13 +34962,25 @@ fr: {
         h += '<div class="taf-section-label">Data Access Scope</div>' + scopeTreeHtml(a.scope);
         // Access Granted
         h += '<div class="taf-section-label">Access Granted</div>'
-            + radios('timing', [{ val: 'immediate', label: 'Immediately' }, { val: 'postmortem', label: 'Post-Mortem' }, { val: 'date', label: 'On a Specific Date' }, { val: 'event', label: 'On a Specific Event' }], timing);
+            + radios('timing', TIMING_OPTS, timing);
         h += '<div class="pa-edit-grant-date" ' + (timing === 'date' ? '' : 'hidden') + '>' + dateRow(timing === 'date' ? a.timingValue : '') + '</div>';
-        h += '<div class="pa-edit-event ee-input-row" ' + (timing === 'event' ? '' : 'hidden') + '>'
-            + '<div class="ee-input-wrap"><input class="ee-input-value pa-edit-event-desc" type="text" value="' + esc(timing === 'event' ? (a.timingValue || '') : '') + '" placeholder="Describe the event"></div>'
-            + '<div class="ee-input-label">Event Description</div></div>';
-        // Access Expiration Date — label sits BELOW the fields, left-aligned (XD)
-        h += dateRow(a.expiresAt) + '<div class="data-label pa-date-lbl">Access Expiration Date</div>';
+        // Event block — description AND the Executor who confirms it. The
+        // Executor picker was missing here, so editing an event grant used to
+        // drop the only person able to release it. Same control and the same
+        // option list as the Add form.
+        var edExecNames = (window.peopleStore || [])
+            .filter(function (p) { return p && p.id !== 'sj' && p.alive !== false && (p.categories || []).indexOf('pet') === -1; })
+            .map(function (p) { return p.name || ((p.firstName || '') + ' ' + (p.familyName || '')).trim(); })
+            .filter(Boolean).sort();
+        var edExecCur = execName(a);
+        h += '<div class="pa-edit-event" ' + (timing === 'event' ? '' : 'hidden') + '>'
+            + '<div class="ee-input-row"><div class="ee-input-wrap"><input class="ee-input-value pa-edit-event-desc" type="text" value="' + esc(timing === 'event' ? (a.timingValue || '') : '') + '" placeholder="Describe the event"></div>'
+            + '<div class="ee-input-label">Event Description</div></div>'
+            + '<div class="ee-input-row"><div class="ee-input-wrap pa-edit-event-exec-wrap" data-options=\'' + JSON.stringify(edExecNames).replace(/'/g, '&#39;') + '\' onclick="event.stopPropagation();eeOpenFieldDropdown(this)">'
+            +   '<span class="ee-input-value pa-edit-event-exec' + (edExecCur ? '' : ' taf-placeholder') + '">' + esc(edExecCur || 'Choose Executor') + '</span><span class="ee-input-chevron"></span>'
+            + '</div>'
+            + '<div class="ee-input-label">Confirmed By</div></div>'
+            + '</div>';
         // Invitation Status (read; pending → Resend pill, per XD also in edit)
         h += invRowHtml(a);
         // Notes
@@ -33871,14 +34999,48 @@ fr: {
         [].slice.call(group.querySelectorAll('.ei-radio-item')).forEach(function (i) { i.classList.remove('selected'); });
         el.classList.add('selected');
         var name = group.getAttribute('data-radio'); var val = el.getAttribute('data-val');
+        // The explanation lives under the group, for the chosen option only.
+        var hint = group.nextElementSibling;
+        if (hint && hint.classList.contains('pa-radio-hint')) {
+            var d = el.querySelector('.ei-radio-desc');
+            hint.textContent = d ? d.textContent : '';
+        }
+        // `form` is the nearest .pa-share-edit — inside the Add flow that is
+        // the RECIPIENT's own terms panel, so the task row, the date row and
+        // the event row it finds all belong to that one person.
         var form = el.closest('.pa-share-edit'); if (!form) return;
-        if (name === 'level') { var tr = form.querySelector('.pa-edit-task-row'); if (tr) tr.hidden = (val !== 'release-task'); }
+        var addForm = el.closest('.pa-share-add-form');
+        if (name === 'level') {
+            // Task field shows for Contribute (what to help with) AND
+            // Activate & Release (the executor duty) — label follows.
+            var tr = form.querySelector('.pa-edit-task-row');
+            if (tr) tr.hidden = !(val === 'release-task' || val === 'contributor');
+            var tl = form.querySelector('.pa-edit-task-lbl');
+            if (tl) tl.textContent = (val === 'contributor') ? 'What should they help with?' : 'Specific Task';
+            var ta = form.querySelector('.pa-edit-task');
+            if (ta) ta.placeholder = (val === 'contributor') ? 'e.g. Fill in the missing details, add the photos…' : 'Describe the task...';
+            // Stage reveal: this person's level is answered → ask when THEIR
+            // access opens. The scope question is global and is governed by
+            // shareRefreshStages, not by any single set of radios.
+            var rw = form.querySelector('.pa-recip-when'); if (rw) rw.hidden = false;
+            var st = (addForm || form).querySelector('.pa-stage-scope'); if (st) st.hidden = false;
+        }
         if (name === 'timing') {
             var gd = form.querySelector('.pa-edit-grant-date'); if (gd) gd.hidden = (val !== 'date');
             var ev = form.querySelector('.pa-edit-event'); if (ev) ev.hidden = (val !== 'event');
-            // Add-Share form (XD): Post-Mortem hides the expiration date entirely.
             var ex = form.querySelector('.pa-add-exp-row'); if (ex) ex.hidden = (val === 'postmortem');
+            // Somebody has to confirm the moment — for an event AND for
+            // post-mortem. Without a named Executor neither trigger can fire.
+            var eb = form.querySelector('.pa-exec-block');
+            if (eb) {
+                var need = (val === 'event' || val === 'postmortem');
+                eb.hidden = !need;
+                var note = eb.querySelector('.pa-exec-note');
+                if (note && need) note.textContent = (val === 'event') ? EXEC_NOTE_EVENT : EXEC_NOTE_PM;
+            }
         }
+        if (addForm && PA.shareRefreshStages) PA.shareRefreshStages(addForm);
+        else if (PA.updateShareSummary) PA.updateShareSummary(form);
     };
     function resolveShareCard(el) {
         var dd = el.closest('.entry-menu-dropdown'); var trig = dd && dd._trigger;
@@ -33948,16 +35110,41 @@ fr: {
             if (lbl === 'Overview (All Cards)') return;
             items.push(lbl);
         });
-        var expiresAt = readDateRow(form.querySelector('.pa-share-edit > .pa-date-row') || [].slice.call(form.querySelectorAll('.pa-date-row')).pop());
+        // expiresAt is NOT read here. There is no expiry control in this form;
+        // the old selector ('.pa-share-edit > .pa-date-row', which matches
+        // nothing) fell back to the LAST .pa-date-row — the grant-unlock date.
+        // Result: editing a date-triggered grant set its expiry to the day it
+        // opened, and editing any other grant silently wiped the expiry the
+        // task form had written. Omitting the key preserves it (upsert is a
+        // shallow merge). Violetka 2026-08-05.
+        var heldRoles = [].slice.call(form.querySelectorAll('.pa-role-chip.on'))
+            .map(function (c) { return c.getAttribute('data-role'); });
+        var rTasks = {};
+        [].slice.call(form.querySelectorAll('.pa-role-task-row')).forEach(function (row) {
+            var r = row.getAttribute('data-role');
+            if (heldRoles.indexOf(r) === -1) return;
+            var v = (row.querySelector('.pa-role-task') || {}).value || '';
+            if (v.trim()) rTasks[r] = v.trim();
+        });
         var patch = {
             id: id, accessLevel: level,
+            roles: heldRoles, roleTasks: rTasks,
             scope: { full: full, items: full ? [] : items },
-            timing: timing, expiresAt: expiresAt,
+            timing: timing,
             notes: (form.querySelector('.pa-edit-notes') || {}).value || ''
         };
         if (level === 'release-task') patch.specificTask = (form.querySelector('.pa-edit-task') || {}).value || '';
         if (timing === 'date') patch.timingValue = readDateRow(form.querySelector('.pa-edit-grant-date'));
-        if (timing === 'event') patch.timingValue = (form.querySelector('.pa-edit-event-desc') || {}).value || '';
+        if (timing === 'event') {
+            patch.timingValue = (form.querySelector('.pa-edit-event-desc') || {}).value || '';
+            var edEx = ((form.querySelector('.pa-edit-event-exec') || {}).textContent || '').trim();
+            if (edEx === 'Choose Executor') edEx = '';
+            var edExP = edEx ? (window.peopleStore || []).find(function (x) { return x && (x.name || '').trim() === edEx; }) : null;
+            patch.executorId   = edExP ? edExP.id : '';
+            patch.executorName = edExP ? edEx : '';
+        } else {
+            patch.executorId = ''; patch.executorName = '';
+        }
         PA.assignments.upsert(patch);   // fires pa-assignments-change → full re-render (read view)
     };
     // ── ADD NEW SHARE — inline canonical form (XD 2026-07-20) ────────────────
@@ -33987,13 +35174,20 @@ fr: {
             + '<div class="ee-contact-option anef-add-new-contact" onclick="PA.shareCreateContact(this)"><span class="ee-contact-option-name">Create New Record</span></div>';
     }
     var REQ_CONTACT_LBL = '<div class="ee-input-label pa-shareadd-req"><span class="ee-input-required">*</span> Select Contact to Share With</div>';
-    PA.openShareAdd = function () {
-        var host = document.getElementById('paShareAddHost');
-        if (!host) { if (typeof navigateTo === 'function') navigateTo('profile'); return; }
+    // ONE presentation for the Add flow: the canonical popup pad over a
+    // blurred backdrop (.unsaved-overlay). It used to render inline inside
+    // Card X, which meant the form appeared buried in an accordion — and on
+    // pages with no Card X at all (Settings, Dashboard) the three "Assign an
+    // Executor" buttons simply navigated away and opened nothing. The modal
+    // was already written and styled; nothing reached it. Violetka 2026-08-05.
+    PA.openShareAdd = function (mode) {
+        mode = (mode === 'contribute') ? 'contribute' : 'share';
+        var host = document.getElementById('paShareAddHostModal');
+        if (!host) { if (PA.openShareModal) PA.openShareModal(mode); return; }
         if (host.querySelector('.pa-share-add-form')) return;   // open-guard
-        var h = '<div class="entry-form-wrap pa-share-add-form open">'
+        var h = '<div class="entry-form-wrap pa-share-add-form open" data-mode="' + mode + '">'
             + '<button type="button" class="ef-form-close" aria-label="Cancel" onclick="event.stopPropagation();PA.closeShareAdd()"></button>'
-            + '<div class="ef-form-header"><div class="ef-form-title">About This Share</div></div>'
+            + '<div class="ef-form-header"><div class="ef-form-title">' + (mode === 'contribute' ? 'Ask to Contribute' : 'Share') + '</div></div>'
             // Contact zone — canonical picker ↔ picked Linked Summary Card
             + '<div class="pa-shareadd-contact">'
             +   '<div class="ee-input-row ee-contact-picker pa-shareadd-picker">'
@@ -34008,33 +35202,84 @@ fr: {
             +   '<div class="pa-shareadd-card" hidden></div>'
             +   '<div class="pa-shareadd-create"></div>'
             + '</div>'
+            + '<div class="pa-share-existing"></div>'
             // Step 2 — hidden until a contact is picked (progressive disclosure, XD)
+            // STAGED reveal (SHARE_FLOW_v4): who → what they can do → to what
+            // → when → notes+send. Each stage unhides when the one above it
+            // has an answer — nothing below is visible prematurely.
+            // ── SHARE_FLOW_v5 (Violetka 2026-08-05) ──────────────────────
+            // The scope is asked ONCE — it is the same thing for everybody.
+            // The TERMS are asked per recipient: each block carries its own
+            // level, task, timing and executor, so one send can make one
+            // person a Beneficiary and another a Contributor. Before v5 a
+            // single set of radios was written to every recipient in the
+            // loop, so mixed sends were impossible.
             + '<div class="pa-share-edit pa-shareadd-step2" hidden>'
-            +   '<div class="taf-section-label">Access Level</div>'
-            +   radios('level', [{ val: 'readonly', label: 'Read Only' }, { val: 'contributor', label: 'Contributor Suggestive Access' }, { val: 'release-task', label: 'Release Task Access' }], null)
-            +   '<div class="pa-edit-task-row" hidden>'
-            +     '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-task" rows="4" placeholder="Specify Task..."></textarea></div>'
-            +     '<div class="data-label ee-pad-below-lbl">Specific Task</div></div>'
-            +   '<div class="taf-section-label">Data Access Scope</div>' + scopeTreeHtml(null)
-            +   '<div class="taf-section-label">Access Granted</div>'
-            +   radios('timing', [{ val: 'immediate', label: 'Immediately' }, { val: 'postmortem', label: 'Post-Mortem' }, { val: 'date', label: 'On a Specific Date' }], null)
-            +   '<div class="pa-edit-grant-date" hidden>' + dateRowPh() + '<div class="data-label pa-date-lbl">Select a Date When Access Will be Granted</div></div>'
-            +   '<div class="pa-add-exp-row">' + dateRowPh() + '<div class="data-label pa-date-lbl">Access Expiration Date</div></div>'
-            +   '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-notes" rows="4" placeholder="Brief details…"></textarea></div>'
-            +   '<div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>'
-            +   '<div class="taf-actions"><div class="ei-save-btn-wrap" onclick="event.stopPropagation();PA.shareAddSave(this)"><span class="ei-save-btn-label">Save</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div></div>'
+            +   '<div class="pa-stage pa-stage-scope" hidden>'
+            +     '<div class="taf-section-label">' + (mode === 'contribute' ? 'What should they help with?' : 'What are you sharing?') + '</div>' + scopeTreeHtml(null)
+            +   '</div>'
+            +   '<div class="pa-stage pa-stage-final" hidden>'
+            +     '<div class="ee-pad ee-pad-textarea"><textarea class="ee-pad-textarea-input pa-edit-notes" rows="4" placeholder="Brief details…"></textarea></div>'
+            +     '<div class="data-label ee-pad-below-lbl">Notes &amp; Instructions</div>'
+            +     '<div class="pa-share-summary"></div>'
+            +     '<div class="taf-actions"><div class="ei-save-btn-wrap" onclick="event.stopPropagation();PA.shareAddSave(this)"><span class="ei-save-btn-label">' + (mode === 'contribute' ? 'Send the Request' : 'Share') + '</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div></div>'
+            +   '</div>'
             + '</div>'
             + '</div>';
         host.innerHTML = h;
         var btn = document.getElementById('shareAddBtn');
         if (btn) { var r = btn.querySelector('.emc-add-entry-row'); if (r) r.style.display = 'none'; }
+        // ⋯-rule pre-scoping chip: opened from an entry/milestone → say so,
+        // right above the scope tree. The old code matched a label reading
+        // 'Data Access Scope', which only exists in the EDIT form — so the
+        // chip never rendered and a pre-scoped share could never be sent.
+        var addForm = host.querySelector('.pa-share-add-form');
+        try {
+            var qc = JSON.parse(sessionStorage.getItem('paQuickShareCtx') || 'null');
+            if (qc && addForm) {
+                if (qc.level) addForm.setAttribute('data-ctx-level', qc.level);
+                if (qc.task)  addForm.setAttribute('data-ctx-task', qc.task);
+            }
+            if (qc && qc.scopeLabel && addForm) {
+                addForm.setAttribute('data-ctx-scope', qc.scopeLabel);
+                var scopeLbl = [].slice.call(addForm.querySelectorAll('.taf-section-label')).filter(function (x) {
+                    var t = (x.textContent || '').trim();
+                    return t === 'Which parts of the record?' || t === 'Data Access Scope';
+                })[0];
+                if (scopeLbl) scopeLbl.insertAdjacentHTML('afterend',
+                    '<div class="pa-share-ctx-chip">Sharing: <b>' + esc(qc.scopeLabel) + '</b> — tick items below only if you want to widen the grant</div>');
+                var sc = addForm.querySelector('.pa-stage-scope'); if (sc) sc.hidden = false;
+            }
+        } catch (e) {}
+        if (PA.renderShareExisting && addForm) PA.renderShareExisting(addForm);
+        if (PA.updateShareSummary && addForm) PA.updateShareSummary(addForm);
         host.scrollIntoView({ block: 'center' });
     };
+    // "Add New Role" — a role IS a share grant, so it opens the canonical
+    // share form. The share host (#paShareAddHost) lives in the Shared With
+    // card, which may be collapsed — expand it first so the form is visible.
+    // The form is a modal now, so there is no accordion to expand first.
+    window.paRecOpenShare = function () { if (PA.openShareAdd) PA.openShareAdd('share'); };
+    // Card VIII's own button — the second flow, the second button.
+    // The second flow, the second button — a peer of Share, not a variant.
+    window.paRecOpenAsk = function () { if (PA.openShareAdd) PA.openShareAdd('contribute'); };
     PA.closeShareAdd = function () {
-        var host = document.getElementById('paShareAddHost'); if (host) host.innerHTML = '';
+        var host = document.getElementById('paShareAddHostModal'); if (host) host.innerHTML = '';
         var btn = document.getElementById('shareAddBtn');
         if (btn) { var r = btn.querySelector('.emc-add-entry-row'); if (r) r.style.display = ''; }
+        if (PA.closeShareModal) PA.closeShareModal();
     };
+    // Multi-recipient (Violetka 2026-08-04): each pick APPENDS a recipient
+    // block — linked card + "Invitation to:" e-mail row (primary by default,
+    // dropdown when the person has more addresses). One grant per recipient
+    // on save, all with the same capability/scope/timing.
+    function shareRecipients(form) {
+        try { return JSON.parse(form.getAttribute('data-picked-ids') || '[]'); } catch (e) { return []; }
+    }
+    function shareSetRecipients(form, ids) {
+        form.setAttribute('data-picked-ids', JSON.stringify(ids));
+        if (ids.length) form.setAttribute('data-picked-id', ids[0]); else form.removeAttribute('data-picked-id');
+    }
     PA.sharePickContact = function (el) {
         var pid = el.getAttribute('data-person-id');
         var picker = el.closest('.ee-contact-picker');
@@ -34042,29 +35287,309 @@ fr: {
         var form = document.querySelector('.pa-share-add-form'); if (!form) return;
         var person = (typeof window.peopleById === 'function') ? window.peopleById(pid) : null;
         if (!person) return;
-        form.setAttribute('data-picked-id', pid);
-        // Swap picker → canonical Linked Summary Card + repeated required label.
-        var pk = form.querySelector('.pa-shareadd-picker'); if (pk) pk.hidden = true;
+        var ids = shareRecipients(form);
+        if (ids.indexOf(pid) !== -1) return;   // already added
+        ids.push(pid); shareSetRecipients(form, ids);
+        // Spec (Card X): the picker field REMAINS visible so more recipients
+        // can be stacked below in the order added.
         var cardHost = form.querySelector('.pa-shareadd-card');
-        cardHost.innerHTML = (typeof window.buildLinkedCardHtml === 'function' ? window.buildLinkedCardHtml(person) : '') + REQ_CONTACT_LBL;
-        cardHost.hidden = false;
-        var card = cardHost.querySelector('.linked-summary-card');
-        if (card) {
-            [].slice.call(card.querySelectorAll('.entry-menu-dropdown .entry-menu-item')).forEach(function (it) {
-                var txt = (it.textContent || '').trim().toLowerCase();
-                if (txt.indexOf('edit') === 0 || txt.indexOf('view record') === 0) { it.remove(); return; }
-                if (txt.indexOf('remove') === 0) it.setAttribute('onclick', 'event.stopPropagation();PA.shareRemovePicked(this)');
-            });
+        // E-mail row — primary preselected; chevron dropdown when more exist.
+        var emails = (person.emails || []).map(function (e) { return typeof e === 'string' ? { value: e, primary: false, label: '' } : e; });
+        var prim = emails.filter(function (e) { return e.primary; })[0] || emails[0];
+        // "Invitation to" says WHY the address is there; without it the line
+        // read as decoration. When the person has several addresses the row
+        // becomes a visible pill with its own chevron, so it is obvious you
+        // can change which one is used — the canonical .ee-input-wrap chevron
+        // is anchored to a full-width field and ended up under the × instead.
+        var emailRow;
+        if (!emails.length) {
+            emailRow = '<div class="pa-share-email-row"><span class="pa-recip-mail-lbl">Invitation to</span>'
+                + '<input class="pa-share-email-input" type="email" placeholder="Add e-mail address *"></div>';
+        } else if (emails.length === 1) {
+            emailRow = '<div class="pa-share-email-row"><span class="pa-recip-mail-lbl">Invitation to</span>'
+                + '<span class="pa-share-email-val" data-email="' + esc(prim.value) + '">' + esc(prim.value) + '</span></div>';
+        } else {
+            var opts = emails.map(function (e) { return e.value + (e.label ? ' — ' + e.label : ''); });
+            emailRow = '<div class="pa-share-email-row"><span class="pa-recip-mail-lbl">Invitation to</span>'
+                + '<div class="pa-recip-mail-pick" data-options=\'' + JSON.stringify(opts).replace(/'/g, '&#39;') + '\' onclick="event.stopPropagation();eeOpenFieldDropdown(this)">'
+                + '<span class="ee-input-value pa-share-email-val" data-email="' + esc(prim.value) + '">' + esc(prim.value) + '</span>'
+                + '<svg class="pa-recip-mail-chev" viewBox="0 0 10 6" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg>'
+                + '</div><button type="button" class="pa-recip-mail-add" onclick="event.stopPropagation();PA.shareUseAnotherEmail(this)">+ another</button></div>';
         }
+        // Editing an address in place would rewrite the person's record for the
+        // whole platform — far too large a side effect for a share sheet, and
+        // 1.4 says an address is never destroyed. So the escape hatch is
+        // ADDITIVE: use another one. It is written to their record, exactly as
+        // the empty state does. Violetka 2026-08-05.
+        if (emails.length === 1) {
+            emailRow = emailRow.replace('</div>',
+                '<button type="button" class="pa-recip-mail-add" onclick="event.stopPropagation();PA.shareUseAnotherEmail(this)">+ another</button></div>');
+        }
+        var block = document.createElement('div');
+        block.className = 'pa-share-recipient';
+        block.setAttribute('data-person-id', pid);
+        // Each recipient owns their terms (SHARE_FLOW_v5). A share opened from
+        // "Ask to contribute" pre-fills the level and the request.
+        var ctxLevel = form.getAttribute('data-ctx-level') || '';
+        var ctxTask  = form.getAttribute('data-ctx-task') || '';
+        // A compact identity row, not a Linked Summary Card. In this form you
+        // are not browsing people — you have already chosen one, and all you
+        // need to confirm is WHO and WHERE the invitation goes. The card's
+        // role label, plan badge and ⋯ menu were noise, and the only way to
+        // undo a wrong pick was buried inside that ⋯. Now the × is right
+        // there. Violetka 2026-08-05.
+        var ini = (person.name || '').split(' ').filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('');
+        var av = person.photo
+            ? '<img class="pa-recip-av" src="' + esc(person.photo) + '" alt="">'
+            : '<span class="pa-recip-av pa-recip-av-mono">' + esc(ini) + '</span>';
+        block.innerHTML = '<div class="pa-recip-head">' + av
+            + '<div class="pa-recip-id"><div class="pa-recip-name">' + esc(person.name || '') + '</div>'
+            + emailRow + '</div>'
+            + '<button type="button" class="pa-recip-x" aria-label="Remove ' + esc(person.name || '') + '"'
+            + ' title="Remove" onclick="event.stopPropagation();PA.shareRemovePicked(this)">&#10005;</button>'
+            + '</div>'
+            + (function () {
+                var rid = (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
+                // Grants accumulate, so this is information, not a threat.
+                var n = PA.assignments.forPerson(pid).filter(function (x) {
+                    return x.recordId === rid && !x.revokedAt;
+                }).length;
+                return n
+                    ? '<div class="pa-recip-warn">' + esc(String(person.name || '').split(' ')[0] || 'This person')
+                      + ' already has ' + n + ' access' + (n > 1 ? 'es' : '')
+                      + ' here. This one is added alongside — nothing existing changes.</div>' : '';
+            })()
+            + recipientTermsHtml(person, ctxLevel, ctxTask, form.getAttribute('data-mode') || 'share');
+        cardHost.appendChild(block);
+        cardHost.hidden = false;
         var s2 = form.querySelector('.pa-shareadd-step2'); if (s2) s2.hidden = false;
+        if (PA.shareRefreshStages) PA.shareRefreshStages(form);
+    };
+    // Which stages are visible is now a function of the recipients, not of a
+    // single set of radios: the scope question appears as soon as somebody is
+    // picked, and Send appears once EVERY recipient has a level and a timing.
+    // ── "Who already has this" — the Google-share pattern, PlanAfter-shaped ──
+    // Giving and managing are the same question: you cannot decide who to add
+    // without seeing who is already there. So the form carries the existing
+    // list, filtered to WHAT YOU ARE SHARING, and lets you change the trigger
+    // or revoke on the spot. Two things Drive does that we deliberately do
+    // NOT: no "anyone with the link" (a plan is never public — and we say so
+    // out loud), and every row carries its TRIGGER, because when access opens
+    // is the whole point here. Violetka 2026-08-05.
+    var TIMING_WORDS = { immediate: 'Now', postmortem: 'Post-mortem', date: 'On a date', event: 'At an event' };
+    var WORD_TIMING  = { 'Now': 'immediate', 'Post-mortem': 'postmortem', 'On a date': 'date', 'At an event': 'event' };
+    function currentScopeItems(form) {
+        var full = false, items = [];
+        [].slice.call(form.querySelectorAll('.ta-tree .ta-row')).forEach(function (r) {
+            if (!r.querySelector('.ta-check.checked')) return;
+            var l = r.getAttribute('data-ta');
+            if (l === 'Full Record Access') { full = true; return; }
+            if (l === 'Overview (All Cards)') return;
+            items.push(l);
+        });
+        if (!full && !items.length) {
+            var ctx = form.getAttribute('data-ctx-scope');
+            if (ctx) items = [ctx];
+        }
+        return { full: full, items: items };
+    }
+    function scopeTouches(a, sel) {
+        var sc = a.scope || {};
+        if (sel.full || sc.full) return true;
+        if (!sel.items.length) return true;               // nothing chosen yet → show everyone on this record
+        return (sc.items || []).some(function (i) { return sel.items.indexOf(i) !== -1; });
+    }
+    // "On a date" without the date is half an answer, and WHAT they can see
+    // was nowhere on screen. The row keeps the short word (the control has to
+    // fit a 400px column); Details spells both out.
+    function triggerSentence(a) {
+        if (a.timing === 'date')  return a.timingValue ? ('On ' + esc(fmtShort(a.timingValue))) : 'On a date \u2014 <b class="pa-exist-gap">not set yet</b>';
+        if (a.timing === 'event') {
+            var ex = execName(a);
+            return a.timingValue
+                ? ('When \u201C' + esc(a.timingValue) + '\u201D is confirmed' + (ex ? ' by ' + esc(ex) : ' \u2014 <b class="pa-exist-gap">no Executor named</b>'))
+                : 'At an event \u2014 <b class="pa-exist-gap">not described yet</b>';
+        }
+        if (a.timing === 'postmortem') return 'After your plan activates';
+        return 'As soon as they accept';
+    }
+    function existDetailHtml(a) {
+        var sc = a.scope || {};
+        var seeing = sc.full ? 'Everything in this record'
+                   : (sc.items || []).length ? (sc.items || []).map(function (i) { return '<span class="pa-exist-item">' + esc(i) + '</span>'; }).join('')
+                   : '<span class="pa-exist-gap">Nothing \u2014 they only hold the key</span>';
+        var inv = a.invitation || {};
+        var st = inv.status === 'accepted' ? 'accepted' : inv.status === 'rejected' ? 'declined' : 'waiting for a reply';
+        var tasks = PA.assignments.ROLES.filter(function (r) { return PA.assignments.hasRole(a, r) && (a.roleTasks || {})[r]; })
+            .map(function (r) { return '<div class="pa-exist-drow"><span class="pa-exist-dk">' + r + '\u2019s task</span><span class="pa-exist-dv">' + esc(a.roleTasks[r]) + '</span></div>'; }).join('');
+        return '<div class="pa-exist-drow"><span class="pa-exist-dk">Can see</span><span class="pa-exist-dv">' + seeing + '</span></div>'
+             + '<div class="pa-exist-drow"><span class="pa-exist-dk">Opens</span><span class="pa-exist-dv">' + triggerSentence(a) + '</span></div>'
+             + tasks
+             + '<div class="pa-exist-drow"><span class="pa-exist-dk">Invitation</span><span class="pa-exist-dv">'
+             + (inv.sentAt ? 'sent ' + esc(fmtShort(inv.sentAt)) + ' \u00B7 ' : '') + st + '</span></div>';
+    }
+    PA.shareExistingToggle = function (el) {
+        var row = el.closest('.pa-exist-row'); if (!row) return;
+        var d = row.querySelector('.pa-exist-detail'); if (!d) return;
+        var open = !d.hidden, host = row.parentElement;
+        [].slice.call(host.querySelectorAll('.pa-exist-detail')).forEach(function (x) { x.hidden = true; });
+        [].slice.call(host.querySelectorAll('.pa-exist-more')).forEach(function (x) { x.textContent = 'Details'; });
+        d.hidden = open;
+        el.textContent = open ? 'Details' : 'Hide';
+    };
+    PA.renderShareExisting = function (form) {
+        var host = form.querySelector('.pa-share-existing'); if (!host) return;
+        var recordId = (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
+        var sel = currentScopeItems(form);
+        var picked = (function () { try { return JSON.parse(form.getAttribute('data-picked-ids') || '[]'); } catch (e) { return []; } })();
+        var list = PA.assignments.forRecord(recordId).filter(function (a) {
+            return a && a.personId && !a.revokedAt && picked.indexOf(a.personId) === -1
+                && (typeof window.peopleById !== 'function' || !!window.peopleById(a.personId))
+                // "Who already has this" means who you SHARED it with. The
+                // Executor is not a recipient — he exists BECAUSE you shared
+                // with someone on an event trigger, and holding the key is not
+                // seeing what it opens (spec 1.5.6). He belongs on the line of
+                // the share he releases — "opens when Mark Davis confirms it" —
+                // which is exactly where Details shows him. Violetka 2026-08-05.
+                && a.accessLevel !== 'release-task'
+                && scopeTouches(a, sel);
+        });
+        if (!list.length) { host.innerHTML = ''; return; }
+        // In the Ask flow there is no trigger and no Executor — a request is a
+        // now thing. So the list answers the ASK question ("who is already
+        // helping here") and drops the trigger control entirely. Showing a
+        // post-mortem Executor beside a contribution request was answering a
+        // question nobody asked. Violetka 2026-08-05.
+        var askMode = form.getAttribute('data-mode') === 'contribute';
+        if (askMode) list = list.filter(function (a) {
+            return a.accessLevel === 'contributor' || PA.assignments.hasRole(a, 'Contributor');
+        });
+        if (!list.length) { host.innerHTML = ''; return; }
+        var what = sel.full ? 'this record' : sel.items.length === 1 ? '“' + esc(sel.items[0]) + '”' : 'this';
+        host.innerHTML = '<div class="taf-section-label">'
+            + (askMode ? 'Who is already helping with ' + what : 'Who already has ' + what) + '</div>'
+            + list.map(function (a) {
+                var p = window.peopleById(a.personId) || {};
+                var ini = (p.name || '').split(' ').filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('');
+                var av = p.photo ? '<img class="pa-recip-av" src="' + esc(p.photo) + '" alt="">'
+                                 : '<span class="pa-recip-av pa-recip-av-mono">' + esc(ini) + '</span>';
+                var roles = PA.assignments.rolesLabel(a);
+                var cap = a.accessLevel === 'contributor' ? 'can add' : a.accessLevel === 'release-task' ? 'holds the key' : 'can view';
+                if (askMode) cap = ((a.roleTasks || {}).Contributor) || 'asked to help';
+                var inv = (a.invitation || {}).status;
+                var chip = inv === 'accepted' ? '<span class="pa-exist-chip is-ok">Accepted</span>'
+                         : inv === 'rejected' ? '<span class="pa-exist-chip is-no">Declined</span>'
+                         : '<span class="pa-exist-chip is-wait">Pending</span>';
+                var opts = JSON.stringify(['Now', 'Post-mortem', 'On a date', 'At an event']).replace(/'/g, '&#39;');
+                return '<div class="pa-exist-row" data-id="' + esc(a.id) + '">' + av
+                    + '<div class="pa-exist-main">'
+                    +   '<div class="pa-exist-top">'
+                    +     '<span class="pa-exist-name">' + esc(p.name || '') + '</span>'
+                    +     chip
+                    +     '<button type="button" class="pa-exist-x" title="Revoke access"'
+                    +       ' aria-label="Revoke access for ' + esc(p.name || '') + '"'
+                    +       ' onclick="event.stopPropagation();PA.shareExistingRevoke(this)">&#10005;</button>'
+                    +   '</div>'
+                    +   '<div class="pa-exist-bot">'
+                    +     '<span class="pa-exist-sub">' + (roles ? esc(roles) + ' &middot; ' : '') + cap + '</span>'
+                    +     '<button type="button" class="pa-exist-more" onclick="event.stopPropagation();PA.shareExistingToggle(this)">Details</button>'
+                    +     (askMode ? '' :
+                          '<div class="ee-input-wrap pa-exist-when" data-options=\'' + opts + '\' onclick="event.stopPropagation();eeOpenFieldDropdown(this)">'
+                        + '<span class="ee-input-value">' + esc(TIMING_WORDS[a.timing] || 'Now') + '</span><span class="ee-input-chevron"></span></div>')
+                    +   '</div>'
+                    +   '<div class="pa-exist-detail" hidden>' + existDetailHtml(a) + '</div>'
+                    + '</div>'
+                    + '</div>';
+            }).join('')
+            + '<div class="pa-exist-note">Only the people listed here can see it. PlanAfter has no public link.</div>';
+    };
+    PA.shareExistingRevoke = function (el) {
+        var row = el.closest('.pa-exist-row'); if (!row) return;
+        var id = row.getAttribute('data-id');
+        var a = PA.assignments.get(id); if (!a) return;
+        var p = (typeof window.peopleById === 'function') ? window.peopleById(a.personId) : null;
+        var nm = (p && p.name) || 'this person';
+        var pending = ((a.invitation || {}).status === 'pending');
+        var done = function () {
+            PA.assignments.revoke(id);
+            var form = document.querySelector('.pa-share-add-form');
+            if (form && PA.renderShareExisting) PA.renderShareExisting(form);
+        };
+        if (typeof window.showSystemPopup === 'function') {
+            window.showSystemPopup({
+                title: pending ? 'Cancel the invitation?' : 'Revoke access?',
+                discardLabel: 'Keep it',
+                body: pending
+                    ? 'The link sent to ' + nm + ' stops working. Their record, relationships and documents are untouched.'
+                    : nm + ' loses access to this. Their record, relationships and documents are untouched.',
+                actionLabel: pending ? 'Cancel request' : 'Revoke access',
+                onAction: done
+            });
+        } else done();
+    };
+    // Inline trigger change on an existing row — the canonical dropdown fires
+    // ee-input-change, so one delegated listener covers every row.
+    document.addEventListener('ee-input-change', function (ev) {
+        var wrap = ev.target;
+        if (!wrap || !wrap.classList || !wrap.classList.contains('pa-exist-when')) return;
+        var row = wrap.closest('.pa-exist-row'); if (!row) return;
+        var t = WORD_TIMING[(ev.detail || {}).value];
+        if (!t) return;
+        PA.assignments.upsert({ id: row.getAttribute('data-id'), timing: t });
+    }, true);
+    PA.shareRefreshStages = function (form) {
+        if (!form) return;
+        var blocks = [].slice.call(form.querySelectorAll('.pa-share-recipient'));
+        var sc = form.querySelector('.pa-stage-scope');
+        if (sc) sc.hidden = !blocks.length;
+        var askMode = form.getAttribute('data-mode') === 'contribute';
+        var ready = blocks.length > 0 && blocks.every(function (b) {
+            return askMode
+                ? ((b.querySelector('.pa-ask-task') || {}).value || '').trim().length > 0
+                : !!b.querySelector('.ei-radio-group[data-radio="timing"] .ei-radio-item.selected');
+        });
+        var fin = form.querySelector('.pa-stage-final');
+        if (fin) fin.hidden = !ready;
+        if (PA.renderShareExisting) PA.renderShareExisting(form);
+        if (PA.updateShareSummary) PA.updateShareSummary(form);
+    };
+    // Swap the row for a blank input; whatever is typed is saved onto the
+    // person's record on send, alongside the addresses they already have.
+    PA.shareUseAnotherEmail = function (el) {
+        var row = el.closest('.pa-share-email-row'); if (!row) return;
+        row.innerHTML = '<span class="pa-recip-mail-lbl">Invitation to</span>'
+            + '<input class="pa-share-email-input" type="email" placeholder="Add e-mail address *">'
+            + '<button type="button" class="pa-recip-mail-add" onclick="event.stopPropagation();PA.shareCancelAnotherEmail(this)">cancel</button>';
+        var i = row.querySelector('input'); if (i) i.focus();
+    };
+    PA.shareCancelAnotherEmail = function (el) {
+        var block = el.closest('.pa-share-recipient'); if (!block) return;
+        var pid = block.getAttribute('data-person-id');
+        var form = document.querySelector('.pa-share-add-form');
+        PA.shareRemovePicked(el);
+        var o = document.createElement('div'); o.setAttribute('data-person-id', pid);
+        PA.sharePickContact(o);
+    };
+    PA.shareAddRecipient = function (el) {
+        var form = document.querySelector('.pa-share-add-form'); if (!form) return;
+        var pk = form.querySelector('.pa-shareadd-picker');
+        if (pk) { pk.hidden = false; pk.scrollIntoView({ block: 'center' }); }
     };
     PA.shareRemovePicked = function (el) {
         if (typeof window.closeAllEntryMenus === 'function') { try { window.closeAllEntryMenus(); } catch (e) {} }
         var form = document.querySelector('.pa-share-add-form'); if (!form) return;
-        form.removeAttribute('data-picked-id');
-        var cardHost = form.querySelector('.pa-shareadd-card'); cardHost.innerHTML = ''; cardHost.hidden = true;
-        var pk = form.querySelector('.pa-shareadd-picker'); if (pk) pk.hidden = false;
-        var s2 = form.querySelector('.pa-shareadd-step2'); if (s2) s2.hidden = true;
+        var block = el.closest('.pa-share-recipient');
+        var dd = el.closest('.entry-menu-dropdown'); var trig = dd && dd._trigger;
+        if (!block && trig) block = trig.closest('.pa-share-recipient');
+        var pid = block ? block.getAttribute('data-person-id') : null;
+        if (block) block.remove();
+        var ids = shareRecipients(form).filter(function (x) { return x !== pid; });
+        shareSetRecipients(form, ids);
+        if (!ids.length) {
+            var cardHost = form.querySelector('.pa-shareadd-card'); cardHost.innerHTML = ''; cardHost.hidden = true;
+            var s2 = form.querySelector('.pa-shareadd-step2'); if (s2) s2.hidden = true;
+        }
+        if (PA.shareRefreshStages) PA.shareRefreshStages(form);
     };
     // Create New Profile — canonical person create form (same flow as EMC/task).
     PA.shareCreateContact = function (el) {
@@ -34118,12 +35643,9 @@ fr: {
     };
     PA.shareAddSave = function (el) {
         var form = document.querySelector('.pa-share-add-form'); if (!form) return;
-        var pid = form.getAttribute('data-picked-id');
+        var rids = shareRecipients(form);
+        var pid = rids[0];
         if (!pid) { var pk = form.querySelector('.pa-shareadd-picker'); if (pk) { pk.hidden = false; pk.scrollIntoView({ block: 'center' }); } return; }
-        var levelSel = form.querySelector('.ei-radio-group[data-radio="level"] .ei-radio-item.selected');
-        var timingSel = form.querySelector('.ei-radio-group[data-radio="timing"] .ei-radio-item.selected');
-        var level = levelSel ? levelSel.getAttribute('data-val') : 'contributor';
-        var timing = timingSel ? timingSel.getAttribute('data-val') : 'immediate';
         var full = false, items = [];
         [].slice.call(form.querySelectorAll('.ta-tree .ta-row')).forEach(function (r) {
             if (!r.querySelector('.ta-check.checked')) return;
@@ -34133,30 +35655,554 @@ fr: {
             items.push(lbl);
         });
         var today = new Date().toISOString().slice(0, 10);
-        var patch = {
-            personId: pid, recordId: (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj'),
-            source: 'share', accessLevel: level,
-            scope: { full: full, items: full ? [] : items },
-            timing: timing,
-            expiresAt: timing === 'postmortem' ? '' : readDateRow(form.querySelector('.pa-add-exp-row .pa-date-row')),
-            notes: (form.querySelector('.pa-edit-notes') || {}).value || '',
-            invitation: { status: 'pending', sentAt: today }
-        };
-        if (level === 'release-task') patch.specificTask = (form.querySelector('.pa-edit-task') || {}).value || '';
-        if (timing === 'date') patch.timingValue = readDateRow(form.querySelector('.pa-edit-grant-date .pa-date-row'));
-        var existing = PA.assignments.findFor(pid, patch.recordId);
-        if (existing) patch.id = existing.id;   // no-duplication rule — extend, don't duplicate
-        PA.assignments.upsert(patch);           // fires change → tiles re-render
+        var recordId = (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
+        var scope = { full: full, items: full ? [] : items };
+        // ⋯-rule pre-scoping: opened from an entry/milestone with nothing
+        // ticked in the tree → the grant covers exactly that object.
+        if (!full && !items.length) {
+            try {
+                var qc = JSON.parse(sessionStorage.getItem('paQuickShareCtx') || 'null');
+                if (qc && qc.scopeLabel) scope = { full: false, items: [qc.scopeLabel] };
+            } catch (e) {}
+        }
+        // A share with no scope grants nothing. Say so instead of writing it.
+        if (!scope.full && !scope.items.length) {
+            if (typeof window.showSystemPopup === 'function')
+                window.showSystemPopup({ title: 'Nothing selected to share', discardLabel: 'OK',
+                    body: 'Choose what this share covers — the whole record, a card, or a single entry. Anything you do not tick stays invisible to them.' });
+            var stg = form.querySelector('.pa-stage-scope');
+            if (stg) { stg.hidden = false; stg.scrollIntoView({ block: 'center' }); }
+            return;
+        }
+        var isAskMode = (form.getAttribute('data-mode') === 'contribute');
+        var notes = (form.querySelector('.pa-edit-notes') || {}).value || '';
+        // ── Read every recipient's OWN terms, and validate them, BEFORE any
+        // write. A form that half-saves is worse than one that refuses.
+        var plans = [], bad = null;
+        rids.forEach(function (rid) {
+            if (bad) return;
+            var p = (window.peopleStore || []).find(function (x) { return x && x.id === rid; }); if (!p) return;
+            var nm = p.name || ((p.firstName || '') + ' ' + (p.familyName || '')).trim();
+            var block = form.querySelector('.pa-share-recipient[data-person-id="' + rid + '"]');
+            if (!block) return;
+            var lvlSel = block.querySelector('.ei-radio-group[data-radio="level"] .ei-radio-item.selected');
+            var timSel = block.querySelector('.ei-radio-group[data-radio="timing"] .ei-radio-item.selected');
+            // Sharing is sight of the item. Asking is Contribute on the item
+            // with a request written on it. Neither flow asks for a level.
+            var askTaskEl = block.querySelector('.pa-ask-task');
+            var askTask = askTaskEl ? (askTaskEl.value || '').trim() : '';
+            if (isAskMode && !askTask) {
+                bad = { el: askTaskEl, title: 'What are you asking ' + nm + ' for?',
+                        body: 'A request that does not say what it wants cannot be acted on. Write it in your own words.' };
+                return;
+            }
+            if (!isAskMode && !timSel) {
+                bad = { el: block, title: 'When can ' + nm + ' see it?',
+                        body: 'Every person needs their own answer — now, on a date, at an event, or post-mortem.' };
+                return;
+            }
+            var level  = isAskMode ? 'contributor' : 'readonly';
+            var timing = isAskMode ? 'immediate' : timSel.getAttribute('data-val');
+            var timingValue = timing === 'date' ? readDateRow(block.querySelector('.pa-edit-grant-date .pa-date-row'))
+                            : timing === 'event' ? ((block.querySelector('.pa-edit-event-desc') || {}).value || '') : '';
+            // Event trigger: both halves are mandatory. An event with no
+            // description is not a trigger, and an event nobody can confirm
+            // is a wish.
+            var execEl = block.querySelector('.pa-edit-event-exec');
+            var execNm = execEl ? (execEl.textContent || '').trim() : '';
+            if (execNm === 'Choose Executor') execNm = '';
+            var execPerson = execNm
+                ? (window.peopleStore || []).find(function (x) { return x && (x.name || '').trim() === execNm; })
+                : null;
+            if (timing === 'event' && !timingValue.trim()) {
+                bad = { el: block.querySelector('.pa-edit-event-desc'), title: 'Describe the event',
+                        body: 'Access that opens “on a specific event” needs the event written down, so everyone reading this share knows what they are waiting for.' };
+                return;
+            }
+            // Both triggers need somebody who can confirm the moment.
+            if ((timing === 'event' || timing === 'postmortem') && !execPerson) {
+                bad = { el: execEl && execEl.parentElement, title: 'Choose an Executor',
+                        body: timing === 'event'
+                            ? 'Someone has to confirm the event happened. Their confirmation is what activates the key — they do not get access to what you are sharing.'
+                            : 'Someone has to confirm the moment has come. Their confirmation is what activates the key — they do not get access to what you are sharing.' };
+                return;
+            }
+            // Invitation e-mail: chosen on the recipient block; a typed-in
+            // address is saved INTO the person record (single source of truth).
+            var v = block.querySelector('.pa-share-email-val');
+            var inp = block.querySelector('.pa-share-email-input');
+            var email = v ? (v.getAttribute('data-email') || v.textContent || '').split(' — ')[0].trim() : '';
+            var typed = (!email && inp && inp.value.trim()) ? inp.value.trim() : '';
+            if (!email && !typed) {
+                bad = { el: inp || block, title: 'Where should the invitation go?',
+                        body: nm + ' has no e-mail address on file. Add one here — it is saved to their record — so the invitation has somewhere to arrive.' };
+                return;
+            }
+            // The role is a CONSEQUENCE of the flow, not a question in it.
+            var heldRoles = isAskMode ? ['Contributor'] : ['Beneficiary'];
+            var rTasks = isAskMode ? { Contributor: askTask } : {};
+            var dueAt = isAskMode ? readDateRow(block.querySelector('.pa-ask-due .pa-date-row')) : '';
+            plans.push({ id: rid, person: p, name: nm, level: level, timing: timing,
+                         roles: heldRoles, roleTasks: rTasks,
+                         timingValue: timingValue, execPerson: execPerson, execNm: execNm,
+                         email: email || typed, typed: typed, block: block,
+                         dueAt: dueAt, task: askTask });
+        });
+        if (bad) {
+            if (typeof window.showSystemPopup === 'function')
+                window.showSystemPopup({ title: bad.title, discardLabel: 'OK', body: bad.body });
+            if (bad.el) { bad.el.scrollIntoView({ block: 'center' }); if (bad.el.focus) bad.el.focus(); }
+            return;
+        }
+        if (!plans.length) return;
+        // ── One grant per recipient, each on ITS OWN terms ────────────────
+        var names = [];
+        plans.forEach(function (pl) {
+            names.push(pl.name);
+            if (pl.typed) {
+                pl.person.emails = pl.person.emails || [];
+                pl.person.emails.push({ value: pl.typed, primary: !pl.person.emails.length, label: '' });
+                if (typeof window.paSavePeople === 'function') window.paSavePeople();
+            }
+            var patch = {
+                personId: pl.id, recordId: recordId, source: 'share', accessLevel: pl.level,
+                // Role and access are two separate decisions (spec 1.5.1) and
+                // a person may hold several roles at once (1.5.2).
+                roles: pl.roles.slice(), roleTasks: pl.roleTasks,
+                scope: JSON.parse(JSON.stringify(scope)), timing: pl.timing, timingValue: pl.timingValue,
+                expiresAt: pl.dueAt || '', notes: notes,
+                // Who releases this grant. Stored on the grant itself so the
+                // recipient's tile can name them; the Executor's own grant is
+                // a separate object created below.
+                executorId:   pl.timing === 'event' && pl.execPerson ? pl.execPerson.id : '',
+                executorName: pl.timing === 'event' && pl.execPerson ? pl.execNm : '',
+                invitation: { status: 'pending', sentAt: today, email: pl.email }
+            };
+            if (pl.task && (pl.level === 'release-task' || pl.level === 'contributor')) patch.specificTask = pl.task;
+            // Grants ACCUMULATE (decision, 5 Aug). One person may hold several
+            // grants on the same record — the Album now, the Will post-mortem.
+            // A new action therefore writes a NEW grant; it never overwrites
+            // an existing one.
+            var gid = PA.assignments.upsert(patch);
+            PA.tasks.syncFromAssignment(PA.assignments.get(gid), recordId);
+        });
+        // Every event-triggered recipient names an Executor → that person gets
+        // a Release-Task grant carrying the confirm-event duty. Several
+        // recipients may name the SAME executor; group them so one grant
+        // mentions everyone waiting on that event.
+        var byExec = {};
+        plans.forEach(function (pl) {
+            if ((pl.timing !== 'event' && pl.timing !== 'postmortem') || !pl.execPerson) return;
+            var k = pl.execPerson.id + '||' + (pl.timing === 'postmortem' ? '__pm__' : pl.timingValue);
+            (byExec[k] = byExec[k] || { p: pl.execPerson, ev: pl.timingValue, pm: pl.timing === 'postmortem', who: [] }).who.push(pl.name);
+        });
+        Object.keys(byExec).forEach(function (k) {
+            var g = byExec[k];
+            if (rids.indexOf(g.p.id) !== -1) return;   // already a recipient of this share
+            var exPatch = {
+                personId: g.p.id, recordId: recordId, source: 'task', accessLevel: 'release-task',
+                roles: ['Executor'],
+                roleTasks: { Executor: (g.pm
+                    ? 'Confirm the moment has come — access for ' + g.who.join(', ') + ' opens when you confirm.'
+                    : 'Confirm the event: ' + (g.ev || 'as described') + ' — access for ' + g.who.join(', ') + ' opens when you confirm.') },
+                specificTask: (g.pm
+                    ? 'Confirm the moment has come — access for ' + g.who.join(', ') + ' opens when you confirm.'
+                    : 'Confirm the event: ' + (g.ev || 'as described') + ' — access for ' + g.who.join(', ') + ' opens when you confirm.'),
+                // The Executor turns the key. They get no sight of the item.
+                scope: { full: false, items: [] }, timing: g.pm ? 'postmortem' : 'event', timingValue: g.pm ? '' : g.ev,
+                invitation: { status: 'pending', sentAt: today }
+            };
+            // One standing Executor grant per (person, event) — a second share
+            // released by the SAME confirmer on the SAME event extends that
+            // duty rather than stacking a duplicate key.
+            var exExisting = PA.assignments.forPerson(g.p.id).filter(function (x) {
+                return x.recordId === recordId && x.accessLevel === 'release-task' && !x.revokedAt
+                    && (x.timingValue || '') === (exPatch.timingValue || '') && x.timing === exPatch.timing;
+            })[0];
+            if (exExisting) {
+                exPatch.id = exExisting.id;
+                exPatch.invitation = { status: (exExisting.invitation || {}).status || 'pending',
+                                       sentAt: (exExisting.invitation || {}).sentAt || today,
+                                       email: (exExisting.invitation || {}).email || '' };
+            }
+            var exId = PA.assignments.upsert(exPatch);
+            PA.tasks.syncFromAssignment(PA.assignments.get(exId), recordId);
+        });
+        try { sessionStorage.removeItem('paQuickShareCtx'); } catch (e) {}
         PA.closeShareAdd();
+        // The confirmation names each person on their own terms — a mixed
+        // send must not be summarised as if everyone got the same thing.
+        var what = scope.full ? 'full record' : (scope.items.length + ' item' + (scope.items.length > 1 ? 's' : ''));
+        var msg = plans.map(function (pl) {
+            return pl.name + ' — ' + (pl.roles.length ? pl.roles.join(' · ') + ', ' : '')
+                 + PA.assignments.accessTag({ accessLevel: pl.level }).label.toLowerCase() + ', '
+                 + (pl.timing === 'postmortem' ? 'opens post-mortem'
+                 :  pl.timing === 'date' ? ('opens on ' + (pl.timingValue || 'the chosen date'))
+                 :  pl.timing === 'event' ? ('opens when "' + pl.timingValue + '" is confirmed by ' + pl.execNm)
+                 : 'opens immediately');
+        }).join('\n') + '\n\nShared: ' + what + '.';
+        if (typeof window.showToast === 'function') window.showToast(msg);
+        else if (typeof window.showSystemPopup === 'function') window.showSystemPopup({ title: 'Invitation Sent', discardLabel: 'Close', body: msg, actionLabel: 'OK', onAction: function () {} });
     };
-    // Demo seed — Dr. Emily White (Release Task → Executor) + Attorney Mark Davis
-    // (Contributor Suggestive → Contributor). Only when the store is empty.
-    PA.seedDemoAssignments = function () {
-        if (PA.assignments.all().length) return;
-        var plus = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-        var today = new Date().toISOString().slice(0, 10);
-        PA.assignments.upsert({ personId: 'drwhite', recordId: 'sj', source: 'share', accessLevel: 'release-task', specificTask: 'Give my daughter access to WeddingVows.pdf two weeks before her wedding.', scope: { full: true, items: [] }, timing: 'immediate', expiresAt: plus(7), invitation: { status: 'accepted', decidedAt: today }, notes: 'Just check all records of bank account are correct.' });
-        PA.assignments.upsert({ personId: 'mdavis', recordId: 'sj', source: 'share', accessLevel: 'contributor', scope: { full: false, items: ['Medical Info', 'Contact Info'] }, timing: 'immediate', expiresAt: plus(15), invitation: { status: 'pending', sentAt: today } });
+    // ── Live share summary (Everplans-style one-liner, 2026-08-04) ────────
+    // "{scope} · {capability} · opens {when}" — recomputed on every radio or
+    // scope-tree change so the owner always reads back what they built.
+    PA.updateShareSummary = function (form) {
+        if (!form) return;
+        var host = form.querySelector('.pa-share-summary'); if (!host) return;
+        // In the Add flow the terms are per person, so the summary is a line
+        // per person. The single-line form below still serves the Edit form,
+        // which governs exactly one grant.
+        var blocks = [].slice.call(form.querySelectorAll('.pa-share-recipient'));
+        if (blocks.length) {
+            var fullA = false, countA = 0;
+            [].slice.call(form.querySelectorAll('.ta-tree .ta-row')).forEach(function (r) {
+                if (!r.querySelector('.ta-check.checked')) return;
+                var l = r.getAttribute('data-ta');
+                if (l === 'Full Record Access') { fullA = true; return; }
+                if (l === 'Overview (All Cards)') return;
+                countA++;
+            });
+            var ctxA = form.getAttribute('data-ctx-scope') || '';
+            var whatA = fullA ? 'Everything in this record'
+                      : countA ? (countA + ' item' + (countA > 1 ? 's' : ''))
+                      : ctxA ? ('"' + ctxA + '"') : 'nothing selected yet';
+            host.innerHTML = '<div class="pa-share-summary-head">Sharing ' + esc(whatA) + ' with:</div>'
+                + blocks.map(function (b) {
+                    var p = (typeof window.peopleById === 'function') ? window.peopleById(b.getAttribute('data-person-id')) : null;
+                    var nm = (p && p.name) || 'This person';
+                    var ls = b.querySelector('.ei-radio-group[data-radio="level"] .ei-radio-item.selected');
+                    var ts = b.querySelector('.ei-radio-group[data-radio="timing"] .ei-radio-item.selected');
+                    var lv = ls ? ls.getAttribute('data-val') : null;
+                    var tm = ts ? ts.getAttribute('data-val') : null;
+                    var askM = form.getAttribute('data-mode') === 'contribute';
+                    var cap = askM ? 'can add' : 'can see it';
+                    var wh  = tm === 'postmortem' ? 'opens post-mortem' : tm === 'date' ? 'opens on the date'
+                            : tm === 'event' ? 'opens when the event is confirmed' : tm === 'immediate' ? 'opens now' : '…';
+                    var rl  = [].slice.call(b.querySelectorAll('.pa-role-chip.on')).map(function (c) { return c.getAttribute('data-role'); });
+                    var tk  = [].slice.call(b.querySelectorAll('.pa-role-task-row:not([hidden]) .pa-role-task'))
+                                .map(function (i) { return i.value.trim(); }).filter(Boolean)[0] || '';
+                    return '<div class="pa-share-summary-line"><b>' + esc(nm) + '</b> — '
+                         + (rl.length ? esc(rl.join(' · ')) + ', ' : '') + cap + ', ' + wh
+                         + (tk ? ', asked to ' + esc(tk.length > 60 ? tk.slice(0, 60) + '…' : tk) : '') + '</div>';
+                }).join('');
+            return;
+        }
+        var lvlSel = form.querySelector('.ei-radio-group[data-radio="level"] .ei-radio-item.selected');
+        var timSel = form.querySelector('.ei-radio-group[data-radio="timing"] .ei-radio-item.selected');
+        var lvl = lvlSel ? lvlSel.getAttribute('data-val') : null;
+        var tim = timSel ? timSel.getAttribute('data-val') : null;
+        var full = false, count = 0;
+        [].slice.call(form.querySelectorAll('.ta-tree .ta-row')).forEach(function (r) {
+            if (!r.querySelector('.ta-check.checked')) return;
+            var lbl = r.getAttribute('data-ta');
+            if (lbl === 'Full Record Access') { full = true; return; }
+            if (lbl === 'Overview (All Cards)') return;
+            count++;
+        });
+        var ctxLabel = '';
+        try { var qc = JSON.parse(sessionStorage.getItem('paQuickShareCtx') || 'null'); if (qc && qc.scopeLabel) ctxLabel = qc.scopeLabel; } catch (e) {}
+        var what = full ? 'Everything in this record'
+                 : count ? (count + ' item' + (count > 1 ? 's' : '') + ' shared')
+                 : ctxLabel ? ('"' + ctxLabel + '" only') : 'Nothing selected yet';
+        var cap = lvl === 'readonly' ? 'view only' : lvl === 'release-task' ? 'can activate release' : lvl === 'contributor' ? 'suggests, you approve' : '';
+        var when = tim === 'postmortem' ? 'opens post-mortem' : tim === 'date' ? 'opens on the date' : tim === 'event' ? 'opens when the event is confirmed' : tim === 'immediate' ? 'opens immediately' : '';
+        host.textContent = [what, cap, when].filter(Boolean).join(' · ');
+    };
+    // Empty-plan baseline (Violetka 2026-08-03): Sarah starts with NO roles or
+    // shares granted — every access surface shows its empty state and the
+    // system nudges her to assign an Executor. The old drwhite/mdavis demo
+    // seed is retired; the one-time purge below clears it from browsers that
+    // already stored it.
+    PA.seedDemoAssignments = function () {};
+    // ── Data sanity sentinel (Violetka 2026-08-06) ────────────────────────
+    // 1. Self-heal the Plan Owner record: a contact-form save once leaked
+    //    into 'sj' and overwrote dob (→ "Jan 1, 2026 · Age 0") and the name.
+    //    Canonical identity is restored if polluted.
+    // 2. Warn loudly on impossible data: a living person with a future dob,
+    //    or Age 0 from an overwritten date — never render silently.
+    function paDataSanity() {
+        var store = window.peopleStore || [];
+        var sj = store.find(function (p) { return p && p.id === 'sj'; });
+        var healed = false;
+        if (sj) {
+            if (sj.dob !== '1980-07-22') { console.warn('[sanity] Plan Owner dob was "' + sj.dob + '" — restored to 1980-07-22.'); sj.dob = '1980-07-22'; healed = true; }
+            if (sj.firstName !== 'Sarah' || sj.familyName !== 'Johnson') {
+                console.warn('[sanity] Plan Owner name was "' + sj.name + '" — restored to Sarah Johnson.');
+                sj.firstName = 'Sarah'; sj.familyName = 'Johnson'; sj.name = 'Sarah Johnson'; healed = true;
+            }
+        }
+        // 3. Purge created test stubs with invalid names (e.g. "7ит7и 78и78"):
+        //    a name may not start with a digit/symbol. Only user-created stub
+        //    ids are touched — canonical seed records never match.
+        //    REFINED (Violetka 2026-08-10: "добавих Test Test като брат на
+        //    Джон и не се вижда никъде" — the /^test/ rule ate her legitimate
+        //    entry seconds after Save): a name alone is NEVER enough to call
+        //    a record junk. Purge only ORPHANS — junk-named stubs with no
+        //    relationships in either direction. A "Test Test" wired to John
+        //    is user data; an unconnected "test sss" is leftover garbage.
+        var junk = store.filter(function (p) {
+            if (!p) return false;
+            var stub = /^(fr_new_|fr_quick_|fm_|share_new_|new_)/.test(String(p.id || ''));
+            var nm = String(p.firstName || p.name || '').trim();
+            var junkName = /^[^A-Za-zА-Яа-яЁё]/.test(nm) || /^test\b/i.test(nm);
+            if (!stub || !junkName) return false;
+            var hasOwnRels = Array.isArray(p.relationships) && p.relationships.length > 0;
+            var referenced = store.some(function (o) {
+                return o && o.id !== p.id && (o.relationships || []).some(function (r) { return r && r.toId === p.id; });
+            });
+            return !hasOwnRels && !referenced;
+        });
+        // 3b. ABANDONED FORM STUBS (2026-08-10): the create-new panel writes
+        //     a _isNew placeholder into the store the moment it opens; if the
+        //     user closes the form without saving, the nameless stub stays
+        //     forever (and its pre-attached edge pollutes the anchor). At
+        //     load time no form is open → any _isNew stub with an empty name
+        //     is an abandoned draft. Remove it and its edges both sides.
+        store.filter(function (p) {
+            return p && p._isNew && !String(p.firstName || p.name || '').trim()
+                && /^(fr_new_|fr_quick_|fm_|share_new_|new_)/.test(String(p.id || ''));
+        }).forEach(function (p) { junk.push(p); });
+        if (junk.length) {
+            junk.forEach(function (j) { console.warn('[sanity] removing invalid test record "' + (j.name || j.id) + '".'); });
+            var junkIds = junk.map(function (j) { return j.id; });
+            for (var i = store.length - 1; i >= 0; i--) {
+                if (junkIds.indexOf(store[i].id) !== -1) store.splice(i, 1);
+                else if (Array.isArray(store[i].relationships)) {
+                    store[i].relationships = store[i].relationships.filter(function (r) { return junkIds.indexOf(r.toId) === -1; });
+                }
+            }
+            healed = true;
+        }
+        // 4. Gender-impossible roles (2026-08-06): a link whose specificRole
+        //    contradicts the person's own gender/role label ("Biological Son"
+        //    pointing at a Biological Daughter) — written by the old
+        //    ungendered confirm default. Objectively wrong → auto-heal.
+        var F2M = { Daughter: 'Son', Sister: 'Brother', Mother: 'Father', Grandmother: 'Grandfather', Granddaughter: 'Grandson' };
+        var M2F = {}; Object.keys(F2M).forEach(function (k) { M2F[F2M[k]] = k; });
+        function genderOf(p) {
+            var g = String((p || {}).gender || '').toLowerCase();
+            if (g) return g;
+            var lbl = String((p || {}).roleLayer2 || (p || {}).role || '');
+            if (/(Daughter|Sister|Mother|Grandmother|Granddaughter|Wife)/i.test(lbl)) return 'female';
+            if (/(Son|Brother|Father|Grandfather|Grandson|Husband)/i.test(lbl)) return 'male';
+            return '';
+        }
+        store.forEach(function (p) {
+            (p.relationships || []).forEach(function (r) {
+                if (!r || !r.specificRole) return;
+                var other = store.find(function (x) { return x && x.id === r.toId; });
+                var g = genderOf(other); if (!g) return;
+                var fixed = r.specificRole;
+                if (g === 'female') Object.keys(M2F).forEach(function (m) { fixed = fixed.replace(new RegExp('\\b' + m + '\\b'), M2F[m]); });
+                else Object.keys(F2M).forEach(function (f) { fixed = fixed.replace(new RegExp('\\b' + f + '\\b'), F2M[f]); });
+                if (fixed !== r.specificRole) {
+                    console.warn('[sanity] gender-impossible role "' + r.specificRole + '" → "' + fixed + '" for ' + (other.name || r.toId));
+                    r.specificRole = fixed; healed = true;
+                }
+            });
+        });
+        // DUPLICATE BIO-PARENT HEAL (Violetka 2026-08-10: Sofia turned up with
+        // Mary Smith as a SECOND "Biological Mother" — an ancestor confirm
+        // that cascaded through the engine). The exclusive-role guard covers
+        // the FORM path only; this covers every automated path. Rule: at most
+        // one biological mother + one biological father. Keep the EARLIEST
+        // parent edge (the original author's truth), drop later duplicates
+        // both sides.
+        store.forEach(function (p) {
+            if (!p || !Array.isArray(p.relationships)) return;
+            ['female', 'male'].forEach(function (g) {
+                var seenOne = false;
+                p.relationships = p.relationships.filter(function (r) {
+                    if (!r || String(r.type).toLowerCase() !== 'parent') return true;
+                    var sr = String(r.specificRole || '');
+                    var isBio = g === 'female' ? /^Biological Mother$/.test(sr) : /^Biological Father$/.test(sr);
+                    if (!isBio) return true;
+                    if (!seenOne) { seenOne = true; return true; }
+                    console.warn('[sanity] ' + (p.name || p.id) + ' has a SECOND biological ' + (g === 'female' ? 'mother' : 'father') + ' (' + r.toId + ') — dropping the later edge both sides.');
+                    var other = store.find(function (x) { return x && x.id === r.toId; });
+                    if (other && Array.isArray(other.relationships)) {
+                        other.relationships = other.relationships.filter(function (rr) { return !(rr && rr.toId === p.id && /^child$/i.test(String(rr.type))); });
+                    }
+                    healed = true;
+                    return false;
+                });
+            });
+        });
+        if (healed && typeof window.paSavePeople === 'function') window.paSavePeople();
+        var now = new Date();
+        store.forEach(function (p) {
+            if (!p || p.alive === false || !p.dob) return;
+            var d = new Date(p.dob);
+            if (isNaN(d.getTime())) { console.warn('[sanity] ' + (p.name || p.id) + ' has unparseable dob "' + p.dob + '".'); return; }
+            if (d > now) console.warn('[sanity] ' + (p.name || p.id) + ' has a FUTURE dob (' + p.dob + ') — almost certainly an overwritten date.');
+            else if (now.getFullYear() - d.getFullYear() === 0) console.warn('[sanity] ' + (p.name || p.id) + ' computes Age 0 (dob ' + p.dob + ') — red flag for an overwritten date.');
+        });
+    }
+    try { paDataSanity(); } catch (e) {}
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { paDataSanity(); } catch (e) {} });
+    (function purgeLegacyDemoAssignments() {
+        var FLAG = 'planafter:assignmentsReset:2026-08-03b';
+        try {
+            if (localStorage.getItem(FLAG)) return;
+            localStorage.setItem(FLAG, '1');
+            localStorage.removeItem('planafter:assignments:v1');
+            // Persisted peopleStore snapshots (persistence.js mirrors the store
+            // to session/localStorage) still carry the legacy sharedTo role
+            // grants — strip them there AND in memory so no surface re-renders
+            // an Executor/Beneficiary badge no one actually granted.
+            ['sessionStorage', 'localStorage'].forEach(function (sName) {
+                try {
+                    var store = window[sName];
+                    var raw = store.getItem('planafter:peopleStore:v2');
+                    if (!raw) return;
+                    var list = JSON.parse(raw);
+                    if (Array.isArray(list)) {
+                        list.forEach(function (p) { if (p && Array.isArray(p.sharedTo) && p.sharedTo.length) p.sharedTo = []; });
+                        store.setItem('planafter:peopleStore:v2', JSON.stringify(list));
+                    }
+                } catch (e) {}
+            });
+            (window.peopleStore || []).forEach(function (p) { if (p && Array.isArray(p.sharedTo) && p.sharedTo.length) p.sharedTo = []; });
+        } catch (e) {}
+    })();
+
+    // Dashboard "Key People in My Plan" — live projection. People holding
+    // roles render as canonical person-pads; when no one does, the static
+    // seat markup (captured on first run) is restored as the empty state.
+    PA.renderKeyPeople = function (host) {
+        if (!host) return;
+        if (host.__seatsHtml === undefined) host.__seatsHtml = host.innerHTML;
+        var byPerson = {};
+        PA.assignments.all().forEach(function (a) {
+            if (!(a && a.personId)) return;
+            var p = (typeof window.peopleById === 'function') ? window.peopleById(a.personId)
+                : (window.peopleStore || []).find(function (x) { return x && x.id === a.personId; });
+            if (!p) return;
+            var e = byPerson[a.personId] = byPerson[a.personId] || { person: p, roles: [], updatedAt: '' };
+            PA.assignments.roles(a).forEach(function (r) {
+                if (r && e.roles.indexOf(r) === -1) e.roles.push(r);
+            });
+            if ((a.updatedAt || '') > e.updatedAt) e.updatedAt = a.updatedAt || '';
+        });
+        var entries = Object.keys(byPerson).map(function (k) { return byPerson[k]; });
+        if (!entries.length) { host.innerHTML = host.__seatsHtml; return; }
+        var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+        var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        var order = ['Executor', 'Contributor', 'Beneficiary'];
+        // Executor first — the role the platform cares about most; card fits 3 rows.
+        entries.sort(function (a, b) {
+            return Math.min.apply(null, a.roles.map(function (r) { return order.indexOf(r); }))
+                 - Math.min.apply(null, b.roles.map(function (r) { return order.indexOf(r); }));
+        });
+        host.innerHTML = entries.slice(0, 3).map(function (e, i) {
+            var p = e.person;
+            var initials = ((p.firstName || p.name || '?')[0] || '?') + ((p.familyName || '')[0] || '');
+            var d = e.updatedAt ? new Date(e.updatedAt) : null;
+            var updated = (d && !isNaN(d)) ? ('Last updated: ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear()) : '';
+            var roles = order.filter(function (r) { return e.roles.indexOf(r) !== -1; }).join(', ');
+            return '<div class="person-pad" onclick="window.openPersonRecord && openPersonRecord(\'' + esc(p.id) + '\')">'
+                + (i ? '<div class="divider"></div>' : '')
+                + '<div class="person-avatar-wrap"></div>'
+                + '<div class="person-avatar-initials">' + esc(initials.toUpperCase()) + '</div>'
+                + (p.photo ? '<img class="person-avatar" src="' + esc(p.photo) + '" alt="' + esc(p.name || '') + '" onerror="this.style.display=\'none\';">' : '')
+                + '<div class="person-life-dot"' + (p.alive === false ? ' style="background:#FF2C55"' : '') + '></div>'
+                + '<div class="person-name">' + esc(p.name || ((p.firstName || '') + ' ' + (p.familyName || '')).trim()) + '</div>'
+                + '<div class="person-meta"><span class="person-role">' + esc(roles) + '</span>'
+                + (updated ? '<span class="person-updated">' + esc(updated) + '</span>' : '') + '</div>'
+                + '</div>';
+        }).join('');
+    };
+
+    // ── Plans Shared With Me — the INVITEE side (SHARE_FLOW_v4, 2026-08-04).
+    // Renders what a person with roles in Sarah's plan sees: plan card with
+    // role badge, their grants with status, and — for an Executor — the two
+    // duty buttons: Report the Passing + the "Events waiting on you" queue.
+    // Open with ?viewAs=<personId> to preview a specific person's dashboard.
+    PA.renderSharedPlans = function (host) {
+        if (!host) return;
+        var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+        var viewAs = null;
+        try { viewAs = new URLSearchParams(location.search).get('viewAs'); } catch (e) {}
+        var pid = viewAs || 'sj';
+        var mine = pid === 'sj' ? [] : PA.assignments.forPerson(pid);
+        var p = (window.peopleStore || []).find(function (x) { return x && x.id === pid; }) || {};
+        var first = p.firstName || (p.name || '').split(' ')[0] || 'they';
+        if (!mine.length) {
+            host.innerHTML = '<div class="pa-assign-empty" style="padding:8px 20px;"><div class="pa-assign-empty-title">'
+                + (viewAs ? esc((p.name || 'This person') + ' holds no role in any plan yet') : 'No plans shared with you yet')
+                + '</div><div class="pa-assign-empty-desc">When someone gives you a role — Executor, Contributor or Beneficiary — their plan appears here with your tasks and access.</div></div>';
+            return;
+        }
+        var roles = mine.map(function (a) { return PA.assignments.role(a); });
+        var isExec = roles.indexOf('Executor') !== -1;
+        var badge = ['Executor', 'Contributor', 'Beneficiary'].filter(function (r) { return roles.indexOf(r) !== -1; }).join(', ');
+        var h = (viewAs ? '<div class="pa-viewas-banner">Previewing <b>' + esc(p.name || pid) + '</b>&rsquo;s dashboard — this is what they see.</div>' : '')
+            + '<div class="accordion-section" style="cursor:default;"><div class="accordion-header" style="cursor:default;"><div><div class="accordion-title">Sarah Johnson&rsquo;s Plan</div>'
+            + '<div class="accordion-subtitle">You are ' + esc(badge) + '</div></div></div>'
+            + '<div class="accordion-body" style="max-height:none;"><div class="accordion-inner">';
+        // Their own grants — status per grant.
+        h += '<div class="data-group-title">Your Access</div>';
+        mine.forEach(function (a) {
+            var inv = (a.invitation && a.invitation.status) || 'none';
+            var what = a.scope && a.scope.full ? 'Everything in the plan' : ((a.scope && a.scope.items || []).join(', ') || 'Task-scoped');
+            var when = a.timing === 'postmortem' ? 'opens post-mortem' : a.timing === 'event' ? ('opens when "' + (a.timingValue || 'the event') + '" is confirmed') : a.timing === 'date' ? ('opens ' + a.timingValue) : 'open now';
+            h += '<div class="gr-task-row"><div class="gr-task-dot' + (inv === 'accepted' ? ' is-ok' : '') + '"></div><div class="gr-task-info">'
+                + '<div class="gr-task-title">' + esc(PA.assignments.role(a)) + ' — ' + esc(what) + '</div>'
+                + '<div class="gr-task-sub">' + esc(when) + (a.specificTask ? ' · Task: ' + esc(a.specificTask) : '') + '</div>'
+                + '<div class="gr-task-status">' + (inv === 'accepted'
+                    ? '<span class="gr-status gr-status-ok">Accepted' + (PA.assignments.role(a) === 'Executor' ? ' · Verified via Evrotrust' : '') + '</span>'
+                    : '<span class="gr-status gr-status-wait">Invitation pending — </span><button type="button" class="td-resend" onclick="PA.inviteAccept(\'' + esc(a.id) + '\')">Accept' + (PA.assignments.role(a) === 'Executor' ? ' &amp; Verify via Evrotrust' : '') + '</button>') + '</div>'
+                + '</div></div>';
+        });
+        // Executor duties.
+        if (isExec) {
+            h += '<div class="data-group-title">Your Duties as Executor</div>'
+                + '<div class="gr-task-row"><div class="gr-task-dot"></div><div class="gr-task-info">'
+                + '<div class="gr-task-title">Report the Passing</div>'
+                + '<div class="gr-task-sub">Starts the step-by-step activation: report, upload the documents, PlanAfter verifies, the plan opens for the Beneficiaries.</div>'
+                + '<div class="gr-task-status"><button type="button" class="td-resend" onclick="PA.execReportFlow()">Start the Process</button></div></div></div>';
+            var events = PA.assignments.forRecord('sj').filter(function (a) { return a.timing === 'event' && a.personId !== pid && !a.eventConfirmedAt; });
+            if (events.length) {
+                h += '<div class="data-group-title">Events Waiting on You</div>';
+                events.forEach(function (a) {
+                    var bp = (window.peopleStore || []).find(function (x) { return x && x.id === a.personId; }) || {};
+                    h += '<div class="gr-task-row"><div class="gr-task-dot"></div><div class="gr-task-info">'
+                        + '<div class="gr-task-title">' + esc(a.timingValue || 'Defined event') + '</div>'
+                        + '<div class="gr-task-sub">Confirming opens access for ' + esc(bp.name || 'the Beneficiary') + '. You see none of the content.</div>'
+                        + '<div class="gr-task-status"><button type="button" class="td-resend" onclick="PA.execConfirmEvent(\'' + esc(a.id) + '\')">Confirm the Event</button></div></div></div>';
+                });
+            }
+        }
+        h += '</div></div></div>';
+        host.innerHTML = h;
+    };
+    PA.inviteAccept = function (id) {
+        var a = PA.assignments.get(id); if (!a) return;
+        PA.assignments.upsert({ id: id, invitation: { status: 'accepted', decidedAt: new Date().toISOString().slice(0, 10) } });
+        if (typeof window.showToast === 'function') window.showToast('Role accepted' + (PA.assignments.role(a) === 'Executor' ? ' — identity verified via Evrotrust.' : '.'));
+    };
+    PA.execReportFlow = function () {
+        if (typeof window.showSystemPopup !== 'function') return;
+        window.showSystemPopup({
+            title: 'Report the Passing', discardLabel: 'Cancel',
+            body: 'Step by step: you report the passing, upload the proving documents, and PlanAfter verifies their authenticity while trying to reach the Plan Owner. Nothing opens during the safety window. Once verified, the plan activates and every post-mortem grant opens — you see none of the content.',
+            actionLabel: 'Begin Report',
+            onAction: function () { if (typeof window.showToast === 'function') window.showToast('Report started — document upload is the next step (prototype stub).'); }
+        });
+    };
+    PA.execConfirmEvent = function (id) {
+        var a = PA.assignments.get(id); if (!a) return;
+        var bp = (window.peopleStore || []).find(function (x) { return x && x.id === a.personId; }) || {};
+        window.showSystemPopup({
+            title: 'Confirm the Event', discardLabel: 'Not Yet',
+            body: 'Confirm that "' + (a.timingValue || 'the event') + '" has happened? Access opens for ' + (bp.name || 'the Beneficiary') + ' exactly as the Plan Owner set it. This is logged.',
+            actionLabel: 'Confirm',
+            onAction: function () {
+                PA.assignments.upsert({ id: id, timing: 'immediate', eventConfirmedAt: new Date().toISOString().slice(0, 10), notes: ((a.notes || '') + ' [Event confirmed by Executor]').trim() });
+                if (typeof window.showToast === 'function') window.showToast('Event confirmed — access released to ' + (bp.name || 'the Beneficiary') + '.');
+            }
+        });
     };
 
     // ── ONE mount for ALL surfaces (runs on every page) ──────────────────
@@ -34165,23 +36211,71 @@ fr: {
     //   #paSharedWithLive    → My Profile · Shared With (entry-style tiles)
     //   #paGranteeAccessLive → a person's record · Roles & Access (what THIS person has in the owner's plan)
     //   #paSettingsAccessLive→ Settings · Manage Access and Roles (all)
+    //   #kpLive              → Dashboard · Key People in My Plan
     // All read the SAME PA.assignments, so one write updates every surface.
     PA.mountAccessSurfaces = function () {
         if (!(PA.assignments && PA.renderAssignmentList)) return;
         if (typeof PA.seedDemoAssignments === 'function') PA.seedDemoAssignments();
+        // The record being viewed — NOT a hardcoded 'sj'. shareAddSave stamps
+        // the grant with paGetCurrentOwnerId(), so on a person's record the
+        // card used to save correctly and then re-render the Plan Owner's
+        // grants, and the share you had just made vanished. Violetka 2026-08-05.
+        var here = (typeof window.paGetCurrentOwnerId === 'function') ? window.paGetCurrentOwnerId() : 'sj';
         var ra = document.getElementById('paRolesAccessLive');
-        if (ra) PA.renderAssignmentList(ra, { recordId: 'sj' });
+        if (ra) PA.renderAssignmentList(ra, { recordId: here });
         var sw = document.getElementById('paSharedWithLive');
-        if (sw && PA.renderSharedWith) PA.renderSharedWith(sw, 'sj');
+        if (sw && PA.renderSharedWith) PA.renderSharedWith(sw, here);
         var gr = document.getElementById('paGranteeAccessLive');
         if (gr) {
             var pid = window.__paViewedPersonRealId || (typeof window.paGetCurrentOwnerId === 'function' ? window.paGetCurrentOwnerId() : 'sj');
-            PA.renderAssignmentList(gr, { personId: pid });
+            PA.renderGranteeAccess(gr, pid);
+        }
+        var kp = document.getElementById('kpLive');
+        if (kp && PA.renderKeyPeople) PA.renderKeyPeople(kp);
+        var sp = document.getElementById('paSharedPlansLive');
+        if (sp && PA.renderSharedPlans) PA.renderSharedPlans(sp);
+        // Settings · roster (#setRosterList) — live projection of PA.assignments
+        // as canonical .family-member-row rows (searchable via data-roster).
+        var roster = document.getElementById('setRosterList');
+        if (roster) {
+            var rEsc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+            var rows = PA.assignments.all().filter(function (a) { return a && a.id && a.personId; }).map(function (a) {
+                var p = (window.peopleStore || []).find(function (x) { return x && x.id === a.personId; });
+                if (!p) return '';
+                var name = p.name || ((p.firstName || '') + ' ' + (p.familyName || '')).trim();
+                var role = PA.assignments.rolesLabel(a) || PA.assignments.accessTag(a).label;
+                var inv = (a.invitation && a.invitation.status) || 'none';
+                var stTxt = inv === 'accepted' ? '<span style="color:#61C553;">Accepted</span>'
+                          : inv === 'pending'  ? '<span style="color:#FF9500;">Pending</span>'
+                          : inv === 'rejected' ? '<span style="color:#FF2C55;">Rejected</span>' : 'Not sent';
+                var timing = a.timing === 'postmortem' ? 'Post-mortem access'
+                           : a.timing === 'event' ? 'Event-based access'
+                           : a.timing === 'date' ? ('From ' + (a.timingValue || 'date')) : 'Immediate access';
+                var avatar = p.photo
+                    ? '<img class="family-avatar" src="' + rEsc(p.photo) + '" alt="">'
+                    : '<span class="family-avatar" style="display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.08);font:600 14px/18px \'Source Serif 4\',serif;color:rgba(0,0,0,0.4);letter-spacing:0.05em;">' + rEsc((((p.firstName || name || '?')[0] || '?') + ((p.familyName || '')[0] || '')).toUpperCase()) + '</span>';
+                return '<div class="family-member-row" style="padding:10px 70px 10px 20px;" data-roster="' + rEsc((name + ' ' + role + ' ' + inv).toLowerCase()) + '">'
+                    + '<span class="family-avatar-halo">' + avatar + '</span>'
+                    + '<div class="family-info"><div class="family-name">' + rEsc(name) + '</div>'
+                    + '<div class="family-detail">' + rEsc(role) + ' &nbsp;&bull;&nbsp; ' + stTxt + ' &nbsp;&bull;&nbsp; ' + rEsc(timing) + '</div></div>'
+                    + '<div class="entry-menu" onclick="event.stopPropagation()" style="margin-left:auto;"><div class="entry-menu-dots" onclick="toggleEntryMenu(this)"><span></span><span></span><span></span></div>'
+                    + '<div class="entry-menu-dropdown"><div class="entry-menu-item" onclick="event.stopPropagation();window.openPersonRecord && openPersonRecord(\'' + rEsc(p.id) + '\')"><span class="entry-menu-item-text">Open Record</span><div class="entry-menu-item-circle"><img src="img/edit.svg" alt="" style="width:18px;height:18px;object-fit:contain;"></div></div></div></div>'
+                    + '</div>';
+            }).join('');
+            roster.innerHTML = rows
+                || '<div class="pa-assign-empty"><div class="pa-assign-empty-title">No roles granted yet</div><div class="pa-assign-empty-desc">Your plan needs an Executor — they confirm when the time comes, and the platform opens access for your Beneficiaries. Assign one first.</div>'
+                 + '<div class="ei-save-btn-wrap" onclick="PA.openShareAdd && PA.openShareAdd()"><span class="ei-save-btn-label">Assign an Executor</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div></div>';
         }
         var st = document.getElementById('paSettingsAccessLive');
         if (st) {
-            var all = PA.assignments.all().filter(function (a) { return a && a.id && a.personId && (typeof window.peopleById !== 'function' || !!window.peopleById(a.personId)); });
-            st.innerHTML = all.length ? all.map(PA.buildAssignmentRow).join('') : '<div class="pa-assign-empty">No roles or access granted yet.</div>';
+            var all = PA.assignments.all().filter(function (a) {
+                return a && a.id && a.personId
+                    && (typeof window.peopleById !== 'function' || !!window.peopleById(a.personId))
+                    && PA.assignments.roles(a).length > 0;   // plan level, same as Card VIII
+            });
+            st.innerHTML = all.length ? all.map(PA.buildAssignmentRow).join('')
+                : '<div class="pa-assign-empty"><div class="pa-assign-empty-title">No roles granted yet</div><div class="pa-assign-empty-desc">Your plan needs an Executor — they confirm when the time comes, and the platform opens access for your Beneficiaries. Assign one first.</div>'
+                  + '<div class="ei-save-btn-wrap" onclick="PA.openShareAdd && PA.openShareAdd()"><span class="ei-save-btn-label">Assign an Executor</span><span class="ei-save-btn-dash"></span><span class="ei-save-btn-circle"><svg class="ei-save-btn-arrow" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span></div></div>';
         }
     };
     window.addEventListener('pa-assignments-change', PA.mountAccessSurfaces);
@@ -34368,14 +36462,24 @@ fr: {
         if (typeof window.closeAllDD === 'function') { try { window.closeAllDD(); } catch (e) {} }
     }
     // Share — passive access (Beneficiary/Executor · view · Now/Date/Post-mortem).
-    // Routes to the canonical Shared With Add-Share flow (single access model).
+    // Routes to the canonical Shared With Add-Share flow (single access model),
+    // pre-scoped to THIS entry per the ⋯ rule (access-model.html §8).
     window.paEntryShare = function (el) {
         closeMenus();
-        if (window.PA && PA.quickShare) PA.quickShare({});
+        var row = resolveEntryRow(el);
+        var t = row && row.querySelector('.entry-title, .doc-row-title, .file-list-name');
+        var label = t ? t.textContent.trim() : '';
+        if (window.PA && PA.quickShare) PA.quickShare(label ? { scopeLabel: label } : {});
     };
     // Ask to contribute — active help: canonical Send-Invitation modal; on send
     // the entry carries a "Contribution Pending" chip (Pending → Submitted →
     // Approve → Added lifecycle simulated in the prototype).
+    // Asking someone to contribute IS giving them Contribute access to the
+    // place the contribution belongs — so it opens the canonical share form,
+    // pre-scoped to this entry with the level already answered. It used to
+    // open an e-mail composer with NO person picker at all, which wrote no
+    // grant and left a chip that no other surface in the platform knew
+    // about. Violetka 2026-08-05.
     window.paAskContribute = function (el) {
         closeMenus();
         var row = resolveEntryRow(el);
@@ -34384,25 +36488,10 @@ fr: {
             var t = row.querySelector('.entry-title, .doc-row-title, .file-list-name');
             title = t ? t.textContent.trim() : '';
         }
-        var open = function () {
-            window.paOpenInviteModal({
-                person: { name: '', emails: [] },
-                title: 'Ask to Contribute',
-                subtitle: 'Invite someone to help complete this entry. They only suggest — you approve everything before it becomes part of your record.',
-                subject: 'PlanAfter — Help complete “' + (title || 'this entry') + '”',
-                contextLine: title ? 'Entry: ' + title : '',
-                kind: 'contribution',
-                onSend: function (payload) {
-                    if (row) {
-                        var data = {}; try { data = JSON.parse(row.getAttribute('data-entry') || '{}'); } catch (e) {}
-                        data.contrib = { status: 'Pending', to: (payload && payload.email) || '', date: new Date().toISOString().slice(0, 10) };
-                        row.setAttribute('data-entry', JSON.stringify(data));
-                        window.paContribChip(row, 'Pending');
-                    }
-                }
-            });
-        };
-        if (typeof window.paOpenInviteModal === 'function') open();
+        if (window.PA && PA.quickShare) {
+            PA.quickShare({ scopeLabel: title || '', mode: 'contribute',
+                            task: title ? 'Help complete “' + title + '”' : '' });
+        }
     };
     // Status chip on the entry row: Pending → Submitted → Approve → Added.
     window.paContribChip = function (row, status) {
@@ -35168,6 +37257,13 @@ window.frDeletePerson = function (personId) {
             else if (typeof window.paAutoSave === 'function') window.paAutoSave();
             if (typeof window.renderFamilyDirectory === 'function') { try { window.renderFamilyDirectory(); } catch (e) {} }
             if (typeof window.renderNetworkDirectory === 'function') { try { window.renderNetworkDirectory(); } catch (e) {} }
+            // QA pass-2 #8: counters follow the mutation immediately.
+            if (typeof window.paRefreshFilterCounts === 'function') { try { window.paRefreshFilterCounts(); } catch (e) {} }
+            // QA pass-2 нова находка: изтриване, докато дървото е на екрана,
+            // оставяше картата на канваса завинаги — remount на място.
+            if (document.getElementById('ftreeCanvas') && typeof window.paFamilyTreeMount === 'function') {
+                try { window.paFamilyTreeMount(window.__paTreeFocusId || 'sj'); } catch (e) {}
+            }
         }
     });
 };
@@ -35543,6 +37639,20 @@ window.paNormalizeMenu = function paNormalizeMenu(pad) {
         mount.innerHTML = html;
         var host = mount.querySelector('.ftree-pedigree');
         if (host) {
+            // FIT-TO-WIDTH (Violetka 2026-08-10: "педигре се реже отстрани" —
+            // the grandparents column clipped at the viewport edge). The
+            // pedigree is a BOUNDED ancestors chart — every pedigree tool
+            // scales it to the available width. Scale applies before the
+            // line pass so connectors land on the scaled cards.
+            var availW = (mount.parentElement ? mount.parentElement.clientWidth : window.innerWidth) - 40;
+            var naturalW = host.scrollWidth;
+            if (naturalW > availW && availW > 200) {
+                var fitK = Math.max(0.5, availW / naturalW);
+                host.style.transform = 'scale(' + fitK + ')';
+                host.style.transformOrigin = 'top center';
+            } else {
+                host.style.transform = '';
+            }
             var draw = function () { try { drawPedigreeLines(host); } catch (e) { console.warn('[pedigree lines]', e); } };
             requestAnimationFrame(draw);
             setTimeout(draw, 120);
@@ -35620,6 +37730,25 @@ window.paNormalizeMenu = function paNormalizeMenu(pad) {
         mount.innerHTML = '<div class="ftree-fan-wrap">' + svg + '</div>';
     };
 
+    // ONE source of truth for generation depth (QA 2026-08-10 #5): the
+    // Filter&view buttons and the bottom GEN chip both call this. It sets
+    // the state, refreshes BOTH UIs with the SAME labels (2/3/4/All ↔ 5+),
+    // and re-renders through the active view.
+    window.paSetTreeGens = function paSetTreeGens(d) {
+        window.__paTreeGens = d;
+        var lbl = (d >= 5) ? 'All' : String(d + 1);
+        var chipVal = document.getElementById('ftreeGensValue');
+        if (chipVal) chipVal.textContent = (d >= 5) ? '5+' : String(d + 1);
+        document.querySelectorAll('#ftreeGensStops .ftree-gens-stop').forEach(function (st) {
+            st.classList.toggle('is-active', Number(st.getAttribute('data-gens')) === d);
+        });
+        document.querySelectorAll('[data-fm-depth]').forEach(function (b) {
+            b.classList.toggle('is-active', Number(b.getAttribute('data-fm-depth')) === d);
+        });
+        if (typeof window.paSetTreeView === 'function') {
+            try { window.paSetTreeView(window.__paTreeView || 'family'); } catch (e) {}
+        }
+    };
     window.paSetTreeView = function paSetTreeView(mode) {
         window.__paTreeView = mode;
         var canvas = document.querySelector('.ftree-canvas');
@@ -35665,15 +37794,16 @@ window.paNormalizeMenu = function paNormalizeMenu(pad) {
     }
 
     function hotByStyle(kind, on) {
+        // Kind-based (2026-08-06): each paint path carries data-kind set by
+        // its SEMANTIC meaning, not its dash pattern. Fixes the bug where
+        // hovering "Adopted" (dashed) also lit the ex-spouse line (dashed).
         var svg = svgEl(); if (!svg) return;
-        svg.querySelectorAll('[data-link-role="paint"]').forEach(function (p) {
-            var dash = p.getAttribute('stroke-dasharray') || '';
-            var isSolid = !dash;
-            var match = (kind === 'solid'  && isSolid)
-                     || (kind === 'dashed' && dash === '6 6')
-                     || (kind === 'dotted' && dash === '0 8')
-                     || (kind === 'step'   && dash === '12 5');
-            if (match) p.classList.toggle('ftree-link-hot', on);
+        var KIND_MAP = { bio: 'descent-bio', adopted: 'descent-adopted', foster: 'descent-foster',
+                         'partner-current': 'partner-current', 'partner-informal': 'partner-informal',
+                         separated: 'separated', divorced: 'divorced' };
+        var want = KIND_MAP[kind] || kind;
+        svg.querySelectorAll('[data-link-role="paint"][data-kind="' + want + '"]').forEach(function (p) {
+            p.classList.toggle('ftree-link-hot', on);
         });
     }
 

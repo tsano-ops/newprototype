@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Family Timeline — PlanAfter</title>
+    <title>Family Story — PlanAfter</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260731menu4">
+    <link rel="stylesheet" href="_shared.css?v=20260811guided2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body class="page-family-timeline">
@@ -180,15 +180,15 @@
                 <div class="notif-item-title">Task Reminder: Add Emergency Contacts</div>
                 <div class="notif-item-desc">You have a high-priority task that's due today. Adding emergency contacts is crucial for your plan.</div>
             </div>
-            <div class="notif-item priority-info" onclick="markAsRead(this)">
+            <div class="notif-item priority-high" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
                 <div class="notif-item-meta">
-                    <span class="notif-priority info">INFO</span>
+                    <span class="notif-priority high">HIGH PRIORITY</span>
                     <div class="notif-dot-sep"></div>
                     <span class="notif-time">Yesterday</span>
                 </div>
-                <div class="notif-item-title">New Network Member Added</div>
-                <div class="notif-item-desc">Robert Smith has been added as your Executor. They'll receive notifications about important updates.</div>
+                <div class="notif-item-title">Your Plan Has No Executor</div>
+                <div class="notif-item-desc">Without an Executor, your plan cannot activate for your Beneficiaries when the time comes. Choose a trusted person and send them an invitation.</div>
             </div>
             <div class="notif-item priority-low" onclick="markAsRead(this)">
                 <div class="notif-bar"></div>
@@ -850,7 +850,7 @@ What would you like to know?</p>
                         <div class="profile-tabs-pill" id="tabsPill"></div>
                         <a class="profile-tab" data-tab="family-tree" href="family-tree.html">Family Tree</a>
                         <a class="profile-tab" data-tab="family-members" href="family.html">Family Members</a>
-                        <a class="profile-tab active" data-tab="timeline" href="family-timeline.html">Timeline</a>
+                        <a class="profile-tab active" data-tab="timeline" href="family-timeline.html">Family Story</a>
                     </div>
                     <!-- Find a person — Violetka 2026-05-18. Type-ahead search
                          that filters peopleStore by name; selecting a result
@@ -1185,20 +1185,21 @@ What would you like to know?</p>
     </div>
 
     <script src="_data/entryRules.js"></script>
-    <script src="_data/peopleStore.js?v=20260728seed1"></script>
+    <script src="_data/peopleStore.js?v=20260810clean"></script>
     <script src="_data/entriesStore.js?v=20260728seed1"></script>
     <!-- Family Tree renderer (Phase 1) — must load AFTER peopleStore.js so
          paBuildTreeForAnchor can traverse the relationship graph at init. -->
-    <script src="_data/familyTree.js?v=20260731lines"></script>
+    <script src="_data/persistence.js?v=20260731session"></script>
+    <script src="_data/familyTree.js?v=20260810qa1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
-    <script src="_data/persistence.js?v=20260731session"></script>
     <script src="_data/timeline.js"></script>
     <script src="_data/peopleDirectory.js"></script>
     <!-- Family Timeline renderer — extracts events + auto-insights from peopleStore -->
-    <script src="_data/familyTimeline.js?v=20260729btn3"></script>
-    <script src="_data/familyFindPerson.js?v=20260519ftl10"></script>
-    <script src="_shared.js?v=20260731menu4"></script>
+    <script src="_data/familyTimeline.js?v=20260806ls2b"></script>
+    <script src="_data/familyFindPerson.js?v=20260810anchor"></script>
+    <script src="_data/i18n-bg.js?v=20260810powner"></script>
+    <script src="_shared.js?v=20260811guided2"></script>
     <script>
     // ============ Family Tree card click → open Person Record ============
     // Per spec 3.4 Compact Linked Summary Card — clicking the card body opens

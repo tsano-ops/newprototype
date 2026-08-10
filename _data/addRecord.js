@@ -121,6 +121,14 @@
         if (ST.kind === 'person' && ST.dir === 'network' && netMount) {
             return { host: netMount.parentElement, hide: null, keepTitle: null, after: netMount };
         }
+        /* Generic: open where the trigger lives — right after its dashboard
+           card (e.g. Key People "Add Contact or Record", 2026-08-03). */
+        if (ST.trigger && ST.trigger.closest) {
+            var dashCard = ST.trigger.closest('.dashboard-card');
+            if (dashCard && dashCard.parentNode) {
+                return { host: dashCard.parentNode, hide: null, keepTitle: null, after: dashCard };
+            }
+        }
         return { host: visibleColumn(), hide: null, keepTitle: null };
     }
     /* The middle column that is actually on screen right now */

@@ -445,6 +445,21 @@
         window.paLoadAll();
         ensureSeedIntegrity();
         handleRestoreParam();
+        // BUGFIX (Violetka 2026-08-07): several renderers register their own
+        // DOMContentLoaded handler BEFORE this file is parsed (script order),
+        // so they draw from the SEED peopleStore and never see the saved one.
+        // That is why a family member added from Card 3 was missing from the
+        // Family Tree / directories until a second reload. Announce hydration
+        // and re-run the known renderers once the real store is in memory.
+        try { window.dispatchEvent(new CustomEvent('pa:store-hydrated')); } catch (e) {}
+        setTimeout(function () {
+            ['renderFamilyTree', 'renderFamilyDirectory', 'renderNetworkDirectory',
+             'paInjectFamilyMembersIntoFRCard', 'paUpdateFamilyHeaderStats',
+             'paUpdateFamilyAnalytics', 'paRecomputeFamilyTreeAnalytics']
+            .forEach(function (fn) {
+                if (typeof window[fn] === 'function') { try { window[fn](); } catch (e) {} }
+            });
+        }, 0);
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);

@@ -2445,6 +2445,26 @@
         .person-role { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; line-height: 15px; color: #000; opacity: 1; letter-spacing: 0; }
         .person-dot { display: none; }
         .person-updated { font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 400; line-height: 12px; color: #000; opacity: 0.5; letter-spacing: 0; }
+        /* Key People — EMPTY SEATS (2026-08-03). Sarah has records but no
+           roles granted: three ghost role rows reuse the canonical
+           .person-pad geometry 1:1. The inner 40×40 circle renders as a
+           dashed outline — same "empty" language as the dotted Add-New
+           pattern. Executor seat first at full opacity; Beneficiary and
+           Contributor wait at the canonical inactive 0.33. */
+        .kp-seat .kp-seat-circle {
+            position: absolute; z-index: 31; top: 20px; left: 30px;
+            width: 40px; height: 40px; border-radius: 50%;
+            border: 1px dashed rgba(0, 0, 0, 0.3); box-sizing: border-box;
+        }
+        /* "Assign" action — suggestion-btn spec (Inter 600 12/15, 0.5 → 1). */
+        .kp-seat .kp-seat-assign {
+            position: absolute; z-index: 30; top: 33px; right: 30px;
+            font: normal normal 600 12px/15px 'Inter', sans-serif;
+            color: #000; opacity: 0.5; transition: opacity 0.2s ease-out;
+        }
+        .kp-seat:hover .kp-seat-assign { opacity: 1; }
+        .kp-seat--later { opacity: 0.33; transition: opacity 0.2s ease-out; }
+        .kp-seat--later:hover { opacity: 1; }
         .add-contact-pad {
             position: relative; width: 600px; height: 80px;
             margin-left: -30px; background: transparent;
@@ -5393,6 +5413,10 @@
         .docs-action-btn .docs-action-icon-trash {
             top: 10px; left: 11px;
             width: 18px; height: 20px;
+            /* Colour set here, not in the asset — see .ci-edit-trash img.
+               The rule above already promises "solid black" on hover; this is
+               what actually makes it black. archive.svg is left alone. */
+            filter: brightness(0);
         }
         /* Search pill — XD canonical (Component:Search, Rectangle:Input field):
            420×60, border-radius 30, opacity 1, background #FFFFFF80 in ALL states.
@@ -6849,9 +6873,17 @@
            Values 14/17 Semibold #000 opacity 1
            Separator between value→label: dot 4×4 #000 opacity 1, 10px margin each side */
         .profile-meta-list { margin-top: 20px; padding-left: 0; list-style: none; }
-        .profile-meta-list li { display: flex; align-items: center; font-size: 12px; line-height: 15px; margin-bottom: 17px; padding-left: 14px; position: relative; }
+        /* UNIFORM BULLET RHYTHM (Violetka 2026-08-10 "булетите трябва да са
+           на еднакво отстояние — навсякъде"): every row is the SAME height
+           (30px — the avatar row's natural height) with the same gap, so
+           bullet centers sit at a constant distance no matter the content. */
+        .profile-meta-list li { display: flex; align-items: center; font-size: 12px; line-height: 15px; min-height: 30px; margin-bottom: 4px; padding-left: 14px; position: relative; }
         /* Row 3 (Shared To) — avatar 40×40 centers over the 15px label → pull row up so label top lands at rel 250 (XD) */
-        .profile-meta-list li:last-child { margin-bottom: 0; margin-top: -12px; }
+        /* Uniform bullet rhythm (Violetka 2026-08-10: "защо булетите са на
+           различно отстояние") — the old -12px hack pulled the Shared-To
+           row up, making gaps 17/5px in BOTH languages. The taller row
+           (avatar chips, 30px) centers on its own; the GAP stays 17px. */
+        .profile-meta-list li:last-child { margin-bottom: 0; }
         .profile-meta-list li::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 4px; border-radius: 50%; background: #000; }
         /* In Memory row (deceased) — red bullet + red bold text per XD */
         .profile-meta-list li.profile-meta-in-memory::before { background: #FF0000; }
@@ -6887,8 +6919,10 @@
         }
         /* Raw <img> before the upgrade runs (sub-100ms flash) — neutral 40 glass-shadowed circle */
         .profile-shared-avatars > img {
-            width: 40px; height: 40px; border-radius: 50%;
-            margin-left: -10px; object-fit: cover; opacity: 1;
+            /* 30px — same as the uniform 30px meta-row height, so the
+               Shared-To row doesn't break the bullet rhythm (2026-08-10). */
+            width: 30px; height: 30px; border-radius: 50%;
+            margin-left: -8px; object-fit: cover; opacity: 1;
             box-shadow: 0px 10px 30px rgba(0,0,0,0.16);
         }
         .profile-shared-avatars > img:first-child { margin-left: 0; }
@@ -6935,9 +6969,7 @@
         .bar-icon-wrap { position: absolute; width: 50px; height: 50px; left: 0; background: transparent; cursor: pointer; }
         .bar-icon-wrap .profile-bar-icon { position: absolute; top: 15px; left: 15px; }
         /* Re-center per-icon (50×50 wrap minus actual icon size, ÷ 2 each side) */
-        .bar-icon-wrap.bar-life-status .profile-bar-icon { top: 15px; left: 13px; }   /* 24×20 → (50-24)/2=13 */
-        .bar-icon-wrap.bar-share       .profile-bar-icon { top: 17px; left: 15px; }   /* 20×16 → (50-16)/2=17 */
-        .bar-icon-wrap.bar-delete      .profile-bar-icon { top: 15px; left: 16px; }   /* 18×20 → (50-18)/2=16 */
+        /* per-icon re-centring removed — the wrap flex-centres every icon size */
         /* Verify wrap removed from bar — see canonical hide rule earlier. */
         /* Absolute positions per XD spec (Family Member Header Card sec 3.1.9):
              Update Life Status icon top: 150
@@ -6969,19 +7001,64 @@
         /* 30px top + 20px bottom padding (-20 each from previous 50/40).
            Living card 308: LS:30, DEL:238 (308-20-50); span 208 / 4 = 52
              → LS:30, AF:82, DL:134, SH:186, DEL:238 */
-        .bar-icon-wrap.bar-life-status { top:  30px; }
-        .bar-icon-wrap.bar-add-family  { top:  82px; }
-        .bar-icon-wrap.bar-download    { top: 134px; }
-        .bar-icon-wrap.bar-share       { top: 186px; }
-        .bar-icon-wrap.bar-delete      { top: 238px; }
+        /* ── 2026-08-05 · one order for every record type ────────────────
+           Six actions now (Invite Contributor joined Share) and each record
+           type hides a different subset, so absolute per-class tops no longer
+           work: hiding one left a hole and the rest did not rise. The column
+           is a flex stack — the order is written ONCE here, visibility is the
+           only thing that varies, and what remains always sits evenly spaced.
+
+             Add Family          build the circle around them
+             Share               ─┐ the two ways of giving this record
+             Invite Contributor  ─┘ to someone — twins, so adjacent
+             Download            take it out
+             Update Life Status  change its state
+             Delete              destroy it
+
+           My Profile shows the first four: you cannot mark yourself deceased
+           and cannot delete your own record. Violetka 2026-08-05. */
+        .profile-bar-icons {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: space-evenly; padding: 10px 0;
+        }
+        /* The pad is 50 wide × 44 tall and CENTRES its icon, so the column can
+           balance itself: six icons no longer overflow the 308px card (6×50 +
+           30 + 20 = 350 did, which is why Delete hung outside the black bar),
+           and hiding one simply redistributes the rest. The old per-icon
+           top/left re-centring is gone with it — flex centring handles every
+           icon size on its own. */
+        .profile-bar-icons .bar-icon-wrap {
+            position: relative; top: auto; left: auto; flex: 0 0 auto;
+            width: 50px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .profile-bar-icons .bar-icon-wrap .profile-bar-icon { position: relative; top: auto; left: auto; }
+        .bar-icon-wrap.bar-add-family  { order: 1; }
+        .bar-icon-wrap.bar-share       { order: 2; }
+        .bar-icon-wrap.bar-ask         { order: 3; }
+        .bar-icon-wrap.bar-download    { order: 4; }
+        .bar-icon-wrap.bar-life-status { order: 5; }
+        .bar-icon-wrap.bar-delete      { order: 6; }
+        /* The verify badge is a STATUS, not an action, so it does not join the
+           evenly-spaced action stack — it is pinned level with its own
+           "Unverified / Pending / Verified" text (both centred 60px from the
+           card top, like the Back button). Joining the stack is what pushed
+           it off that line. Violetka 2026-08-05. */
+        .profile-bar-icons .bar-icon-verify-wrap {
+            position: absolute; top: 35px; right: 0; left: auto;
+            width: 50px; height: 50px; order: 0;
+        }
+        /* …and the four actions balance in the space BELOW it. */
+        body:not(.pa-record-view) .profile-bar-icons { padding-top: 85px; }
+        .bar-icon-wrap.bar-ask .profile-bar-icon { width: 20px; height: 20px; }
+        .profile-bar-icon .pa-bar-ask-svg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            transition: opacity 0.2s ease-out; pointer-events: none;
+        }
         /* Deceased card 350 — Heart at top:30 (30px from top), one empty
            slot (50px gap) before Add Family at top:130, 50px between
            AF/DL/SH/DEL, last icon Trash at top:280 (350-280-50=20 bottom). */
-        body.pa-deceased .bar-icon-wrap.bar-life-status { top:  30px; }
-        body.pa-deceased .bar-icon-wrap.bar-add-family  { top: 130px; }
-        body.pa-deceased .bar-icon-wrap.bar-download    { top: 180px; }
-        body.pa-deceased .bar-icon-wrap.bar-share       { top: 230px; }
-        body.pa-deceased .bar-icon-wrap.bar-delete      { top: 280px; }
+        /* Deceased card is taller — space-evenly absorbs it; nothing to tune. */
         /* Pet override: per XD screenshot 2026-05-07, pets show 4 icons —
            Update Life Status + Download + Share + Delete. Only Add Family is
            hidden (pets can't have their own family branches). */
@@ -7105,10 +7182,13 @@
              • .profile-status-area::after stays visible (no bar verify icon
                to compete with)
            ═══════════════════════════════════════════════════════════════ */
-        body:not(.pa-record-view) .bar-icon-wrap.bar-icon-verify-wrap { top:  35px; bottom: auto; }
-        body:not(.pa-record-view) .bar-icon-wrap.bar-add-family { top: 133px; bottom: auto; }
-        body:not(.pa-record-view) .bar-icon-wrap.bar-download   { top: 183px; bottom: auto; }
-        body:not(.pa-record-view) .bar-icon-wrap.bar-share      { top: 235px; bottom: auto; }
+        /* My Profile used to re-place three icons absolutely (AF:133 / DL:183 /
+           SH:235) — the old hard-coded ladder. The column is a flex stack now
+           and the order lives in ONE place, so these overrides only fought it:
+           the Verify slot floated, and Ask to Contribute landed above Add
+           Family. All that My Profile needs is a gap under the Verify badge.
+           Violetka 2026-08-05. */
+        /* Nothing to nudge on My Profile either — the column balances itself. */
         body:not(.pa-record-view) .bar-icon-wrap.bar-icon-verify-wrap[data-label]::after { display: none !important; }
         /* Hover-Tap-Hold label — XD-locked (Violetka 2026-05-07):
            Add Family / Download / Share all use:
@@ -8634,14 +8714,17 @@
            .ftree-controls bar when Legend button is toggled (.open class). */
         .ftree-legend {
             display: none;                       /* hidden by default */
-            position: absolute;
+            position: fixed;                     /* pinned to the viewport like the
+                                                    controls bar — never drifts with
+                                                    canvas pan/zoom (2026-08-06) */
             left: 50%;
-            bottom: 90px;                        /* ~80px above the controls bar */
+            bottom: 104px;                       /* clears the controls bar */
             transform: translateX(-50%);
             align-items: stretch;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 16px 24px;
+            justify-content: flex-start;
+            flex-wrap: wrap;                     /* note = full-width footer row */
+            gap: 0 44px;
+            padding: 16px 24px 14px;
             width: 600px;                        /* fixed canonical width (Violetka 2026-05-20) */
             box-sizing: border-box;
             background: rgba(0, 0, 0, 0.55);
@@ -8681,8 +8764,22 @@
             font: 600 12px/15px 'Inter', sans-serif;
             color: #FFFFFF;
             opacity: 0.95;
+            white-space: nowrap;                 /* labels never wrap — rows stay aligned */
         }
         .ftree-legend-item svg { display: block; flex-shrink: 0; }
+        /* Two-way hover (2026-08-06): hovering a legend row lights matching
+           lines; hovering a LINE lights this row. Same emphasis both ways. */
+        .ftree-legend-close {
+            position: absolute; top: 10px; right: 14px;
+            width: 24px; height: 24px; border: none; background: transparent;
+            color: rgba(255, 255, 255, 0.6); font: 400 20px/24px 'Inter', sans-serif;
+            cursor: pointer; padding: 0; transition: color 0.2s ease-out;
+        }
+        .ftree-legend-close:hover { color: #FFFFFF; }
+        .ftree-legend-item[data-legend] { opacity: 0.7; }
+        .ftree-legend-item[data-legend]:hover,
+        .ftree-legend-item.is-hot { opacity: 1; }
+        .ftree-legend-item.is-hot span { text-shadow: 0 0 6px rgba(255,255,255,0.7); }
         /* Stacked variant — wraps to multiple lines (used for the
            "On the card" group where the description goes on a second
            line). Violetka 2026-05-20. */
@@ -9145,31 +9242,33 @@
             pointer-events: none;
             z-index: 3;
         }
-        .ftree-hidden-chip > span {
-            display: block;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.45);
+        /* DIRECTIONAL COUNT CHIP (Violetka 2026-08-10 — replaces the two
+           "glasses" circles): glass pill with ▴/▾ + how many people the
+           hidden branch holds. Reads as a control, tells direction + size;
+           whole-card click still does the reveal (chip is passive). */
+        .ftree-hidden-chip {
+            height: 22px;
+            padding: 0 9px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, 0.55);
             border: 1px solid #FFFFFF;
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
             box-sizing: border-box;
+            transition: background 0.2s ease-out;
         }
-        .ftree-hidden-chip > span + span {
-            position: relative;
+        .ftree-hidden-chip > i {
+            font-style: normal;
+            font-size: 9px;
+            line-height: 1;
+            color: rgba(0, 0, 0, 0.55);
         }
-        .ftree-hidden-chip > span + span::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: -4px;
-            width: 4px;
-            height: 1.5px;
-            background: #FFFFFF;
-            transform: translateY(-50%);
+        .ftree-hidden-chip > b {
+            font: 600 11px/14px 'Inter', sans-serif;
+            color: rgba(0, 0, 0, 0.65);
         }
+        .ftree-card:hover .ftree-hidden-chip { background: #FFFFFF; }
         /* Both directions render the chip at the same top position now —
            kept as separate classes so HTML still differentiates ancestor
            vs descendant intent (used by tooltips and future click-routing
@@ -9195,19 +9294,34 @@
             border: 1px dashed rgba(0, 0, 0, 0.20);
             box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
             opacity: 0.85;
+            transition: background 0.25s ease-out, opacity 0.25s ease-out, border-color 0.25s ease-out;
         }
-        /* Violetka 2026-05-22: NO whole-card hover on placeholders —
-           only the inner circle grows and the + becomes opacity 1.
-           Pad background stays its default 45% white, no recolor. */
+        /* Whole-card hover (Violetka 2026-08-10: "защо при hover целият
+           node не става по-бял?" — REVERSES her 2026-05-22 "no whole-card
+           hover" rule): the glass solidifies like every interactive card;
+           the inner-circle growth + plus reveal ride on top of it. */
+        .ftree-card.ftree-card-add-placeholder:hover {
+            background: rgba(255, 255, 255, 0.75);
+            border-color: rgba(0, 0, 0, 0.30);
+            opacity: 1;
+        }
         /* Canonical 2-circle empty-avatar (Violetka 2026-05-22):
            Outer 80×80 (.ftree-avatar.ftree-add-placeholder-avatar) at
            rgba(255,255,255,0.33). Inner 40×40 solid white that GROWS to
            60×60 on hover. Plus 20×20 opacity 0.16 → 1 on hover.
            Same pattern as .lsc-avatar-add-state. */
         .ftree-card.ftree-card-add-placeholder .ftree-avatar.ftree-add-placeholder-avatar {
+            /* LOCKED two-circle avatar canon (Violetka 2026-08-10: "тук
+               трябва да са два кръга, а сега е един"): the OUTER circle
+               keeps the full chassis — white 33% + blur 10 + soft shadow —
+               and the INNER solid-white circle carries its own drop shadow
+               so the two rings actually READ as two. The flattened
+               border:none/box-shadow:none version melted them together. */
             background: rgba(255, 255, 255, 0.33);
-            border: none;
-            box-shadow: none;
+            border: 0;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.08);
             position: relative;
             display: flex;
             align-items: center;
@@ -9221,6 +9335,7 @@
             width: 40px; height: 40px;
             border-radius: 50%;
             background: #FFFFFF;
+            box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.10);
             transition: width 0.2s ease-out, height 0.2s ease-out;
             z-index: 0;
         }
@@ -9238,9 +9353,29 @@
             opacity: 1;
         }
         .ftree-add-placeholder-label {
-            font: normal normal 600 14px/18px 'Inter', sans-serif;
-            color: rgba(0, 0, 0, 0.7);
+            /* EMPTY ≠ FILLED (Violetka 2026-08-10: "шрифтът трябва да е
+               различен, защото така изглеждат попълнени"). Real cards carry
+               600 names; an empty slot is an INVITATION → weight 400, muted
+               ink. Same size (14) keeps the row rhythm; the weight+color
+               difference alone reads "unfilled" at a glance. Hover only
+               deepens the ink — no weight jump (no reflow twitch). */
+            font: normal normal 400 14px/18px 'Inter', sans-serif;
+            color: rgba(0, 0, 0, 0.45);
             margin: 0;
+            transition: color 0.25s ease-out;
+        }
+        .ftree-card.ftree-card-add-placeholder:hover .ftree-add-placeholder-label {
+            color: rgba(0, 0, 0, 0.7);
+        }
+        /* Two-line invite label (Violetka 2026-08-10): verb on top, role
+           beneath — clearer read in BOTH languages. */
+        .ftree-add-verb {
+            display: block;
+            font: normal normal 600 14px/18px 'Inter', sans-serif;
+        }
+        .ftree-add-role {
+            display: block;
+            font: normal normal 400 13px/16px 'Inter', sans-serif;
         }
         /* Hide the + bottom button + life dot on placeholders */
         .ftree-card.ftree-card-add-placeholder .ftree-add,
@@ -9828,10 +9963,51 @@
            Sarah!" greeting — when looking at someone else's family the
            greeting feels out of place; the breadcrumb already conveys
            context. Violetka 2026-05-20: "това нека да е адекватно". */
-        body.ft-nested-anchor .pd-tabs-row,
+        /* 2026-08-06 (Violetka): only the Sarah-scoped TABS hide — the row
+           itself stays, because it also carries "Find a person…" and the
+           ⋯ menu, which must survive in a nested view. The breadcrumb
+           renders INLINE in their place, left-aligned in the same row. */
+        body.ft-nested-anchor .pd-tabs-row .profile-tabs,
         body.ft-nested-anchor .greeting-zone {
             display: none;
         }
+        body.ft-nested-anchor .pd-tabs-row .ftree-breadcrumb {
+            position: static;
+            transform: none;
+            margin: 0 auto 0 0;    /* [breadcrumb] …… [Find] [⋯] */
+            /* EXACT tabs-pill chassis (Violetka 2026-08-06: "да е с дизайна
+               на табовете") — same height/radius/surface as .profile-tabs,
+               so the row reads symmetric against the 50px round buttons. */
+            height: 50px;
+            padding: 0 10px 0 0;
+            background: var(--card-bg-default);
+            box-shadow: var(--card-shadow);
+            border: none;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        /* "← Back to Sarah" reads as the ACTIVE tab pill — white solid,
+           full height, 30px side padding, same type as a tab label. */
+        body.ft-nested-anchor .pd-tabs-row .ftree-bc-back {
+            height: 50px;
+            padding: 0 30px;
+            border-radius: 30px;
+            background: #FFFFFF;
+            box-shadow: 0px 10px 30px #00000029;
+            font: 600 16px/20px 'Inter', sans-serif;
+            white-space: nowrap;          /* never two lines (2026-08-06) */
+        }
+        body.ft-nested-anchor .pd-tabs-row .ftree-breadcrumb { flex-wrap: nowrap; }
+        body.ft-nested-anchor .pd-tabs-row .ftree-bc-current {
+            font: 400 16px/20px 'Inter', sans-serif;
+            padding-right: 20px;
+            white-space: nowrap;
+        }
+        /* Type mirrors a tab row: "Viewing" quiet, the NAME carries the
+           weight — same voice as an active/inactive tab pair. */
+        body.ft-nested-anchor .pd-tabs-row .ftree-bc-current-prefix { color: rgba(0,0,0,0.5); }
+        body.ft-nested-anchor .pd-tabs-row .ftree-bc-current-name { font-weight: 600; color: #000; }
         .ftree-add-modal-header {
             display: flex;
             align-items: center;
@@ -10582,6 +10758,13 @@
             transform: translateY(-50%);
         }
         body[class*="page-family"] .pd-tabs-row.find-open .pd-tabs-menu-wrap {
+            display: none;
+        }
+        /* Global practice (iOS/YouTube): an expanding search takes the whole
+           row — tabs HIDE, they never shrink into clipped words. Closing the
+           search brings them back untouched. (Violetka 2026-08-06) */
+        body[class*="page-family"] .pd-tabs-row.find-open .profile-tabs,
+        body[class*="page-family"] .pd-tabs-row.find-open .ftree-breadcrumb {
             display: none;
         }
         /* Cancel button — sits as the rightmost child in find-open mode.
@@ -11961,7 +12144,10 @@
         /* Action sidebar icons (Update Life Status, Delete) — pa-record-only with
            absolute positioning. The blanket display:none above hides them; this
            rule restores them in record-view. */
-        body.pa-record-view .bar-icon-wrap.pa-record-only { display: block; }
+        /* flex, not block — the wrap centres its icon now, and `display:block`
+           here was the reason Update Life Status and Delete sat 13–16px to
+           the left of the other four and 12px high. Violetka 2026-08-05. */
+        body.pa-record-view .bar-icon-wrap.pa-record-only { display: flex; }
         body.pa-record-view .ei-rel-timeline.pa-record-only { display: block; }
         /* ── Essential Info read-mode Relationship Timeline ──
            Per EssentialinfoFM prototype: bullet list of partner/spouse dates
@@ -12340,6 +12526,136 @@
             text-transform: uppercase;
             letter-spacing: 0.04em;
             vertical-align: middle;
+        }
+        /* "It's You" — neutral marker next to the name when the linked person
+           IS the viewer. The role line stays anchor-relative (Violetka
+           2026-08-10: the badge never replaces the role). Same chip chassis
+           as .fr-suggested-badge, neutral monochrome. */
+        .fr-you-badge {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            background: rgba(0, 0, 0, 0.08);
+            color: rgba(0, 0, 0, 0.5);
+            font: 600 10px/14px 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        /* ── BG layout corrections (Violetka 2026-08-10: по-дългите преводи
+           пренасяха мини-табовете и заглавието на вault-header картата).
+           Per-language, only where the XD geometry is tight. ── */
+        body[data-pa-lang="bg"] .vault-htab {
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        body[data-pa-lang="bg"] .vault-headline-label,
+        body[data-pa-lang="bg"] .vault-headline-metric {
+            white-space: nowrap;
+        }
+
+        /* ── GUIDED FILL strip (Фаза Б, RECORD_CREATE_FLOW v1) — canonical
+           glass pad + Glow Bar progress (locked pattern). Fixed under the
+           header, 600px като средната колона. ── */
+        #paGuidedStrip {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            max-width: calc(100vw - 40px);
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 30px;
+            box-shadow: 0px 10px 30px #00000029;
+            padding: 18px 30px 16px;
+            z-index: 900;
+            transition: opacity 0.3s ease-out;
+        }
+        #paGuidedStrip .pa-guided-top {
+            display: flex; align-items: baseline; justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        #paGuidedStrip .pa-guided-title { font: 600 16px/20px 'Inter', sans-serif; color: #000; }
+        #paGuidedStrip .pa-guided-step { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+        /* Glow Bar canon: 4px, radius 4, track 0.08, inner+outer glow */
+        #paGuidedStrip .pa-guided-track {
+            height: 4px; border-radius: 4px; background: rgba(0,0,0,0.08);
+        }
+        #paGuidedStrip .pa-guided-fill {
+            height: 4px; border-radius: 4px; width: 0;
+            background: #61C553;
+            box-shadow: inset 0px 1px 0px rgba(255,255,255,0.47), 0px 0px 6px #61C55380;
+            transition: width 0.3s ease-out;
+        }
+        #paGuidedStrip .pa-guided-actions {
+            display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;
+        }
+        #paGuidedStrip button {
+            border: none; cursor: pointer; border-radius: 100px;
+            font: 600 13px/16px 'Inter', sans-serif;
+            padding: 8px 18px; transition: background 0.2s ease-out, color 0.2s ease-out;
+        }
+        #paGuidedStrip .pa-guided-skip { background: transparent; color: rgba(0,0,0,0.5); }
+        #paGuidedStrip .pa-guided-skip:hover { color: #000; }
+        #paGuidedStrip .pa-guided-next { background: #000; color: #FFF; }
+        #paGuidedStrip .pa-guided-next:hover { background: #333; }
+        #paGuidedStrip .pa-guided-done { background: #FFFFFF; color: #000; box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+
+        /* ── .pa-switch — CANONICAL platform switch (Violetka 2026-08-10,
+           iOS-style reference): capsule track + sliding WHITE knob with the
+           state word inside the knob. First use: Extended family in the
+           tree's Filter & view panel. Reuse for every future on/off. ── */
+        .pa-switch {
+            position: relative;
+            width: 66px;
+            height: 30px;
+            border: none;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            padding: 0;
+            transition: background 0.2s ease-out;
+            flex: none;
+        }
+        .pa-switch.is-on { background: #1A1A1A; }
+        .pa-switch-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 34px;
+            height: 26px;
+            border-radius: 13px;
+            background: #FFFFFF;
+            box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font: 600 10px/13px 'Inter', sans-serif;
+            color: rgba(0, 0, 0, 0.55);
+            letter-spacing: 0.02em;
+            transition: left 0.2s ease-out;
+            user-select: none;
+        }
+        .pa-switch.is-on .pa-switch-knob { left: 30px; }
+
+        /* "Minor" — header age marker, under-18 only (spec 2.2: Age
+           (Minor/Adult); adults stay unmarked). Same neutral chip. */
+        .profile-meta-minor {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            background: rgba(0, 0, 0, 0.08);
+            color: rgba(0, 0, 0, 0.5);
+            font: 600 10px/14px 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+            white-space: nowrap;
         }
         .fr-suggested-actions {
             display: flex;
@@ -14015,7 +14331,10 @@
            to stay muted 400 weight. */
         .fr-card-role {
             display: flex; align-items: center;
-            font: 600 12px/15px 'Inter', sans-serif;
+            /* Canonical role typography = normal 12/15 (Directory + Print
+               locked patterns). Was 600 — the role visually fought the
+               name. Violetka 2026-08-10: same element, same sizes, everywhere. */
+            font: 400 12px/15px 'Inter', sans-serif;
             color: #000;
             margin-top: 4px;
             white-space: nowrap;
@@ -18594,7 +18913,8 @@
             padding: 0;
         }
         .lsc-trash-btn:hover { opacity: 1; }
-        .lsc-trash-btn img { width: 18px; height: 20px; display: block; }
+        /* Colour set here, not in the asset — see .ci-edit-trash img. */
+        .lsc-trash-btn img { width: 18px; height: 20px; display: block; filter: brightness(0); }
         /* "+ Add X" inline button — canonical 60×60 invisible white circle that
            solidifies on hover + 20×20 plus-circle.png + label Inter 600 14/17,
            label shifts +10px right on hover. Pattern locked per CLAUDE.md
@@ -20295,7 +20615,17 @@
         }
         .ci-edit-trash:hover { opacity: 1; }
         .ci-edit-trash svg,
-        .ci-edit-trash img { width: 18px; height: 20px; display: block; }
+        .ci-edit-trash img {
+            width: 18px; height: 20px; display: block;
+            /* Colour is set here, not in the asset. The icon files carry one
+               name per icon regardless of the colour they were exported in —
+               img/trash.png and img/trash.svg happen to be white. Contact Info
+               is a light surface, so the icon is forced to black.
+               brightness(0) — not invert(1) — because it maps ANY source
+               colour to black while keeping the alpha, so a later re-export in
+               a different colour still renders correctly here. */
+            filter: brightness(0);
+        }
         /* Important block — XD-locked (2026-04-17)
            Position: inside primary-box, 120px left padding so info icon aligns
            with value (at column-left + 20). 15px gap between icon and title. */
@@ -24536,6 +24866,12 @@
     font: normal normal normal 12px/15px 'Inter', sans-serif;
     color: #000;
 }
+/* Desktop: DOB + Death dates always on ONE line. The parent .pd-card-info
+   is clipped at right:180 for the name row (badge clearance), but the date
+   row sits below the badge so it may extend right — up to the ⋯ menu. */
+@media (min-width: 768px) {
+    .pd-card-dob { white-space: nowrap; }
+}
 .pd-dob-label, .pd-age-label { opacity: 0.5; margin-right: 6px; }
 .pd-dob-value, .pd-age-value { font-weight: 600; }
 .pd-dot-sep {
@@ -26441,7 +26777,8 @@ body.pa-share-open { overflow: hidden; }
     flex-shrink: 0;
 }
 .pa-share-row-remove:hover { opacity: 1; }
-.pa-share-row-remove img { display: block; }
+/* Colour set here, not in the asset — see .ci-edit-trash img. */
+.pa-share-row-remove img { display: block; filter: brightness(0); }
 
 .pa-share-ext-badge {
     background: rgba(255, 0, 0, 0.08);
@@ -30860,7 +31197,10 @@ body.pa-has-careplan .profile-tab-careplan { display: flex; }
     flex: 1; border: none; background: transparent; outline: none;
     font: normal normal 600 16px/24px 'Inter', sans-serif;
     color: #000; width: 100%;
-    padding: 20px 20px 20px 20px;    /* 20 on ALL sides (was right:0) */
+    /* Text starts WHERE THE LINE STARTS — canonical input rule. The old
+       20px left padding pushed the value right of its own underline and
+       label (Violetka 2026-08-10, all languages). */
+    padding: 20px 20px 20px 0;
     resize: none; min-height: 60px; overflow: hidden;
     border-bottom: 1px solid rgba(0,0,0,0.14);
     display: block; box-sizing: border-box;
@@ -30870,7 +31210,7 @@ body.pa-has-careplan .profile-tab-careplan { display: flex; }
     font: normal normal 400 12px/15px 'Inter', sans-serif;
     color: #000; opacity: 0.5;
     margin-top: 4px;                 /* 4px gap from textarea border-bottom */
-    padding-left: 20px;
+    padding-left: 0;                 /* flush with the line + value (2026-08-10) */
     display: block;
 }
 
@@ -31330,10 +31670,91 @@ body.pa-has-careplan .profile-tab-careplan { display: flex; }
 #ftreeLines path[data-link-role="paint"] {
     transition: stroke 0.15s ease-out, stroke-opacity 0.15s ease-out, stroke-width 0.15s ease-out, filter 0.15s ease-out;
 }
+/* Hover = interaction feedback, not semantics — the warm gold applies to
+   EVERY line kind uniformly, so it encodes "you are here", never a
+   relationship type (Violetka 2026-08-06: gold hover stays). Resting
+   lines are neutral white; amber tint as a RESTING color is reserved
+   for needsClarification only. */
 #ftreeLines path.ftree-link-hot {
     stroke: #FFD27A;
     stroke-width: 2.5;
     filter: drop-shadow(0 0 4px rgba(255, 210, 122, 0.75));
+}
+#ftreeLines path[data-needs-clarification="1"] {
+    stroke: #FFD27A;
+}
+/* Needs-clarification layer (Tier B, 2026-08-06) — the ONLY meaningful
+   color on the canvas: amber = "the system is not sure". */
+.ftree-nc-chip {
+    display: inline-block; margin-top: 2px; padding: 2px 8px;
+    background: rgba(255, 210, 122, 0.25); border: 1px solid #FFD27A;
+    border-radius: 9px; cursor: pointer;
+    font: normal normal 600 9px/12px 'Inter', sans-serif; color: #8a5a00;
+}
+.ftree-nc-popover {
+    position: fixed; z-index: 1200; width: 280px;
+    background: rgba(255, 255, 255, 0.92); border: 1px solid #FFFFFF;
+    border-radius: 20px; box-shadow: 0px 10px 30px #00000029;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 14px 16px;
+}
+.ftree-nc-q { font: normal normal 400 13px/18px 'Inter', sans-serif; color: #000; margin-bottom: 10px; }
+.ftree-nc-opt { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer;
+    font: normal normal 400 13px/16px 'Inter', sans-serif; color: #000; }
+.ftree-nc-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.ftree-nc-later { border: none; background: transparent; cursor: pointer;
+    font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+#ftreeNCCounter {
+    /* Own row BELOW the tabs pill (QA 2026-08-10 #4: inside the row it
+       squeezed the tabs and cut off "Family Story"). Absolute against the
+       row, so the pill keeps its full width. */
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 5;
+    border: 1px solid #FFD27A; background: rgba(255, 210, 122, 0.35);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px; height: 40px; padding: 0 16px; cursor: pointer;
+    font: normal normal 600 12px/15px 'Inter', sans-serif; color: #8a5a00;
+    white-space: nowrap;
+}
+.pd-tabs-row { position: relative; }
+#ftreeNCCounter.active { background: #FFD27A; color: #000; }
+/* F&R card projection of the same state: amber dot by the role + inline
+   confirm row. One state — tree and card, never divergent. */
+.fr-nc-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #FFD27A; border: 1px solid #8a5a00; vertical-align: 1px;
+}
+.fr-nc-confirm {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap;
+}
+.fr-nc-confirm-q { font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+/* Bulk clarify list (counter click) — one place to clear them all. */
+.ftree-nc-list { width: 440px; max-height: 60vh; overflow-y: auto; }
+.ftree-nc-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.ftree-nc-row-names { font: normal normal 600 13px/17px 'Inter', sans-serif; color: #000; }
+.ftree-nc-row-ctl { display: flex; align-items: center; gap: 8px; }
+.ftree-nc-sel {
+    border: 1px solid rgba(0, 0, 0, 0.16); border-radius: 12px; padding: 4px 8px;
+    font: normal normal 400 12px/16px 'Inter', sans-serif; background: #FFF;
+}
+/* Cards must stay readable over the golden-tree crown — the artwork
+   steps back behind every node (2026-08-06). */
+.ftree-mount .ftree-card {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+.ftree-legend-note {
+    flex-basis: 100%;
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font: normal normal 400 11px/16px 'Inter', sans-serif;
+    color: rgba(255, 255, 255, 0.55);
 }
 
 /* — Variant 2 (opacity 0.3 default → 1.0 on hover, no gold) — */
@@ -31341,10 +31762,10 @@ body.ftree-line-variant-2 #ftreeLines path[data-link-role="paint"] {
     stroke-opacity: 0.3;
 }
 body.ftree-line-variant-2 #ftreeLines path.ftree-link-hot {
-    stroke: #FFFFFF;           /* stay white, no gold */
+    stroke: #FFD27A;           /* gold on hover in BOTH variants (Violetka 2026-08-06) */
     stroke-opacity: 1;
     stroke-width: 2.5;
-    filter: none;              /* no glow */
+    filter: drop-shadow(0 0 4px rgba(255, 210, 122, 0.75));
 }
 .ftree-mount .ftree-card.ftree-card-hot,
 .ftree-canvas .ftree-card.ftree-card-hot {
@@ -31355,7 +31776,8 @@ body.ftree-line-variant-2 #ftreeLines path.ftree-link-hot {
     transition: background 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 /* Initials fallback when no photo — canonical Source Serif 4 pattern */
-.ftree-mount .ftree-initials {
+.ftree-mount .ftree-initials,
+.ftree-relmode-anchor .ftree-initials {
     /* Canonical 60×60 INNER white circle (not 100%×100% — that filled the 80×80
        outer pad as a flat single circle). Position absolute escapes the parent's
        flex-collapse that was sizing this to content width (~46×80). text-indent
@@ -33463,8 +33885,8 @@ body.page-family-timeline .ft-collapse-ai {
     font: normal 13px/18px 'Inter', sans-serif;
     color: rgba(0, 0, 0, 0.55);
     text-align: left;
-    padding: 0 0 0 60px;
-    margin: -18px 0 14px 0;
+    padding: 4px 0 0 60px;
+    margin: 0 0 16px 0;
 }
 .fm-addmodal-desc[hidden] { display: none; }
 .fm-addmodal-continue {
@@ -35528,12 +35950,44 @@ html[data-theme="dark"] .data-group-title { color: #EAECF5 !important; }
 .pa-status-when  { color: rgba(0,0,0,0.5); }
 .pa-inv-green { color: #3F9331; } .pa-inv-amber { color: #C46A00; } .pa-inv-red { color: #FF2C55; } .pa-inv-grey { color: rgba(0,0,0,0.5); }
 .pa-assign-empty { font: italic normal 400 14px/20px 'Inter', sans-serif; color: rgba(0,0,0,0.5); padding: 8px 0; }
+/* Structured empty state (2026-08-03) — title + guidance, canonical tokens:
+   title = data-value (600 16/24), guidance = data-label (400 12/15 @ 0.5).
+   Used by Card VIII / Card X / Settings when no roles or shares exist.
+   The CTA (Settings only) is the canonical arrow button (.ei-save-btn-wrap). */
+.pa-assign-empty-title {
+    font: normal normal 600 16px/24px 'Inter', sans-serif;
+    color: #000; font-style: normal; margin-bottom: 4px;
+}
+.pa-assign-empty-desc {
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0, 0, 0, 0.5); font-style: normal; max-width: 400px;
+}
+.pa-assign-empty .ei-save-btn-wrap { margin-top: 20px; }
 .lsc-expand-inner { padding-top: 4px; }
 
 /* ── Card X Shared With — inline edit layout ── */
 .pa-share-edit { padding-top: 4px; }
 .pa-share-edit .pa-date-row, .rq-prompt .pa-date-row { display: flex; gap: 12px; margin: 4px 0 4px; }
-.pa-share-edit .pa-date-row .pa-date-dd, .rq-prompt .pa-date-row .pa-date-dd { flex: 1; }
+/* The three date fields are the platform's own control (.ee-input-wrap +
+   .ee-input-value 16/20, chevron) — unchanged. What was wrong is that they
+   split the 400px column into three EQUAL parts, while "Month *" needs more
+   room than "Day *": the word and its chevron ended up crowding each other.
+   Proportional widths, same tokens. */
+.pa-share-edit .pa-date-row .pa-date-dd, .rq-prompt .pa-date-row .pa-date-dd { flex: 1 1 0; min-width: 0; }
+.pa-share-edit .pa-date-row .pa-date-dd[data-pa-date="year"]  { flex-grow: 1.05; }
+.pa-share-edit .pa-date-row .pa-date-dd[data-pa-date="month"] { flex-grow: 1.25; }
+.pa-share-edit .pa-date-row .pa-date-dd[data-pa-date="day"]   { flex-grow: 0.8; }
+/* …and the value must stop BEFORE the chevron. .ee-input-value is a
+   full-width span with the chevron pinned to the right of the wrap, so in a
+   narrow column the word ran straight under it — that is why the arrow
+   "не се вижда". Reserve its lane. */
+/* The chevron is absolutely pinned at right:20 inside the wrap, so the room
+   has to come from the WRAP's content box — padding on the value alone left
+   the word running under the arrow. */
+.pa-share-edit .pa-date-row .pa-date-dd { padding-right: 36px; box-sizing: border-box; }
+.pa-share-edit .pa-date-row .pa-date-dd .ee-input-value {
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .pa-share-edit .pa-edit-task-row[hidden], .pa-share-edit .pa-edit-grant-date[hidden], .pa-share-edit .pa-edit-event[hidden] { display: none !important; }
 .pa-share-edit-actions { display: flex; align-items: center; justify-content: flex-end; gap: 20px; margin-top: 12px; }
 
@@ -35558,9 +36012,27 @@ html[data-theme="dark"] .data-group-title { color: #EAECF5 !important; }
     margin: 4px 0 8px;
 }
 .pa-share-edit .pa-scope-pad .pa-scope-info { position: absolute; top: 22px; right: 22px; }
-.pa-share-edit .ta-level-3 { padding-left: 84px; }
-.pa-share-edit .pa-scope-tree .ta-label { font: normal normal 600 16px/20px 'Inter', sans-serif; }   /* Full/Overview/cards bold */
-.pa-share-edit .pa-scope-tree .ta-level-3 .ta-label { font-weight: 400; }                             /* entries normal */
+/* ── Scope tree density (2026-08-05) ─────────────────────────────────────
+   The tree is a REFERENCE list, not the headline of the form: at 16/20 with
+   40px rows it dwarfed the questions above it and, worse, entry names were
+   clipped mid-word ("Medical Devices & Implants - F"). A name you cannot read
+   is a permission you cannot grant knowingly. Cards stay 14/18 semibold so
+   the hierarchy still reads at a glance; entries drop to 13.5/18 regular and
+   are allowed to run to two lines rather than being cut. */
+/* ── Hierarchy has to be VISIBLE (2026-08-05) ────────────────────────────
+   Levels were 0 / 28 / 56 / 72 — the last step was only 16px, so an entry sat
+   almost level with the card above it and the tree read flat. A constant 24px
+   step per level restores the ladder: plan → section → card → entry. */
+.pa-share-edit .pa-scope-tree .ta-level-0 { padding-left: 0; }
+.pa-share-edit .pa-scope-tree .ta-level-1 { padding-left: 24px; }
+.pa-share-edit .pa-scope-tree .ta-level-2 { padding-left: 48px; }
+.pa-share-edit .pa-scope-tree .ta-level-3 { padding-left: 72px; }
+/* padding SHORTHAND here reset padding-left to 0 and flattened the whole
+   ladder — only the vertical padding belongs to the density rule. */
+.pa-share-edit .pa-scope-tree .ta-row { height: auto; min-height: 30px; gap: 10px; padding-top: 2px; padding-bottom: 2px; align-items: flex-start; }
+.pa-share-edit .pa-scope-tree .ta-check { margin-top: 4px; }
+.pa-share-edit .pa-scope-tree .ta-label { font: normal normal 600 14px/18px 'Inter', sans-serif; }   /* Full/Overview/cards */
+.pa-share-edit .pa-scope-tree .ta-level-3 .ta-label { font: normal normal 400 13.5px/18px 'Inter', sans-serif; }
 /* faint connector line down each card's entry group */
 .pa-share-edit .pa-scope-tree .ta-level-3 { position: relative; }
 .pa-share-edit .pa-scope-tree .ta-level-3::before {
@@ -35572,7 +36044,14 @@ html[data-theme="dark"] .data-group-title { color: #EAECF5 !important; }
     content: ''; position: absolute; left: 66px; top: 50%; width: 12px; height: 1px; background: rgba(0,0,0,0.12);
 }
 .pa-share-edit .pa-scope-pad { overflow: hidden; }
-.pa-share-edit .pa-scope-tree .ta-level-3 .ta-label { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.pa-share-edit .pa-scope-tree .ta-level-3 .ta-label {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+/* the connector tick follows a two-line label — pin it to the first line */
+.pa-share-edit .pa-scope-tree .ta-level-3::after { top: 15px; }
+.pa-share-edit .pa-scope-tree .ta-level-3::before { left: 56px; }
+.pa-share-edit .pa-scope-tree .ta-level-3::after  { left: 56px; width: 10px; }
 
 /* ── CANONICAL 100px CONTENT COLUMN — assignment/share surfaces ──
    Всяко разгънато съдържание живее в 400px колона на 100px от ръба на
@@ -35580,6 +36059,365 @@ html[data-theme="dark"] .data-group-title { color: #EAECF5 !important; }
    РАЗГЪНАТО тяло се връща в каноничната колона. Roles & Access редовете
    са person pills → 400 колона като Family & Relationships. */
 .pa-assign-list:not(.pa-share-list) { padding: 0 70px; }             /* 30 (inner) + 70 = 100 от ръба */
+/* Empty state text sits on the 120 text gutter (content-column law: column
+   at 100, text at 120) — the +20 inside the 70px-padded list. */
+.pa-assign-list .pa-assign-empty { padding: 8px 20px; }
+
+/* ── Grantee view (person record · Roles & Access) — Their Tasks + access
+   tree (2026-08-03). Canonical tokens: group title = .data-group-title,
+   titles 600 16/24 (data-value), meta 400 12/15 @0.5 (data-label). ── */
+.pa-assign-list .data-group-title { margin-top: 24px; }
+.gr-task-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 20px 0;
+}
+.gr-task-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #FF9500; margin-top: 8px; flex-shrink: 0;
+}
+.gr-task-dot.is-ok { background: #61C553; }
+.gr-task-title { font: normal normal 600 16px/24px 'Inter', sans-serif; color: #000; }
+.gr-task-sub {
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0, 0, 0, 0.5); margin-top: 2px; max-width: 400px;
+}
+.gr-task-status { margin-top: 6px; font: normal normal 400 12px/15px 'Inter', sans-serif; }
+.gr-status { color: rgba(0, 0, 0, 0.5); }
+.gr-status-ok   { color: #61C553; }
+.gr-status-wait { color: #FF9500; }
+.gr-status-no   { color: #FF2C55; }
+.gr-access-timing {
+    padding: 6px 20px 0;
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0, 0, 0, 0.5);
+}
+.gr-access-tree { padding: 8px 0 0; }
+.gr-tree-row {
+    display: flex; align-items: center; gap: 12px;
+    height: 40px; padding: 0 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+.gr-tree-row:last-child { border-bottom: none; }
+.gr-tree-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #61C553; flex-shrink: 0;
+}
+.gr-tree-dot-off { background: rgba(0, 0, 0, 0.15); }
+.gr-tree-label { font: normal normal 400 14px/17px 'Inter', sans-serif; color: #000; }
+.gr-tree-note {
+    margin-left: auto;
+    font: normal normal 400 12px/15px 'Inter', sans-serif;
+    color: rgba(0, 0, 0, 0.5);
+}
+.gr-tree-row.is-rest { opacity: 0.5; }
+
+/* ── Share flow additions (2026-08-04) ──────────────────────────────────
+   Live summary line + ⋯-rule pre-scope chip + modal presentation of the
+   canonical share form (used where no Shared With card hosts it inline). */
+.pa-share-summary {
+    margin: 20px 20px 0;
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 15px;
+    font: normal normal 600 13px/18px 'Inter', sans-serif;
+    color: #000;
+}
+.pa-share-summary:empty { display: none; }
+/* SHARE_FLOW_v5 — terms are per recipient, so the read-back is a line per
+   person rather than one sentence for the whole send. */
+.pa-share-summary-head {
+    font: normal normal 400 12px/16px 'Inter', sans-serif;
+    color: rgba(0,0,0,0.5);
+    margin-bottom: 6px;
+}
+.pa-share-summary-line { font: normal normal 400 13px/20px 'Inter', sans-serif; color: #000; }
+.pa-share-summary-line b { font-weight: 600; }
+/* Role chips — multi-select. One person may hold all three (spec 1.5.2), so
+   these are toggles, not a radio group: nothing here is mutually exclusive. */
+.pa-role-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 6px; }
+.pa-role-chip {
+    font: normal normal 500 13px/20px 'Inter', sans-serif;
+    padding: 7px 16px; border-radius: 20px; cursor: pointer; user-select: none;
+    background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.13);
+    transition: background .15s ease-out, border-color .15s ease-out, color .15s ease-out;
+}
+.pa-role-chip:hover { border-color: rgba(0,0,0,.34); }
+.pa-role-chip.on { background: #000; border-color: #000; color: #fff; font-weight: 600; }
+.pa-role-hint {
+    font: normal normal 400 12px/17px 'Inter', sans-serif;
+    color: rgba(0,0,0,.45); text-align: center; margin: 0 0 12px;
+}
+.pa-role-tasks .pa-role-task-row { margin-bottom: 4px; }
+/* Executor block — the note explains WHY a confirmer is needed and states
+   plainly that they get no sight of the item. */
+.pa-exec-note {
+    font: normal normal 400 12px/17px 'Inter', sans-serif;
+    color: rgba(0,0,0,.5); text-align: center; margin: 6px 20px 10px;
+}
+.pa-ask-due { margin-top: 6px; }
+/* Header "Shared To" — real people now, so it needs a monogram and an empty state. */
+.profile-shared-monogram {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.12);
+    font: normal normal 600 11px/30px 'Inter', sans-serif; color: #000; margin-left: -8px;
+}
+.profile-shared-more {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 30px; padding: 0 8px; margin-left: 4px;
+    font: normal normal 600 11px/30px 'Inter', sans-serif; color: rgba(0,0,0,.5);
+}
+.profile-shared-none { font: normal normal 400 13px/30px 'Inter', sans-serif; color: rgba(0,0,0,.4); }
+/* Each recipient's own terms, visually attached to their card. No left rule —
+   an asymmetric indent would push the centred section labels off the form's
+   axis, which is the whole complaint this block was written to answer. */
+.pa-recip-terms { margin: 6px 0 4px; padding: 0 0 8px; }
+/* Compact recipient row: avatar · name · address · ×. */
+.pa-recip-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 2px; }
+.pa-recip-av {
+    width: 36px; height: 36px; border-radius: 50%; flex: 0 0 36px; object-fit: cover;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.pa-recip-av-mono {
+    background: rgba(0,0,0,.08);
+    font: normal normal 600 13px/36px 'Inter', sans-serif; color: #000;
+}
+.pa-recip-id { flex: 1; min-width: 0; }
+.pa-recip-name { font: normal normal 600 15px/20px 'Inter', sans-serif; color: #000; }
+.pa-recip-x {
+    flex: 0 0 26px; width: 26px; height: 26px; border: 0; border-radius: 50%;
+    background: transparent; color: rgba(0,0,0,.35); cursor: pointer;
+    font-size: 14px; line-height: 26px; padding: 0;
+    transition: background .15s ease-out, color .15s ease-out;
+}
+.pa-recip-x:hover { background: rgba(0,0,0,.06); color: #c0392b; }
+.pa-share-recipient .pa-share-email-row {
+    margin: 2px 0 0; padding: 0; display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.pa-recip-mail-lbl {
+    flex: 0 0 auto; font: normal normal 400 11px/16px 'Inter', sans-serif; color: rgba(0,0,0,.4);
+}
+.pa-share-recipient .pa-share-email-val,
+.pa-share-recipient .pa-share-email-input {
+    font: normal normal 400 13px/18px 'Inter', sans-serif; color: rgba(0,0,0,.62);
+    border: 0; background: transparent; padding: 0; outline: none;
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pa-share-recipient .pa-share-email-input { flex: 1 1 auto; width: auto; border-bottom: 1px solid rgba(0,0,0,.18); }
+.pa-share-recipient .pa-share-email-input::placeholder { color: rgba(0,0,0,.35); }
+/* Several addresses → a real control, with its own chevron, that can never
+   slide under the × because it is a flex sibling and not a full-width field. */
+.pa-recip-mail-pick {
+    position: relative; display: inline-flex; align-items: center; gap: 6px;
+    min-width: 0; max-width: 100%;
+    border: 1px solid rgba(0,0,0,.13); border-radius: 14px; padding: 2px 9px;
+    background: rgba(255,255,255,.6); cursor: pointer;
+}
+.pa-recip-mail-pick:hover { border-color: rgba(0,0,0,.32); }
+.pa-recip-mail-chev { flex: 0 0 10px; width: 10px; height: 6px; opacity: .45; }
+/* One address per line. The canonical dropdown item is 16/24 and wraps, so
+   "emma.johnson@cantab.ac.uk — University" became two lines and the panel
+   ballooned. An address is a single token — it must never break. */
+.pa-recip-mail-pick .ee-field-dropdown {
+    left: 0; right: auto; width: max-content; min-width: 220px; max-width: 340px;
+}
+.pa-recip-mail-pick .ee-field-dropdown-item {
+    font: normal normal 400 13px/18px 'Inter', sans-serif;
+    padding: 7px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pa-recip-mail-add {
+    flex: 0 0 auto; border: 0; background: transparent; cursor: pointer; padding: 0 2px;
+    font: normal normal 600 11px/16px 'Inter', sans-serif; color: rgba(0,0,0,.45);
+}
+.pa-recip-mail-add:hover { color: #000; text-decoration: underline; text-underline-offset: 2px; }
+.pa-recip-mail-n {
+    flex: 0 0 auto; font: normal normal 400 11px/16px 'Inter', sans-serif; color: rgba(0,0,0,.35);
+}
+/* Who already has this — two lines per row, because a 400px column cannot
+   hold avatar + name + state + a live control on one line without the name
+   wrapping into a column and the control sliding off the pad. Line 1 is
+   identity and state; line 2 is what they hold and the one thing you can
+   change from here. Nothing wraps: long names ellipsis. */
+.pa-share-existing { margin-top: 18px; }
+.pa-share-existing:empty { display: none; }
+.pa-exist-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-top: 1px solid rgba(0,0,0,.07);
+}
+.pa-exist-row .pa-recip-av { flex: 0 0 34px; width: 34px; height: 34px; }
+.pa-exist-main { flex: 1; min-width: 0; }
+.pa-exist-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pa-exist-name {
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: normal normal 600 14px/19px 'Inter', sans-serif; color: #000;
+}
+.pa-exist-bot { display: flex; align-items: center; gap: 10px; margin-top: 3px; min-width: 0; }
+.pa-exist-sub {
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: normal normal 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,.5);
+}
+.pa-exist-chip {
+    flex: 0 0 auto;
+    font: normal normal 600 11px/16px 'Inter', sans-serif;
+    padding: 2px 9px; border-radius: 20px; white-space: nowrap;
+    background: rgba(0,0,0,.06); color: rgba(0,0,0,.55);
+}
+.pa-exist-chip.is-ok   { background: rgba(30,130,76,.12); color: #1e824c; }
+.pa-exist-chip.is-wait { background: rgba(255,149,0,.15); color: #b26a00; }
+.pa-exist-chip.is-no   { background: rgba(192,57,43,.10); color: #c0392b; }
+.pa-exist-x {
+    flex: 0 0 22px; width: 22px; height: 22px; border: 0; border-radius: 50%;
+    background: transparent; color: rgba(0,0,0,.32); cursor: pointer;
+    font-size: 12px; line-height: 22px; padding: 0;
+    transition: background .15s ease-out, color .15s ease-out;
+}
+.pa-exist-x:hover { background: rgba(0,0,0,.06); color: #c0392b; }
+/* .ee-input-wrap is the canonical 60px form field — far too tall for a row
+   control, so the height is stated explicitly here. */
+.pa-share-existing .pa-exist-when {
+    position: relative; flex: 0 0 auto; max-width: 148px;
+    height: 28px; min-height: 0; box-sizing: border-box;
+    border: 1px solid rgba(0,0,0,.13); border-radius: 14px;
+    padding: 0 10px; margin: 0; background: transparent; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+}
+.pa-share-existing .pa-exist-when .ee-input-chevron { width: 10px; height: 10px; margin: 0; }
+.pa-exist-when .ee-input-value {
+    font: normal normal 600 12px/17px 'Inter', sans-serif; color: #000; white-space: nowrap;
+}
+.pa-exist-when .ee-field-dropdown { right: 0; left: auto; min-width: 148px; }
+.pa-exist-more {
+    flex: 0 0 auto; border: 0; background: transparent; cursor: pointer; padding: 0 2px;
+    font: normal normal 600 11px/16px 'Inter', sans-serif; color: rgba(0,0,0,.45);
+}
+.pa-exist-more:hover { color: #000; text-decoration: underline; text-underline-offset: 2px; }
+.pa-exist-detail {
+    margin-top: 8px; padding: 10px 12px;
+    background: rgba(0,0,0,.035); border-radius: 14px;
+}
+.pa-exist-drow { display: flex; gap: 10px; padding: 3px 0; }
+.pa-exist-dk {
+    flex: 0 0 84px; font: normal normal 400 11px/16px 'Inter', sans-serif; color: rgba(0,0,0,.42);
+}
+.pa-exist-dv {
+    flex: 1; min-width: 0; font: normal normal 400 12px/17px 'Inter', sans-serif; color: #000;
+    display: flex; flex-wrap: wrap; gap: 4px;
+}
+.pa-exist-item {
+    background: rgba(255,255,255,.75); border: 1px solid rgba(0,0,0,.09);
+    border-radius: 12px; padding: 1px 8px;
+    font: normal normal 400 11.5px/16px 'Inter', sans-serif;
+}
+.pa-exist-gap { color: #b26a00; font-weight: 600; }
+.pa-exist-note {
+    font: normal normal 400 11.5px/16px 'Inter', sans-serif;
+    color: rgba(0,0,0,.42); margin-top: 12px; text-align: center;
+}
+.pa-recip-warn {
+    display: block; font: normal normal 400 12px/17px 'Inter', sans-serif;
+    color: #b26a00; margin: 4px 0 0 46px;
+}
+.pa-share-recipient + .pa-share-recipient { margin-top: 18px; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 18px; }
+.pa-share-ctx-chip {
+    margin: 10px 20px 4px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px dashed rgba(0, 0, 0, 0.25);
+    border-radius: 15px;
+    font: normal normal 400 12px/16px 'Inter', sans-serif;
+    color: rgba(0, 0, 0, 0.6);
+}
+.pa-share-ctx-chip b { font-weight: 600; color: #000; }
+/* Invitee dashboard (Plans Shared With Me) — preview banner. */
+.pa-viewas-banner {
+    margin: 0 0 16px; padding: 12px 20px;
+    background: rgba(2, 11, 102, 0.06); border: 1px dashed rgba(2, 11, 102, 0.35);
+    border-radius: 15px;
+    font: normal normal 400 13px/18px 'Inter', sans-serif; color: #000;
+}
+.pa-viewas-banner b { font-weight: 600; }
+/* Multi-recipient blocks + per-person invitation e-mail row. */
+.pa-share-recipient { margin-bottom: 16px; }
+.pa-share-email-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 20px 0; flex-wrap: wrap;
+}
+.pa-share-email-lbl { font: normal normal 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+.pa-share-email-val { font: normal normal 600 12px/15px 'Inter', sans-serif; color: #000; }
+.pa-share-email-pick { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; width: auto; }
+.pa-share-email-input {
+    border: none; border-bottom: 1px solid rgba(0,0,0,0.2); background: transparent;
+    font: normal normal 600 12px/18px 'Inter', sans-serif; color: #000; min-width: 220px;
+    outline: none; padding: 2px 0;
+}
+.pa-stage { margin-top: 8px; }
+/* ── Radios back on the platform's own control (2026-08-05) ──────────────
+   .ei-radio-item is XD-locked: 50px tall, label only, 16/24. This form had
+   bolted a second line of explainer text inside every item, so each option
+   grew to ~85px and four of them filled the pad — the "огромни опции". The
+   explanation is still useful, so it moves OUT of the item and appears once,
+   under the group, for the option actually chosen — in the platform's own
+   secondary token (12/15, opacity .5, i.e. .data-label). Four canonical 50px
+   rows + one line, instead of four 85px blocks. */
+/* Each option explains itself, on its own line, in the platform's secondary
+   token (12/15, opacity .5 — the .data-label token). The descriptions are
+   written short enough to stay ONE line, which is what keeps the item at the
+   canonical height instead of the ~85px blocks it grew to when they wrapped. */
+.pa-share-radios .ei-radio-item { align-items: center; height: auto; min-height: 50px; padding: 5px 20px; }
+.pa-share-radios .ei-radio-text { display: flex; flex-direction: column; min-width: 0; }
+.pa-share-radios .ei-radio-label { font: normal normal 400 15px/20px 'Inter', sans-serif; }
+.pa-share-radios .ei-radio-item.selected .ei-radio-label { font-weight: 600; }
+.pa-share-radios .ei-radio-desc {
+    display: block;
+    font: normal normal normal 12px/15px 'Inter', sans-serif;
+    color: #000; opacity: 0.5; margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Modal presentation — canonical popup pad, sized for the long form. */
+.pa-share-modal-overlay { display: flex; align-items: center; justify-content: center; }
+.pa-share-modal {
+    width: 600px; max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 80px);
+    overflow-y: auto; overflow-x: hidden;
+    padding: 20px;
+}
+/* SHARE_FLOW_v5 — the modal IS the card, so the form inside it must be flat.
+   .entry-form-wrap is built to be an inline pad that breaks out of an
+   accordion (width: calc(100% + 60px); margin: 0 -30px). Dropped into a
+   fixed-width popup that produced a second glass card, 60px wider than its
+   container and anchored left — visibly off-centre, which is exactly what
+   Violetka saw (2026-08-05 "виж колко е несиметрично"). Flatten it and let
+   the popup own the chrome. */
+/* Canonical pad: 600 wide with the canonical 100px side inset, so the form
+   column is exactly 400 — the same column every other entry form uses. It was
+   680/60 for a moment, which stretched every control past its XD size. */
+.pa-share-modal { width: 600px; padding: 0; }
+.pa-share-modal .pa-share-add-form {
+    width: 100%;
+    margin: 0;
+    padding: 30px 100px;
+    background: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.pa-share-modal .pa-share-add-form > .ef-form-close { top: 24px; right: 24px; }
+/* "Send Invitation" is far longer than the canonical "Save": the button's
+   geometry is absolute (label at 0, dash at 46, circle at 66, total 126) so
+   the label ran straight through the dash and under the circle. Same control,
+   same proportions, sized to its own word. */
+.pa-share-add-form .taf-actions .ei-save-btn-wrap { width: 202px; margin-right: 0; }
+.pa-share-add-form .taf-actions .ei-save-btn-wrap::before { width: 202px; }
+.pa-share-add-form .taf-actions .ei-save-btn-wrap:hover::before,
+.pa-share-add-form .taf-actions .ei-save-btn-wrap:active::before,
+.pa-share-add-form .taf-actions .ei-save-btn-wrap.touching::before { left: -30px; width: 232px; }
+.pa-share-add-form .taf-actions .ei-save-btn-dash { left: 122px; }
+.pa-share-add-form .taf-actions .ei-save-btn-circle { left: 142px; }
+@media (max-width: 767px) {
+    .pa-share-modal .pa-share-add-form { padding: 30px 24px 32px; }
+}
+/* The Send row sits inside the 400 column like every other form's actions. */
+.pa-share-modal .pa-share-add-form .taf-actions { margin-right: 0; }
 .pa-share-list .lsc-expand-body { padding-left: 100px; padding-right: 100px; }
 @media (max-width: 767px) {
   .pa-assign-list:not(.pa-share-list) { padding: 0; }
@@ -37187,3 +38025,207 @@ body.page-family-tree .ftree-canvas.ftree-mode-fan,
 .ftree-legend-item[data-legend] { cursor: default; transition: opacity 0.2s ease-out; }
 .ftree-legend-item[data-legend]:hover { opacity: 1; }
 .ftree-legend:hover .ftree-legend-item[data-legend]:not(:hover) { opacity: 0.45; }
+
+/* ── Card IX task rows (2026-08-05) ─────────────────────────────────────── */
+#paTasksLive { padding: 0 100px; }
+.pa-task-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(0,0,0,.07); }
+.pa-task-check {
+    flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%;
+    border: 1px solid rgba(0,0,0,.35); background: transparent; cursor: pointer; padding: 0;
+    transition: background .15s ease-out, border-color .15s ease-out;
+}
+.pa-task-row.is-done .pa-task-check { background: #000; border-color: #000; }
+.pa-task-main { flex: 1; min-width: 0; }
+.pa-task-title { font: normal normal 600 14px/19px 'Inter', sans-serif; color: #000; }
+.pa-task-row.is-done .pa-task-title { text-decoration: line-through; opacity: .45; }
+.pa-task-sub { font: normal normal 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,.5); }
+.pa-task-who { font-weight: 600; color: rgba(0,0,0,.7); }
+.pa-task-due { flex: 0 0 auto; font: normal normal 400 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,.45); white-space: nowrap; }
+.pa-task-chip { flex: 0 0 auto; font: normal normal 600 11px/16px 'Inter', sans-serif; padding: 2px 9px; border-radius: 20px; white-space: nowrap; background: rgba(0,0,0,.06); color: rgba(0,0,0,.55); }
+.pa-task-chip.is-ok { background: rgba(30,130,76,.12); color: #1e824c; }
+.pa-task-chip.is-wait { background: rgba(255,149,0,.15); color: #b26a00; }
+.pa-task-chip.is-no { background: rgba(192,57,43,.10); color: #c0392b; }
+.pa-task-empty { font: normal normal 400 13px/19px 'Inter', sans-serif; color: rgba(0,0,0,.4); padding: 8px 0 4px; }
+
+#paTasksLive, #paTasksDone { padding: 0; }
+.pa-task-sub-head {
+    font: normal normal 600 12px/17px 'Inter', sans-serif; color: rgba(0,0,0,.45);
+    margin: 12px 0 2px; letter-spacing: .02em;
+}
+
+.pa-task-entry.is-done .task-entry-title { text-decoration: line-through; opacity: .45; }
+.pa-task-entry .task-check { cursor: pointer; }
+.pa-task-entry .pa-task-chip { margin-left: 8px; vertical-align: middle; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LIFE STORY 2a — "Skeleton & Voices" (design doc: Life Story - From Zero,
+   РЕШЕНО 08.06; built 2026-08-06). Header book goal (F9), view switcher
+   Story · Years · Album (F7), Today's question (F4), moment-type tints
+   (F6 — Brand Book tones, allowed on Life Story surfaces).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Header row: title left, book goal right ── */
+.ftl-ls-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.ftl-ls-head-main { min-width: 0; }
+.ftl-book-goal {
+    text-align: right; cursor: pointer; flex: 0 0 auto;
+    transition: opacity 0.2s ease-out;
+}
+.ftl-book-goal[hidden] { display: none; }
+.ftl-book-goal-title { font: 600 18px/24px 'Source Serif 4', serif; color: #000; }
+.ftl-book-goal-title em { font-style: italic; }
+.ftl-book-goal-sub { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 2px; }
+.ftl-book-goal-cta { font: 600 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; margin-top: 6px; transition: opacity 0.2s ease-out; }
+.ftl-book-goal:hover .ftl-book-goal-cta { opacity: 1; }
+
+/* ── Book chapters preview (F9) — canonical glass pad ── */
+.ftl-book-panel {
+    background: rgba(255,255,255,0.5); border: 1px solid #FFFFFF;
+    border-radius: 25px; box-shadow: 0px 10px 20px #00000014;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 22px 26px; margin-bottom: 20px;
+}
+.ftl-book-panel[hidden] { display: none; }
+.ftl-book-chapter { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.ftl-book-chapter:last-of-type { border-bottom: none; }
+.ftl-book-ch-ordinal { font: 600 10px/12px 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(0,0,0,0.4); }
+.ftl-book-ch-name { font: 600 18px/24px 'Source Serif 4', serif; color: #000; margin-top: 2px; }
+.ftl-book-ch-meta { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 2px; }
+.ftl-book-export {
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,0.06);
+    font: 600 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5;
+    cursor: pointer; text-align: right; transition: opacity 0.2s ease-out;
+}
+.ftl-book-export:hover { opacity: 1; }
+
+/* ── View switcher (F7) — canonical segmented pill, 3 segments ── */
+.ftl-view-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; flex-wrap: wrap; }
+.ftl-view-switch {
+    position: relative; display: flex; align-items: center;
+    width: 360px; height: 60px; padding: 4px;
+    border: 1px solid rgba(0,0,0,0.08); border-radius: 30px;
+    background: transparent; box-sizing: border-box; flex: 0 0 auto;
+}
+.ftl-view-switch::before {
+    content: ''; position: absolute; top: 4px; left: 4px;
+    width: calc((100% - 8px) / 3); height: calc(100% - 8px);
+    background: #FFFFFF; border-radius: 26px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    transform: translateX(0);
+    transition: transform 0.3s ease-out;
+}
+.ftl-view-switch[data-view="years"]::before { transform: translateX(100%); }
+.ftl-view-switch[data-view="album"]::before { transform: translateX(200%); }
+.ftl-view-opt {
+    position: relative; z-index: 1; flex: 1 1 0; height: 100%;
+    background: none; border: none; cursor: pointer;
+    font: 400 14px/17px 'Inter', sans-serif; color: #000;
+    transition: font-weight 0.2s ease-out;
+}
+.ftl-view-opt:hover, .ftl-view-opt.is-active { font-weight: 600; }
+.ftl-year-reflection-btn { margin: 0; }
+
+/* ── Today's question (F4, my side) — canonical glass pad ── */
+.ftl-question {
+    background: rgba(255,255,255,0.5); border: 1px solid #FFFFFF;
+    border-radius: 25px; box-shadow: 0px 10px 20px #00000014;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 20px 26px; margin-bottom: 20px;
+}
+.ftl-question[hidden] { display: none; }
+.ftl-q-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ftl-q-label { font: 600 11px/14px 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(0,0,0,0.4); }
+.ftl-q-waiting { font: 400 11px/14px 'Inter', sans-serif; color: rgba(0,0,0,0.5); white-space: nowrap; }
+.ftl-q-text { font: 500 18px/26px 'Source Serif 4', serif; color: #000; margin-top: 10px; text-wrap: pretty; }
+.ftl-q-actions { display: flex; align-items: center; gap: 24px; margin-top: 14px; }
+.ftl-q-btn {
+    font: 600 13px/16px 'Inter', sans-serif; color: #000; cursor: pointer;
+    opacity: 0.7; transition: opacity 0.2s ease-out;
+}
+.ftl-q-btn:hover { opacity: 1; }
+.ftl-q-skip {
+    font: 400 13px/16px 'Inter', sans-serif; color: #000; opacity: 0.4;
+    cursor: pointer; margin-left: auto; transition: opacity 0.2s ease-out;
+}
+.ftl-q-skip:hover { opacity: 0.8; }
+
+/* ── Moment-type tinted pads (F6) — Brand Book tones, Life Story scope ── */
+.ftl-event-card.ftl-moment-reflection  { background: rgba(234,221,203,0.45); border-color: rgba(176,141,87,0.30); }
+.ftl-event-card.ftl-moment-dream       { background: rgba(233,227,246,0.50); border-color: rgba(154,134,200,0.30); }
+.ftl-event-card.ftl-moment-remembrance { background: rgba(246,218,221,0.45); border-color: rgba(214,127,132,0.30); }
+.ftl-event-mtype { font: 600 11px/14px 'Inter', sans-serif; color: rgba(0,0,0,0.55); margin-right: 8px; }
+.ftl-moment-reflection  .ftl-event-mtype { color: #B08D57; }
+.ftl-moment-dream       .ftl-event-mtype { color: #9A86C8; }
+.ftl-moment-remembrance .ftl-event-mtype { color: #D67F84; }
+.ftl-event-mtype-ahead { font: 400 11px/14px 'Inter', sans-serif; color: #9A86C8; margin-left: 8px; }
+
+/* ── Years view (F7) — the chronicle ── */
+.ftl-years-view[hidden] { display: none; }
+.ftl-yv-year { display: flex; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+.ftl-yv-num { flex: 0 0 70px; font: 600 24px/30px 'Source Serif 4', serif; color: rgba(0,0,0,0.35); }
+.ftl-yv-rows { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ftl-yv-row {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    padding: 6px 12px; border-radius: 12px; cursor: pointer;
+    transition: background 0.2s ease-out;
+}
+.ftl-yv-row:hover { background: rgba(255,255,255,0.5); }
+.ftl-yv-row.has-voice { background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.85); }
+.ftl-yv-title { font: 600 14px/18px 'Inter', sans-serif; color: #000; }
+.ftl-yv-row:not(.has-voice) .ftl-yv-title { font-weight: 400; }
+.ftl-yv-meta { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.45); }
+.ftl-yv-voices { font: 400 11px/14px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+.ftl-yv-awaits { font: 600 11px/14px 'Inter', sans-serif; color: #667EEA; }
+.ftl-yv-gap {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 10px 12px; margin: 8px 0; border: 1px dashed rgba(0,0,0,0.15);
+    border-radius: 12px; cursor: pointer; opacity: 0.55;
+    transition: opacity 0.2s ease-out;
+}
+.ftl-yv-gap:hover { opacity: 1; }
+.ftl-yv-gap-span { font: 600 13px/16px 'Source Serif 4', serif; color: #000; }
+.ftl-yv-gap-text { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.6); }
+
+/* ── Album view (F7) — eras as photo walls ── */
+.ftl-album-view[hidden] { display: none; }
+.ftl-av-era { margin-bottom: 30px; }
+.ftl-av-era-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+.ftl-av-era-name { font: 600 20px/26px 'Source Serif 4', serif; color: #000; }
+.ftl-av-era-meta { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+.ftl-av-wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ftl-av-tile {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden;
+    background-size: cover; background-position: center; cursor: pointer;
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.ftl-av-tile:hover { transform: translateY(-2px); box-shadow: 0px 10px 20px #00000014; }
+.ftl-av-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 14px 12px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 100%);
+    display: flex; flex-direction: column; gap: 2px;
+}
+.ftl-av-cap .ftl-av-title { font: 600 14px/18px 'Inter', sans-serif; color: #FFF; }
+.ftl-av-cap .ftl-av-meta { font: 400 11px/14px 'Inter', sans-serif; color: rgba(255,255,255,0.75); }
+.ftl-av-count {
+    position: absolute; top: 10px; right: 10px;
+    font: 600 11px/1 'Inter', sans-serif; color: #FFF;
+    background: rgba(0,0,0,0.4); border-radius: 12px; padding: 5px 8px;
+}
+.ftl-av-tile-empty {
+    background: rgba(255,255,255,0.55); border: 1px solid #FFFFFF;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; text-align: center; padding: 14px;
+}
+.ftl-av-tile-empty .ftl-av-title { font: 600 14px/18px 'Inter', sans-serif; color: #000; }
+.ftl-av-tile-empty .ftl-av-meta { font: 400 11px/14px 'Inter', sans-serif; color: rgba(0,0,0,0.5); }
+.ftl-av-invite { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.45); margin-top: 6px; }
+.ftl-av-tile-empty:hover .ftl-av-invite { color: rgba(0,0,0,0.8); }
+
+/* ── Mobile: desktop 1:1, horizontal margins flex ── */
+@media (max-width: 767px) {
+    .ftl-ls-head-row { flex-direction: column; }
+    .ftl-book-goal { text-align: left; }
+    .ftl-view-switch { width: 100%; }
+    .ftl-av-wall { grid-template-columns: repeat(2, 1fr); }
+    .ftl-yv-num { flex-basis: 52px; }
+}

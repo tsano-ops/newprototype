@@ -21,6 +21,17 @@
     // ─────────────────────────────────────────────────────────────────────
     window.TASK_SUGGESTIONS_POOL = window.TASK_SUGGESTIONS_POOL || [
         {
+            id: 'sug-assign-executor',
+            tag: 'IMPORTANT',
+            tagColor: '#FF2C55',
+            title: 'Assign Your Executor',
+            meta: 'Plan Foundation',
+            dueDate: 'As soon as possible',
+            reason: 'Your plan has no Executor yet. The Executor confirms when the time comes — a death or a defined event — so the platform can open access for your Beneficiaries. Without one, your plan never activates. Choose a trusted person and send them an invitation.',
+            priority: 'High',
+            assignedTo: 'sj'
+        },
+        {
             id: 'sug-passport-validity',
             tag: 'JUST',
             tagColor: '#FF2D55',

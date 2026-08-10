@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlanAfter — The Access Model</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #ECEDF1; color: #000; padding: 60px 40px 120px; }
+  h1 { font: 600 28px/34px 'Inter', sans-serif; margin-bottom: 8px; }
+  .intro { font: 400 14px/22px 'Inter', sans-serif; opacity: 0.6; max-width: 680px; margin-bottom: 8px; }
+  .formula { font: 600 18px/26px 'Inter', sans-serif; background: rgba(255,255,255,0.6); border: 1px solid #FFF; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); padding: 20px 26px; width: fit-content; margin: 24px 0 8px; }
+  .formula small { display:block; font: 400 12px/18px 'Inter', sans-serif; opacity: 0.55; margin-top: 6px; }
+  h2 { font: 600 18px/24px 'Inter', sans-serif; margin: 44px 0 6px; }
+  .rule { font: 400 13px/20px 'Inter', sans-serif; opacity: 0.55; margin-bottom: 18px; max-width: 680px; }
+  .flag { display: inline-block; font: 600 10px/14px 'Inter', sans-serif; color: #FF2C55; margin-left: 6px; vertical-align: 2px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; }
+  .card { background: rgba(255,255,255,0.6); border: 1px solid #FFF; border-radius: 20px; padding: 18px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); width: 250px; }
+  .card.wide { width: 380px; }
+  .tag { display: inline-block; font: 600 11px/14px 'Inter', sans-serif; color: #FFF; border-radius: 12px; padding: 4px 10px; margin-bottom: 10px; }
+  .cap-name { font: 600 15px/19px 'Inter', sans-serif; margin-bottom: 4px; }
+  .cap-who { font: 600 11px/15px 'Inter', sans-serif; opacity: 0.55; margin-bottom: 8px; }
+  .cap-desc { font: 400 12px/18px 'Inter', sans-serif; opacity: 0.7; }
+  .cap-desc b { font-weight: 600; }
+  table { border-collapse: collapse; background: rgba(255,255,255,0.6); border: 1px solid #FFF; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); overflow: hidden; font: 400 12px/17px 'Inter', sans-serif; }
+  th { font: 600 11px/15px 'Inter', sans-serif; text-align: left; padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,0.08); opacity: 0.6; }
+  td { padding: 10px 16px; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td b { font-weight: 600; }
+  .yes { color: #61C553; font-weight: 600; } .no { opacity: 0.3; } .cond { color: #FF9500; font-weight: 600; }
+  .pyramid { display: flex; flex-direction: column; gap: 6px; width: 420px; }
+  .pyr-row { background: rgba(255,255,255,0.6); border: 1px solid #FFF; border-radius: 14px; box-shadow: 0 6px 14px rgba(0,0,0,0.04); padding: 10px 16px; font: 600 13px/17px 'Inter', sans-serif; }
+  .pyr-row small { font: 400 11px/15px 'Inter', sans-serif; opacity: 0.55; margin-left: 8px; }
+  .pyr-1 { width: 100%; } .pyr-2 { width: 88%; margin-left: 6%; } .pyr-3 { width: 76%; margin-left: 12%; } .pyr-4 { width: 64%; margin-left: 18%; } .pyr-5 { width: 52%; margin-left: 24%; }
+  .status-line { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.6); border: 1px solid #FFF; border-radius: 14px; padding: 10px 16px; margin-bottom: 8px; width: fit-content; font: 400 13px/17px 'Inter', sans-serif; box-shadow: 0 6px 14px rgba(0,0,0,0.04); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .status-line b { font-weight: 600; }
+  .status-line .meta { opacity: 0.5; }
+  .steps { display: flex; align-items: flex-start; gap: 0; margin-top: 14px; flex-wrap: wrap; }
+  .step-box { width: 170px; text-align: center; position: relative; padding: 0 10px; }
+  .step-circle { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font: 600 14px/1 'Inter', sans-serif; color: #FFF; }
+  .step-t { font: 600 12px/16px 'Inter', sans-serif; margin-bottom: 4px; }
+  .step-d { font: 400 11px/15px 'Inter', sans-serif; opacity: 0.55; }
+  .step-box::after { content: ''; position: absolute; top: 22px; right: -22px; width: 44px; height: 1px; background: rgba(0,0,0,0.15); }
+  .step-box:last-child::after { display: none; }
+  .zones { display: flex; gap: 14px; flex-wrap: wrap; }
+  .zone { border-radius: 20px; padding: 18px; width: 320px; border: 1px solid #FFF; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+  .zone-shared { background: rgba(2,11,102,0.06); border: 1px dashed rgba(2,11,102,0.35); }
+  .zone-solo { background: rgba(255,255,255,0.6); }
+  .zone h3 { font: 600 14px/18px 'Inter', sans-serif; margin-bottom: 4px; }
+  .zone .who { font: 600 11px/15px 'Inter', sans-serif; opacity: 0.55; margin-bottom: 10px; }
+  .zone ul { list-style: none; }
+  .zone li { font: 400 12px/20px 'Inter', sans-serif; padding-left: 16px; position: relative; }
+  .zone li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,0.25); }
+  .zone-shared li::before { background: #020B66; }
+  .note { font: 400 12px/18px 'Inter', sans-serif; opacity: 0.6; max-width: 680px; margin-top: 10px; }
+</style></head><body>
+
+<h1>The Access Model</h1>
+<p class="intro">One page that explains how PlanAfter decides who can do what. Built on the locked v3 role model
+(Feb 2026). Everything marked <span class="flag">PROPOSED</span> is new and needs Violetka's approval before it becomes canon.</p>
+
+<div class="formula">Sharing + Tasks &rarr; Role
+  <small>A role is a <b>result</b>, never a setting. You never "make someone an Executor" — you share access and assign tasks; the platform derives the role.<br>
+  Access + Task = Contributor or Executor &nbsp;·&nbsp; Access without Task = Beneficiary &nbsp;·&nbsp; Release Task = Executor</small>
+</div>
+
+<h2>1 · The four capabilities — what a grant lets a person do</h2>
+<p class="rule">Each grant carries exactly one capability level. Levels do not merge: a person with two grants acts under each one separately.</p>
+<div class="grid">
+  <div class="card">
+    <span class="tag" style="background:#FF9500;">Read-Only</span>
+    <div class="cap-name">View</div>
+    <div class="cap-who">Typical: Beneficiary</div>
+    <div class="cap-desc">Sees exactly what you granted — nothing else. No comments, no changes. Access opens on the timing you chose (often post-mortem or on an event).</div>
+  </div>
+  <div class="card">
+    <span class="tag" style="background:#667EEA;">Contributor Suggestive</span>
+    <div class="cap-name">Suggest</div>
+    <div class="cap-who">Typical: Contributor</div>
+    <div class="cap-desc">Views the granted scope and <b>proposes</b> changes. Nothing applies until you approve it. You stay the single author of your plan.</div>
+  </div>
+  <div class="card">
+    <span class="tag" style="background:#61C553;">Release Task</span>
+    <div class="cap-name">Release</div>
+    <div class="cap-who">Typical: Executor</div>
+    <div class="cap-desc"><b>Delivery without disclosure.</b> The Executor is the role that <b>activates your plan</b>: reports the event from their own dashboard and uploads the proving documents; PlanAfter verifies before anything opens. Sees only metadata — title, when, to whom — never the content. Full flow in section 5.</div>
+  </div>
+  <div class="card">
+    <span class="tag" style="background:#020B66;">Co-Owner Edit</span><span class="flag">PROPOSED</span>
+    <div class="cap-name">Edit</div>
+    <div class="cap-who">Only: Family plan seat holders</div>
+    <div class="cap-desc">Full write access — but <b>only inside the shared space</b> ("Me, Family &amp; Network"). Comes with the Family plan seat, not with sharing. See section 5.</div>
+  </div>
+</div>
+
+<h2>1b · Two buttons, three doors — how a grant is born <span class="flag">LOCKED 2026-08-06</span></h2>
+<p class="rule">The owner never picks a role. They press one of two buttons (a third door exists in Tasks); the role is the consequence, and the role decides the person's whole flow — invitation text, acceptance requirements, their dashboard.</p>
+<div class="grid">
+  <div class="card wide">
+    <div class="cap-name">Share&hellip;</div>
+    <div class="cap-desc"><b>"Who may SEE this?"</b> → the person becomes a <b>Beneficiary</b> of exactly this item. Form asks: who (multiple, each with their invite e-mail) → which items (entry · card · tab · record · directory · all) → when (now / date / post-mortem / event). Post-mortem and event need a confirmer → the <b>Choose Executor</b> field appears, and that person's Executor grant is created automatically. Download is a separate flag on the grant.</div>
+  </div>
+  <div class="card wide">
+    <div class="cap-name">Ask to Contribute</div>
+    <div class="cap-desc"><b>"Who should HELP with this?"</b> → the person becomes a <b>Contributor</b>. Form asks: who → on which item → what you need, in your words. The system adds the rest: 15-day window, suggestion-only, your approval queue, auto-expiry. No timing question — contribution is always now.</div>
+  </div>
+  <div class="card wide">
+    <div class="cap-name">Assign a Task <span style="opacity:0.5;font-weight:400;">(the third door, Card IX)</span></div>
+    <div class="cap-desc">A delegated <b>suggestion task</b> = Ask to Contribute, same form pre-filled. A <b>Release task</b> = an Executor is born without any share. Never a third form.</div>
+  </div>
+</div>
+<p class="note"><b>Edit is never offered here</b> — it exists only as Family-plan co-ownership of the shared space. <b>One person accumulates grants</b> (Album now + Will post-mortem + a contributor task); conflicts resolve by: more specific wins, deny beats allow, release independent of view. Every form opens Google-style with <b>who already has access</b> to that item (Owner first), and each new grant orders itself instantly into: the item's form list · the record's Shared With · the person's Roles &amp; Access · Settings · the recipient's own Plans Shared With Me.</p>
+
+<h2>2 · What each capability can touch</h2>
+<div style="overflow-x:auto;"><table>
+  <tr><th>Capability</th><th>See content</th><th>Comment</th><th>Fill in cards / forms</th><th>Add files &amp; milestone media</th><th>Download</th><th>Change directly</th><th>Release to others</th></tr>
+  <tr><td><b>View</b> (Read-Only)</td><td class="yes">✓ granted scope</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="cond">✓ if allowed</td><td class="no">—</td><td class="no">—</td></tr>
+  <tr><td><b>Suggest</b> (Contributor)</td><td class="yes">✓ granted scope</td><td class="yes">✓</td><td class="cond">✓ as suggestion</td><td class="cond">✓ as suggestion</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+  <tr><td><b>Release</b> (Executor)</td><td class="no">metadata only</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="cond">✓ if allowed</td><td class="no">—</td><td class="yes">✓ on the event</td></tr>
+  <tr><td><b>Edit</b> (Co-Owner) <span class="flag">PROPOSED</span></td><td class="yes">✓ shared space</td><td class="yes">✓</td><td class="yes">✓ direct</td><td class="yes">✓ direct</td><td class="yes">✓</td><td class="yes">✓ shared space only</td><td class="no">—</td></tr>
+</table></div>
+<p class="note">"As suggestion" means the addition lands in your approval queue — a comment, a filled-in field, a document, or a milestone photo / video / audio. Before you approve, it is <b>invisible to everyone else</b> and not part of the plan. Approved contributions display like a wall post — <b>who added it and when</b> stays visible forever. Rejected ones are kept, visible only to you, for audit and dispute protection. Contributors never download and never re-share; downloaded content (any role) cannot be re-shared through the platform.</p>
+
+<h2>2b · The three questions the system asks about every object</h2>
+<p class="rule">Access is evaluated per object (every section, category, record, card and entry has its own ID), in three independent layers:</p>
+<div class="grid">
+  <div class="card"><div class="cap-name">1. Does it exist for me?</div><div class="cap-desc"><b>Existence visibility.</b> If you didn't share it, it does not appear at all — no locked placeholders, no phantom items. A Beneficiary granted only Person C sees My Family with exactly one record inside; Person A and B don't exist for them. Empty sections disappear entirely.</div></div>
+  <div class="card"><div class="cap-name">2. Can I open it?</div><div class="cap-desc"><b>Readable access.</b> Requires an explicit view grant at some level above or at the object. Inheritance flows downward — a record grant covers all its current and future cards and entries.</div></div>
+  <div class="card"><div class="cap-name">3. Can I act on it?</div><div class="cap-desc"><b>Action access</b> — suggest, release, download — each independent of view. The canonical proof: an Executor releases an entry they cannot read.</div></div>
+</div>
+<p class="note"><b>Checkbox logic in the share tree:</b> checking a parent checks all children; unchecking one child turns the parent partially checked. The state you see always reflects the most specific setting — more specific beats less specific, deny beats allow.</p>
+
+<h2>3 · Granularity — how deep a grant can point</h2>
+<p class="rule">A grant targets any level. Granting a level includes all its current and future children. More specific beats less specific; deny beats allow; release permission is independent from view permission.</p>
+<div class="pyramid">
+  <div class="pyr-row pyr-1">Section <small>e.g. Body &amp; Health — everything inside, forever</small></div>
+  <div class="pyr-row pyr-2">Category <small>e.g. Medical Info</small></div>
+  <div class="pyr-row pyr-3">Record <small>e.g. John's record</small></div>
+  <div class="pyr-row pyr-4">Card <small>e.g. Essential Info card</small></div>
+  <div class="pyr-row pyr-5">Entry <small>e.g. one document, one milestone</small></div>
+</div>
+
+<h2>4 · Timing &amp; status — when access opens, and what the system shows</h2>
+<p class="rule">Four triggers. The status line always shows <b>when the grant was made</b> and <b>where it stands now</b> — invited, accepted, active, expiring.</p>
+<div class="status-line"><span class="dot" style="background:#61C553;"></span><b>Immediately</b><span class="meta">— "Granted Aug 3, 2026 · Active" &nbsp;/&nbsp; "Granted Aug 3, 2026 · Pending — awaiting reply"</span></div>
+<div class="status-line"><span class="dot" style="background:#667EEA;"></span><b>Specific Date</b><span class="meta">— "Granted Aug 3, 2026 · Opens Mar 15, 2027"</span></div>
+<div class="status-line"><span class="dot" style="background:#020B66;"></span><b>Post-Mortem</b><span class="meta">— "Granted Aug 3, 2026 · Opens after the event is confirmed"</span></div>
+<div class="status-line"><span class="dot" style="background:#FF9500;"></span><b>Specific Event</b><span class="meta">— "Granted Aug 3, 2026 · Opens when Maria's wedding is confirmed by your Executor"</span></div>
+<p class="note">Invitation chain on every grant: <b>Invited</b> (orange) → <b>Accepted</b> (green) → active per its trigger. Accepting an <b>Executor duty</b> additionally requires identity verification via Evrotrust — the button in their invitation runs it. Declined (red) offers Resend or choose another person. Expired and Revoked are terminal and keep their dates.</p>
+
+<h2>5 · The Executor — two buttons, two responsibilities</h2>
+<p class="rule">The Executor is a special role: the person who tells the platform the moment has come. You can name <b>as many Executors as you want</b> — each one must accept the role and verify their identity before it counts. Their dashboard has two buttons:</p>
+<div class="grid" style="margin-bottom:22px;">
+  <div class="card wide">
+    <span class="tag" style="background:#020B66;">Button 1 · Report the Passing</span>
+    <div class="cap-name">Activates the whole plan</div>
+    <div class="cap-desc">The step-by-step flow below: report, upload documents, PlanAfter verifies, the plan activates and every post-mortem grant opens.</div>
+  </div>
+  <div class="card wide">
+    <span class="tag" style="background:#FF9500;">Button 2 · Confirm an Event</span>
+    <div class="cap-name">Releases only the event-tied shares</div>
+    <div class="cap-desc">For grants tied to a life event — not a date, not your death. You may be alive and well: the Executor confirms the event happened, and <b>only the shares you tied to it</b> open, at exactly the scope you set — one entry, a card, a tab, a record, a directory, or the whole plan. A Beneficiary can also request the unlock ("I got married") — the Executor approves or rejects.</div>
+  </div>
+</div>
+<div class="steps">
+  <div class="step-box"><div class="step-circle" style="background:#000;">1</div><div class="step-t">You assign</div><div class="step-d">Any number of Executors — a Release Task grant each. Redundancy is safety.</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#FF9500;">2</div><div class="step-t">They accept &amp; verify</div><div class="step-d">The invitation requires accepting the role and verifying their profile via identity check (Evrotrust). Unverified = not an Executor yet.</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#667EEA;">3</div><div class="step-t">They report the event</div><div class="step-d">A button in <b>their own</b> dashboard starts a step-by-step process: report the passing (or the defined event) and upload the proving documents.</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#020B66;">4</div><div class="step-t">PlanAfter verifies</div><div class="step-d">Internal procedure: document authenticity check + attempts to reach you. Nothing opens during the safety window — if you are reading the alert, you cancel it.</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#61C553;">5</div><div class="step-t">The plan activates</div><div class="step-d">Access opens for your Beneficiaries exactly as you planned it — timed, scoped, per grant. The Executor still sees none of the content.</div></div>
+</div>
+<p class="rule" style="margin-top:26px;">An Executor's capabilities are <b>three independent layers</b> — when appointing one, you are asked whether to add the optional ones:</p>
+<div class="grid">
+  <div class="card"><div class="cap-name">A · View layer <span style="opacity:0.5;font-weight:400;">(optional)</span></div><div class="cap-desc">Only if you grant it — any scope (whole plan down to one entry), any timing. Nothing is automatic: an Executor with no view grant sees no content, ever.</div></div>
+  <div class="card"><div class="cap-name">B · Suggestion layer <span style="opacity:0.5;font-weight:400;">(optional)</span></div><div class="cap-desc">The Executor may also act as a Contributor in parts of the plan — no time limit, still suggestion-only, still your approval.</div></div>
+  <div class="card"><div class="cap-name">C · Task &amp; Release layer <span style="opacity:0.5;font-weight:400;">(the core)</span></div><div class="cap-desc">System-generated tasks defined only by you — post-mortem, event or date based. Pressing the button releases access <b>without ever opening the content</b>. Release works even with zero view access.</div></div>
+</div>
+
+<h2>6 · The temporary task window — Contributor in practice <span class="flag">PROPOSED DEFAULT: 15 DAYS</span></h2>
+<p class="rule">A delegated task grants temporary suggestive access scoped to that task. It expires on its own — no cleanup to remember.</p>
+<div class="steps">
+  <div class="step-box"><div class="step-circle" style="background:#000;">1</div><div class="step-t">You delegate a task</div><div class="step-d">"Fill in Dr. Petrov's details" — from any entry's ⋯ menu or Card IX</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#FF9500;">2</div><div class="step-t">Invitation pending</div><div class="step-d">Status: "Granted today · Pending". They accept or decline.</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#61C553;">3</div><div class="step-t">15-day window opens</div><div class="step-d">"Access Active · Expires in 15 days". They comment, fill in the card, add documents or milestone photos / videos / audio.</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#667EEA;">4</div><div class="step-t">You approve</div><div class="step-d">Every addition is a suggestion in your queue. Approve → it enters the plan.</div></div>
+  <div class="step-box"><div class="step-circle" style="background:#ECEDF1; color:#000; border:1px solid rgba(0,0,0,0.2);">5</div><div class="step-t">Window closes</div><div class="step-d">Access expires automatically. Re-inviting later grants only the new scope — never past visibility.</div></div>
+</div>
+
+<h2>7 · The shared space — Family plan co-owners <span class="flag">PROPOSED</span></h2>
+<p class="rule">A Family plan has one optional shared place: the identity layer. Everything else stays single-author, per person.</p>
+<div class="zones">
+  <div class="zone zone-shared">
+    <h3>Me, Family &amp; Network — shared</h3>
+    <div class="who">Every Family plan seat holder is a co-owner here</div>
+    <ul>
+      <li>People records — the family tree you all maintain</li>
+      <li>Relationships, life status, key dates</li>
+      <li>Milestones and their photos / videos / audio</li>
+      <li>Post-Loss Support — planned and carried together</li>
+      <li>Direct edit, no approval queue — every change is logged with who and when</li>
+    </ul>
+  </div>
+  <div class="zone zone-solo">
+    <h3>Everything else — single-author</h3>
+    <div class="who">Each seat holder owns their own</div>
+    <ul>
+      <li>My Plan — assets, health, goals, will</li>
+      <li>Vault, documents, credentials</li>
+      <li>Letters and emotional legacy</li>
+      <li>Others reach it only via grants on this page's rules</li>
+    </ul>
+  </div>
+</div>
+<p class="note">Co-owner Edit is <b>not a role in your plan</b> — it comes with the seat and ends with the seat. Leaving the Family plan removes it; your granted roles (Executor, Beneficiary, Contributor) are untouched. A co-owner who should also see your personal sections still needs a normal grant.</p>
+
+<h2>8 · Grant from anywhere — the ⋯ rule</h2>
+<p class="rule">Every object that can be granted carries the same three actions in its ⋯ menu (and the record header's Share button) — <b>prefilled with that object's exact scope</b>. A milestone in Life Story, a document entry, a card, a whole record: same menu, same form, scope already chosen.</p>
+<div class="grid">
+  <div class="card"><div class="cap-name">Share…</div><div class="cap-desc">Opens the canonical share form with <b>this object</b> preselected in the scope tree. Pick the person, capability and timing — done. Access without a task → they become a Beneficiary of exactly this thing.</div></div>
+  <div class="card"><div class="cap-name">Ask to Contribute</div><div class="cap-desc">Creates the temporary task window (section 6) scoped to this object: "fill this in", "add photos of this milestone". Suggestion-only, auto-expires.</div></div>
+  <div class="card"><div class="cap-name">Assign a Task…</div><div class="cap-desc">Delegates a task tied to this object. A Release Task here makes the person an Executor for exactly this scope — e.g. "deliver this letter on her wedding day".</div></div>
+</div>
+<p class="note">One rule to hold: the ⋯ menu never invents its own form — all three actions open the same canonical flows, only pre-scoped. That is what keeps every grant, made from anywhere, appearing on every surface below.</p>
+
+<h2>9 · Trust &amp; proof — what the system remembers</h2>
+<p class="rule">Every sensitive step is logged, timestamped and immutable — approvals, rejections, releases, deliveries, executor task completion, contributor attribution.</p>
+<div class="grid">
+  <div class="card"><div class="cap-name">Viewing history</div><div class="cap-desc">Per person: what they opened and when. Reachable from their assignment row — the owner's answer to "has she actually looked at it?"</div></div>
+  <div class="card"><div class="cap-name">Last view on the row</div><div class="cap-desc">Every assignment row shows "Last view: Jan 6, 2026" — engagement at a glance, no click needed.</div></div>
+  <div class="card"><div class="cap-name">Rejected stays</div><div class="cap-desc">Rejected suggestions are kept, visible only to you — audit, dispute resolution, and protection for your Executor.</div></div>
+  <div class="card"><div class="cap-name">Failure safety</div><div class="cap-desc">Inactive Executor → reminders, tasks stay pending, reassignable. Multiple Executors = redundancy. You can cancel or change any future release at any moment.</div></div>
+</div>
+
+<h2>10 · Accounts — everyone you invite gets one, free</h2>
+<p class="rule">Every invited person (Beneficiary, Contributor, Executor, any combination) gets a free PlanAfter account: their tasks, the data granted to them, and "Plans Shared With Me" listing every plan they participate in. Delivery arrives by email via a secure link — exactly scoped, exactly timed. Any free account can upgrade to Plan Owner at any moment and start its own plan; its roles in other plans stay untouched.</p>
+
+<h2>11 · Where this lives in the UI — one write, every surface</h2>
+<p class="rule">A grant is one record (PA.assignments). All surfaces are projections of it and update together:</p>
+<div style="overflow-x:auto;"><table>
+  <tr><th>Surface</th><th>Shows</th></tr>
+  <tr><td><b>My Profile · Roles &amp; Access</b> (Card VIII)</td><td>every grant in your plan — manage, edit, revoke</td></tr>
+  <tr><td><b>My Profile · Shared With</b> (Card X)</td><td>per-record sharing — who sees this record</td></tr>
+  <tr><td><b>Tasks &amp; Reminders</b> (Card IX)</td><td>delegated tasks — writing one creates or extends the grant</td></tr>
+  <tr><td><b>A person's record</b></td><td>their roles + their tasks (with acceptance state) + the live map of what they can access</td></tr>
+  <tr><td><b>Directory summary cards</b></td><td>role badge, top-right</td></tr>
+  <tr><td><b>Dashboard · Key People</b></td><td>role holders; empty seats push the first Executor</td></tr>
+  <tr><td><b>Settings · Manage Access</b></td><td>the full roster + Account Health "Executor" step</td></tr>
+</table></div>
+
+</body></html>

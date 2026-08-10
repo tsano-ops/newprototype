@@ -109,6 +109,13 @@
                 contributors: opts.contributors || [],
                 id: opts.id || null,
                 notes: opts.notes || '',
+                // 2a moment type (F6): milestone (default) / reflection /
+                // dream / remembrance — set on user-written custom moments.
+                momentType: opts.momentType || '',
+                // Personal posts (lifestory / reflections / dreams entries)
+                // belong to the person's Life Story, not the shared Family
+                // Timeline page — renderStream skips them.
+                lifeStoryOnly: !!opts.lifeStoryOnly,
                 // Source = where the user's notes/photo will be saved.
                 // birth/death  → on the person record (key 'dob' / 'dod')
                 // edge events  → on the relationship.dates of BOTH people
@@ -306,6 +313,49 @@
                     });
                 });
             });
+            // ── Life Story moments + Reflections + Dreams (2a) ─────────
+            // A manual moment IS an entry (cardKey 'lifestory'); Reflections
+            // and Dreams are the owner's posts from their own cards. All
+            // three surface in the stream — Loss & Remembrance, Reflections
+            // and Dreams as tinted pads (F6), everything else as milestones.
+            (window.entriesStore || []).forEach(e => {
+                if (!e || e.archived) return;
+                if (e.cardKey !== 'lifestory' && e.cardKey !== 'reflections' && e.cardKey !== 'dreams') return;
+                // Date: the first timeline milestone wins; Reflections fall
+                // back to their Year field (spec: the year IS the date).
+                const t = (e.timeline || []).find(x => x && x.year);
+                let dateStr = null;
+                if (t) {
+                    const mm = MONTH_N[t.month] || 1;
+                    const dd = parseInt(t.day, 10) || 1;
+                    dateStr = t.year + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+                } else {
+                    const yf = (e.fields || []).find(x => x && x.label === 'Year' && x.value);
+                    if (yf) dateStr = yf.value + '-01-01';
+                }
+                if (!dateStr) return;
+                const momentType = e.cardKey === 'reflections' ? 'reflection'
+                    : e.cardKey === 'dreams' ? 'dream'
+                    : e.subcategory === 'Loss & Remembrance' ? 'remembrance'
+                    : 'milestone';
+                const linked = (e.linkedContactIds || []).filter(pid => {
+                    const p = findPerson(pid);
+                    return p && (p.categories || []).indexOf('family') !== -1;
+                });
+                const owner = e.ownerId || 'sj';
+                pushEvent({
+                    dateStr,
+                    type: 'custom',
+                    title: e.title || e.subcategory || 'Moment',
+                    subtitle: '',
+                    peopleIds: [owner].concat(linked.filter(pid => pid !== owner)),
+                    id: e.id,
+                    notes: e.notes || '',
+                    momentType: momentType,
+                    lifeStoryOnly: true,
+                    source: { kind: 'entry', id: e.id, key: (t && t.label) || 'date' }
+                });
+            });
         } catch (err) { /* entriesStore not loaded on this page */ }
 
         // ── User-created custom events (paCustomEvents) ───────────────
@@ -332,6 +382,7 @@
                     contributors: ce.contributors || [],
                     id: ce.id,
                     notes: ce.notes || '',
+                    momentType: ce.momentType || '',
                     source: { kind: 'custom', id: ce.id, key: 'custom_' + ce.id }
                 });
             });
@@ -853,7 +904,9 @@
             color: '#9CA3AF',
             icon: 'clock'
         }));
-        const all = past.concat(future).sort((a, b) => ymdToDate(a.ymd) - ymdToDate(b.ymd));
+        const all = past.concat(future)
+            .filter(ev => !ev.lifeStoryOnly)
+            .sort((a, b) => ymdToDate(a.ymd) - ymdToDate(b.ymd));
         const flt = filter || 'all';
         const filtered = all.filter(ev => {
             if (flt === 'all') return true;
@@ -1465,12 +1518,16 @@
         const who = (findPerson(first.c.personId) || {}).firstName || 'Someone';
         host.hidden = false;
         host.setAttribute('data-goto', String(first.idx));
+        // 2a copy: the strip names itself "Waiting for you" and says who
+        // answered about what — the chip on the fact and this strip lead
+        // to the same place, so nothing gets lost.
+        const evTitle = first.ev && first.ev.title ? first.ev.title : 'a moment';
         host.innerHTML = ''
             + '<span class="ftl-ny-dot"></span>'
             + '<span class="ftl-ny-text">'
-            +   (pending.length === 1
-                    ? '<strong>' + escHtml(who) + '</strong> added a memory — read it and decide'
-                    : '<strong>' + pending.length + ' memories</strong> are waiting for you')
+            +   '<strong>Waiting for you' + (pending.length > 1 ? ' (' + pending.length + ')' : '') + ':</strong> '
+            +   escHtml(who) + ' answered about ' + escHtml(evTitle)
+            +   (pending.length > 1 ? ' · +' + (pending.length - 1) + ' more' : '')
             + '</span>'
             + '<span class="ftl-ny-go">Review</span>';
     }
@@ -2179,8 +2236,12 @@
                     footerHtml =
                         '<div class="ftl-contrib-actions">' +
                           '<button class="ftl-contrib-action-decline" type="button" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '" data-contrib-inline-action="decline">Decline</button>' +
+                          // One act, contextual label (design rule, 2026-08-06):
+                          // "Add to story" here in Life Story, "Approve"
+                          // everywhere else on the platform. Same verb, same
+                          // flow — the label says what happens, not what you do.
                           '<button class="ef-save-wrap ftl-contrib-action-accept" type="button" data-event-idx="' + idx + '" data-contrib-idx="' + ci + '" data-contrib-inline-action="accept">' +
-                            '<span class="ef-save-label">Accept</span>' +
+                            '<span class="ef-save-label">Add to story</span>' +
                             '<span class="ef-save-dash"></span>' +
                             '<span class="ef-save-circle"><svg viewBox="0 0 9 16" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l7 7-7 7"/></svg></span>' +
                           '</button>' +
@@ -2392,7 +2453,10 @@
             : '';
 
         return ''
-            + '<div class="ftl-event-card ftl-event-' + ev.type + (ev.isFuture ? ' ftl-event-future' : '') + '"'
+            + '<div class="ftl-event-card ftl-event-' + ev.type + (ev.isFuture ? ' ftl-event-future' : '')
+            // 2a moment types (F6): Reflection / Dream / Remembrance are the
+            // owner's own posts — tinted pads in the stream, never thin rows.
+            + (ev.momentType && ev.momentType !== 'milestone' ? ' ftl-moment-' + ev.momentType : '') + '"'
             +     (firstPid ? ' data-person="' + escHtml(firstPid) + '"' : '')
             +     ' data-event-idx="' + idx + '">'
             +   '<div class="ftl-event-dot" style="background:' + ev.color + ';"></div>'
@@ -2400,7 +2464,11 @@
             +     '<div class="ftl-event-title">' + escHtml(ev.title) + memoryChip + '</div>'
             +     (ev.subtitle ? '<div class="ftl-event-sub">' + escHtml(ev.subtitle) + '</div>' : '')
             +     '<div class="ftl-event-meta">'
+            +       (ev.momentType && ev.momentType !== 'milestone'
+                       ? '<span class="ftl-event-mtype">' + ev.momentType.charAt(0).toUpperCase() + ev.momentType.slice(1) + ' · by you</span>'
+                       : '')
             +       '<span class="ftl-event-date">' + escHtml(dateLong) + '</span>'
+            +       (ev.momentType === 'dream' && ev.year > NOW_YEAR ? '<span class="ftl-event-mtype-ahead">still ahead</span>' : '')
             +       ageNote
             +     '</div>'
             +   '</div>'
@@ -2702,7 +2770,7 @@
                     onAction: function () {
                         hideEventFor(personId, evId);
                         if (window.paRenderLifeStory) window.paRenderLifeStory(personId, stream);
-                        if (window.showToast) window.showToast('Event hidden from this Life Story');
+                        if (window.showToast) window.showToast('Hidden. Bring it back any time');
                     }
                 });
                 return;
@@ -3118,8 +3186,10 @@
             }
             contribOpts.innerHTML = chtml;
         }
-        // Pre-fill viewed person in Life Story context
-        const viewedId = window.__paViewedPersonRealId;
+        // Pre-fill viewed person in Life Story context. On profile.html the
+        // viewed person IS the Plan Owner (no __paViewedPersonRealId is set
+        // there) — a moment written in your own Life Story is about you.
+        const viewedId = window.__paViewedPersonRealId || (host === lifeHost ? PLAN_OWNER_ID : null);
         if (viewedId && host === lifeHost) {
             const p = findPerson(viewedId);
             if (p) addEventPersonTag(viewedId, shortName(p));
@@ -3458,7 +3528,7 @@
                 }
                 persist();
                 refreshSurface();
-                if (window.showToast) window.showToast(person ? person.firstName + "'s memory accepted" : 'Accepted');
+                if (window.showToast) window.showToast(person ? person.firstName + "'s memory is in the story — media saved to the Album" : 'Added to the story');
             } else if (action === 'decline') {
                 // 2-step confirmation: first click arms button, second commits
                 if (!inlineBtn.classList.contains('ftl-contrib-action-decline-armed')) {
@@ -3617,7 +3687,7 @@
               (readonly ? '' :
                 '<div class="pa-contrib-review-actions">' +
                   '<button type="button" class="pa-contrib-review-decline" data-action="decline">Decline</button>' +
-                  '<button type="button" class="pa-contrib-review-accept" data-action="accept">Accept memory &rarr;</button>' +
+                  '<button type="button" class="pa-contrib-review-accept" data-action="accept">Add to story &rarr;</button>' +
                 '</div>') +
             '</div>';
         bd.classList.add('open');
@@ -3752,6 +3822,353 @@
         return out.sort((a, b) => (a.momentDate < b.momentDate ? -1 : a.momentDate > b.momentDate ? 1 : 0));
     };
 
+    // ════════════════════════════════════════════════════════════════════
+    // 2a "Skeleton & Voices" (design doc: Life Story - From Zero, РЕШЕНО
+    // 08.06) — the facts are the skeleton, the voices are the flesh, and
+    // the tab always shows what it is becoming: the book.
+    //   • View switcher (F7): Story (work) · Years (read) · Album (feel)
+    //   • Today's question (F4, my side): the record is the composer
+    //   • Book goal + chapters (F9): assembled from the stream itself
+    // ════════════════════════════════════════════════════════════════════
+
+    // ── Shared helpers ──────────────────────────────────────────────────
+    // What has been said on a moment, by whom. "Voices" is the 2a word for
+    // it: the owner's memory counts as a voice too (the standalone mockup
+    // counted only others' — corrected while building, 2026-08-06).
+    function eventVoices(ev) {
+        const own = readSource(ev.source) || {};
+        const list = (readEventContribs()[eventId(ev)] || []).concat(ev.contributors || [])
+            .filter(c => c && !c.hidden);
+        return {
+            own: !!(own.notes || own.photo),
+            ownNotes: own.notes || '',
+            ownPhoto: own.photo || '',
+            ownMediaType: own.mediaType || '',
+            accepted: list.filter(c => c.status === 'accepted'),
+            submitted: list.filter(c => c.status === 'submitted'),
+            awaiting: list.filter(c => c.status === 'awaiting')
+        };
+    }
+    // Every image attached to a moment — the owner's photo plus image files
+    // from accepted contributions. Feeds the Album walls.
+    function eventImages(ev) {
+        const v = eventVoices(ev);
+        const imgs = [];
+        if (v.ownPhoto && v.ownMediaType !== 'video' && v.ownMediaType !== 'document') imgs.push(v.ownPhoto);
+        v.accepted.forEach(c => {
+            ((c.contribution || {}).files || []).forEach(f => {
+                const ext = (f.name || f.url || '').toLowerCase();
+                if (/\.(jpe?g|png|gif|webp|heic)$/.test(ext) || /^data:image/.test(f.url || '')) imgs.push(f.url);
+            });
+        });
+        return imgs.filter(Boolean);
+    }
+    function eventSourceLabel(ev) {
+        // Entry-derived facts name their source CARD ("from Education") —
+        // that is where the date gets edited, so the label is the way back.
+        if (ev.source && ev.source.kind === 'entry') {
+            const e = (window.entriesStore || []).filter(x => x && x.id === ev.source.id)[0];
+            const names = { education: 'Education', employment: 'Employment', essential: 'your record', medical: 'Health' };
+            if (e && names[e.cardKey]) return names[e.cardKey];
+            return 'your entries';
+        }
+        if (ev.type === 'custom') return 'written here';
+        if (ev.type === 'marriage' || ev.type === 'divorce' || ev.type === 'separation') return 'Relationships';
+        if (ev.type === 'birth' || ev.type === 'death') return 'your record';
+        return 'your record';
+    }
+
+    // ── The book (F9) ───────────────────────────────────────────────────
+    // Chapters assemble themselves from the stream: life eras split on the
+    // owner's DOB. Nothing to configure — the goal is visible, not managed.
+    function buildChapters(all) {
+        const past = all.filter(ev => !ev.isFuture && ev.year <= NOW_YEAR);
+        if (!past.length) return [];
+        const sarah = findPerson(PLAN_OWNER_ID);
+        const dobY = sarah && sarah.dob ? parseYMD(sarah.dob).y : past[0].year;
+        const spans = [
+            { name: 'Beginnings', from: Math.min(dobY, past[0].year), to: dobY + 18 },
+            { name: 'Becoming a family', from: dobY + 19, to: NOW_YEAR - 10 },
+            { name: 'Still writing…', from: NOW_YEAR - 9, to: NOW_YEAR }
+        ];
+        return spans.map(sp => {
+            const evs = past.filter(ev => ev.year >= sp.from && ev.year <= sp.to);
+            let voices = 0;
+            evs.forEach(ev => {
+                const v = eventVoices(ev);
+                voices += (v.own ? 1 : 0) + v.accepted.length;
+            });
+            return { name: sp.name, from: sp.from, to: sp.to, moments: evs.length, voices: voices, events: evs };
+        }).filter(c => c.moments > 0 || c.name === 'Still writing…');
+    }
+    function renderBookGoal(all) {
+        const goal = document.getElementById('lifeStoryBookGoal');
+        const sub = document.getElementById('lifeStoryBookSub');
+        if (!goal || !sub) return;
+        const chapters = buildChapters(all);
+        const moments = all.filter(ev => !ev.isFuture).length;
+        if (!moments) { goal.hidden = true; return; }
+        goal.hidden = false;
+        const forming = chapters.filter(c => c.moments > 0).length;
+        // Below three moments there are no chapters to brag about — say the
+        // honest thing instead (standalone review, improvement #7).
+        sub.textContent = moments < 3
+            ? 'Your book starts with one memory.'
+            : '· ' + forming + (forming === 1 ? ' chapter' : ' chapters') + ' forming';
+        if (!goal.__paWired) {
+            goal.__paWired = true;
+            goal.addEventListener('click', () => {
+                const panel = document.getElementById('lifeStoryBookPanel');
+                if (!panel) return;
+                if (!panel.hidden) { panel.hidden = true; return; }
+                const chs = buildChapters(window.__paTimelineEvents || []);
+                const ordinals = ['Chapter one', 'Chapter two', 'Chapter three', 'Chapter four'];
+                panel.innerHTML = ''
+                    + chs.map((c, i) => ''
+                        + '<div class="ftl-book-chapter">'
+                        +   '<div class="ftl-book-ch-ordinal">' + (ordinals[i] || 'Chapter ' + (i + 1)) + '</div>'
+                        +   '<div class="ftl-book-ch-name">' + escHtml(c.name) + '</div>'
+                        +   '<div class="ftl-book-ch-meta">' + c.from + '–' + (c.to >= NOW_YEAR ? 'today' : c.to)
+                        +     ' · ' + c.moments + (c.moments === 1 ? ' moment' : ' moments')
+                        +     (c.voices ? ' · ' + c.voices + (c.voices === 1 ? ' voice' : ' voices') : '')
+                        +   '</div>'
+                        + '</div>').join('')
+                    + '<div class="ftl-book-export" role="button" tabindex="0">Export · PDF / keepsake →</div>';
+                panel.hidden = false;
+                const exp = panel.querySelector('.ftl-book-export');
+                if (exp) exp.addEventListener('click', () => {
+                    if (window.showToast) window.showToast('The book builder is coming — your chapters are kept as you write');
+                });
+            });
+        }
+    }
+
+    // ── Today's question (F4, my side) ──────────────────────────────────
+    // The record is the composer: one fact with no voice yet becomes the
+    // day's prompt. Loss never becomes a question (standalone review,
+    // improvement #2). Skip rotates to the next silent fact.
+    function readSkippedQuestions() {
+        try { return JSON.parse(localStorage.getItem('paLsQuestionSkipped') || '{}'); } catch (e) { return {}; }
+    }
+    function writeSkippedQuestions(map) {
+        try { localStorage.setItem('paLsQuestionSkipped', JSON.stringify(map)); } catch (e) {}
+    }
+    function questionForEvent(ev, personId) {
+        const dateLong = fmtDateLong(ev.ymd);
+        const others = (ev.peopleIds || []).filter(pid => pid !== PLAN_OWNER_ID)
+            .map(pid => findPerson(pid)).filter(Boolean);
+        const other = others[0] ? shortName(others[0]) : '';
+        if (ev.type === 'marriage' && other) return 'You married ' + other + ' on ' + dateLong + '. What do you remember most from that day?';
+        if (ev.type === 'birth' && (ev.peopleIds || [])[0] === personId && personId === PLAN_OWNER_ID)
+            return 'You were born on ' + dateLong + '. What were you told about that day?';
+        if (ev.type === 'birth' && other) return other + ' was born on ' + dateLong + '. Who was there, and what do you remember?';
+        if (ev.type === 'custom') return '“' + ev.title + '” — ' + dateLong + '. What made this day worth keeping?';
+        return ev.title + ' · ' + dateLong + '. What should be remembered about it?';
+    }
+    function renderTodaysQuestion(personId, all) {
+        const host = document.getElementById('lifeStoryQuestion');
+        if (!host) return;
+        const skipped = readSkippedQuestions()[personId] || [];
+        let awaitingTotal = 0;
+        const candidates = all.filter(ev => {
+            if (ev.isFuture || ev.type === 'death') return false;
+            const v = eventVoices(ev);
+            awaitingTotal += v.awaiting.length;
+            if (v.own || v.accepted.length || v.submitted.length) return false;
+            if ((ev.momentType || '') && ev.momentType !== 'milestone') return false;
+            return skipped.indexOf(eventId(ev)) === -1;
+        });
+        if (!candidates.length) { host.hidden = true; host.innerHTML = ''; return; }
+        const ev = candidates[0];
+        const idx = all.indexOf(ev);
+        host.hidden = false;
+        host.innerHTML = ''
+            + '<div class="ftl-q-head">'
+            +   '<span class="ftl-q-label">Today’s question · from your record</span>'
+            +   (awaitingTotal ? '<span class="ftl-q-waiting">' + awaitingTotal + ' waiting</span>' : '')
+            + '</div>'
+            + '<div class="ftl-q-text">' + escHtml(questionForEvent(ev, personId)) + '</div>'
+            + '<div class="ftl-q-actions">'
+            +   '<span class="ftl-q-btn ftl-q-answer" data-q-action="answer" data-q-idx="' + idx + '" role="button" tabindex="0">Answer</span>'
+            +   '<span class="ftl-q-btn ftl-q-ask" data-q-action="ask" data-q-idx="' + idx + '" role="button" tabindex="0">Ask someone</span>'
+            +   '<span class="ftl-q-skip" data-q-action="skip" data-q-evid="' + escHtml(eventId(ev)) + '" role="button" tabindex="0">Skip</span>'
+            + '</div>';
+    }
+    if (!window.__paLsQuestionBound) {
+        window.__paLsQuestionBound = true;
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest && e.target.closest('[data-q-action]');
+            if (!btn || !btn.closest('#lifeStoryQuestion')) return;
+            const personId = window.__paViewedPersonRealId || 'sj';
+            const act = btn.getAttribute('data-q-action');
+            if (act === 'skip') {
+                const map = readSkippedQuestions();
+                (map[personId] = map[personId] || []).push(btn.getAttribute('data-q-evid'));
+                writeSkippedQuestions(map);
+                renderTodaysQuestion(personId, window.__paTimelineEvents || []);
+                return;
+            }
+            const idx = btn.getAttribute('data-q-idx');
+            const ev = (window.__paTimelineEvents || [])[idx];
+            const card = document.querySelector('.ftl-event-card[data-event-idx="' + idx + '"]');
+            if (!ev || !card) return;
+            card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            if (act === 'answer') setTimeout(() => toggleEditor(card), 350);
+            if (act === 'ask') setTimeout(() => openAskPanel(ev, card), 350);
+        });
+    }
+
+    // ── View switcher (F7): Story · Years · Album ───────────────────────
+    // One dataset, three faces. Story is where the work happens; Years and
+    // Album are read views, so every click in them leads back to the card
+    // in Story. "Waiting for you" + the book stay visible in every view;
+    // the question lives only in Story (РЕШЕНО 08.06).
+    function lsCurrentView() {
+        try { return sessionStorage.getItem('paLifeStoryView') || 'story'; } catch (e) { return 'story'; }
+    }
+    function lsApplyView() {
+        const view = lsCurrentView();
+        const sw = document.getElementById('lifeStoryViewSwitch');
+        if (sw) {
+            sw.setAttribute('data-view', view);
+            sw.querySelectorAll('.ftl-view-opt').forEach(b =>
+                b.classList.toggle('is-active', b.getAttribute('data-view') === view));
+        }
+        const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+        const stream = document.getElementById('lifeStoryStream');
+        const titleRow = document.querySelector('#lifeStoryWrap .ftl-stream-title');
+        if (stream) stream.style.display = view === 'story' ? '' : 'none';
+        if (titleRow) titleRow.style.display = view === 'story' ? '' : 'none';
+        const people = document.getElementById('lifeStoryPeople');
+        if (people && people.innerHTML) people.hidden = view !== 'story';
+        const q = document.getElementById('lifeStoryQuestion');
+        if (q && q.innerHTML) q.hidden = view !== 'story';
+        show('lifeStoryYears', view === 'years');
+        show('lifeStoryAlbumView', view === 'album');
+        const personId = window.__paViewedPersonRealId || 'sj';
+        const all = window.__paTimelineEvents || [];
+        if (view === 'years') renderYearsView(personId, all);
+        if (view === 'album') renderAlbumView(personId, all);
+    }
+    if (!window.__paLsViewBound) {
+        window.__paLsViewBound = true;
+        document.addEventListener('click', function (e) {
+            const opt = e.target.closest && e.target.closest('#lifeStoryViewSwitch .ftl-view-opt');
+            if (opt) {
+                try { sessionStorage.setItem('paLifeStoryView', opt.getAttribute('data-view')); } catch (err) {}
+                lsApplyView();
+                return;
+            }
+            // Any read-view row/tile with data-ls-goto returns to the Story card.
+            const goto_ = e.target.closest && e.target.closest('[data-ls-goto]');
+            if (goto_) {
+                const idx = goto_.getAttribute('data-ls-goto');
+                try { sessionStorage.setItem('paLifeStoryView', 'story'); } catch (err) {}
+                lsApplyView();
+                setTimeout(() => {
+                    const card = document.querySelector('.ftl-event-card[data-event-idx="' + idx + '"]');
+                    if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                }, 100);
+                return;
+            }
+            // A silent-gap row in Years invites a moment right where the
+            // silence is visible (standalone review, improvement #6).
+            const gap = e.target.closest && e.target.closest('.ftl-yv-gap');
+            if (gap) {
+                try { sessionStorage.setItem('paLifeStoryView', 'story'); } catch (err) {}
+                lsApplyView();
+                setTimeout(() => openAddEventModal(), 150);
+            }
+        });
+    }
+
+    // ── Years view — the chronicle ──────────────────────────────────────
+    function renderYearsView(personId, all) {
+        const host = document.getElementById('lifeStoryYears');
+        if (!host) return;
+        const past = all.filter(ev => !ev.isFuture);
+        if (!past.length) { host.innerHTML = '<div class="ftl-stream-empty">No life events recorded yet.</div>'; return; }
+        const years = [];
+        past.forEach(ev => { if (years.indexOf(ev.year) === -1) years.push(ev.year); });
+        years.sort((a, b) => a - b);
+        let html = '';
+        years.forEach((year, yi) => {
+            // Silence made visible: a span of five or more empty years is a
+            // row of its own — the cheapest honest prompt to write.
+            if (yi > 0 && year - years[yi - 1] > 5) {
+                html += '<div class="ftl-yv-gap" role="button" tabindex="0">'
+                     +    '<span class="ftl-yv-gap-span">' + (years[yi - 1] + 1) + ' – ' + (year - 1) + '</span>'
+                     +    '<span class="ftl-yv-gap-text">nothing kept yet — add a moment</span>'
+                     +  '</div>';
+            }
+            const rows = past.filter(ev => ev.year === year).map(ev => {
+                const idx = all.indexOf(ev);
+                const v = eventVoices(ev);
+                const voices = (v.own ? 1 : 0) + v.accepted.length;
+                const hasVoice = voices > 0;
+                return '<div class="ftl-yv-row' + (hasVoice ? ' has-voice' : '') + '" data-ls-goto="' + idx + '" role="button" tabindex="0">'
+                    +    '<span class="ftl-yv-title">' + escHtml(ev.title) + '</span>'
+                    +    '<span class="ftl-yv-meta">' + fmtDateLong(ev.ymd) + ' · from ' + escHtml(eventSourceLabel(ev)) + '</span>'
+                    +    (hasVoice ? '<span class="ftl-yv-voices">' + voices + (voices === 1 ? ' voice' : ' voices') + '</span>' : '')
+                    +    (v.submitted.length ? '<span class="ftl-yv-awaits">' + v.submitted.length + ' awaits you</span>' : '')
+                    +  '</div>';
+            }).join('');
+            html += '<div class="ftl-yv-year">'
+                 +    '<div class="ftl-yv-num">' + year + '</div>'
+                 +    '<div class="ftl-yv-rows">' + rows + '</div>'
+                 +  '</div>';
+        });
+        host.innerHTML = html;
+    }
+
+    // ── Album view — eras as photo walls ────────────────────────────────
+    function renderAlbumView(personId, all) {
+        const host = document.getElementById('lifeStoryAlbumView');
+        if (!host) return;
+        const chapters = buildChapters(all);
+        if (!chapters.length) { host.innerHTML = '<div class="ftl-stream-empty">No life events recorded yet.</div>'; return; }
+        host.innerHTML = chapters.map(ch => {
+            if (!ch.events.length) return '';
+            const noPic = ch.events.filter(ev => !eventImages(ev).length).length;
+            const tiles = ch.events.map(ev => {
+                const idx = all.indexOf(ev);
+                const imgs = eventImages(ev);
+                const v = eventVoices(ev);
+                const voices = (v.own ? 1 : 0) + v.accepted.length;
+                const metaBits = [String(ev.year)];
+                if (voices) metaBits.push(voices + (voices === 1 ? ' voice' : ' voices'));
+                if (v.submitted.length) metaBits.push('one awaits you');
+                if (imgs.length) {
+                    return '<div class="ftl-av-tile" data-ls-goto="' + idx + '" role="button" tabindex="0" style="background-image:url(\'' + imgs[0].replace(/'/g, "\\'") + '\')">'
+                        +    (imgs.length > 1 ? '<span class="ftl-av-count">+' + (imgs.length - 1) + '</span>' : '')
+                        +    '<span class="ftl-av-cap"><span class="ftl-av-title">' + escHtml(ev.title) + '</span>'
+                        +    '<span class="ftl-av-meta">' + escHtml(metaBits.join(' · ')) + '</span></span>'
+                        +  '</div>';
+                }
+                // The empty tile invites — but never cruelly: a moment of loss
+                // is asked differently (standalone review, improvement #5).
+                const invite = ev.type === 'death' || ev.momentType === 'remembrance'
+                    ? 'a photo you want kept here?'
+                    : 'no picture yet — add one?';
+                return '<div class="ftl-av-tile ftl-av-tile-empty" data-ls-goto="' + idx + '" role="button" tabindex="0">'
+                    +    '<span class="ftl-av-title">' + escHtml(ev.title) + '</span>'
+                    +    '<span class="ftl-av-meta">' + ev.year + '</span>'
+                    +    '<span class="ftl-av-invite">' + invite + '</span>'
+                    +  '</div>';
+            }).join('');
+            return '<div class="ftl-av-era">'
+                +    '<div class="ftl-av-era-head">'
+                +      '<span class="ftl-av-era-name">' + escHtml(ch.name) + '</span>'
+                +      '<span class="ftl-av-era-meta">' + ch.from + ' – ' + (ch.to >= NOW_YEAR ? 'today' : ch.to)
+                +        ' · ' + ch.moments + (ch.moments === 1 ? ' moment' : ' moments')
+                +        (noPic ? ' · ' + noPic + ' without pictures' : '')
+                +      '</span>'
+                +    '</div>'
+                +    '<div class="ftl-av-wall">' + tiles + '</div>'
+                +  '</div>';
+        }).join('');
+    }
+
     window.paRenderLifeStory = function paRenderLifeStory(personId, root) {
         bindMenuActions(); // ensure menu handlers active on profile.html / record.html
         if (!root || !personId) return;
@@ -3805,9 +4222,12 @@
         }
         renderStoryPeople(personId, all);
         renderNeedsYou(all);
+        renderBookGoal(all);
+        renderTodaysQuestion(personId, all);
 
         if (!all.length) {
             root.innerHTML = '<div class="ftl-stream-empty">No life events recorded yet.</div>';
+            lsApplyView();
             return;
         }
 
@@ -3879,12 +4299,34 @@
                 restoreBtn.hidden = true;
             }
         }
-        // ── Add event header button — wire once ───────────────────────
+        // ── Add moment header button — wire once ──────────────────────
+        // Canonical flow (approved Life Story rebuild spec): a manual
+        // moment IS an entry — the button opens the canonical ANEF form
+        // (cardKey 'lifestory') when its host is on the page. The bespoke
+        // pa-event-form remains only for the Family Timeline page.
         const addEventBtn = document.getElementById('lifeStoryAddEventBtn');
         if (addEventBtn && !addEventBtn.__paWired) {
             addEventBtn.__paWired = true;
-            addEventBtn.addEventListener('click', () => openAddEventModal());
+            addEventBtn.addEventListener('click', () => {
+                if (document.getElementById('lifestoryEntryForm') && typeof window.openEntryForm === 'function') {
+                    window.openEntryForm('lifestory');
+                } else {
+                    openAddEventModal();
+                }
+            });
         }
+        // "This year's reflection" — mounts the canonical Reflections
+        // questionnaire (the lspost wizard, same component as record.html).
+        const yearReflBtn = document.getElementById('lifeStoryYearReflectionBtn');
+        if (yearReflBtn && !yearReflBtn.__paWired) {
+            yearReflBtn.__paWired = true;
+            yearReflBtn.addEventListener('click', () => {
+                const reflHost = document.getElementById('reflPromptHost');
+                if (reflHost && typeof window.paReflOpen === 'function') window.paReflOpen();
+            });
+        }
+        // Apply the active view (Story / Years / Album) after every render.
+        lsApplyView();
 
         // Wire up clicks → same toggleEditor closure (view → edit, save, etc.)
         // ALSO stamp each card's ⋯ dropdown with a marker class so the

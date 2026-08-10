@@ -30,7 +30,8 @@
         education:  ['Start Date', 'Graduation Date'],
         employment: ['Start Date', 'End Date', 'Promotion Date'],
         beliefs:    [],
-        documents:  ['Issue Date', 'Expiry Date']   // Add Issue / Expiry / (+ Custom) Date — Violetka 2026-06-06
+        documents:  ['Issue Date', 'Expiry Date'],  // Add Issue / Expiry / (+ Custom) Date — Violetka 2026-06-06
+        lifestory:  ['Moment Date']                 // Life Story moments (2a) — one date, the fact's own
     };
     // Per-subcategory overrides — e.g. Professional Certification has Issue/Expiry
     // instead of Start/Graduation. Falls back to MILESTONES_BY_CARD when absent.

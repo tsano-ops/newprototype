@@ -48,12 +48,25 @@
                 dropdown.classList.add('open');
                 return;
             }
+            var viewerRels = [];
+            if (typeof window.paGetRelationshipsForPerson === 'function') {
+                try { viewerRels = window.paGetRelationshipsForPerson('sj') || []; } catch (e) {}
+            }
             dropdown.innerHTML = results.slice(0, 8).map(function (p) {
                 var photo = (p.id === 'sj' && window.planOwnerPhoto) ? window.planOwnerPhoto : (p.photo || '');
                 var avatarHtml = photo
                     ? '<img src="' + escHtml(photo) + '" alt="">'
                     : escHtml(initials(p) || '?');
-                var role = p.roleLayer2 || p.role || '';
+                // Anchor-relative (Violetka 2026-08-10): the list's anchor is
+                // the viewer — derive live, never trust stored roleLayer2
+                // (it's authored from whoever created the record).
+                var role = '';
+                if (p.id === 'sj') role = 'Plan Owner';
+                else {
+                    var vRel = viewerRels.find(function (r) { return r && r.person && r.person.id === p.id; });
+                    if (vRel) role = vRel.derivedLayer2 || '';
+                }
+                if (!role) role = p.roleLayer2 || p.role || '';
                 return '<div class="ftree-findperson-item" data-pid="' + escHtml(p.id) + '">'
                     + '<div class="ftree-findperson-item-avatar">' + avatarHtml + '</div>'
                     + '<div class="ftree-findperson-item-text">'
