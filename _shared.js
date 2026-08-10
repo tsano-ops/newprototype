@@ -14279,6 +14279,8 @@
                 if (valueEl) {
                     valueEl.textContent = pickedValue;
                     valueEl.setAttribute('data-canonical', pickedValue);
+                    // Полът: ръчният избор печели над prefill-а от ролята
+                    if (valueEl.classList.contains('lsc-edit-gender-value')) valueEl.__paGenderTouched = true;
                 }
             }
             panel.remove();
@@ -17723,6 +17725,17 @@
                      edge (canonical "label at 120" per Violetka 2026-05-15). -->
                 <div class="ei-field-label" style="padding-left:20px; margin-bottom:20px;">Life Status</div>`;
                 })()}
+                <!-- ПОЛ (Violetka 2026-08-11): НЕ е задължителен — изборът на
+                     gendered роля го ПОПЪЛВА по подразбиране (lscEditPickRoleLayer2
+                     → paGenderFromRole), но полето е видимо и свободно за смяна —
+                     полът не е 100% вързан с ролята. Каноничен dropdown ред. -->
+                <div class="ee-input-row lsc-edit-gender-row">
+                    <div class="ee-input-wrap lsc-edit-gender-wrap" data-options='["Male","Female","Other","Prefer Not to Say"]' onclick="event.stopPropagation();eeOpenFieldDropdown(this)">
+                        <span class="ee-input-value lsc-edit-gender-value"${person.gender ? ` data-canonical="${escHtml(person.gender)}"` : ''}>${person.gender ? escHtml(person.gender) : 'Select Gender'}</span>
+                        <span class="ee-input-chevron"></span>
+                    </div>
+                    <div class="ee-input-label">Gender</div>
+                </div>
                 <!-- FIELD 4 — Select Relationship dropdown (XD-LOCKED Violetka 2026-05-13):
                      • Wrap   top:3140, w:400, h:60 (DROPDOWN — Tap → Expanded,
                        Hover → Hover-Tap-Hold; canonical .ee-contact-picker)
@@ -18714,6 +18727,15 @@
         if (typeof window.selectContact === 'function') window.selectContact(opt, value);
         const form = opt.closest('.lsc-edit-form');
         if (!form) return;
+        // Полът се ПОПЪЛВА от ролята по подразбиране (Violetka 2026-08-11) —
+        // но само докато потребителят не го е избрал ръчно (__paGenderTouched).
+        try {
+            const gv = form.querySelector('.lsc-edit-gender-value');
+            if (gv && !gv.__paGenderTouched && typeof window.paGenderFromRole === 'function') {
+                const g = window.paGenderFromRole(value);
+                if (g) { gv.textContent = g; gv.setAttribute('data-canonical', g); }
+            }
+        } catch (e) {}
         const customRow = form.querySelector('.lsc-edit-rolelayer2-custom');
         if (customRow) {
             const showCustom = (value === 'Other (custom)');
@@ -19266,9 +19288,14 @@
         person.roleLayer1 = layer1;
         person.roleLayer2 = layer2;
         person.role       = layer2 || layer1;
-        // Пол от ролята (A2 по нейния модел): 'Biological Brother' → Male.
-        // Никога не презаписва вече зададен пол.
-        if (!person.gender && typeof window.paGenderFromRole === 'function') {
+        // Пол (Violetka 2026-08-11): явното поле във формата печели; иначе
+        // запазваме съществуващия; иначе се извежда от думите на ролята.
+        // Полето не е задължително и не е 100% вързано с ролята.
+        var genderEl = form.querySelector('.lsc-edit-gender-value');
+        var genderPicked = genderEl ? (genderEl.getAttribute('data-canonical') || '').trim() : '';
+        if (genderPicked && genderPicked !== 'Select Gender') {
+            person.gender = genderPicked;
+        } else if (!person.gender && typeof window.paGenderFromRole === 'function') {
             var derivedGender = window.paGenderFromRole(layer2 || layer1);
             if (derivedGender) person.gender = derivedGender;
         }
@@ -32827,6 +32854,8 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
+'Select Gender':'Избери пол','Prefer Not to Say':'Предпочитам да не казвам',
+
 'Configure Relationship':'Настройка на връзката','Search or add a person':'Потърси или добави човек','Spouses & Partners':'Съпрузи и партньори','When the Marriage was Concluded':'Кога е сключен бракът','Add Context…':'Добави контекст…','Add Context...':'Добави контекст…',
 
 'Edit Relationship':'Редактирай връзката',

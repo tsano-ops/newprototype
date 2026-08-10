@@ -38102,7 +38102,8 @@ body.page-family-tree .ftree-canvas.ftree-mode-fan,
 .ftl-book-goal-title { font: 600 18px/24px 'Source Serif 4', serif; color: #000; }
 .ftl-book-goal-title em { font-style: italic; }
 .ftl-book-goal-sub { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 2px; }
-.ftl-book-goal-cta { font: 600 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; margin-top: 6px; transition: opacity 0.2s ease-out; }
+/* CTA follows the canonical hover-label: 400 12/15 Inter, opacity .5 → 1. */
+.ftl-book-goal-cta { font: 400 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5; margin-top: 6px; transition: opacity 0.2s ease-out; }
 .ftl-book-goal:hover .ftl-book-goal-cta { opacity: 1; }
 
 /* ── Book chapters preview (F9) — canonical glass pad ── */
@@ -38120,16 +38121,19 @@ body.page-family-tree .ftree-canvas.ftree-mode-fan,
 .ftl-book-ch-meta { font: 400 12px/15px 'Inter', sans-serif; color: rgba(0,0,0,0.5); margin-top: 2px; }
 .ftl-book-export {
     margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0,0,0,0.06);
-    font: 600 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5;
+    font: 400 12px/15px 'Inter', sans-serif; color: #000; opacity: 0.5;
     cursor: pointer; text-align: right; transition: opacity 0.2s ease-out;
 }
 .ftl-book-export:hover { opacity: 1; }
 
 /* ── View switcher (F7) — canonical segmented pill, 3 segments ── */
 .ftl-view-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; flex-wrap: wrap; }
+/* Geometry follows the XD-locked segmented pill (.lsc-edit-directory):
+   160px per option — 2 options = 320, 3 options = 480. Height 60, radius 30,
+   1px rgba(0,0,0,0.08) frame, 4px inset for the sliding capsule. */
 .ftl-view-switch {
     position: relative; display: flex; align-items: center;
-    width: 360px; height: 60px; padding: 4px;
+    width: 480px; max-width: 100%; height: 60px; padding: 4px;
     border: 1px solid rgba(0,0,0,0.08); border-radius: 30px;
     background: transparent; box-sizing: border-box; flex: 0 0 auto;
 }
@@ -38143,10 +38147,13 @@ body.page-family-tree .ftree-canvas.ftree-mode-fan,
 }
 .ftl-view-switch[data-view="years"]::before { transform: translateX(100%); }
 .ftl-view-switch[data-view="album"]::before { transform: translateX(200%); }
+/* Options follow the canonical segmented pill (.lsc-edit-dir-btn):
+   400 16/20 Inter → weight 600 on hover/active; the sliding white
+   capsule is the selection indicator, never a per-option background. */
 .ftl-view-opt {
-    position: relative; z-index: 1; flex: 1 1 0; height: 100%;
-    background: none; border: none; cursor: pointer;
-    font: 400 14px/17px 'Inter', sans-serif; color: #000;
+    position: relative; z-index: 2; flex: 1 1 0; height: 100%;
+    background: none; border: none; cursor: pointer; padding: 0;
+    font: normal normal 400 16px/20px 'Inter', sans-serif; color: #000;
     transition: font-weight 0.2s ease-out;
 }
 .ftl-view-opt:hover, .ftl-view-opt.is-active { font-weight: 600; }
@@ -38164,12 +38171,13 @@ body.page-family-tree .ftree-canvas.ftree-mode-fan,
 .ftl-q-label { font: 600 11px/14px 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(0,0,0,0.4); }
 .ftl-q-waiting { font: 400 11px/14px 'Inter', sans-serif; color: rgba(0,0,0,0.5); white-space: nowrap; }
 .ftl-q-text { font: 500 18px/26px 'Source Serif 4', serif; color: #000; margin-top: 10px; text-wrap: pretty; }
-.ftl-q-actions { display: flex; align-items: center; gap: 24px; margin-top: 14px; }
-.ftl-q-btn {
-    font: 600 13px/16px 'Inter', sans-serif; color: #000; cursor: pointer;
-    opacity: 0.7; transition: opacity 0.2s ease-out;
-}
-.ftl-q-btn:hover { opacity: 1; }
+/* Actions = the platform's ONE in-tab action button (.lsc-add-inline-btn),
+   identical treatment to the card action bar (.ftl-story-actions). Skip is
+   a quiet text act, not a peer button. */
+.ftl-q-actions { display: flex; align-items: center; gap: 20px; margin-top: 10px; }
+.ftl-q-actions .lsc-add-inline-btn.ftl-q-act { margin: 0; white-space: nowrap; }
+.ftl-q-actions .ftl-q-act .lsc-add-inline-text { font: normal normal 600 14px/17px 'Inter', sans-serif; color: #000; }
+.ftl-q-actions .ftl-q-act .lsc-add-inline-circle svg { width: 20px; height: 20px; display: block; position: relative; z-index: 1; }
 .ftl-q-skip {
     font: 400 13px/16px 'Inter', sans-serif; color: #000; opacity: 0.4;
     cursor: pointer; margin-left: auto; transition: opacity 0.2s ease-out;
