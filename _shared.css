@@ -12317,15 +12317,19 @@
             padding-right: 20px;
         }
         .ei-cond-notes-input {
-            /* Standard input field — XD-locked 2026-05-11: 400px wide,
-               text starts 20px inside (padding-left). Border-bottom-only
-               underline (transparent background, no full border). */
+            /* Standard input field — 400px wide, border-bottom-only underline
+               (transparent background, no full border).
+               ТЕКСТЪТ ЗАПОЧВА ТАМ, КЪДЕТО ЗАПОЧВА ЛИНИЯТА (Violetka
+               2026-08-10, повторено 2026-08-11 за Хронология на връзката):
+               старият XD 20px вътрешен отстъп (2026-05-11) буташе стойността
+               вдясно от собствения ѝ underline и от лейбъла отдолу —
+               заменен от новия канон за date-notes атома. */
             width: 400px;
             border: 0;
             border-bottom: 1px solid rgba(0,0,0,0.14);
             background: transparent;
             outline: none;
-            padding: 8px 0 8px 20px;
+            padding: 8px 0;
             font: 600 16px/24px 'Inter', sans-serif;
             color: #000;
             box-sizing: border-box;
@@ -12365,7 +12369,7 @@
         }
         .ei-cond-notes-label {
             margin-top: 4px;
-            padding-left: 20px;
+            padding-left: 0;   /* плътно с линията + стойността (канон 2026-08-10) */
             font: 400 12px/15px 'Inter', sans-serif;
             color: #000;
             opacity: 0.5;
@@ -15154,13 +15158,16 @@
         .fr-edit-panel .ei-cond-notes-input,
         .fr-add-panel  .ei-cond-notes-input {
             width: 100%;
-            /* Match canonical .fr-ep-field padding-left (20px) so text starts
-               20px inside the underline at panel col 120, but the underline
-               itself runs full width 100 → 500. */
+            /* Текстът започва ТАМ, КЪДЕТО ЗАПОЧВА ЛИНИЯТА (Violetka
+               2026-08-10, повторено 2026-08-11 за Хронология на връзката):
+               същото правило като .lsc-edit-rel-date-notes. Старият 20px
+               вътрешен отстъп буташе стойността вдясно от собствения ѝ
+               underline и от лейбъла. */
+            padding-left: 0;
         }
         .fr-edit-panel .ei-cond-notes-label,
         .fr-add-panel  .ei-cond-notes-label {
-            padding-left: 20px;
+            padding-left: 0;
         }
 
         /* F&R Timeline native <select> — XD-locked canonical Y/M/D
