@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260811guided2">
+    <link rel="stylesheet" href="_shared.css?v=20260811gate1">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
     <style>
     /* ── Entry-level Share / Request-update flow — Full Name (Essential Info) ──
@@ -5039,17 +5039,17 @@ What would you like to know?</p>
     </div>
 
     <script src="_data/entryRules.js"></script>
-    <script src="_data/peopleStore.js?v=20260810clean"></script>
+    <script src="_data/peopleStore.js?v=20260811gate4"></script>
     <script src="_data/entriesStore.js?v=20260728seed1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
-    <script src="_data/persistence.js?v=20260731session"></script>
+    <script src="_data/persistence.js?v=20260811gate5"></script>
     <script src="_data/people-records-seed.js?v=20260513f"></script>
     <script src="_data/timeline.js?v=20260806ls2b"></script>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260720nodup"></script>
     <script src="_data/i18n-bg.js?v=20260810powner"></script>
-    <script src="_shared.js?v=20260811guided2"></script>
+    <script src="_shared.js?v=20260811gate4"></script>
     <!-- Family & Network Directory renderer — exposes window.renderFamilyDirectory
          and window.renderNetworkDirectory used to refresh directory lists after
          adding/editing family members or network contacts. Must load AFTER _shared.js. -->
@@ -5600,15 +5600,22 @@ What would you like to know?</p>
             if (typeof window.buildContactEditFormHtml !== 'function') return;
             var stubId = 'taf_new_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
             var stub = { id: stubId, firstName: '', familyName: '', name: '', roleLayer1: '', roleLayer2: '', photo: '', dob: '', categories: ['network'], emails: [], phones: [], socials: [], notes: '', relationships: [], sharedTo: [], alive: true, lifeStatus: 'Living', _isNew: true };
-            if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
-            window.peopleStore.push(stub);
+            // НЯМА чернови в store-а (spec RECORD_CREATE_FLOW v1, A1) — draft в
+            // регистъра; saveContactEdit го материализира при валиден Save.
+            window.__paCreateDrafts = window.__paCreateDrafts || {};
+            window.__paCreateDrafts[stubId] = stub;
             var formHtml = window.buildContactEditFormHtml(stub, { startExpanded: true, saveOnclick: 'paTaskSaveNewContact(this)' });
             host.innerHTML = '<div class="lsc-create-wrap linked-summary-wrap taf-create-wrap" data-create-mode="true" data-edit-mode="true">'
                 + '<div class="lsc-create-title">Create New Record</div>'
                 + '<button type="button" class="anef-close lsc-create-close" aria-label="Cancel" onclick="event.stopPropagation();paTaskCancelCreate(this)"></button>'
                 + formHtml + '</div>';
             var innerForm = host.querySelector('.lsc-edit-form');
-            if (innerForm) innerForm.setAttribute('data-create-mode', 'true');
+            if (innerForm) {
+                innerForm.setAttribute('data-create-mode', 'true');
+                // Задачата праща покана до изпълнителя ѝ → имейлът е
+                // задължителен (Violetka 2026-08-11), валидира се канонично.
+                innerForm.setAttribute('data-require-email', 'true');
+            }
             if (pickerRow) pickerRow.style.display = 'none';
             setTimeout(function () {
                 var netBtn = host.querySelector('.lsc-edit-dir-btn[data-dir="network"]');
@@ -5634,7 +5641,11 @@ What would you like to know?</p>
             var wrap = el && el.closest ? el.closest('.taf-create-wrap') : null;
             var innerForm = wrap ? wrap.querySelector('.lsc-edit-form') : null;
             var pid = innerForm ? innerForm.getAttribute('data-person-id') : null;
-            if (pid) { var i = (window.peopleStore || []).findIndex(function (p) { return p && p.id === pid && p._isNew; }); if (i >= 0) window.peopleStore.splice(i, 1); }
+            if (pid) {
+                if (window.__paCreateDrafts) delete window.__paCreateDrafts[pid];
+                var i = (window.peopleStore || []).findIndex(function (p) { return p && p.id === pid && p._isNew; });
+                if (i >= 0) window.peopleStore.splice(i, 1);
+            }
             paTaskTeardownCreate();
         };
         function paTaskTeardownCreate() {

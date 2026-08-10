@@ -20,6 +20,9 @@
     // schema. Old localStorage v1 cache is ignored so fresh seed loads.
     const KEY_ENTRIES = 'planafter:entriesStore:v7';   // v7: + asset-bank-main documents (Violetka 2026-06-06)
     const KEY_PHOTO   = 'planafter:planOwnerPhoto:v1';
+    // Списък на seed id-тата, познати при последния save — за да различаваме
+    // "нов seed запис" (влива се) от "изтрит от потребителя" (остава изтрит).
+    const KEY_SEEDIDS = 'planafter:knownSeedIds:v1';
 
     /* ── Demo-safe persistence (Violetka 2026-07-31) ───────────────────────
        "трябва да мога да добавям и трия записи — но ако не ти кажа изрично,
@@ -109,6 +112,32 @@
                     });
                 });
             } catch (e) { console.warn('[PA persistence] seed merge failed', e); }
+            // ── НОВИ SEED ХОРА (2026-08-11) ────────────────────────────
+            // Snapshot-ът в localStorage е пълен, затова seed записи,
+            // добавени СЛЕД последния save, липсват в него. Всяко seed id,
+            // което не е било познато при последния save и не е в store-а,
+            // е ново → възстановява се с всичките му ръбове. Изтритите от
+            // потребителя seed хора са били познати → остават изтрити.
+            try {
+                const knownSeedIds = loadJSON(KEY_SEEDIDS);
+                // Еднократен legacy списък: добавени преди механизма да пази
+                // knownSeedIds (Oliver/Max — сем. на Emma; George/Margaret —
+                // родителите на John, Violetka 2026-08-11).
+                const LEGACY_NEW_SEEDS = ['ob', 'mxb', 'gj', 'mj'];
+                const isKnown = function (id) {
+                    return Array.isArray(knownSeedIds)
+                        ? knownSeedIds.indexOf(id) !== -1
+                        : LEGACY_NEW_SEEDS.indexOf(id) === -1;
+                };
+                (window.__paSeedPeople || []).forEach(function (sp) {
+                    if (!sp || !sp.id || isKnown(sp.id)) return;
+                    if (window.peopleStore.some(function (x) { return x && x.id === sp.id; })) return;
+                    if (typeof window.paRestoreSeedPerson === 'function') {
+                        window.paRestoreSeedPerson(sp.id);
+                        console.log('[PA persistence] new seed person merged:', sp.id);
+                    }
+                });
+            } catch (e) { console.warn('[PA persistence] new-seed merge failed', e); }
         }
         const entries = loadJSON(KEY_ENTRIES);
         if (entries && typeof entries === 'object') {
@@ -285,7 +314,10 @@
         } catch (e) {}
     };
 
-    window.paSavePeople  = function() { return saveJSON(KEY_PEOPLE,  window.peopleStore  || []); };
+    window.paSavePeople  = function() {
+        try { saveJSON(KEY_SEEDIDS, (window.__paSeedPeople || []).map(function (p) { return p && p.id; }).filter(Boolean)); } catch (e) {}
+        return saveJSON(KEY_PEOPLE,  window.peopleStore  || []);
+    };
     window.paSaveEntries = function() { return saveJSON(KEY_ENTRIES, window.entriesStore || {}); };
     window.paSavePhoto   = function() { return saveJSON(KEY_PHOTO,   window.planOwnerPhoto || ''); };
 

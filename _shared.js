@@ -11648,8 +11648,17 @@
         // Life Status, Relationship Type (PRE-FILLED), Specific Role, Relationship
         // Timeline (date fields by role), E-mails, Phone Numbers, Social Media,
         // Notes, Save — identical to the canonical Add New Contact form.
-        function paFRAddRenderCreateNewPanel(type) {
-            const panel = document.querySelector(`.fr-add-panel[data-fr-type="${type}"]`);
+        function paFRAddRenderCreateNewPanel(type, opts) {
+            // opts (единната порта paOpenQuickCreate, spec RECORD_CREATE_FLOW v1 §2.4):
+            //   panelEl              — конкретен .fr-add-panel домакин (модалите);
+            //                          без него selector-ът по type взима ПЪРВИЯ
+            //                          панел на страницата (F&R картата) — колизия.
+            //   showRelationshipType — Layer 1 picker видим (directory/header add,
+            //                          където контекстът не определя групата)
+            //   presetLayer1Override — LSC Layer 1 ключ различен от FR_TYPE_META
+            //                          (напр. 'Grandparents' при type 'extended')
+            opts = opts || {};
+            const panel = opts.panelEl || document.querySelector(`.fr-add-panel[data-fr-type="${type}"]`);
             if (!panel) return;
             const host = panel.querySelector('.fr-add-step2-host');
             if (!host) return;
@@ -11671,7 +11680,7 @@
                 'Pet':                      'Pets',
                 'Extended Family':          'Other'
             };
-            const presetLayer1 = FR_TO_LSC_LAYER1[meta.layer1] || meta.layer1;
+            const presetLayer1 = opts.presetLayer1Override || FR_TO_LSC_LAYER1[meta.layer1] || meta.layer1;
             function escHtmlLocal(s) {
                 return String(s == null ? '' : s)
                     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -11720,7 +11729,7 @@
                 // избрал бутона Add X, то вече е избрано — трябва да се избере
                 // само Specific Role"). Layer 1 value still stored in DOM via
                 // presetLayer1, so saveContactEdit reads it correctly.
-                hideRelationshipType: true,
+                hideRelationshipType: !opts.showRelationshipType,
                 // PET FORM (Violetka 2026-05-15: "бланката за добавяне на домашен
                 // любимец трябва да е с различни полета"). When type==='pet':
                 // single Pet Name field, hide E-mails/Phones/Socials, show Breed/
@@ -12317,6 +12326,22 @@
                     detail: { msg: `${fullName} created and added as ${roleLabel}` }
                 }));
             } catch (e) {}
+            // ЕДИННА ПОРТА (paOpenQuickCreate): ако формата живееше в Quick
+            // Create модала, затвори го и възстанови котвата на страницата.
+            if (typeof window.__paQuickCreateCleanup === 'function') {
+                try { window.__paQuickCreateCleanup(true); } catch (e) {}
+            }
+            // ПИКЕР КОНТЕКСТ (spec §2.4 + Violetka: "от всяко ентри — формата
+            // за селектиране или създаване"): новосъздаденият човек става
+            // селекцията на викащия контекст (Related Contact / Shared With /
+            // Task / Ask-to-contribute). Callback-ът се подава през ctx.onCreated.
+            if (typeof window.__paCreateOnCreated === 'function') {
+                const onCreatedCb = window.__paCreateOnCreated;
+                window.__paCreateOnCreated = null;
+                try { onCreatedCb(personId, refreshed); } catch (e) {
+                    console.warn('[paFRAddSaveCreateNewCanonical] onCreated callback error:', e);
+                }
+            }
             // ФАЗА Б (RECORD_CREATE_FLOW v1): входните точки, които искат
             // воденото попълване, вдигат __paGuidedAfterCreate преди Save.
             // Успешният create ги праща право в записа, карта по карта.
@@ -12922,20 +12947,18 @@
             try { window.dispatchEvent(new CustomEvent('toast', { detail: { msg: `${personName} added as ${role}` } })); } catch {}
         }
 
-        // frAddFamily — "Add Family" menu option from family member dropdown
-        // Opens the Add Family Member modal (Quick Add / Full Setup chooser).
-        // Parameter personId is IGNORED — the function opens the same modal
-        // that the bottom "+ Add Family Member" button uses. This allows
-        // users to add family from ANY member card's dropdown menu.
+        // frAddFamily — "Add Family" menu option from family member dropdown.
+        // ЕДИННА ПОРТА (spec RECORD_CREATE_FLOW v1 §2.4): котвата е ЧОВЕКЪТ,
+        // от чието меню е кликнато — новият роднина се закача за него, не за
+        // гледащия. Quick Create → Guided Fill.
         function frAddFamily(personId) {
-            // CANONICAL entry (QA 2026-08-10 #9): the row-menu used to open
-            // the superseded .fm-addmodal chooser while every other entry
-            // opened the canonical Entry-Creation card. One flow everywhere.
-            if (typeof window.paAddRecord === 'function') {
-                window.paAddRecord({ kind: 'person', dir: 'family' });
+            if (typeof window.paOpenQuickCreate === 'function') {
+                window.paOpenQuickCreate({ anchorId: personId || null, origin: 'directory' });
                 return;
             }
-            if (typeof window.openAddModal === 'function') window.openAddModal();   // last-resort legacy
+            if (typeof window.paAddRecord === 'function') {
+                window.paAddRecord({ kind: 'person', dir: 'family' });   // last-resort legacy
+            }
         }
         // QA 2026-08-10 #3: these two row-menu items were dead (guarded
         // globals that never existed). Route to the person's record — the
@@ -17664,7 +17687,7 @@
                      no point showing the dropdown. -->
                 <div class="ee-input-row ee-contact-picker lsc-edit-rolelayer1-picker${presetLayer1 ? ' has-value' : ''}"${hideRelationshipType ? ' style="display:none"' : ''}>
                     <div class="ee-input-wrap" onclick="openContactPicker(this)">
-                        <span class="ee-input-value ee-contact-picker-value">${presetLayer1 ? escHtml(presetLayer1) : 'Select Relationship'}</span>
+                        <span class="ee-input-value ee-contact-picker-value"${presetLayer1 ? ` data-canonical="${escHtml(presetLayer1)}"` : ''}>${presetLayer1 ? escHtml(presetLayer1) : 'Select Relationship'}</span>
                         <input class="ee-contact-picker-input lsc-edit-rolelayer1" type="text" aria-label="Relationship Type" value="${presetLayer1 ? escHtml(presetLayer1) : ''}">
                         <span class="ee-input-chevron"></span>
                     </div>
@@ -18948,10 +18971,10 @@
         if (!dir) errors.push({ field: 'directory', message: 'Choose My Network or My Family' });
         const firstName = form.querySelector('.lsc-edit-firstname')?.value.trim() || '';
         const familyName = form.querySelector('.lsc-edit-familyname')?.value.trim() || '';
-        const layer1 = form.querySelector('.lsc-edit-rolelayer1-picker .ee-contact-picker-value')?.textContent.trim() || '';
+        const layer1 = window.paPickerValue(form.querySelector('.lsc-edit-rolelayer1-picker .ee-contact-picker-value'));
         if (!firstName)  errors.push({ field: 'firstName',  message: isPet ? 'Pet Name is required' : 'First Name is required' });
         if (!isPet && !familyName) errors.push({ field: 'familyName', message: 'Family Name is required' });
-        if (!layer1 || layer1 === 'Select Relationship') errors.push({ field: 'relationship', message: 'Relationship Type is required' });
+        if (!layer1 || /^(Select Relationship|Избери връзка|Избери тип връзка)$/i.test(layer1)) errors.push({ field: 'relationship', message: 'Relationship Type is required' });
         if (dir === 'family') {
             // DOB required for human family members. For pets, DOB is optional
             // (often unknown — adoption from shelter without papers).
@@ -18963,8 +18986,8 @@
             }
             // Layer 2 — REQUIRED for both Family humans (Specific Role) AND
             // Pets (Species). Different error message for clarity.
-            const layer2Val = form.querySelector('.lsc-edit-rolelayer2-picker .ee-contact-picker-value')?.textContent.trim() || '';
-            const isPlaceholder = !layer2Val || layer2Val === 'Select a role' || layer2Val === 'Select Species';
+            const layer2Val = window.paPickerValue(form.querySelector('.lsc-edit-rolelayer2-picker .ee-contact-picker-value'));
+            const isPlaceholder = !layer2Val || /^(Select a role|Select Species|Избери роля|Избери вид)$/i.test(layer2Val);
             if (isPlaceholder) {
                 errors.push({
                     field: 'specificRole',
@@ -18989,6 +19012,14 @@
             const v = el.value.trim();
             if (v && !emailRe.test(v)) errors.push({ field: 'email-' + i, message: `Email "${v}" is not a valid format` });
         });
+        // E-mail ЗАДЪЛЖИТЕЛЕН при create от покана-контекст (Shared With /
+        // Task / Ask-to-contribute — Violetka 2026-08-11): споделянето и
+        // задачата изпращат покана, без имейл няма как да стигне до човека.
+        // Контекстът тагва формата с data-require-email="true".
+        if (form.getAttribute('data-require-email') === 'true') {
+            const hasEmail = emailEls.some(el => emailRe.test(el.value.trim()));
+            if (!hasEmail) errors.push({ field: 'email-0', message: 'E-mail is required — the invitation is sent to it' });
+        }
         const phoneRe = /^[+\d\s().-]+$/;
         const phoneEls = Array.from(form.querySelectorAll('.lsc-edit-phone'));
         phoneEls.forEach((el, i) => {
@@ -19057,7 +19088,19 @@
         const form = saveBtn.closest('.lsc-edit-form');
         if (!form) return;
         const personId = form.getAttribute('data-person-id');
-        const person = window.paResolvePersonById ? window.paResolvePersonById(personId) : (window.peopleById && window.peopleById(personId));
+        let person = window.paResolvePersonById ? window.paResolvePersonById(personId) : (window.peopleById && window.peopleById(personId));
+        // НЯМА ЧЕРНОВИ В STORE-А (spec RECORD_CREATE_FLOW v1, A1): create
+        // формите държат draft-а в __paCreateDrafts до Save. Материализира
+        // се ТУК; ако валидацията по-долу пропадне, draft-ът се маха обратно
+        // и формата остава жива. Така всеки create поток (F&R, Share,
+        // Related Contact, Quick Create) спазва правилото с един механизъм.
+        let draftMaterialised = false;
+        if (!person && window.__paCreateDrafts && window.__paCreateDrafts[personId]) {
+            person = window.__paCreateDrafts[personId];
+            window.peopleStore = window.peopleStore || [];
+            window.peopleStore.push(person);
+            draftMaterialised = true;
+        }
         if (!person) return;
         // HARD GUARD (Violetka 2026-08-06): the contact/relative form must
         // NEVER mutate the Plan Owner's record. Sarah's identity is edited
@@ -19078,12 +19121,22 @@
         if (!isCreate && !wrap) return;
         // Validate before persisting — bails on first error block.
         const validation = lscEditValidate(form);
-        if (!validation.ok) { lscEditShowErrors(form, validation.errors); return; }
+        if (!validation.ok) {
+            // Провалена валидация → draft-ът се връща в регистъра (store
+            // остава недокоснат), формата с грешките остава жива за поправка.
+            if (draftMaterialised) {
+                window.peopleStore = (window.peopleStore || []).filter(p => p && p.id !== personId);
+            }
+            lscEditShowErrors(form, validation.errors);
+            return;
+        }
         lscEditShowErrors(form, []);                    // clear any prior error UI
+        // Валидна → черновата е истински запис; регистърът се чисти.
+        if (draftMaterialised && window.__paCreateDrafts) delete window.__paCreateDrafts[personId];
         const dir = form.querySelector('.lsc-edit-dir-btn.active').getAttribute('data-dir');
         const firstName  = form.querySelector('.lsc-edit-firstname').value.trim();
         const familyName = form.querySelector('.lsc-edit-familyname').value.trim();
-        const layer1     = form.querySelector('.lsc-edit-rolelayer1-picker .ee-contact-picker-value').textContent.trim();
+        const layer1     = window.paPickerValue(form.querySelector('.lsc-edit-rolelayer1-picker .ee-contact-picker-value'));
         // Layer 2 — read from picker (Family) OR free-text input (Network).
         // For Family branch, if user picked "Other (custom)", read the actual
         // relationship label from the custom free-text input that appears
@@ -19094,8 +19147,8 @@
         let layer2 = '';
         if (dir === 'family') {
             const layer2El = form.querySelector('.lsc-edit-rolelayer2-picker .ee-contact-picker-value');
-            const t = layer2El ? layer2El.textContent.trim() : '';
-            layer2 = (t === 'Select a role' || t === 'Select Species') ? '' : t;
+            const t = layer2El ? window.paPickerValue(layer2El) : '';
+            layer2 = (/^(Select a role|Select Species|Избери роля|Избери вид)$/i.test(t)) ? '' : t;
             if (layer2 === 'Other (custom)') {
                 const customVal = (form.querySelector('.lsc-edit-rolelayer2-custom-input')?.value || '').trim();
                 if (customVal) layer2 = customVal;
@@ -21348,8 +21401,10 @@
             alive: true, lifeStatus: 'Living',
             _isNew: true                          // flag so cancel can remove cleanly
         };
-        if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
-        window.peopleStore.push(stub);
+        // НЯМА чернови в store-а (spec RECORD_CREATE_FLOW v1, A1) — draft в
+        // регистъра; saveContactEdit го материализира при валиден Save.
+        window.__paCreateDrafts = window.__paCreateDrafts || {};
+        window.__paCreateDrafts[stubId] = stub;
         // INSERT (not replace) — per XD spec, the create pad sits ABOVE the
         // existing picker. Picker stays visible below so the user can still
         // pick an already-existing contact instead. Same wrapper/X-close
@@ -21514,8 +21569,11 @@
         if (!wrap || !form) return;
         const doDiscard = () => {
             const personId = form.getAttribute('data-person-id');
+            // Draft-ът е в регистъра (A1) — умира без следа. Store splice
+            // остава като предпазен колан за заварени _isNew стубове.
+            if (personId && window.__paCreateDrafts) delete window.__paCreateDrafts[personId];
             if (personId && Array.isArray(window.peopleStore)) {
-                const idx = window.peopleStore.findIndex(p => p && p.id === personId);
+                const idx = window.peopleStore.findIndex(p => p && p.id === personId && p._isNew);
                 if (idx !== -1) window.peopleStore.splice(idx, 1);
             }
             wrap.remove();
@@ -21807,6 +21865,14 @@
     window.addEventListener('resize', () => {
         document.querySelectorAll('.ee-contact-picker.open').forEach(p => positionContactSuggestions(p));
     });
+    // Каноничната стойност на пикер (i18n-safe): data-canonical (EN ключ,
+    // недокоснат от преводача) с fallback към видимия текст.
+    function paPickerValue(el) {
+        if (!el) return '';
+        return (el.getAttribute && el.getAttribute('data-canonical')) || (el.textContent || '').trim();
+    }
+    window.paPickerValue = paPickerValue;
+
     function selectContact(optionEl, name) {
         // Resolve picker — with fallback for detached suggestions.
         // openContactPicker moves .ee-contact-suggestions to document.body so the
@@ -21833,7 +21899,15 @@
         }
         const valueEl = picker.querySelector('.ee-contact-picker-value');
         const input = picker.querySelector('.ee-contact-picker-input');
-        if (valueEl) valueEl.textContent = name;
+        if (valueEl) {
+            valueEl.textContent = name;
+            // КАНОНИЧНАТА СТОЙНОСТ пътува в data-canonical (i18n bug 2026-08-11):
+            // MutationObserver-ът превежда textContent-а на дисплея, но
+            // атрибутът остава EN — save/lookup четат него, никога дисплея.
+            // Иначе при БГ интерфейс ролите се записваха преведени и
+            // paFRRoleToType/paComputeInverseRel не ги разпознаваха.
+            valueEl.setAttribute('data-canonical', name);
+        }
         if (input) input.value = name;
         closeContactPicker(picker);
         // If this is an ANEF conditional field with a customField (Other → free text)
@@ -30425,32 +30499,11 @@ if (typeof document !== 'undefined'
             +       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
             +     '</button>'
             +     '<h3 class="fm-addmodal-title" id="fmAddModalTitle">Add Family Member to You</h3>'
-            +     '<div class="fm-addmodal-step1">'
-            +     '<div class="fm-addmodal-subtitle">Choose Add Option</div>'
-            +     '<div class="fm-addmodal-options">'
-            +       '<div class="ei-radio-item selected fm-addmodal-opt" data-mode="quick">'
-            +         '<input type="radio" name="fmAddMode" value="quick" checked style="position:absolute;opacity:0;pointer-events:none;" />'
-            +         '<div class="ei-radio-circle"><div class="ei-radio-dot"></div></div>'
-            +         '<div class="ei-radio-label">Quick Add</div>'
-            +       '</div>'
-            +       '<div class="fm-addmodal-desc" data-for="quick">You can add only the most important data.</div>'
-            +       '<div class="ei-radio-item fm-addmodal-opt" data-mode="full">'
-            +         '<input type="radio" name="fmAddMode" value="full" style="position:absolute;opacity:0;pointer-events:none;" />'
-            +         '<div class="ei-radio-circle"><div class="ei-radio-dot"></div></div>'
-            +         '<div class="ei-radio-label">Full Setup</div>'
-            +       '</div>'
-            +       '<div class="fm-addmodal-desc" data-for="full" hidden>Add with guidance and details.</div>'
-            +     '</div>'
-            +     '<button class="fm-addmodal-continue" id="fmAddModalContinue" type="button">'
-            +       '<span class="fm-addmodal-continue-text">Continue</span>'
-            +       '<span class="fm-addmodal-continue-dash"></span>'
-            +       '<span class="fm-addmodal-continue-arrow">'
-            +         '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>'
-            +       '</span>'
-            +     '</button>'
-            +     '</div>' // close .fm-addmodal-step1
             +   '</div>'
             + '</div>';
+        // Quick Add / Full Setup chooser-ът е ПЕНСИОНИРАН (spec RECORD_CREATE_
+        // FLOW v1 §2.4): едно флоу за всички — Quick Create Е бързото
+        // добавяне; Guided Fill Е пълният setup. Модалът е само подложката.
     }
 
     function ensureAddUI() {
@@ -30471,280 +30524,142 @@ if (typeof document !== 'undefined'
         wireAddUI();
     }
 
-    function openAddModal() {
-        var m = document.getElementById('fmAddModal');
-        if (m) {
-            m.hidden = false;
-            // Reset title to "Add Family Member to You" (for Family Members tab)
-            var titleEl = m.querySelector('.fm-addmodal-title');
-            if (titleEl) titleEl.textContent = 'Add Family Member to You';
-            // Remove Full Setup form and Step 0 if present
-            var card = m.querySelector('.fm-addmodal-card');
-            var fullForm = card && card.querySelector('.fm-addmodal-full');
-            if (fullForm) fullForm.remove();
-            if (card) card.classList.remove('fm-addmodal-card-full');
-            var step0 = m.querySelector('.fm-addmodal-step0');
-            if (step0) step0.remove();
-            // Reset to Step 1 (options) on every open
-            var step1 = m.querySelector('.fm-addmodal-step1');
-            var step2 = m.querySelector('.fm-addmodal-step2');
-            if (step1) {
-                step1.hidden = false;
-                step1.style.display = 'block';
-            }
-            if (step2) step2.hidden = true;
+    // ЕДИННАТА ПОРТА — paOpenQuickCreate(ctx), spec RECORD_CREATE_FLOW v1 §2.4.
+    // Всички входни точки (directory Add, header Add Record→Family, gap
+    // links, пикерите) минават оттук. Формата е каноничната F&R Create New
+    // (paFRAddRenderCreateNewPanel) в fmAddModal подложката; чернова НЯМА —
+    // draft-ът живее в __paCreateDrafts до успешен Save.
+    // ctx = { anchorId, presetLayer1 (LSC ключ 'Children'…), lockLayer1,
+    //         origin ('header'|'directory'|'picker'), onCreated(personId, person),
+    //         guided (default true; onCreated го изключва автоматично) }
+    var LSC_TO_FRTYPE = {
+        'Spouses / Partners':       'spouse',
+        'Former Partner / Spouse':  'former',
+        'Children':                 'child',
+        'Parents':                  'parent',
+        'Siblings':                 'sibling',
+        'Pets':                     'pet',
+        'Grandparents':             'extended',
+        'Grandchildren':            'extended',
+        'Other':                    'extended'
+    };
+    function paOpenQuickCreate(ctx) {
+        ctx = ctx || {};
+        // Подложката (модалът) — създай при нужда (страници без directory mount)
+        if (!document.getElementById('fmAddModal')) {
+            var modalWrap = document.createElement('div');
+            modalWrap.innerHTML = buildAddModalHTML();
+            document.body.appendChild(modalWrap.firstElementChild);
+            wireAddUI();
         }
+        var modal = document.getElementById('fmAddModal');
+        var card = modal.querySelector('.fm-addmodal-card');
+        if (!card || typeof window.paFRAddRenderCreateNewPanel !== 'function') return;
+        // Чисто състояние
+        var step0 = card.querySelector('.fm-addmodal-step0');
+        if (step0) { step0.hidden = true; step0.style.display = 'none'; }
+        var oldFull = card.querySelector('.fm-addmodal-full');
+        if (oldFull) oldFull.remove();
+        // Котвата пътува в ctx, НЕ в глобала (пенсионираме жонглирането) —
+        // но save двигателят чете __paViewedPersonRealId, затова я подаваме
+        // през него с restore при затваряне.
+        var anchorId = ctx.anchorId || window.__paViewedPersonRealId || 'sj';
+        window.__paQuickCreatePrevAnchor = window.__paViewedPersonRealId;
+        window.__paViewedPersonRealId = anchorId;
+        // Флагове за след-Save поведението
+        window.__paCreateOnCreated = (typeof ctx.onCreated === 'function') ? ctx.onCreated : null;
+        window.__paGuidedAfterCreate = !window.__paCreateOnCreated && ctx.guided !== false;
+        // Заглавие: "Adding Family to X" при чужда котва, иначе каноничното
+        var titleEl = modal.querySelector('.fm-addmodal-title');
+        if (titleEl) {
+            var anchorP = (window.peopleStore || []).find(function (p) { return p && p.id === anchorId; });
+            var anchorFirst = anchorP ? (anchorP.firstName || (anchorP.name || '').split(' ')[0]) : '';
+            titleEl.textContent = (anchorId === 'sj' || !anchorFirst)
+                ? 'Add Family Member to You'
+                : 'Adding Family to ' + anchorFirst;
+        }
+        // Домакин панел за каноничната форма (същата структура като tree модала)
+        var type = LSC_TO_FRTYPE[ctx.presetLayer1] || 'extended';
+        var full = document.createElement('div');
+        full.className = 'fm-addmodal-full';
+        full.innerHTML = '<div class="fr-add-panel" data-fr-type="' + type + '" data-fr-quickcreate="true">'
+                       +   '<div class="fr-add-step2-host"></div>'
+                       + '</div>';
+        card.appendChild(full);
+        card.classList.add('fm-addmodal-card-full');
+        modal.hidden = false;
+        // Cleanup: Save (fromSave=true) или Cancel/Esc/backdrop (false).
+        // Cancel = draft-ът умира в регистъра, store недокоснат — без метли.
+        window.__paQuickCreateCleanup = function (fromSave) {
+            window.__paQuickCreateCleanup = null;
+            var m = document.getElementById('fmAddModal');
+            if (m) {
+                var f = m.querySelector('.fm-addmodal-full');
+                if (f && !fromSave) {
+                    // Изоставен draft → умира и от регистъра (A1, без сираци)
+                    var innerF = f.querySelector('.lsc-edit-form');
+                    var draftId = innerF && innerF.getAttribute('data-person-id');
+                    if (draftId && window.__paCreateDrafts) delete window.__paCreateDrafts[draftId];
+                }
+                if (f) f.remove();
+                var c = m.querySelector('.fm-addmodal-card');
+                if (c) c.classList.remove('fm-addmodal-card-full');
+                m.hidden = true;
+            }
+            window.__paViewedPersonRealId = window.__paQuickCreatePrevAnchor;
+            window.__paQuickCreatePrevAnchor = undefined;
+            if (!fromSave) {
+                window.__paCreateOnCreated = null;
+                window.__paGuidedAfterCreate = false;
+            }
+        };
+        // Каноничната форма — със или без Layer 1 picker според контекста
+        window.paFRAddRenderCreateNewPanel(type, {
+            panelEl: full.querySelector('.fr-add-panel'),
+            showRelationshipType: !(ctx.presetLayer1 && ctx.lockLayer1),
+            presetLayer1Override: ctx.presetLayer1 || null
+        });
+        try {
+            if (window.PA && PA.translatePage && PA.lang && PA.lang() !== 'en') PA.translatePage();
+        } catch (e) {}
+        setTimeout(function () {
+            card.scrollTop = 0;
+            var firstInp = full.querySelector('.lsc-edit-firstname');
+            if (firstInp) firstInp.focus();
+        }, 60);
+    }
+    window.paOpenQuickCreate = paOpenQuickCreate;
+
+    function openAddModal() {
+        paOpenQuickCreate({ origin: 'directory' });
     }
     function closeAddModal() {
+        if (typeof window.__paQuickCreateCleanup === 'function') {
+            window.__paQuickCreateCleanup(false);
+            return;   // cleanup-ът скрива модала + възстановява котвата
+        }
         var m = document.getElementById('fmAddModal');
         if (m) m.hidden = true;
     }
 
-    function showStep2(mode) {
-        var modal = document.getElementById('fmAddModal');
-        if (!modal) return;
-        var step1 = modal.querySelector('.fm-addmodal-step1');
-        var step2 = modal.querySelector('.fm-addmodal-step2');
-        if (step1) step1.hidden = true;
-        if (!step2) {
-            // Build Step 2 form lazily (Quick Add minimal fields)
-            var card = modal.querySelector('.fm-addmodal-card');
-            var div = document.createElement('div');
-            div.className = 'fm-addmodal-step2';
-            div.innerHTML = ''
-                + '<div class="fm-addmodal-step2-intro">Add only the basics now &mdash; you can return anytime.<br>Even a few details today protect your loved ones from confusion later.</div>'
-                + '<div class="fm-addmodal-form">'
-                +   '<div class="fm-addmodal-field">'
-                +     '<label class="fm-addmodal-field-label">First Name</label>'
-                +     '<input type="text" id="fmQuickFirstName" class="fm-addmodal-input" placeholder="First name" autocomplete="off">'
-                +   '</div>'
-                +   '<div class="fm-addmodal-field">'
-                +     '<label class="fm-addmodal-field-label">Family Name</label>'
-                +     '<input type="text" id="fmQuickFamilyName" class="fm-addmodal-input" placeholder="Family name" autocomplete="off">'
-                +   '</div>'
-                +   '<div class="fm-addmodal-field">'
-                +     '<label class="fm-addmodal-field-label">Relationship</label>'
-                +     '<select id="fmQuickRel" class="fm-addmodal-input">'
-                +       '<option value="">Select relationship…</option>'
-                +       '<option value="spouse">Spouse / Partner</option>'
-                +       '<option value="former">Former Spouse / Partner</option>'
-                +       '<option value="child">Child</option>'
-                +       '<option value="parent">Parent</option>'
-                +       '<option value="sibling">Sibling</option>'
-                +       '<option value="grandparent">Grandparent</option>'
-                +       '<option value="grandchild">Grandchild</option>'
-                +       '<option value="other">Other family</option>'
-                +       '<option value="pet">Pet</option>'
-                +     '</select>'
-                +   '</div>'
-                +   '<div class="fm-addmodal-field">'
-                +     '<label class="fm-addmodal-field-label">Date of Birth</label>'
-                +     '<input type="date" id="fmQuickDob" class="fm-addmodal-input">'
-                +   '</div>'
-                +   '<div class="fm-addmodal-field">'
-                +     '<label class="fm-addmodal-field-label">Life Status</label>'
-                +     '<div class="fm-addmodal-life">'
-                +       '<label class="fm-addmodal-life-opt"><input type="radio" name="fmQuickLife" value="Living" checked><span>Living</span></label>'
-                +       '<label class="fm-addmodal-life-opt"><input type="radio" name="fmQuickLife" value="Deceased"><span>Deceased</span></label>'
-                +     '</div>'
-                +   '</div>'
-                + '</div>'
-                + '<div class="fm-addmodal-step2-actions">'
-                +   '<button type="button" class="fm-addmodal-back" id="fmAddModalBack">&larr; Back</button>'
-                +   '<button type="button" class="fm-addmodal-continue" id="fmAddModalSave">'
-                +     '<span class="fm-addmodal-continue-text">Save</span>'
-                +     '<span class="fm-addmodal-continue-dash"></span>'
-                +     '<span class="fm-addmodal-continue-arrow">'
-                +       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
-                +     '</span>'
-                +   '</button>'
-                + '</div>';
-            card.appendChild(div);
-            step2 = div;
-            wireStep2();
-        }
-        step2.hidden = false;
-        var firstInput = step2.querySelector('input[type="text"]');
-        if (firstInput) setTimeout(function(){ firstInput.focus(); }, 60);
-    }
+    // showStep2 / wireStep2 (Quick Add мини-формата) — ПЕНСИОНИРАНИ
+    // (spec §4): пишеха запис без gender/роля/ръб/persist. Заместени от
+    // paOpenQuickCreate → каноничната форма + paFRAddSaveCreateNewCanonical.
 
-    function wireStep2() {
-        var back = document.getElementById('fmAddModalBack');
-        var save = document.getElementById('fmAddModalSave');
-        var modal = document.getElementById('fmAddModal');
-        if (back) back.addEventListener('click', function () {
-            modal.querySelector('.fm-addmodal-step2').hidden = true;
-            modal.querySelector('.fm-addmodal-step1').hidden = false;
+    // openFmFullForm — ПЕНСИОНИРАНА (spec §4: стуб-при-отваряне нарушаваше
+    // "няма чернови"). Компат-обвивка за стари викачи → единната порта.
+    function openFmFullForm(presetLayer1) {
+        paOpenQuickCreate({
+            presetLayer1: (typeof presetLayer1 === 'string' && !presetLayer1.startsWith('fm_')) ? presetLayer1 : null,
+            lockLayer1: !!(typeof presetLayer1 === 'string' && !presetLayer1.startsWith('fm_')),
+            origin: 'directory'
         });
-        if (save) save.addEventListener('click', function () {
-            var fn = (document.getElementById('fmQuickFirstName')||{}).value || '';
-            var ln = (document.getElementById('fmQuickFamilyName')||{}).value || '';
-            if (!fn.trim()) {
-                document.getElementById('fmQuickFirstName').focus();
-                return;
-            }
-            var rel = (document.getElementById('fmQuickRel')||{}).value || '';
-            var dob = (document.getElementById('fmQuickDob')||{}).value || '';
-            var life = (modal.querySelector('input[name="fmQuickLife"]:checked')||{}).value || 'Living';
-            // Build a minimal person record. Real persistence wiring lives
-            // in peopleStore.js / persistence.js but those are async; for now
-            // append to peopleStore in-memory so the new card shows up after
-            // re-render.
-            var rec = {
-                id: 'fr_quick_' + Math.random().toString(36).slice(2, 10),
-                firstName: fn.trim(),
-                familyName: ln.trim(),
-                name: (fn + ' ' + ln).trim(),
-                role: rel,
-                roleLayer1: rel,
-                photo: '',
-                dob: dob,
-                lifeStatus: life,
-                gender: '',
-                relationships: [],
-                categories: ['family'],
-                sharedTo: [],
-                emails: [],
-                phones: [],
-                socials: []
-            };
-            if (window.peopleStore && Array.isArray(window.peopleStore)) {
-                window.peopleStore.push(rec);
-            }
-            closeAddModal();
-            // Re-render the family page if available
-            if (typeof window.paRenderFamilyPage === 'function') {
-                try { window.paRenderFamilyPage(); } catch (e) {}
-            }
-        });
-    }
-
-    // FULL SETUP path — mounts the canonical buildContactEditFormHtml form
-    // INSIDE the modal where Step 1 lived (Violetka 2026-05-22: "както се
-    // отваря фул сетъпа там е и формата се отваря" — keep user's focus
-    // where the modal was). No preset relationship — user picks Layer 1 +
-    // Layer 2 from the form's own pickers. Save → reuse
-    // paFRAddSaveCreateNewCanonical (handles edge reconcile + all refresh
-    // hooks). The modal card expands to host the full form; scrolls
-    // internally if the viewport is small.
-    function openFmFullForm(presetLayer1OrAnchorId, anchorPersonId) {
-        var modal = document.getElementById('fmAddModal');
-        if (!modal) return;
-        var card = modal.querySelector('.fm-addmodal-card');
-        if (!card) return;
-        if (typeof window.buildContactEditFormHtml !== 'function') return;
-        // Support both old API (presetLayer1) and new API (presetLayer1, anchorPersonId)
-        var presetLayer1 = presetLayer1OrAnchorId;
-        if (typeof presetLayer1OrAnchorId === 'string' && !anchorPersonId && presetLayer1OrAnchorId.startsWith('fm_')) {
-            // If first arg looks like an ID (starts with 'fm_'), assume new API: it's the anchor ID
-            presetLayer1 = null;
-            anchorPersonId = presetLayer1OrAnchorId;
-        }
-        // Re-open modal (continueBtn handler closes it before calling us)
-        modal.hidden = false;
-        // Hide Step 1 and Step 0
-        var step1 = card.querySelector('.fm-addmodal-step1');
-        var step0 = card.querySelector('.fm-addmodal-step0');
-        if (step1) step1.hidden = true;
-        if (step0) step0.hidden = true;
-        // Remove any previous Full host
-        var existing = card.querySelector('.fm-addmodal-full');
-        if (existing) existing.remove();
-        // Stub person — pushed to peopleStore so saveContactEdit can
-        // resolve by data-person-id. _isNew flag lets saveContactEdit
-        // detect CREATE mode + clean up properly.
-        var stubId = 'fm_full_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        var stub = {
-            id: stubId,
-            firstName: '', familyName: '', name: '',
-            roleLayer1: presetLayer1 || '', roleLayer2: '',
-            photo: '', dob: '',
-            categories: ['family'],
-            emails: [], phones: [], socials: [], notes: '',
-            relationships: [], sharedTo: [],
-            alive: true, lifeStatus: 'Living',
-            _isNew: true,
-            _parentPersonId: anchorPersonId || null
-        };
-        if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
-        window.peopleStore.push(stub);
-
-        // Build canonical form — Family branch locked, pickers visible
-        // (user selects Spouse / Child / Sibling / etc. inside the form).
-        // startExpanded skips the CREATE collapsed lock since the directory
-        // pill is hidden. Save routes to paFRAddSaveCreateNewCanonical with
-        // a fallback type 'extended' — real edge type comes from layer1/2.
-        // When presetLayer1 is provided (from "What's missing" prompt click),
-        // hide the Relationship Type picker since it's already determined.
-        var formOpts = {
-            hideDirectoryPill: true,
-            presetDir: 'family',
-            startExpanded: true,
-            // Save → wrapper that runs canonical save then closes the modal
-            saveOnclick: "fmFullSave(this)",
-            extraFormAttrs: ' data-fm-full="true" data-create-mode="true"'
-        };
-        if (presetLayer1) {
-            formOpts.presetLayer1 = presetLayer1;
-            formOpts.hideRelationshipType = true;
-        }
-        var formHtml = window.buildContactEditFormHtml(stub, formOpts);
-
-        // Build the Full Setup host — lives INSIDE the modal card. Wrapped
-        // in .fr-add-canonical-wrap for the 100px L/R padding (canonical
-        // Add New Contact pattern). Back button returns to Step 1 chooser.
-        var fullHost = document.createElement('div');
-        fullHost.className = 'fm-addmodal-full';
-        fullHost.innerHTML = ''
-            + '<div class="fm-addmodal-full-head">'
-            +   '<button type="button" class="fm-addmodal-back fm-addmodal-full-back" aria-label="Back">&larr; Back</button>'
-            +   '<div class="fm-addmodal-full-subtitle">Full Setup</div>'
-            + '</div>'
-            + '<div class="fr-add-canonical-wrap">' + formHtml + '</div>';
-        card.appendChild(fullHost);
-        card.classList.add('fm-addmodal-card-full');
-
-        // Back button — clears stub, restores Step 1
-        var backBtn = fullHost.querySelector('.fm-addmodal-full-back');
-        if (backBtn) {
-            backBtn.addEventListener('click', function () {
-                if (Array.isArray(window.peopleStore)) {
-                    window.peopleStore = window.peopleStore.filter(function (x) {
-                        return x && x.id !== stubId;
-                    });
-                }
-                fullHost.remove();
-                card.classList.remove('fm-addmodal-card-full');
-                if (step1) step1.hidden = false;
-            });
-        }
-
-        // Prime branch state — Family locked, populate Layer 2 once user
-        // picks Layer 1. lscEditDir handles the lock; populateRoleLayer2
-        // is empty here since no preset.
-        var form = fullHost.querySelector('.lsc-edit-form');
-        if (form) {
-            var familyBtn = form.querySelector('.lsc-edit-dir-btn[data-dir="family"]');
-            if (familyBtn && typeof window.lscEditDir === 'function') {
-                window.lscEditDir(familyBtn, 'family');
-            }
-        }
-
-        // Focus First Name + scroll modal body to top
-        try {
-            setTimeout(function () {
-                card.scrollTop = 0;
-                var firstInp = fullHost.querySelector('.lsc-edit-firstname');
-                if (firstInp) firstInp.focus();
-            }, 60);
-        } catch (e) {}
     }
 
     function wireAddUI() {
         var btn = document.getElementById('fmAddBtn');
         var modal = document.getElementById('fmAddModal');
         var closeBtn = document.getElementById('fmAddModalClose');
-        var continueBtn = document.getElementById('fmAddModalContinue');
         if (!btn || !modal || btn.__fmWired) return;
         btn.__fmWired = true;
         btn.addEventListener('click', openAddModal);
@@ -30756,37 +30671,9 @@ if (typeof document !== 'undefined'
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !modal.hidden) closeAddModal();
         });
-        // Continue button — Quick stays as inline modal mini-form; Full Setup
-        // mounts the CANONICAL buildContactEditFormHtml INSIDE the modal where
-        // Step 1 was (Violetka 2026-05-22: keep user's focus where the modal
-        // opened, don't push the form below the family list).
-        if (continueBtn) {
-            continueBtn.addEventListener('click', function () {
-                var mode = modal.querySelector('input[name="fmAddMode"]:checked');
-                var modeValue = mode ? mode.value : 'quick';
-                if (modeValue === 'full') {
-                    // Pass anchor person ID if it was set in Family Tree mode
-                    var anchorId = (typeof ftreeAnchorPersonId !== 'undefined') ? ftreeAnchorPersonId : null;
-                    openFmFullForm(anchorId);
-                    return;
-                }
-                showStep2(modeValue);
-            });
-        }
-        // Click on .ei-radio-item → toggle selected + show matching description
-        modal.querySelectorAll('.fm-addmodal-opt').forEach(function (opt) {
-            opt.addEventListener('click', function () {
-                var val = opt.getAttribute('data-mode');
-                modal.querySelectorAll('.fm-addmodal-opt').forEach(function (o) {
-                    o.classList.toggle('selected', o === opt);
-                    var input = o.querySelector('input[type="radio"]');
-                    if (input) input.checked = (o === opt);
-                });
-                modal.querySelectorAll('.fm-addmodal-desc').forEach(function (d) {
-                    d.hidden = d.getAttribute('data-for') !== val;
-                });
-            });
-        });
+        // Chooser-ът (Continue + Quick/Full радио опциите) е пенсиониран —
+        // fmAddBtn отваря направо единната Quick Create форма (openAddModal
+        // → paOpenQuickCreate). Няма стъпка за избор на режим.
     }
 
     function tryInit() {
@@ -30839,26 +30726,13 @@ if (typeof document !== 'undefined'
         }
     });
 
-    // Save wrapper for Full Setup: runs canonical save (writes person,
-    // creates F&R edge, refreshes everything), then closes the modal +
-    // restores Step 1 for next open. Exposed as window.fmFullSave because
-    // the form's Save button uses inline onclick (canonical pattern).
+    // fmFullSave — ПЕНСИОНИРАН (spec §4). Формата на единната порта сейва
+    // направо през paFRAddSaveCreateNewCanonical; __paQuickCreateCleanup
+    // затваря модала. Компат-алиас за евентуални стари inline onclick-ове.
     window.fmFullSave = function (btn) {
         if (typeof window.paFRAddSaveCreateNewCanonical === 'function') {
-            try { window.paFRAddSaveCreateNewCanonical('extended', btn); } catch (e) {
-                console.warn('[fmFullSave] save error', e);
-                return;
-            }
+            try { window.paFRAddSaveCreateNewCanonical('extended', btn); } catch (e) {}
         }
-        var modal = document.getElementById('fmAddModal');
-        if (!modal) return;
-        var card = modal.querySelector('.fm-addmodal-card');
-        var host = card && card.querySelector('.fm-addmodal-full');
-        if (host) host.remove();
-        if (card) card.classList.remove('fm-addmodal-card-full');
-        var step1 = card && card.querySelector('.fm-addmodal-step1');
-        if (step1) step1.hidden = false;
-        modal.hidden = true;
     };
 
     // Family Tree "Add Family" flow — Step 0 to choose anchor person, then Step 1
@@ -30871,7 +30745,6 @@ if (typeof document !== 'undefined'
         m.hidden = false;
         var card = m.querySelector('.fm-addmodal-card');
         var step0 = m.querySelector('.fm-addmodal-step0');
-        var step1 = m.querySelector('.fm-addmodal-step1');
         // Clear the modal card on fresh open (remove Full Setup form if present)
         var fullForm = card.querySelector('.fm-addmodal-full');
         if (fullForm) fullForm.remove();
@@ -30929,11 +30802,9 @@ if (typeof document !== 'undefined'
                 }
                 step0.hidden = true;
                 step0.style.display = 'none';
-                // Show Step 1 (Quick Add / Full Setup) — NOW visible
-                if (step1) {
-                    step1.hidden = false;
-                    step1.style.display = 'block';
-                }
+                // Единната порта — каноничната Quick Create форма с
+                // избраната котва (chooser-ът Quick/Full е пенсиониран)
+                paOpenQuickCreate({ anchorId: ftreeAnchorPersonId, origin: 'directory' });
             });
         });
         var backBtn = step0.querySelector('#fmAddModalStep0Back');
@@ -30942,13 +30813,9 @@ if (typeof document !== 'undefined'
                 closeAddModal();
             });
         }
-        // Always show Step 0 first, hide Step 1
+        // Always show Step 0 (anchor picker) first
         step0.hidden = false;
         step0.style.display = 'block';
-        if (step1) {
-            step1.hidden = true;
-            step1.style.display = 'none';
-        }
     }
 
     // Expose functions for frAddFamily to use
@@ -32882,6 +32749,8 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
+'Missing Information':'Липсваща информация','Date of Birth is required for Family members':'Датата на раждане е задължителна за членове на семейството','First Name is required':'Собственото име е задължително','Family Name is required':'Фамилията е задължителна','Relationship Type is required':'Типът връзка е задължителен','Specific Role is required for Family members':'Конкретната роля е задължителна за членове на семейството','Species is required':'Видът е задължителен','Pet Name is required':'Името на любимеца е задължително','Please specify the relationship':'Уточни връзката','Choose My Network or My Family':'Избери Моята мрежа или Моето семейство','E-mail is required — the invitation is sent to it':'Имейлът е задължителен — поканата се изпраща на него','Create New Record':'Създай нов запис','Add New Contact':'Добави нов контакт','+ Add New Contact':'+ Добави нов контакт','Create a new person':'Създай нов човек','Create New Family Record':'Създаване на нов семеен запис',
+
 'Record setup':'Попълване на записа','Skip':'Пропусни','Next':'Напред','Finish':'Край',
 
 'Due: As soon as possible':'Срок: възможно най-скоро','As soon as possible':'Възможно най-скоро',
@@ -33002,6 +32871,15 @@ fr: {
         }
     } catch (e) {}
     PA.I18N_TPL = [
+        { re: /^Adding Family to (.+)$/, fn: function(lang, s0, name) {
+            if (lang !== 'bg') return s0;
+            return 'Добавяне на роднина към ' + name;
+        } },
+        { re: /^Relationship to (.+)$/, fn: function(lang, s0, name) {
+            if (lang !== 'bg') return s0;
+            return 'Връзка с ' + name;
+        } },
+
         { re: /^Step (\d+) of (\d+) \u00b7 (.+)$/, fn: function(lang, s0, a, b, name) {
             if (lang !== 'bg') return s0;
             return 'Стъпка ' + a + ' от ' + b + ' \u00b7 ' + (PA.I18N.bg[name] || name);
@@ -35601,15 +35479,22 @@ fr: {
         if (typeof window.buildContactEditFormHtml !== 'function') return;
         var stubId = 'share_new_' + Date.now().toString(36);
         var stub = { id: stubId, firstName: '', familyName: '', name: '', roleLayer1: '', roleLayer2: '', photo: '', dob: '', categories: ['network'], emails: [], phones: [], socials: [], notes: '', relationships: [], sharedTo: [], alive: true, lifeStatus: 'Living', _isNew: true };
-        if (!Array.isArray(window.peopleStore)) window.peopleStore = [];
-        window.peopleStore.push(stub);
+        // НЯМА чернови в store-а (spec A1) — draft в регистъра, материализира
+        // се в saveContactEdit при валиден Save.
+        window.__paCreateDrafts = window.__paCreateDrafts || {};
+        window.__paCreateDrafts[stubId] = stub;
         var formHtml = window.buildContactEditFormHtml(stub, { startExpanded: true, saveOnclick: 'PA.shareSaveNewContact(this)' });
         chost.innerHTML = '<div class="lsc-create-wrap linked-summary-wrap taf-create-wrap" data-create-mode="true" data-edit-mode="true">'
             + '<div class="lsc-create-title">Create New Record</div>'
             + '<button type="button" class="anef-close lsc-create-close" aria-label="Cancel" onclick="event.stopPropagation();PA.shareCancelCreate(this)"></button>'
             + formHtml + '</div>';
         var innerForm = chost.querySelector('.lsc-edit-form');
-        if (innerForm) innerForm.setAttribute('data-create-mode', 'true');
+        if (innerForm) {
+            innerForm.setAttribute('data-create-mode', 'true');
+            // Share/Ask-to-contribute праща ПОКАНА → имейлът е задължителен
+            // (Violetka 2026-08-11), валидира се в lscEditValidate.
+            innerForm.setAttribute('data-require-email', 'true');
+        }
         var pk = form.querySelector('.pa-shareadd-picker'); if (pk) pk.hidden = true;
         setTimeout(function () {
             var netBtn = chost.querySelector('.lsc-edit-dir-btn[data-dir="network"]');
@@ -35633,7 +35518,13 @@ fr: {
         var wrap = el.closest('.taf-create-wrap');
         var inner = wrap && wrap.querySelector('.lsc-edit-form');
         var pid = inner && inner.getAttribute('data-person-id');
-        if (pid) { var i = (window.peopleStore || []).findIndex(function (p) { return p && p.id === pid && p._isNew; }); if (i >= 0) window.peopleStore.splice(i, 1); }
+        if (pid) {
+            // Draft-ът живее в регистъра — умира без следа (A1). Store splice
+            // остава като предпазен колан за заварени _isNew стубове.
+            if (window.__paCreateDrafts) delete window.__paCreateDrafts[pid];
+            var i = (window.peopleStore || []).findIndex(function (p) { return p && p.id === pid && p._isNew; });
+            if (i >= 0) window.peopleStore.splice(i, 1);
+        }
         PA.shareTeardownCreate();
     };
     PA.shareTeardownCreate = function () {
@@ -35953,6 +35844,15 @@ fr: {
             });
             return !hasOwnRels && !referenced;
         });
+        // 3a-remove. НАРОЧНА еднократна чистка (Violetka 2026-08-11: "изтрий
+        //     от всякъде този рекърд"): два конкретни тестови записа, създадени
+        //     при ръчни проби, персистнати в localStorage С ръбове (затова
+        //     orphan-метлата ги пропуска). ТОЧНИ имена — никакви шаблони
+        //     (урокът от изядения "Test Test").
+        store.filter(function (p) {
+            var nm = String(p && p.name || '').trim();
+            return nm === '7ит7и 78и78' || nm === 'test sss';
+        }).forEach(function (p) { junk.push(p); });
         // 3b. ABANDONED FORM STUBS (2026-08-10): the create-new panel writes
         //     a _isNew placeholder into the store the moment it opens; if the
         //     user closes the form without saving, the nameless stub stays

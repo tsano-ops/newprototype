@@ -99,7 +99,9 @@ window.peopleStore = window.peopleStore || [
             { toId: 'em', type: 'step-child', dates: { relationshipStart: '2005-09-28' } },
             { toId: 'li', type: 'child' },
             { toId: 'ls', type: 'child' }, { toId: 'no', type: 'child' },
-            { toId: 'theo', type: 'foster-child', specificRole: 'Foster Son', dates: { relationshipStart: '2024-09-01' } }
+            { toId: 'theo', type: 'foster-child', specificRole: 'Foster Son', dates: { relationshipStart: '2024-09-01' } },
+            { toId: 'gj', type: 'parent' },        // George is John's father (deceased 2020)
+            { toId: 'mj', type: 'parent' }         // Margaret is John's mother
         ],
         categories: ['family'], sharedTo: [],
         emails: [
@@ -138,7 +140,9 @@ window.peopleStore = window.peopleStore || [
         relationships: [
             { toId: 'sj', type: 'parent' },        // Sarah is Emma's biological mother
             { toId: 'jd', type: 'parent' },        // Jack is Emma's biological father
-            { toId: 'jj', type: 'step-parent' }    // John is Emma's step-father (married to Sarah)
+            { toId: 'jj', type: 'step-parent' },   // John is Emma's step-father (married to Sarah)
+            { toId: 'ob', type: 'spouse', specificRole: 'Husband', dates: { marriageDate: '2025-06-21' } },
+            { toId: 'mxb', type: 'adopted-child', specificRole: 'Adopted Son', dates: { adoptionDate: '2026-03-02' } }
         ],
         categories: ['family'], sharedTo: [],
         emails: [
@@ -322,6 +326,95 @@ window.peopleStore = window.peopleStore || [
         address: { city: 'London', country: 'United Kingdom', street: '12 Oak Avenue, Hampstead', postal: 'NW3 6QY', label: 'Home' },
         socials: [],
         notes: 'Minor (8) — foster placement since Sep 2024, reviewed annually with the local authority. Year 3 at Holland Park Primary.'
+    },
+    {
+        // Emma's husband — young Cambridge couple. From Sarah's (Plan Owner)
+        // perspective he is her Son-in-Law; per-surface roles derive from
+        // the anchor rule, this stored role is the owner-plan default.
+        id: 'ob', firstName: 'Oliver', familyName: 'Bennett', name: 'Oliver Bennett',
+        role: 'Son-in-Law', roleLayer1: 'Extended Family', roleLayer2: 'Son-in-Law',
+        photo: '',
+        dob: '1999-08-22', alive: true, lifeStatus: 'Living', gender: 'Male',
+        placeOfBirth: 'Bristol, United Kingdom',
+        citizenships: ['United Kingdom'],
+        relationships: [
+            { toId: 'em', type: 'spouse', specificRole: 'Wife', dates: { marriageDate: '2025-06-21',
+              marriageDateNotes: 'Small ceremony in the Christ\u2019s College chapel, Cambridge.' } },
+            { toId: 'mxb', type: 'adopted-child', specificRole: 'Adopted Son', dates: { adoptionDate: '2026-03-02' } }
+        ],
+        categories: ['family'], sharedTo: [],
+        emails: [
+            { value: 'oliver.bennett@arm.com', primary: true, label: 'Work \u2014 ARM Cambridge' },
+            { value: 'olly.bennett@gmail.com', primary: false, label: 'Personal' }
+        ],
+        phones: [{ code: '+44', value: '+44 7700 900555', primary: true, label: 'Mobile' }],
+        address: { city: 'Cambridge', country: 'United Kingdom', street: '4 Mill Road', postal: 'CB1 2AD', label: 'Home' },
+        socials: [
+            { platform: 'LinkedIn', handle: 'oliverbennett', url: 'https://linkedin.com/in/oliverbennett' }
+        ],
+        notes: 'Software engineer at ARM Cambridge. Married Emma June 2025. Legal guardian and adoptive father of Max \u2014 his late sister\u2019s son.'
+    },
+    {
+        // Emma & Oliver's adopted son — kinship adoption (Oliver's late
+        // sister's boy), the believable route for a young couple. From
+        // Sarah's perspective: adopted grandson.
+        id: 'mxb', firstName: 'Max', familyName: 'Bennett', name: 'Max Bennett',
+        role: 'Adoptive Grandson', roleLayer1: 'Grandchild', roleLayer2: 'Adoptive Grandson',
+        photo: '',
+        dob: '2022-11-03', alive: true, lifeStatus: 'Living', gender: 'Male',
+        placeOfBirth: 'Bristol, United Kingdom',
+        citizenships: ['United Kingdom'],
+        relationships: [
+            { toId: 'em', type: 'adoptive-parent', specificRole: 'Adoptive Mother', dates: { adoptionDate: '2026-03-02' } },
+            { toId: 'ob', type: 'adoptive-parent', specificRole: 'Adoptive Father', dates: { adoptionDate: '2026-03-02' } }
+        ],
+        categories: ['family'], sharedTo: [],
+        emails: [], phones: [],
+        address: { city: 'Cambridge', country: 'United Kingdom', street: '4 Mill Road', postal: 'CB1 2AD', label: 'Home' },
+        socials: [],
+        notes: 'Kinship adoption finalised March 2026 \u2014 Oliver\u2019s late sister\u2019s son. Nursery at Mill Road Day Care.'
+    },
+    {
+        // John's father — deceased. From Sarah's perspective: Father-in-Law.
+        id: 'gj', firstName: 'George', familyName: 'Johnson', name: 'George Johnson',
+        role: 'Father-in-Law', roleLayer1: 'Extended Family', roleLayer2: 'Father-in-Law',
+        photo: '',
+        dob: '1949-05-20', dod: '2020-04-11',
+        alive: false, lifeStatus: 'Deceased', gender: 'Male',
+        placeOfBirth: 'Leeds, United Kingdom',
+        citizenships: ['United Kingdom'],
+        placeOfDeath: 'York, United Kingdom',
+        causeOfDeath: 'Pneumonia',
+        burialLocation: 'York Cemetery',
+        deathNotes: 'Master mechanic \u2014 ran his own garage in York for 35 years; John\u2019s first teacher in everything with an engine.',
+        relationships: [
+            { toId: 'jj', type: 'child' },         // John is George's son
+            { toId: 'mj', type: 'spouse', dates: { marriageDate: '1975-06-14' } }
+        ],
+        categories: ['family'], sharedTo: [],
+        emails: [], phones: [],
+        address: { city: 'York', country: 'United Kingdom', street: '23 Bootham Row', postal: 'YO30 7BL', label: 'Last residence' },
+        socials: [],
+        notes: 'John\u2019s father. Passed away April 11, 2020 (age 70).'
+    },
+    {
+        // John's mother — living, in York. From Sarah's perspective: Mother-in-Law.
+        id: 'mj', firstName: 'Margaret', familyName: 'Johnson', name: 'Margaret Johnson',
+        role: 'Mother-in-Law', roleLayer1: 'Extended Family', roleLayer2: 'Mother-in-Law',
+        photo: '',
+        dob: '1952-10-02', alive: true, lifeStatus: 'Living', gender: 'Female',
+        placeOfBirth: 'Harrogate, United Kingdom',
+        citizenships: ['United Kingdom'],
+        relationships: [
+            { toId: 'jj', type: 'child' },         // John is Margaret's son
+            { toId: 'gj', type: 'spouse', dates: { marriageDate: '1975-06-14' } }
+        ],
+        categories: ['family'], sharedTo: [],
+        emails: [{ value: 'margaret.johnson52@gmail.com', primary: true, label: 'Personal' }],
+        phones: [{ code: '+44', value: '+44 7700 900666', primary: true, label: 'Mobile' }],
+        address: { city: 'York', country: 'United Kingdom', street: '23 Bootham Row', postal: 'YO30 7BL', label: 'Home' },
+        socials: [],
+        notes: 'Retired primary school teacher. Widowed 2020 \u2014 lives independently in York; visits Hampstead every Christmas.'
     },
     {
         id: 'enzo', firstName: 'Enzo', familyName: '', name: 'Enzo',

@@ -37,6 +37,36 @@
     function S() { return window.PA_SCHEMA; }
 
     /* ─────────────────────────── OPEN / CLOSE ───────────────────────────── */
+    /* Семейните person записи НЕ минават през този wizard — единната порта
+       paOpenQuickCreate (spec RECORD_CREATE_FLOW v1 §2.4, A4: един двигател).
+       Групата (sub) става preset Layer 1. Връща true при делегация. */
+    var SUB_TO_LSC = {
+        'Spouse / Partner':         'Spouses / Partners',
+        'Former Spouse / Partners': 'Former Partner / Spouse',
+        'Children':                 'Children',
+        'Parents':                  'Parents',
+        'Siblings':                 'Siblings',
+        'Grandparents':             'Grandparents',
+        'Grandchildren':            'Grandchildren',
+        'Pets':                     'Pets',
+        'Extended Family':          'Other'
+    };
+    function delegateFamilyCreate() {
+        if (!ST || ST.kind !== 'person') return false;
+        var dir = ST.dir || (ST.category === 'Network' ? 'network'
+                          : ST.category === 'Family' ? 'family' : null);
+        if (dir !== 'family') return false;
+        if (typeof window.paOpenQuickCreate !== 'function') return false;
+        var layer1 = ST.sub ? (SUB_TO_LSC[ST.sub] || ST.sub) : null;
+        unmount();
+        window.paOpenQuickCreate({
+            presetLayer1: layer1,
+            lockLayer1: !!layer1,
+            origin: 'header'
+        });
+        return true;
+    }
+
     function openAddRecord(cfg) {
         cfg = cfg || {};
         if (!S()) { console.warn('[paAddRecord] PA_SCHEMA missing — include _data/recordSchema.js'); return; }
@@ -56,6 +86,7 @@
             data: {},
             dirty: false
         };
+        if (delegateFamilyCreate()) return;
         ST.step = ST.mode ? 'cards' : 'mode';
         if (ST.step === 'cards') prepareCards();
         mount();
@@ -675,11 +706,15 @@
         var b;
         if ((b = body.querySelector('.par-mode-continue'))) b.addEventListener('click', function () {
             if (!ST.mode) return;
-            if (scopeResolved()) { prepareCards(); ST.step = 'cards'; } else ST.step = 'scope';
+            if (scopeResolved()) {
+                if (delegateFamilyCreate()) return;
+                prepareCards(); ST.step = 'cards';
+            } else ST.step = 'scope';
             render();
         });
         if ((b = body.querySelector('.par-scope-continue'))) b.addEventListener('click', function () {
             if (!scopeResolved()) return;
+            if (delegateFamilyCreate()) return;
             prepareCards(); ST.step = 'cards'; render();
         });
         if ((b = body.querySelector('.par-next'))) b.addEventListener('click', function () {
