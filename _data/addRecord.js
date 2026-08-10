@@ -993,7 +993,7 @@
         /* Deceased → offer Post-Loss Support ONLY for a recent loss, and only
            AFTER the record is saved (Violetka 2026-07-30: „може да е за стар
            роднина който е починал отдавна… като запази да излиза съобщение“).
-           Nothing is moved to another directory — "In Memory" is a STATE of the
+           Nothing is moved to another directory — "In Memoriam" is a STATE of the
            record, not a place; it stays in the family group it was created in. */
         if (d.lifeStatus === 'Deceased' && dir === 'family'
             && typeof window.paShowInMemoryPopup === 'function') {

@@ -190,7 +190,7 @@
         if (isSelf) {
             badge = '<div class="pd-badge pd-badge-owner">Plan Owner</div>';
         } else if (person.alive === false) {
-            badge = '<div class="pd-badge pd-badge-memorial">In Memory</div>';
+            badge = '<div class="pd-badge pd-badge-memorial">In Memoriam</div>';
         } else {
             const roles = (window.PA && PA.assignments)
                 ? PA.assignments.forPerson(person.id).reduce((acc, a) => acc.concat(PA.assignments.roles(a)), [])
@@ -275,14 +275,14 @@
             const topStatusColor = '#61C553';
             /* Footer typography (Violetka 2026-05-26 reference):
                  Living   → "Date of Birth: [DOB] • Age: [N]"
-                 Deceased → "In Memory: [DOB] • [DoD]"
+                 Deceased → "In Memoriam: [DOB] • [DoD]"
                Labels are 12/15 #000 opacity 0.5; values are 14/18 #000
                weight 600; the • bullet matches label styling. */
             let footerHtml;
             if (isDeceased) {
                 const dodFmt = person.dod ? formatDOB(person.dod) : '—';
                 footerHtml = `
-                    <span class="fr-tile-ftr-label">In Memory:</span>
+                    <span class="fr-tile-ftr-label">In Memoriam:</span>
                     <span class="fr-tile-ftr-value">${dob || '—'}</span>
                     <span class="fr-tile-ftr-bullet">•</span>
                     <span class="fr-tile-ftr-value">${dodFmt}</span>
@@ -491,7 +491,7 @@
                          +  '<td>' + rel + '</td>'
                          +  '<td>' + fmt(dob) + '</td>'
                          +  '<td>' + age + '</td>'
-                         +  '<td><span class="pd-tstatus" data-life="' + life + '">' + (life === 'deceased' ? 'In Memory' : 'Living') + '</span></td>'
+                         +  '<td><span class="pd-tstatus" data-life="' + life + '">' + (life === 'deceased' ? 'In Memoriam' : 'Living') + '</span></td>'
                          +  '</tr>';
                 });
             });

@@ -3734,7 +3734,7 @@
                 else if (p.professionalTitle || p.organisation) bits.push([p.professionalTitle, p.organisation].filter(Boolean).join(', '));
                 else if (p.species) bits.push([p.species, p.breed].filter(Boolean).join(' · '));
                 if (p.dob) { var y = String(p.dob).slice(0, 4); if (y) bits.push(y); }
-                if (p.lifeStatus === 'deceased' || p.lifeStatus === 'Deceased') bits.push('In Memory');
+                if (p.lifeStatus === 'deceased' || p.lifeStatus === 'Deceased') bits.push('In Memoriam');
                 return {
                     title: p.name,
                     sub: bits.join('  ·  ') || 'Record',
@@ -5909,7 +5909,7 @@
                     });
                 }
                 // Rebuild focal profile-header-card from updated peopleStore
-                // (handles name + path + DoB/Age + role + In Memory bullet).
+                // (handles name + path + DoB/Age + role + In Memoriam bullet).
                 if (typeof window.applyRecordCardHeader === 'function') {
                     var __paP = window.peopleById(window.__paViewedPersonRealId);
                     if (__paP) window.applyRecordCardHeader(__paP);
@@ -28885,7 +28885,7 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
               '<div class="fr-avatar-initials">' + escHtml(initials || '??') + '</div>';
         var lifeDotCls = isDeceased ? 'fr-life-dot deceased' : 'fr-life-dot';
         var rightBadge = isDeceased
-            ? '<div class="fr-in-memory-badge">In Memory</div>'
+            ? '<div class="fr-in-memory-badge">In Memoriam</div>'
             : '<div class="fr-role-badge">Beneficiary</div>';
         var idEsc = escHtml(p.id);
         // Needs-clarification (2026-08-06): ONE state, shown in the tree AND
@@ -29567,7 +29567,7 @@ window.paRenderFamilyPage = function paRenderFamilyPage() {
             }
         }
         var inMemoryBadge = isDeceased
-            ? '<div class="fr-in-memory-badge">In Memory</div>'
+            ? '<div class="fr-in-memory-badge">In Memoriam</div>'
             : '';
         // Always emit BOTH img + initials so paSyncPersonAvatars can flip
         // visibility when photo is added/removed after render (canonical pattern).
@@ -29596,16 +29596,16 @@ window.paRenderFamilyPage = function paRenderFamilyPage() {
            Asset tile format) adapted for F&R content (Violetka 2026-05-25
            "ей така трябва да изглеждат картите но да са на рекърд не на
            асети а на фора"):
-             - Top row: life-status dot + "Living"/"In Memory" label + ⋯ menu
+             - Top row: life-status dot + "Living"/"In Memoriam" label + ⋯ menu
              - Avatar 80×80 (with photo or initials, 2-circle pattern)
              - Name (Inter 600 16/20) + Role/relationship subcategory
              - Footer strip (white, 40 tall): "Date of Birth:" + date,
                with age below or formatted as Asset Value/Balance pattern */
-        var statusLabel = isDeceased ? 'In Memory' : 'Living';
+        var statusLabel = isDeceased ? 'In Memoriam' : 'Living';
         var statusColor = isDeceased ? '#FF2C55' : '#61C553';
         var ageNum = p.dob ? ageFrom(p.dob) : '';
         var dobShort = p.dob ? fmtDate(p.dob) : '';
-        var footerLabel = isDeceased ? 'In Memory:' : 'Date of Birth:';
+        var footerLabel = isDeceased ? 'In Memoriam:' : 'Date of Birth:';
         var footerValue = dobShort || '—';
         return ''
             + '<div class="fr-tile fr-card-wrap" id="fr-wrap-' + idEsc + '" data-person-id="' + idEsc + '" onclick="' + clickHandler + '">'
@@ -29832,7 +29832,7 @@ if (typeof document !== 'undefined'
             var year = String(p.dob).slice(0, 4);
             if (year) bits.push(year);
         }
-        if (p.lifeStatus === 'deceased') bits.push('In Memory');
+        if (p.lifeStatus === 'deceased') bits.push('In Memoriam');
         return bits.join('  ·  ');
     }
 
@@ -30034,7 +30034,7 @@ if (typeof document !== 'undefined'
             +     '<div class="fm-filter-section-title">By status</div>'
             +     '<div class="fm-filter-row is-active" data-fm-filter="all"><span>All</span><span class="fm-filter-count" data-count></span></div>'
             +     '<div class="fm-filter-row" data-fm-filter="living"><span>Living</span><span class="fm-filter-count" data-count></span></div>'
-            +     '<div class="fm-filter-row" data-fm-filter="deceased"><span>In memory</span><span class="fm-filter-count" data-count></span></div>'
+            +     '<div class="fm-filter-row" data-fm-filter="deceased"><span>In Memoriam</span><span class="fm-filter-count" data-count></span></div>'
             +   '</div>'
             +   '<div class="fm-filter-divider"></div>'
             +   '<div class="fm-filter-section" id="fmGenSection">'
@@ -32843,11 +32843,11 @@ bg: {
 'Uncle':'Чичо','Aunt':'Леля','Cousin':'Братовчед(ка)','Niece':'Племенница','Nephew':'Племенник',
 'Son-in-Law':'Зет','Daughter-in-Law':'Снаха','Former Son-in-Law':'Бивш зет','Former Daughter-in-Law':'Бивша снаха','Mother-in-law':'Майка на партньора','Father-in-law':'Баща на партньора','Sister-in-law':'Сестра на партньора','Brother-in-law':'Брат на партньора','In-Law':'Сват / роднина по сватовство',
 'Add Father':'Добави баща','Add Mother':'Добави майка','Add Grandfather':'Добави дядо','Add Grandmother':'Добави баба','Add Great-Grandfather':'Добави прадядо','Add Great-Grandmother':'Добави прабаба','Add Child':'Добави дете','Add Parent':'Добави родител','Add Sibling':'Добави брат/сестра','Add Partner / Spouse':'Добави партньор / съпруг','Add Pet':'Добави любимец','Add Grandchild':'Добави внуче','Add Extended Family':'Добави разширено семейство','Add Former Partner / Spouse':'Добави бивш партньор','Add Family Member':'Добави член на семейството','Add Family':'Добави роднина','Add Document':'Добави документ',
-'View':'Изглед','Family':'Семейство','Pedigree':'Родословие','Generations':'Поколения','Extended family':'Разширено семейство','By status':'По статус','By generation':'По поколение','By data':'По данни','All':'Всички','Living':'Живи','In memory':'Светла памет','Missing photo':'Без снимка','Clear filters':'Изчисти филтрите','Off':'Изкл','On':'Вкл','Search by name…':'Търсене по име…','Find a person…':'Намери човек…',
+'View':'Изглед','Family':'Семейство','Pedigree':'Родословие','Generations':'Поколения','Extended family':'Разширено семейство','By status':'По статус','By generation':'По поколение','By data':'По данни','All':'Всички','Living':'Живи','In Memory':'In Memoriam','Missing photo':'Без снимка','Clear filters':'Изчисти филтрите','Off':'Изкл','On':'Вкл','Search by name…':'Търсене по име…','Find a person…':'Намери човек…',
 'Parent & child':'Родител и дете','Partnership':'Брак и партньорство','Adopted':'Осиновяване','Foster':'Приемна грижа','Separated':'Разделени','Divorced / Dissolved':'Разведени','Current marriage':'Настоящ брак','Former marriage':'Предишен брак','Biological descent':'Кръвно родство','Adopted descent':'Осиновяване','Foster descent':'Приемна грижа','Parents & children':'Родители и деца','Divorced':'Разведени',
 'Step and in-law relationships have no descent line — they are shown through the partnership line.':'Доведените/заварените деца и роднините по сватовство нямат низходяща линия — връзката се чете през брачната линия.',
 'Marital / Partnership Status':'Семейно / партньорско положение','Married':'В брак','Single':'Несемеен(на)','Widowed':'Вдовец / Вдовица','Number of Children':'Брой деца','Minors':'Непълнолетни','Minor':'Непълнолетен','MINOR':'НЕПЪЛНОЛЕТЕН',
-'Role in Your Plan:':'Роля в плана ти:','Not assigned':'Не е зададена','Shared To:':'Споделено с:','Only you':'Още никого','Date of Birth:':'Дата на раждане:','Age:':'Възраст:','Date of Death:':'Дата на смърт:','Age at Passing:':'Възраст при смъртта:','In Memory':'Светла памет','Verified':'Потвърден','Active':'Активен','Archived':'Архивиран',
+'Role in Your Plan:':'Роля в плана ти:','Not assigned':'Не е зададена','Shared To:':'Споделено с:','Only you':'Още никого','Date of Birth:':'Дата на раждане:','Age:':'Възраст:','Date of Death:':'Дата на смърт:','Age at Passing:':'Възраст при смъртта:','In Memory':'In Memoriam','Verified':'Потвърден','Active':'Активен','Archived':'Архивиран',
 'Open Record':'Отвори записа','Share':'Сподели','Remove Relationship':'Премахни връзката','Delete':'Изтрий','Edit':'Редактирай','Confirm':'Потвърди','Suggested':'Предложено','SUGGESTED':'ПРЕДЛОЖЕНО','How related?':'Каква е връзката?','Hide Details':'Скрий детайлите','Save':'Запази','Cancel':'Отказ',
 "It's You":'Това си ти',"IT'S YOU":'ТОВА СИ ТИ','This is You':'Това си ти','Relationship & Status Documents':'Документи за връзки и статус','Relationship Timeline':'Хронология на връзката','Specific Role':'Конкретна роля','Relationship Type':'Тип връзка','Family & Relationships':'Семейство и връзки','My Profile':'Моят профил',
 'It\u2019s You':'Това си ти','IT\u2019S YOU':'ТОВА СИ ТИ',
@@ -36836,7 +36836,7 @@ fr: {
         document.body.classList.toggle('pa-recent-loss', recent);
     };
 
-    /* ── THE "In Memory" MESSAGE — one definition, used everywhere ──────────
+    /* ── THE "In Memoriam" MESSAGE — one definition, used everywhere ──────────
        Violetka 2026-07-30: the empathy + the Post-Loss navigation belong to the
        moment the record is SAVED, as a popup — never inline inside the form.
        Fired from: paCommitPendingDeath() (record page, status changed to
@@ -36912,7 +36912,7 @@ fr: {
             + '</div>';
 
         window.showSystemPopup({
-            title: 'In Memory',
+            title: 'In Memoriam',
             discardLabel: 'Not now',
             /* Three short lines, one voice, ONE red line. The earlier version
                had three paragraphs and seven bold spans — five of them a feature

@@ -1087,7 +1087,7 @@ What would you like to know?</p>
                                 <div class="ei-field-row pa-network-only"><div class="data-value" id="eiReadNetworkDob">—</div><div class="data-label">Date of Birth</div></div>
                                 <!-- Life Status read-mode row (Person Records only — hidden on Plan Owner via pa-record-only) -->
                                 <div class="ei-field-row pa-record-only"><div class="data-value" id="eiReadLifeStatus">Living</div><div class="data-label">Life Status</div></div>
-                                <!-- "In Memory" Death Info block — read mode. Visible only when lifeStatus === 'Deceased' (body.pa-deceased).
+                                <!-- "In Memoriam" Death Info block — read mode. Visible only when lifeStatus === 'Deceased' (body.pa-deceased).
                                      Empty values render as em-dash "—" — canonical visual that becomes the
                                      reference for ALL empty entry fields across the platform. -->
                                 <div class="ei-death-read pa-deceased-only pa-hide-on-network">
@@ -2154,18 +2154,18 @@ What would you like to know?</p>
                     
                     TAB 2: Family Members (List / "All Family Members")
                     - Compact Linked Summary Card (Type 3.4B): full-width, bg rgba(255,255,255,0.5) r:20px
-                    - Avatar 40px left. Name bold 14px. Role badge top-right (Executor/Beneficiary/Plan Owner) OR "In Memory" badge (red, replaces role slot for deceased).
+                    - Avatar 40px left. Name bold 14px. Role badge top-right (Executor/Beneficiary/Plan Owner) OR "In Memoriam" badge (red, replaces role slot for deceased).
                     - Specific Role + DOB•Age (living) OR DOB•DOD (deceased). Font 12px op0.5.
                     - ...menu: Open Record / Update Relationship / Add Family / Update Life Status
                     - Groups: Sarah(PlanOwner) | Spouse/Partner | Former Spouse | Children | Parents | Grandparents | Pets
-                    - Deceased: grayscale avatar, grey life dot, "In Memory" red badge
+                    - Deceased: grayscale avatar, grey life dot, "In Memoriam" red badge
                     - Add Family Member + btn at bottom
                     
                     TAB 3: Timeline — TBD
                     
                     SHARED SUMMARY CARD (top bar): avatars of all family members with names below, scrollable
                     
-                    CANONICAL RULE: "In Memory" occupies Role Indicator slot. No separate badge placement.
+                    CANONICAL RULE: "In Memoriam" occupies Role Indicator slot. No separate badge placement.
                     ================================================================
                     -->
                     <!-- CARD 3: Family & Relationships -->
@@ -2727,7 +2727,7 @@ What would you like to know?</p>
                                     </div><!-- /fr-card-wrap jack -->
                                     <div class="fr-group-label">Grandparents</div>
                                     <!-- Jane Doe Smith --><div class="fr-card-wrap" id="fr-wrap-jane" onclick="frToggleMember('jane',event)">
-                                    <div class="fr-member-card" id="fr-card-jane"><div class="fr-card-top"><div class="fr-avatar-wrap"><img class="fr-avatar" src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=128" alt="Jane Doe Smith" style="filter:grayscale(0.5)"></div><div class="fr-life-dot deceased"></div><div class="fr-card-info"><div class="fr-card-name">Jane Doe Smith</div><div class="fr-card-role">Your Biological Grandmother</div><div class="fr-card-dob">Jan 01, 1920 &ndash; Dec 06, 2000</div></div><div class="fr-card-right"><div class="fr-in-memory-badge">In Memory</div>
+                                    <div class="fr-member-card" id="fr-card-jane"><div class="fr-card-top"><div class="fr-avatar-wrap"><img class="fr-avatar" src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=128" alt="Jane Doe Smith" style="filter:grayscale(0.5)"></div><div class="fr-life-dot deceased"></div><div class="fr-card-info"><div class="fr-card-name">Jane Doe Smith</div><div class="fr-card-role">Your Biological Grandmother</div><div class="fr-card-dob">Jan 01, 1920 &ndash; Dec 06, 2000</div></div><div class="fr-card-right"><div class="fr-in-memory-badge">In Memoriam</div>
                                             </div><div class="fr-menu-btn" onclick="frOpenMenu('jane',event)"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div></div><div class="fr-dropdown" id="fr-dd-jane"><div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div><div class="fr-dropdown-item" onclick="frOpenProfile('jane')"><span class="fr-dropdown-item-text">Open Record</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><div class="fr-dropdown-item remove" onclick="frRemove('jane')"><span class="fr-dropdown-item-text">Remove Relationship</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div></div></div></div>
                                     <div class="fr-expand-panel" id="fr-expand-jane" style="display:none;">
                                         <div class="fr-expand-fields">
@@ -2742,7 +2742,7 @@ What would you like to know?</p>
                                     </div>
                                     </div><!-- /fr-card-wrap jane -->
                                     <!-- John Smith --><div class="fr-card-wrap" id="fr-wrap-johnsmith" onclick="frToggleMember('johnsmith',event)">
-                                    <div class="fr-member-card" id="fr-card-johnsmith"><div class="fr-card-top"><div class="fr-avatar-wrap"><div class="fr-avatar-initials" style="filter:grayscale(1)">JS</div></div><div class="fr-life-dot deceased"></div><div class="fr-card-info"><div class="fr-card-name">John Smith</div><div class="fr-card-role">Your Biological Grandfather</div><div class="fr-card-dob">Feb 05, 1918 &ndash; Nov 02, 1988</div></div><div class="fr-card-right"><div class="fr-in-memory-badge">In Memory</div>
+                                    <div class="fr-member-card" id="fr-card-johnsmith"><div class="fr-card-top"><div class="fr-avatar-wrap"><div class="fr-avatar-initials" style="filter:grayscale(1)">JS</div></div><div class="fr-life-dot deceased"></div><div class="fr-card-info"><div class="fr-card-name">John Smith</div><div class="fr-card-role">Your Biological Grandfather</div><div class="fr-card-dob">Feb 05, 1918 &ndash; Nov 02, 1988</div></div><div class="fr-card-right"><div class="fr-in-memory-badge">In Memoriam</div>
                                             </div><div class="fr-menu-btn" onclick="frOpenMenu('johnsmith',event)"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div></div><div class="fr-dropdown" id="fr-dd-johnsmith"><div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div><div class="fr-dropdown-item" onclick="frOpenProfile('johnsmith')"><span class="fr-dropdown-item-text">Open Record</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><div class="fr-dropdown-item remove" onclick="frRemove('johnsmith')"><span class="fr-dropdown-item-text">Remove Relationship</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div></div></div></div>
                                     <div class="fr-expand-panel" id="fr-expand-johnsmith" style="display:none;">
                                         <div class="fr-expand-fields">
@@ -2757,7 +2757,7 @@ What would you like to know?</p>
                                     </div>
                                     </div><!-- /fr-card-wrap johnsmith -->
                                     <!-- Ben White --><div class="fr-card-wrap" id="fr-wrap-ben" onclick="frToggleMember('ben',event)">
-                                    <div class="fr-member-card" id="fr-card-ben"><div class="fr-card-top"><div class="fr-avatar-wrap"><div class="fr-avatar-initials" style="filter:grayscale(1)">BW</div></div><div class="fr-life-dot deceased"></div><div class="fr-card-info"><div class="fr-card-name">Ben White</div><div class="fr-card-role">Your Biological Grandfather</div><div class="fr-card-dob">Oct 17, 1927 &ndash; Jul 22, 1990</div></div><div class="fr-card-right"><div class="fr-in-memory-badge">In Memory</div>
+                                    <div class="fr-member-card" id="fr-card-ben"><div class="fr-card-top"><div class="fr-avatar-wrap"><div class="fr-avatar-initials" style="filter:grayscale(1)">BW</div></div><div class="fr-life-dot deceased"></div><div class="fr-card-info"><div class="fr-card-name">Ben White</div><div class="fr-card-role">Your Biological Grandfather</div><div class="fr-card-dob">Oct 17, 1927 &ndash; Jul 22, 1990</div></div><div class="fr-card-right"><div class="fr-in-memory-badge">In Memoriam</div>
                                             </div><div class="fr-menu-btn" onclick="frOpenMenu('ben',event)"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div></div><div class="fr-dropdown" id="fr-dd-ben"><div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div><div class="fr-dropdown-item" onclick="frOpenProfile('ben')"><span class="fr-dropdown-item-text">Open Record</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><div class="fr-dropdown-item remove" onclick="frRemove('ben')"><span class="fr-dropdown-item-text">Remove Relationship</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div></div></div></div>
                                     <div class="fr-expand-panel" id="fr-expand-ben" style="display:none;">
                                         <div class="fr-expand-fields">
@@ -5161,7 +5161,7 @@ What would you like to know?</p>
                              Canonical Glassmorphic card + Two-Circle Avatar
                              Pattern (LOCKED: 240×180, #EDEDED outer + #FFFFFF
                              inner, blur 10, shadow 0px 10px 30px #00000029).
-                             "In memory of" eyebrow + Source Serif 4 name +
+                             "In Memoriam of" eyebrow + Source Serif 4 name +
                              dates + italic Source Serif 4 tribute. Calm,
                              dignified, spacious — NOT a social profile header. -->
                         <div class="memorial-hero" id="memorialHero">
@@ -5171,7 +5171,7 @@ What would you like to know?</p>
                                     <span class="memorial-hero-initials" id="memorialHeroInitials">—</span>
                                 </div>
                             </div>
-                            <div class="memorial-hero-eyebrow">In memory of</div>
+                            <div class="memorial-hero-eyebrow">In Memoriam of</div>
                             <h1 class="memorial-hero-name" id="memorialHeroName">—</h1>
                             <div class="memorial-hero-dates" id="memorialHeroDates">—</div>
                             <p class="memorial-hero-tribute" id="memorialHeroTribute">A short remembrance line will appear here once the memorial is set up.</p>
@@ -5926,7 +5926,7 @@ What would you like to know?</p>
         // XD reference: John Johnson card → "My Family · Husband · Since Sep 28, 2005"
         // + DoB + Age + Role in Your Plan + Shared To avatars.
         // Pet → "My Family · Dog · Golden Retriever" (no Spouse role line).
-        // Deceased → red "In Memory" + Date of Death + "Age at Passing".
+        // Deceased → red "In Memoriam" + Date of Death + "Age at Passing".
         function applyRecordCardHeader(p) {
             if (!p) return;
             // 3-letter month + day (NO leading zero) per Violetka 2026-05-16
@@ -6146,7 +6146,7 @@ What would you like to know?</p>
                 // Canonical values: Beneficiary / Executor / Contributor / Not assigned
                 // (fallback when sharedTo array is empty).
                 // Hidden for deceased records per user spec 2026-05-08 (a deceased
-                // person has no active role in the plan — show only In Memory).
+                // person has no active role in the plan — show only In Memoriam).
                 // Hidden for pets.
                 if (!isPet && !isDeceased) {
                     // Reads the grant store — the single source of truth. It used to
@@ -6163,11 +6163,11 @@ What would you like to know?</p>
                     }
                     rows.push('<li><span class="profile-meta-label">Role in Your Plan:</span> <span class="profile-meta-value">' + roles + '</span></li>');
                 }
-                // In Memory bullet — RED bullet + RED text. Added FIRST (unshift) per XD,
+                // In Memoriam bullet — RED bullet + RED text. Added FIRST (unshift) per XD,
                 // sits as top row above DoB/DoD. Class .profile-meta-in-memory drives
                 // the red bullet color (overrides default black ::before background).
                 if (isDeceased) {
-                    rows.unshift('<li class="profile-meta-in-memory"><span class="profile-meta-value">In Memory</span></li>');
+                    rows.unshift('<li class="profile-meta-in-memory"><span class="profile-meta-value">In Memoriam</span></li>');
                 }
                 // Shared To: keep the existing hardcoded avatars (Executor + Lawyer = Emily White + Mark Davis)
                 // Shared To — the real people who can see THIS record, projected
@@ -8815,7 +8815,7 @@ What would you like to know?</p>
             }
             if (typeof applyEiReadFields === 'function') applyEiReadFields(p);
             if (typeof applyRecordViewState === 'function') applyRecordViewState();
-            /* Saved as deceased → the In Memory message (with the Post-Loss
+            /* Saved as deceased → the In Memoriam message (with the Post-Loss
                navigation) appears HERE, on save, as a popup — never inline in
                the form. It self-suppresses for a loss older than 12 months. */
             if (p.lifeStatus === 'Deceased' && typeof window.paShowInMemoryPopup === 'function') {
@@ -9575,8 +9575,8 @@ What would you like to know?</p>
     })();
     </script>
 
-    <script src="_data/i18n-bg.js?v=20260810powner"></script>
-    <script src="_shared.js?v=20260811adopt1"></script>
+    <script src="_data/i18n-bg.js?v=20260811memoriam"></script>
+    <script src="_shared.js?v=20260811memoriam"></script>
     <script src="_data/postLossContent.js?v=20260730b"></script>
 
     <!-- Sidebar nav highlight: when viewing a person record, highlight the
