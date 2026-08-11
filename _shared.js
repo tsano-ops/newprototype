@@ -32886,6 +32886,8 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
+'Individual Essentials':'Лични основи','Request update':'Поискай обновяване','No roles granted yet':'Още няма дадени роли','You have not asked anyone for anything yet.':'Още не си помолила никого за нищо.','Only you can see this record. Use Add New Share to give a trusted person access — start with your Executor.':'Само ти виждаш този запис. Използвай „Ново споделяне", за да дадеш достъп на доверен човек — започни с изпълнителя си.','No e-mail added yet.':'Още няма добавен имейл.','No phone added yet.':'Още няма добавен телефон.','No social media profile added yet.':'Още няма добавен профил в социални мрежи.','Set':'Задай','No known allergies':'Няма известни алергии','No known medical conditions':'Няма известни заболявания','This person has no access and no tasks. Share a record or assign a task to give them a role.':'Този човек няма достъп и няма задачи. Сподели запис или възложи задача, за да получи роля.','Yes':'Да','No':'Не','Gen':'Пок.',
+
 'Select Gender':'Избери пол','Prefer Not to Say':'Предпочитам да не казвам',
 
 'Configure Relationship':'Настройка на връзката','Search or add a person':'Потърси или добави човек','Spouses & Partners':'Съпрузи и партньори','When the Marriage was Concluded':'Кога е сключен бракът','Add Context…':'Добави контекст…','Add Context...':'Добави контекст…',
@@ -33016,6 +33018,19 @@ fr: {
         }
     } catch (e) {}
     PA.I18N_TPL = [
+        { re: /^Bring (.+) into your plan$/, fn: function(lang, s0, name) {
+            if (lang !== 'bg') return s0;
+            return 'Въведи ' + name + ' в плана си';
+        } },
+        { re: /^No medical info added for (.+) yet$/, fn: function(lang, s0, name) {
+            if (lang !== 'bg') return s0;
+            return 'Още няма медицинска информация за ' + name;
+        } },
+        { re: /\(Age at passing (\d+)\)/, fn: function(lang, s0, n) {
+            if (lang !== 'bg') return s0;
+            return s0.replace(/\(Age at passing \d+\)/, '(' + n + ' г. при смъртта)');
+        } },
+
         { re: /^Adding a (.+) to (.+)$/, fn: function(lang, s0, what, who) {
             if (lang !== 'bg') return s0;
             var w = (PA.I18N.bg[what] || what);
