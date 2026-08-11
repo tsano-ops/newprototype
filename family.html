@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260811tree2">
+    <link rel="stylesheet" href="_shared.css?v=20260811ux2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body class="page-family-tree">
@@ -696,6 +696,14 @@ What would you like to know?</p>
                         <input id="ftreeFindInput" type="text" placeholder="Find a person…" autocomplete="off">
                         <div class="ftree-findperson-dropdown" id="ftreeFindDropdown"></div>
                     </div>
+                    <!-- Топ „+" (UX одит 2026-08-11): първичното действие беше
+                         само на дъното след 4 екрана скрол. Същото шаси като
+                         ⋯ бутона; отваря единната Quick Create порта. -->
+                    <button class="pd-tabs-menu pd-tabs-add" type="button" title="Add Family Member"
+                            aria-label="Add Family Member"
+                            onclick="window.paOpenQuickCreate && paOpenQuickCreate({origin:'directory'})">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
                     <div class="pd-tabs-menu-wrap">
                         <button class="pd-tabs-menu" type="button" title="More options" aria-label="More options"
                                 onclick="this.parentElement.classList.toggle('open')">
@@ -891,10 +899,10 @@ What would you like to know?</p>
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/persistence.js?v=20260811gate5"></script>
     <script src="_data/timeline.js"></script>
-    <script src="_data/peopleDirectory.js?v=20260811memoriam"></script>
+    <script src="_data/peopleDirectory.js?v=20260811ux1"></script>
     <script src="_data/familyFindPerson.js?v=20260810anchor"></script>
     <script src="_data/i18n-bg.js?v=20260811memoriam"></script>
-    <script src="_shared.js?v=20260811qa4"></script>
+    <script src="_shared.js?v=20260811ux4"></script>
     <!-- Add Record — canonical creation flow (schema first, engine second) -->
     <script src="_data/recordSchema.js?v=20260730a"></script>
     <script src="_data/addRecord.js?v=20260811memoriam"></script>

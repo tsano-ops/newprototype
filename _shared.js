@@ -11706,7 +11706,10 @@
                 'Pet':                      'Pets',
                 'Extended Family':          'Other'
             };
-            const presetLayer1 = opts.presetLayer1Override || FR_TO_LSC_LAYER1[meta.layer1] || meta.layer1;
+            // При ВИДИМ Layer 1 picker без контекстен preset — placeholder,
+            // не предизбрано 'Other' (UX 2026-08-11: случайни „Други" връзки).
+            const presetLayer1 = opts.presetLayer1Override
+                || (opts.showRelationshipType ? '' : (FR_TO_LSC_LAYER1[meta.layer1] || meta.layer1));
             function escHtmlLocal(s) {
                 return String(s == null ? '' : s)
                     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -13718,7 +13721,7 @@
         // Life Story "Add moment" (2a) — a manual moment IS an entry
         // (approved Life Story rebuild spec): canonical ANEF shell,
         // cardKey 'lifestory', media → Album, contribute/share for free.
-        lifestory:   { btn: 'lifeStoryAddEventBtn', form: 'lifestoryEntryForm' },
+        lifestory:   { btn: 'lsAddMomentBtn', form: 'lifestoryEntryForm' },
     };
 
     function openEntryForm(card) {
@@ -19144,15 +19147,43 @@
                     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
                     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
             };
+            // Превод ПРЕДИ вмъкване (UX одит 2026-08-11): '• '-префиксът правеше
+            // текстовия възел неразпознаваем за речника и попъпът оставаше EN.
+            const trMsg = function (m) {
+                try {
+                    var lang = (window.PA && PA.lang) ? PA.lang() : 'en';
+                    if (lang !== 'en' && PA.I18N && PA.I18N[lang] && PA.I18N[lang][m]) return PA.I18N[lang][m];
+                } catch (e2) {}
+                return m;
+            };
             const bodyHtml = errors.map(function (e) {
-                return '<div class="sysmsg-bullet">• ' + escHtml(e.message) + '</div>';
+                return '<div class="sysmsg-bullet">• ' + escHtml(trMsg(e.message)) + '</div>';
             }).join('');
             window.showSystemPopup({
-                title: 'Missing Information',
+                title: trMsg('Missing Information'),
                 bodyHtml: bodyHtml,
                 actionLabel: 'OK',
                 hideDiscard: true,
-                onAction: function () { /* dismiss */ }
+                onAction: function () {
+                    // Заведи потребителя до първата грешка (UX одит 2026-08-11):
+                    // формата е ~3 екрана, а Save е на дъното — без това търси сам.
+                    try {
+                        var firstErr = form.querySelector('.is-error');
+                        if (!firstErr) return;
+                        var n = firstErr.parentElement, scroller = null;
+                        while (n && n !== document.body) {
+                            var cs = getComputedStyle(n);
+                            if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight) { scroller = n; break; }
+                            n = n.parentElement;
+                        }
+                        var target = scroller || document.scrollingElement;
+                        var fr = firstErr.getBoundingClientRect();
+                        var tr = scroller ? scroller.getBoundingClientRect() : { top: 0 };
+                        // Директно (не smooth): в модалния скролер smooth
+                        // тихо не се изпълнява (проверено 2026-08-11).
+                        target.scrollTop = target.scrollTop + (fr.top - tr.top) - 120;
+                    } catch (e3) {}
+                }
             });
         } else {
             alert(errors.map(e => '• ' + e.message).join('\n'));
@@ -20377,7 +20408,11 @@
         if (form.id === 'lifestoryEntryForm') {
             const r = saveCanonicalEntry(form, data, { cardKey: 'lifestory', groupTitle: 'Life Moments' });
             if (!document.querySelector('.entry-form-wrap.open')) {
+                // Persist NOW (saveCanonicalEntry itself doesn't, and the
+                // debounced auto-save would lose the race with the reload).
+                try { if (window.paSaveAll) window.paSaveAll(); else if (window.paSaveEntries) window.paSaveEntries(); } catch (e) {}
                 try { sessionStorage.setItem('paOpenLifeStoryTab', '1'); } catch (e) {}
+                if (window.showToast) window.showToast('Moment saved — it takes its place in the story');
                 setTimeout(() => location.reload(), 700);
             }
             return r;
@@ -26156,6 +26191,31 @@ window.paSyncPersonAvatars = function paSyncPersonAvatars() {
 // ЕДНА възраст за цялата платформа (UX одит 2026-08-11: Liam беше 17 в
 // директорията и 18 на дървото/F&R — дървото смяташе само по година).
 // Рожден-ден-осъзната; dod = възраст при смъртта.
+// Броячи на F&R групите (UX одит 2026-08-11: „Близко семейство" свито
+// изглежда еднакво при 0 и 9 връзки). Смята видимите member карти във
+// всяко .fr-section-body и поддържа .fr-section-count в хедъра му.
+window.paFrSyncSectionCounts = function (root) {
+    root = root || document;
+    root.querySelectorAll('.fr-section-header').forEach(function (hdr) {
+        var body = hdr.nextElementSibling;
+        if (!body || !body.classList || !body.classList.contains('fr-section-body')) return;
+        var n = body.querySelectorAll('.fr-member-card').length;
+        var left = hdr.querySelector('.fr-section-header-left') || hdr;
+        var cnt = left.querySelector('.fr-section-count');
+        if (!cnt) {
+            cnt = document.createElement('div');
+            cnt.className = 'fr-section-count';
+            var title = left.querySelector('.fr-section-title');
+            if (title && title.nextSibling) left.insertBefore(cnt, title.nextSibling);
+            else left.appendChild(cnt);
+        }
+        cnt.textContent = n;
+    });
+};
+document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () { try { window.paFrSyncSectionCounts(); } catch (e) {} }, 1200);
+});
+
 window.paAgeOf = function (dob, dod) {
     if (!dob) return null;
     var b = new Date(dob); if (isNaN(b.getTime())) return null;
@@ -29062,7 +29122,7 @@ window.paInjectFamilyMembersIntoFRCard = function paInjectFamilyMembersIntoFRCar
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></div>'
              +       '</div>'
              +       '<div class="fr-dropdown-item remove" onclick="event.stopPropagation();frDelete(\'' + idEsc + '\')">'
-             +         '<span class="fr-dropdown-item-text">Delete</span>'
+             +         '<span class="fr-dropdown-item-text">Delete Record</span>'
              +         '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div>'
              +       '</div>'
              +     '</div>'
@@ -32886,6 +32946,25 @@ if (typeof document !== 'undefined'
     };
     PA.I18N = {
 bg: {
+'Health information & records':'Здравна информация и записи',
+
+'Identity & key details':'Самоличност и ключови данни',
+'Their key contact details':'Данните за контакт на този човек',
+'The family structure that shapes your plan':'Семейната структура, която оформя плана ти',
+'Work history & memberships':'Трудова история и членства',
+'The roles and access this family member has':'Ролите и достъпът на този член на семейството',
+'Planning, responsibilities & document updates':'Планиране, отговорности и обновяване на документи',
+'Who can access this record and what they can see':'Кой има достъп до този запис и какво вижда',
+'All important contact details for this family member—such as their email and phone—are stored here in one organised place. These details are used whenever you choose to contact them through PlanAfter: sending an invitation, sharing information, or assigning a role or task. Keeping their contact information accurate makes communication easy and ensures your messages reach the right person without confusion or delay.':'Всички важни данни за контакт на този член на семейството — имейл, телефон — се пазят тук, на едно подредено място. Използват се, когато избереш да се свържеш с него през PlanAfter: покана, споделяне на информация, възлагане на роля или задача. Точните данни правят комуникацията лесна и гарантират, че съобщенията ти стигат до правилния човек без объркване и забавяне.',
+'All family connections and legal relationships for this person are gathered here in one structured view. This information is essential for understanding how they fit into your plan. Keeping these details organised, along with key documents such as marriage, divorce or adoption certificates, ensures clarity for you today and prevents confusion for your loved ones in the future.':'Всички семейни връзки и правни отношения на този човек са събрани тук в един структуриран изглед. Тази информация е съществена, за да разбираш мястото му в плана ти. Поддържането ѝ подредена, заедно с ключови документи като удостоверения за брак, развод или осиновяване, дава яснота на теб днес и спестява объркване на близките ти утре.',
+'All medical reports, diagnoses, treatments and results related to this family member are kept neatly in one place so nothing is lost. Everything is one click away in emergencies, helping doctors act quickly and giving your family the clarity needed to make safe and informed decisions if support is ever required.':'Всички медицински доклади, диагнози, лечения и резултати на този член на семейството се пазят подредени на едно място, за да не се губи нищо. При спешност всичко е на един клик — помага на лекарите да действат бързо и дава на семейството яснотата да взима сигурни и информирани решения, ако потрябва подкрепа.',
+'Diplomas, certificates and learning milestones are gathered in one organised place, making important documents easy to access whenever they’re needed. Keeping education history complete preserves meaningful moments of development and achievement, enriching the person’s Life Story and supporting your family’s long-term records and planning.':'Дипломи, сертификати и учебни постижения са събрани на едно подредено място — важните документи са достъпни винаги, когато потрябват. Пълната образователна история пази значимите моменти на развитие и постижения, обогатява житейската история на човека и подкрепя дългосрочните записи и планиране на семейството.',
+'Work roles, employment documents and professional memberships are stored together in one structured place for quick, reliable access. Having contracts, confirmations and licenses organised supports administrative needs today and preserves a clear record of this person’s professional journey for the future.':'Работни роли, трудови документи и професионални членства се съхраняват заедно на едно структурирано място за бърз и надежден достъп. Подредените договори, потвърждения и лицензи помагат административно днес и пазят ясна следа от професионалния път на човека за в бъдеще.',
+'Values, interests and cultural background—along with documents such as baptism records, cultural memberships or hobby achievements—are collected here in one organised space. This enriches the person’s Life Story and helps your family understand and honour what mattered most to them.':'Ценности, интереси и културен произход — заедно с документи като кръщелни свидетелства, културни членства или постижения от хобита — се събират тук на едно подредено място. Това обогатява житейската история на човека и помага на семейството да разбира и почита това, което е било най-важно за него.',
+'Here you can see the roles this family member holds in your PlanAfter and manage the level of access they are granted. Clear permissions protect both your privacy and theirs, ensuring everyone understands their responsibilities and involvement in your plan.':'Тук виждаш ролите, които този член на семейството има в твоя PlanAfter, и управляваш нивото на достъп, което му е дадено. Ясните права пазят и твоята, и неговата поверителност и гарантират, че всеки разбира отговорностите и участието си в плана ти.',
+'Tasks, renewal dates and follow-ups related to this family member are collected in one organised view. From updating documents and scheduling appointments to ongoing responsibilities—everything remains clear and organised. This supports your daily planning and provides a reliable roadmap for loved ones if they ever need to step in.':'Задачи, срокове за подновяване и последващи действия, свързани с този член на семейството, са събрани в един подреден изглед. От обновяване на документи и уговаряне на прегледи до текущи отговорности — всичко остава ясно и организирано. Това подкрепя ежедневното ти планиране и дава надеждна пътна карта на близките, ако някога се наложи да поемат.',
+'This section shows exactly who can view or use information from this family member’s record. It provides full transparency and control, making sure the right people are informed and prepared to support them when needed.':'Тази секция показва точно кой може да вижда или използва информация от записа на този член на семейството. Дава пълна прозрачност и контрол — правилните хора са информирани и готови да го подкрепят при нужда.',
+
 'Individual Essentials':'Лични основи','Request update':'Поискай обновяване','No roles granted yet':'Още няма дадени роли','You have not asked anyone for anything yet.':'Още не си помолила никого за нищо.','Only you can see this record. Use Add New Share to give a trusted person access — start with your Executor.':'Само ти виждаш този запис. Използвай „Ново споделяне", за да дадеш достъп на доверен човек — започни с изпълнителя си.','No e-mail added yet.':'Още няма добавен имейл.','No phone added yet.':'Още няма добавен телефон.','No social media profile added yet.':'Още няма добавен профил в социални мрежи.','Set':'Задай','No known allergies':'Няма известни алергии','No known medical conditions':'Няма известни заболявания','This person has no access and no tasks. Share a record or assign a task to give them a role.':'Този човек няма достъп и няма задачи. Сподели запис или възложи задача, за да получи роля.','Yes':'Да','No':'Не','Gen':'Пок.',
 
 'Select Gender':'Избери пол','Prefer Not to Say':'Предпочитам да не казвам',

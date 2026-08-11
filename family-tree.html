@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260811tree2">
+    <link rel="stylesheet" href="_shared.css?v=20260811ux2">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body class="page-family-tree ft-sidebar-collapsed ft-ai-collapsed">
@@ -1055,7 +1055,7 @@ What would you like to know?</p>
                         <span class="ftree-ctrl-gens-wrap">
                             <button class="ftree-ctrl ftree-ctrl-gens" type="button" title="Generations to show" aria-label="Choose generations to show"
                                     onclick="document.getElementById('ftreeGensPopover').classList.toggle('open');this.classList.toggle('open');">
-                                <span class="ftree-ctrl-gens-label">Gen</span>
+                                <span class="ftree-ctrl-gens-label" title="Колко поколения от теб да показва дървото">Gen</span>
                                 <span class="ftree-ctrl-gens-value" id="ftreeGensValue">1</span>
                             </button>
                             <div class="ftree-gens-popover" id="ftreeGensPopover" aria-hidden="true">
@@ -1192,7 +1192,7 @@ What would you like to know?</p>
     <!-- Family Tree renderer (Phase 1) — must load AFTER peopleStore.js so
          paBuildTreeForAnchor can traverse the relationship graph at init. -->
     <script src="_data/persistence.js"></script>
-    <script src="_data/familyTree.js?v=20260811qa3"></script>
+    <script src="_data/familyTree.js?v=20260811ux1"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/timeline.js"></script>
@@ -1202,7 +1202,7 @@ What would you like to know?</p>
          ftreeFindPersonInit IIFE which only handled typing, not toggle. -->
     <script src="_data/familyFindPerson.js?v=20260810anchor"></script>
     <script src="_data/i18n-bg.js?v=20260811memoriam"></script>
-    <script src="_shared.js?v=20260811qa4"></script>
+    <script src="_shared.js?v=20260811ux4"></script>
     <script>
     // ============ Family Tree card click → open Person Record ============
     // Per spec 3.4 Compact Linked Summary Card — clicking the card body opens
@@ -2965,8 +2965,17 @@ What would you like to know?</p>
                   '<button class="ftree-onb-skip" type="button">Skip tour</button>' +
                   '<button class="ftree-onb-got-it" type="button">Got it</button>' +
                 '</div>';
-            // Position centered below the anchor card
-            hint.style.top  = (rect.bottom + window.scrollY + 22) + 'px';
+            // Позиция: под картата, НО никога върху долната zoom/GEN лента
+            // (UX 2026-08-11: подсказката покриваше контролите, които обяснява).
+            var bar = document.querySelector('.ftree-controlbar, .ftree-ctrl-bar, [class*="ctrl-bar"]');
+            var barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+            var HINT_H = 150;
+            if (rect.bottom + 22 + HINT_H > barTop - 10) {
+                hint.style.top = (rect.top + window.scrollY - HINT_H - 22) + 'px';
+                hint.classList.add('ftree-onb-above');
+            } else {
+                hint.style.top  = (rect.bottom + window.scrollY + 22) + 'px';
+            }
             hint.style.left = (rect.left + rect.width / 2 + window.scrollX) + 'px';
             document.body.appendChild(hint);
 

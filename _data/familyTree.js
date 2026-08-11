@@ -721,9 +721,9 @@
         // chevron points toward the hidden generation in our canopy
         // (descendants above, ancestors below). Shown only when count > 0.
         var chipBelow = opts.hasHiddenAncestors
-            ? '<span class="ftree-hidden-chip ftree-hidden-chip-below" aria-hidden="true"><i>▾</i><b>' + (opts.hiddenAncestorsCount || '') + '</b></span>' : '';
+            ? '<span class="ftree-hidden-chip ftree-hidden-chip-below" title="Още ' + (opts.hiddenAncestorsCount || '') + ' скрити — отвори дървото на този човек" aria-hidden="true"><i>▾</i><b>' + (opts.hiddenAncestorsCount || '') + '</b></span>' : '';
         var chipAbove = opts.hasHiddenDescendants
-            ? '<span class="ftree-hidden-chip ftree-hidden-chip-above" aria-hidden="true"><i>▴</i><b>' + (opts.hiddenDescendantsCount || '') + '</b></span>' : '';
+            ? '<span class="ftree-hidden-chip ftree-hidden-chip-above" title="Още ' + (opts.hiddenDescendantsCount || '') + ' скрити — отвори дървото на този човек" aria-hidden="true"><i>▴</i><b>' + (opts.hiddenDescendantsCount || '') + '</b></span>' : '';
         // Always set branch tooltip when the card has either hidden direction
         // (or is an ex-spouse, original behaviour). The same data attribute
         // wires CSS-driven hover bubble.

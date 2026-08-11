@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260811tree2">
+    <link rel="stylesheet" href="_shared.css?v=20260811ux2">
     <!-- Life Story concept UX (tab mount) — .ls- prefixed, platform tokens only -->
     <link rel="stylesheet" href="life-story.css?v=20260811ls1">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
@@ -4847,13 +4847,25 @@ What would you like to know?</p>
                                     <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></span></button>
                             </div>
                             <div class="ls-pad" id="ls-today"></div>
-                            <!-- Canonical ANEF host — "New moment" opens THIS form
-                                 (openEntryForm('lifestory')): Moment Type · Title ·
-                                 Moment Date · Place · The Story · upload · People.
-                                 A saved moment lands in entriesStore and the tab
-                                 re-renders from the real store. -->
-                            <div class="entry-form-wrap" id="lifestoryEntryForm"></div>
                             <div class="ls-views" role="tablist" id="ls-vbar" style="margin-top:16px"></div>
+                            <!-- Canonical Add New row (.emc-add-entry-btn) — THE
+                                 platform trigger, same as every card: label + line +
+                                 plus circle. The canonical ANEF form (Moment Type ·
+                                 Title · Moment Date · Place · The Story · upload ·
+                                 People) opens right beneath it; a saved moment lands
+                                 in entriesStore and the stream re-reads the store. -->
+                            <div class="emc-add-entry-btn" id="lsAddMomentBtn" onclick="openEntryForm('lifestory')" style="margin-top:16px">
+                                <div class="emc-add-entry-label">Add New Moment</div>
+                                <div class="emc-add-entry-row">
+                                    <div class="emc-add-entry-line"></div>
+                                    <div class="emc-add-entry-plus-wrap">
+                                        <div class="emc-add-entry-plus-inner"></div>
+                                        <svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+                                    </div>
+                                    <div class="emc-add-entry-line"></div>
+                                </div>
+                            </div>
+                            <div class="entry-form-wrap" id="lifestoryEntryForm"></div>
                             <div class="ls-tools" id="ls-tools" style="margin:16px 0 0;padding:10px 0;">
                                 <label class="ls-search">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" opacity=".35">
@@ -4871,10 +4883,10 @@ What would you like to know?</p>
                         </div><!-- /.ftl-stream-wrap -->
                         <!-- fixed chrome lives INSIDE the tab so it appears only
                              while Life Story is the active tab -->
-                        <button class="ls-totop" id="ls-totop" aria-label="Back to the top" onclick="scrollTo({top:0,behavior:'smooth'})">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-                        <button class="ls-fab" aria-label="Add a new moment" onclick="LS.newMoment()"><span>New moment</span>
-                            <i><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></i></button>
+                        <!-- No FAB: the floating orb is reserved for the mobile AI
+                             assistant. Adding happens where every card adds — the
+                             canonical Add New row above the stream. -->
+                        <span id="ls-totop" hidden></span>
                         <div class="ls-toast" id="ls-toast" role="status" aria-live="polite"></div>
                         <div id="ls-modals"></div>
                     </div><!-- /profile-tab-content life-story -->
@@ -5023,11 +5035,11 @@ What would you like to know?</p>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260720nodup"></script>
     <script src="_data/i18n-bg.js?v=20260811memoriam"></script>
-    <script src="_shared.js?v=20260811qa4"></script>
+    <script src="_shared.js?v=20260811ux4"></script>
     <!-- Family & Network Directory renderer — exposes window.renderFamilyDirectory
          and window.renderNetworkDirectory used to refresh directory lists after
          adding/editing family members or network contacts. Must load AFTER _shared.js. -->
-    <script src="_data/peopleDirectory.js?v=20260811memoriam"></script>
+    <script src="_data/peopleDirectory.js?v=20260811ux1"></script>
     <!-- Family Timeline renderer — exposes window.paRenderLifeStory used by
          the Life Story tab to show Sarah's events (same events as Family
          Timeline page, filtered to events that include her). Edits write
@@ -5037,16 +5049,25 @@ What would you like to know?</p>
          store (peopleStore + entriesStore + contributions) built by
          paBuildLifeStoryConcept(); without the bridge it falls back to its
          standalone MOCK (life-story.html only). -->
-    <script>window.paLifeStoryConcept = (typeof window.paBuildLifeStoryConcept === 'function') ? window.paBuildLifeStoryConcept('sj') : null;
-    // After a canonical save/ask from the Life Story tab the page reloads so the
-    // engine re-reads the real store — this flag re-opens the tab on arrival.
-    (function(){ try { if (sessionStorage.getItem('paOpenLifeStoryTab')) {
-        sessionStorage.removeItem('paOpenLifeStoryTab');
-        var open = function(){ var t = document.querySelector('.profile-tab[data-tab="life-story"]'); if (t) t.click(); };
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(open, 150); });
-        else setTimeout(open, 150);
-    } } catch (e) {} })();</script>
-    <script src="life-story.js?v=20260811ls1"></script>
+    <script>
+    // Life Story concept engine — loads AFTER persistence.js has restored the
+    // saved stores (its boot runs on DOMContentLoaded, registered earlier in
+    // this document). The bridge then reads the RESTORED entriesStore, so
+    // moments saved through the canonical form survive the reload cycle.
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            window.paLifeStoryConcept = (typeof window.paBuildLifeStoryConcept === 'function') ? window.paBuildLifeStoryConcept('sj') : null;
+            var s = document.createElement('script');
+            s.src = 'life-story.js?v=20260811ls2';
+            document.body.appendChild(s);
+            // After a canonical save/ask the page reloads — reopen the tab.
+            try { if (sessionStorage.getItem('paOpenLifeStoryTab')) {
+                sessionStorage.removeItem('paOpenLifeStoryTab');
+                setTimeout(function(){ var t = document.querySelector('.profile-tab[data-tab="life-story"]'); if (t) t.click(); }, 200);
+            } } catch (e) {}
+        }, 80);
+    });
+    </script>
     <!-- Targeted injection of Sarah's ESSENTIAL Info + Reflections + Dreams
          entries (cards whose ONLY source is entriesStore). Medical / Education /
          Employment / Beliefs cards retain their hardcoded rows on profile.html. SSOT

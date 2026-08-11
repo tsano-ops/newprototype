@@ -652,3 +652,9 @@
   font:inherit;color:inherit;background:none;border:none;cursor:pointer;text-align:left;
 }
 #ls-modals :focus-visible{outline:2px solid rgba(0,0,0,.3);outline-offset:3px;border-radius:10px}
+
+/* ── Canonical action button inside Life Story contexts ── */
+.ls-askbtn{margin:6px 0 0!important}
+.ls-askbtn .lsc-add-inline-text{font:normal normal 600 14px/17px 'Inter',sans-serif;color:#000}
+.ls-askbtn .lsc-add-inline-circle svg{width:20px;height:20px;display:block;position:relative;z-index:1}
+.ls-sheet .ls-askbtn{margin-top:2px!important}

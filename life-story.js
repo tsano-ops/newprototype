@@ -322,8 +322,9 @@ LS.render = function(){
         '</span></div>'+
       (shots||wt.length?'':'<div class="ls-ask"><div class="ls-askt">Nobody has told this but you</div>'+
         '<div class="ls-asks">Someone else was there, and saw it from outside. That is always the part you are missing.</div>'+
-        '<div class="ls-chips">'+ASKS.map(function(a){return '<button class="ls-chip" onclick="LS.openAsk(\''+e.id+'\')">'+
-        '<span class="ls-face" style="background:'+a.color+'">'+a.ini+'</span>Ask '+a.name+'</button>';}).join('')+'</div></div>')+
+        '<div class="lsc-add-inline-btn ls-askbtn" role="button" tabindex="0" onclick="LS.openAsk(\''+e.id+'\')">'+
+        '<span class="lsc-add-inline-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg></span>'+
+        '<span class="lsc-add-inline-text">Ask someone who was there</span></div></div>')+
       '</article>';
   });
 
@@ -465,13 +466,9 @@ LS.openM = function(id, edit){
     '</div><div id="ls-strip-'+e.id+'"></div>'+
 
     (mem?'<div class="ls-lbl">Memories from others</div>'+mem:'')+
-    '<div class="ls-lbl">Ask someone who was there</div>'+
-    '<div class="ls-chips" style="margin-top:0">'+
-      askKeys(4).map(function(k){
-        return '<button class="ls-chip" onclick="LS.openAsk(\''+e.id+'\',\''+k+'\')">'+
-          '<span class="ls-face" style="background:'+P[k][2]+'">'+k+'</span>'+P[k][0].split(' ')[0]+'</button>';
-      }).join('')+
-      '<button class="ls-chip plain" onclick="LS.openAsk(\''+e.id+'\')">Someone else</button></div>'+
+    '<div class="lsc-add-inline-btn ls-askbtn" role="button" tabindex="0" onclick="LS.openAsk(\''+e.id+'\')">'+
+      '<span class="lsc-add-inline-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19c0-3-2.7-5-6-5s-6 2-6 5"/><circle cx="9" cy="8" r="3.5"/><path d="M18 8v6M15 11h6"/></svg></span>'+
+      '<span class="lsc-add-inline-text">Ask someone who was there</span></div>'+
     '<div style="display:flex;gap:14px;align-items:center;margin-top:26px;flex-wrap:wrap">'+
       '<button class="ls-submit sm" onclick="LS.close();LS.say(\'Changes are already saved\')">'+
         '<span class="ls-submit-l">Done</span><span class="ls-submit-d"></span>'+
