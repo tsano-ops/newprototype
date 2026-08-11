@@ -8,7 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260811ux2">
+    <link rel="stylesheet" href="_shared.css?v=20260811pad1">
+    <link rel="stylesheet" href="life-story.css?v=20260811ls1">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body>
@@ -4718,41 +4719,46 @@ What would you like to know?</p>
 
                     <!-- TAB CONTENT: LIFE STORY -->
                     <div class="profile-tab-content" data-tab-content="life-story" style="display:none;">
-                        <!-- Life Story = the same Timeline event cards as
-                             on the Family Timeline page, but filtered to
-                             only events involving THIS person. Edits made
-                             here sync back to peopleStore so the Family
-                             Timeline reflects them too. Mounted by
-                             paRenderLifeStory(personId, root) — called by
-                             the inline bootstrap below + after every
-                             person-record open. -->
+                        <!-- LIFE STORY — the concept UX mounted on the canonical tab
+                             pad, same as profile.html. Engine: life-story.js (LS),
+                             data: paBuildLifeStoryConcept(viewed person). For non-
+                             owner records this tab is ALSO where reflections/dreams/
+                             future messages get created (they have no My Plan). -->
                         <div class="ftl-stream-wrap" id="lifeStoryWrap">
-                            <!-- People in your story — social proof and the second invitation
-                                 surface. Rendered by renderStoryPeople(). -->
-                            <div class="ftl-story-people" id="lifeStoryPeople" hidden></div>
-                            <div class="ftl-needs-you" id="lifeStoryNeedsYou" role="button" tabindex="0" hidden></div>
-                            <div class="ftl-stream-title">
-                                <div class="ftl-stream-title-left">
-                                    <span class="ftl-stream-label">Life Story</span>
-                                    <span class="ftl-stream-count" id="lifeStoryCount"></span>
-                                </div>
-                                <div class="ftl-stream-title-actions">
-                                    <div class="lsc-add-inline-btn ftl-restore-hidden-btn" id="lifeStoryRestoreBtn" hidden>
-                                        <span class="lsc-add-inline-text">Restore hidden</span>
-                                        <span class="lsc-add-inline-circle">
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                        </span>
+                        <div class="ls-wrap" style="padding:0 0 40px;max-width:none;">
+                            <div class="ls-sec" style="margin-top:4px">
+                                <div><div class="ls-sec-t">Life Story</div><div class="ls-sec-s" id="ls-hdr"></div></div>
+                            </div>
+                            <div class="ls-pad" id="ls-today"></div>
+                            <div class="ls-views" role="tablist" id="ls-vbar" style="margin-top:16px"></div>
+                            <div class="emc-add-entry-btn" id="lsAddMomentBtn" onclick="openEntryForm('lifestory')" style="margin-top:16px">
+                                <div class="emc-add-entry-label">Add New Moment</div>
+                                <div class="emc-add-entry-row">
+                                    <div class="emc-add-entry-line"></div>
+                                    <div class="emc-add-entry-plus-wrap">
+                                        <div class="emc-add-entry-plus-inner"></div>
+                                        <svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
                                     </div>
-                                    <div class="lsc-add-inline-btn ftl-add-event-btn" id="lifeStoryAddEventBtn">
-                                        <span class="lsc-add-inline-text">Add moment</span>
-                                        <span class="lsc-add-inline-circle">
-                                            <img src="img/plus-circle.svg" alt="">
-                                        </span>
-                                    </div>
+                                    <div class="emc-add-entry-line"></div>
                                 </div>
                             </div>
-                            <div class="ftl-stream" id="lifeStoryStream"></div>
+                            <div class="entry-form-wrap" id="lifestoryEntryForm"></div>
+                            <div class="ls-tools" id="ls-tools" style="margin:16px 0 0;padding:10px 0;">
+                                <label class="ls-search">
+                                    <input id="ls-q" placeholder="Search a name, a year, a word you remember…"
+                                        aria-label="Search the story" oninput="LS.render()">
+                                </label>
+                                <div class="ls-jump" id="ls-jump"></div>
+                            </div>
+                            <section id="ls-p-tl"></section>
+                            <section id="ls-p-cal" hidden></section>
+                            <section id="ls-p-med" hidden></section>
+                            <section id="ls-p-ppl" hidden></section>
                         </div>
+                        </div><!-- /.ftl-stream-wrap -->
+                        <span id="ls-totop" hidden></span>
+                        <div class="ls-toast" id="ls-toast" role="status" aria-live="polite"></div>
+                        <div id="ls-modals"></div>
                     </div><!-- /profile-tab-content life-story -->
 
                     <!-- ════════════════════════════════════════════════════════
@@ -9969,6 +9975,23 @@ What would you like to know?</p>
         }
         setTimeout(boot, 1100);
     })();
+    </script>
+    <script>
+    // Life Story concept engine — loads AFTER persistence restore; the bridge
+    // reads the RESTORED stores for the VIEWED person on this record.
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            var pid = window.__paViewedPersonRealId || (new URLSearchParams(location.search).get('id')) || 'sj';
+            window.paLifeStoryConcept = (typeof window.paBuildLifeStoryConcept === 'function') ? window.paBuildLifeStoryConcept(pid) : null;
+            var s = document.createElement('script');
+            s.src = 'life-story.js?v=20260811ls2';
+            document.body.appendChild(s);
+            try { if (sessionStorage.getItem('paOpenLifeStoryTab')) {
+                sessionStorage.removeItem('paOpenLifeStoryTab');
+                setTimeout(function(){ var t = document.querySelector('.profile-tab[data-tab="life-story"]'); if (t) t.click(); }, 200);
+            } } catch (e) {}
+        }, 120);
+    });
     </script>
 </body>
 </html>

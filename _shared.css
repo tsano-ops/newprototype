@@ -14429,7 +14429,7 @@
                толкова широки, колкото трябва") — не фиксиран 180. */
             width: max-content;
             min-width: 180px;
-            max-width: 260px;
+            max-width: 300px;
             height: auto;
             background: rgba(255,255,255,0.5);
             box-shadow: 0px 10px 20px #00000014;
@@ -14482,7 +14482,12 @@
             position: relative;
             display: flex; align-items: center;
             justify-content: flex-end;
-            height: 50px; padding: 0;
+            height: 50px; padding: 0 0 0 25px;
+            /* 25px ляв резерв (Violetka 2026-08-11 „трябва да е по-широк
+               падът"): дългите етикети („Update Relationship", „Обнови
+               жизнения статус") опираха в ръба, а hover-ът мести текста
+               още 10px наляво → изтичане извън пада. Резервът влиза в
+               max-content ширината на пада и покрива отместването. */
             cursor: pointer;
         }
 

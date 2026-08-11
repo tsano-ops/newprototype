@@ -8,7 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="_shared.css?v=20260811ux2">
+    <link rel="stylesheet" href="_shared.css?v=20260811pad1">
+    <link rel="stylesheet" href="life-story.css?v=20260811ls1">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
 </head>
 <body>
@@ -4159,13 +4160,46 @@ What would you like to know?</p>
 
                     <!-- TAB CONTENT: LIFE STORY -->
                     <div class="profile-tab-content" data-tab-content="life-story" style="display:none;">
-                        <div class="accordion-section">
-                            <div style="padding:30px;text-align:center;">
-                                <div style="font-size:48px;opacity:0.15;margin-bottom:16px;">📖</div>
-                                <div style="font:normal normal 600 16px/20px Inter,sans-serif;opacity:0.6;margin-bottom:8px;">Life Story</div>
-                                <div style="font:normal normal normal 12px/18px Inter,sans-serif;opacity:0.4;max-width:300px;margin:0 auto;">Your personal timeline, milestones, and the story of your life — told your way.</div>
+                        <!-- LIFE STORY — the concept UX mounted on the canonical tab
+                             pad, same as profile.html. Engine: life-story.js (LS),
+                             data: paBuildLifeStoryConcept(viewed person). For non-
+                             owner records this tab is ALSO where reflections/dreams/
+                             future messages get created (they have no My Plan). -->
+                        <div class="ftl-stream-wrap" id="lifeStoryWrap">
+                        <div class="ls-wrap" style="padding:0 0 40px;max-width:none;">
+                            <div class="ls-sec" style="margin-top:4px">
+                                <div><div class="ls-sec-t">Life Story</div><div class="ls-sec-s" id="ls-hdr"></div></div>
                             </div>
+                            <div class="ls-pad" id="ls-today"></div>
+                            <div class="ls-views" role="tablist" id="ls-vbar" style="margin-top:16px"></div>
+                            <div class="emc-add-entry-btn" id="lsAddMomentBtn" onclick="openEntryForm('lifestory')" style="margin-top:16px">
+                                <div class="emc-add-entry-label">Add New Moment</div>
+                                <div class="emc-add-entry-row">
+                                    <div class="emc-add-entry-line"></div>
+                                    <div class="emc-add-entry-plus-wrap">
+                                        <div class="emc-add-entry-plus-inner"></div>
+                                        <svg class="emc-add-entry-plus-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+                                    </div>
+                                    <div class="emc-add-entry-line"></div>
+                                </div>
+                            </div>
+                            <div class="entry-form-wrap" id="lifestoryEntryForm"></div>
+                            <div class="ls-tools" id="ls-tools" style="margin:16px 0 0;padding:10px 0;">
+                                <label class="ls-search">
+                                    <input id="ls-q" placeholder="Search a name, a year, a word you remember…"
+                                        aria-label="Search the story" oninput="LS.render()">
+                                </label>
+                                <div class="ls-jump" id="ls-jump"></div>
+                            </div>
+                            <section id="ls-p-tl"></section>
+                            <section id="ls-p-cal" hidden></section>
+                            <section id="ls-p-med" hidden></section>
+                            <section id="ls-p-ppl" hidden></section>
                         </div>
+                        </div><!-- /.ftl-stream-wrap -->
+                        <span id="ls-totop" hidden></span>
+                        <div class="ls-toast" id="ls-toast" role="status" aria-live="polite"></div>
+                        <div id="ls-modals"></div>
                     </div><!-- /profile-tab-content life-story -->
 
                     </div><!-- /page-transition -->
@@ -4310,5 +4344,23 @@ What would you like to know?</p>
     <script src="_data/timeline.js"></script>
     <script src="_data/i18n-bg.js?v=20260811memoriam"></script>
     <script src="_shared.js?v=20260811ux4"></script>
+    <script src="_data/familyTimeline.js?v=20260806ls2b"></script>
+    <script>
+    // Life Story concept engine — loads AFTER persistence restore; the bridge
+    // reads the RESTORED stores for the VIEWED person on this record.
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            var pid = window.__paViewedPersonRealId || (new URLSearchParams(location.search).get('id')) || 'sj';
+            window.paLifeStoryConcept = (typeof window.paBuildLifeStoryConcept === 'function') ? window.paBuildLifeStoryConcept(pid) : null;
+            var s = document.createElement('script');
+            s.src = 'life-story.js?v=20260811ls2';
+            document.body.appendChild(s);
+            try { if (sessionStorage.getItem('paOpenLifeStoryTab')) {
+                sessionStorage.removeItem('paOpenLifeStoryTab');
+                setTimeout(function(){ var t = document.querySelector('.profile-tab[data-tab="life-story"]'); if (t) t.click(); }, 200);
+            } } catch (e) {}
+        }, 120);
+    });
+    </script>
 </body>
 </html>
