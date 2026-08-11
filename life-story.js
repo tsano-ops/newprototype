@@ -23,6 +23,21 @@ var P = {
   PW:['Pat Whitfield','Mother','#BC8D53'],  RS:['Ruth Sandhu','Colleague','#9AA6B4'],
   MI:['Mrs Iles','Her teacher, 2006','#667EEA'], CT:['Coach Tanner','Her coach','#3E8B70']
 };
+/* ── REAL DATA BRIDGE ────────────────────────────────────────────
+   When mounted inside the platform (profile.html Life Story tab),
+   window.paLifeStoryConcept carries {P, E} built from the real
+   store by paBuildLifeStoryConcept() in _data/familyTimeline.js.
+   The MOCK below then never applies — it serves only the
+   standalone life-story.html. */
+var REAL = window.paLifeStoryConcept || null;
+if (REAL && REAL.P) P = REAL.P;
+/* who the empty-moment chips suggest asking */
+var ASKS = (REAL && REAL.ask && REAL.ask.length) ? REAL.ask
+  : [{ini:'TW',name:'Tom',color:'#3E8B70'},{ini:'DJ',name:'David',color:'#61C553'}];
+/* which people the ask-pickers offer — real people when bridged */
+function askKeys(n){ return REAL ? ASKS.slice(0,n).map(function(a){return a.ini;})
+  : ['TW','DJ','CL','EJ','JJ'].slice(0,n); }
+
 /* stand-ins for real imagery */
 var G = ['linear-gradient(140deg,#BFA98E,#8E9AA8)','linear-gradient(140deg,#D6C7B4,#A8B2A0)',
  'linear-gradient(140deg,#C8CFD8,#9AA6B4)','linear-gradient(140deg,#C4CFC8,#94A69C)',
@@ -97,6 +112,7 @@ var E = [
 {id:'L1',d:'03',m:'Feb',y:2030,mo:1,day:3,t:'For Emma, on her thirtieth',ty:'custom',locked:1,ph:0,
  wrote:'Written 9 August 2026',opens:'Opens 3 February 2030',y2:3,d2:178,words:412,x:null,mem:[]}
 ];
+if (REAL && REAL.E) E = REAL.E;   /* real store replaces the mock in-platform */
 var ENT = E.filter(function(e){ return e.id; });
 function byId(i){ return ENT.filter(function(e){return e.id===i;})[0]; }
 
@@ -107,8 +123,8 @@ ENT.forEach(function(e){
   for (var i=0;i<(e.ph||0);i++)
     MEDIA[e.id].push({k:'photo', g:(e.g+i)%G.length, cap:'', cover:i===0});
 });
-if (MEDIA.e7 && MEDIA.e7[0]) MEDIA.e7[0].cap = 'Outside the registry office, still soaked';
-if (MEDIA.e7) MEDIA.e7.push({k:'audio',dur:'1:24',cap:'Me telling it, 2026',g:2,
+if (!REAL && MEDIA.e7 && MEDIA.e7[0]) MEDIA.e7[0].cap = 'Outside the registry office, still soaked';
+if (!REAL && MEDIA.e7) MEDIA.e7.push({k:'audio',dur:'1:24',cap:'Me telling it, 2026',g:2,
   txt:'I still cannot describe the noise the rain made on that porch roof. We stood under it for maybe two minutes and neither of us said anything.'});
 
 /* ── counters ── */
@@ -125,19 +141,28 @@ document.getElementById('ls-hdr').textContent =
 /* ── TODAY ── */
 var pend = [];
 ENT.forEach(function(e){ (e.mem||[]).forEach(function(m){ if (m.pending) pend.push([e,m]); }); });
+/* Real mode: every row is a REAL pending decision — no invented reads.
+   Mock mode keeps the concept's staged extra row (the unread letter). */
+var todayCount = REAL ? pend.length : pend.length + 1;
+var todayHead = !todayCount
+  ? 'Nothing is waiting.'
+  : (REAL
+      ? (todayCount === 1 ? 'One decision waits for your word.' : todayCount + ' decisions wait for your word.')
+      : 'Two decisions and something to read.');
 document.getElementById('ls-today').innerHTML = '<div class="ls-in">' +
-  '<div class="ls-k">Today · ' + (pend.length+1) + ' things wait for you</div>' +
-  '<div class="ls-today-t">Two decisions and something to read.</div>' +
+  '<div class="ls-k">Today' + (todayCount ? ' · ' + todayCount + (todayCount===1?' thing waits':' things wait') + ' for you' : '') + '</div>' +
+  '<div class="ls-today-t">' + todayHead + '</div>' +
   pend.map(function(pr){ var e=pr[0], m=pr[1];
     return '<button class="ls-todo" onclick="LS.doneTodo(this);LS.openM(\'' + e.id + '\')">' +
       '<span class="ls-todo-b"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A85F00" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg></span>' +
-      '<span><span class="ls-todo-t">' + P[m.w][0].split(' ')[0] + ' sent a video for \u201c' + e.t + '\u201d</span>' +
+      '<span><span class="ls-todo-t">' + P[m.w][0].split(' ')[0] + ' sent a ' + (m.vid ? 'video' : 'memory') + ' for \u201c' + e.t + '\u201d</span>' +
       '<span class="ls-todo-s">Nobody else can see it until you say so.</span></span></button>';
   }).join('') +
+  (REAL ? '' :
   '<button class="ls-todo" onclick="LS.doneTodo(this);LS.openM(\'e7\')">' +
     '<span class="ls-todo-b ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3E8B34" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></span>' +
     '<span><span class="ls-todo-t">Tom\u2019s memory of the wedding is unread</span>' +
-    '<span class="ls-todo-s">Sent six days ago. He does not know you have not opened it.</span></span></button>' +
+    '<span class="ls-todo-s">Sent six days ago. He does not know you have not opened it.</span></span></button>') +
   '<div class="ls-credit" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.07)">' +
     'Everyone you have asked, all reminders and who can see what live in ' +
     '<b>Shared with</b> · <b>Tasks &amp; reminders</b> · <b>Roles &amp; access</b>.</div></div>';
@@ -157,7 +182,7 @@ LS.doneTodo = function(b){
 
 /* ── VIEWS ── */
 var VIEWS=[['tl','Timeline',ENT.length],['cal','Calendar',null],
-  ['med','Media',ENT.reduce(function(s,e){return s+(e.ph||0);},0)],
+  ['med', REAL?'Wall':'Media', REAL?null:ENT.reduce(function(s,e){return s+(e.ph||0);},0)],
   ['ppl','People',Object.keys(ppl).length]];
 document.getElementById('ls-vbar').innerHTML = VIEWS.map(function(v,i){
   return '<button class="ls-vw" role="tab" aria-selected="'+(i===0)+'" data-v="'+v[0]+'">'+v[1]+
@@ -297,10 +322,8 @@ LS.render = function(){
         '</span></div>'+
       (shots||wt.length?'':'<div class="ls-ask"><div class="ls-askt">Nobody has told this but you</div>'+
         '<div class="ls-asks">Someone else was there, and saw it from outside. That is always the part you are missing.</div>'+
-        '<div class="ls-chips"><button class="ls-chip" onclick="LS.openAsk(\''+e.id+'\')">'+
-        '<span class="ls-face" style="background:#3E8B70">TW</span>Ask Tom</button>'+
-        '<button class="ls-chip" onclick="LS.openAsk(\''+e.id+'\')">'+
-        '<span class="ls-face" style="background:#61C553">DJ</span>Ask David</button></div></div>')+
+        '<div class="ls-chips">'+ASKS.map(function(a){return '<button class="ls-chip" onclick="LS.openAsk(\''+e.id+'\')">'+
+        '<span class="ls-face" style="background:'+a.color+'">'+a.ini+'</span>Ask '+a.name+'</button>';}).join('')+'</div></div>')+
       '</article>';
   });
 
@@ -311,8 +334,9 @@ LS.render = function(){
     '<button class="ls-chip plain" onclick="LS.clearQ()">Clear search</button>'+
     '<button class="ls-chip plain" onclick="LS.newMoment()">Write it now</button></div></div></div>';
 
-  if(!q) h+='<div class="ls-invite"><span class="ls-invite-t">'+
-    '<b>Nine people</b> run through your story and have never been asked a thing.</span>'+
+  if(!q && (!REAL || REAL.unasked > 0)) h+='<div class="ls-invite"><span class="ls-invite-t">'+
+    (REAL ? '<b>'+REAL.unasked+(REAL.unasked===1?' person</b> runs':' people</b> run') : '<b>Nine people</b> run')+
+    ' through your story and have never been asked a thing.</span>'+
     '<button class="go" onclick="document.querySelector(\'[data-v=ppl]\').click()">See who</button></div>';
 
   document.getElementById('ls-p-tl').innerHTML=h;
@@ -443,7 +467,7 @@ LS.openM = function(id, edit){
     (mem?'<div class="ls-lbl">Memories from others</div>'+mem:'')+
     '<div class="ls-lbl">Ask someone who was there</div>'+
     '<div class="ls-chips" style="margin-top:0">'+
-      ['TW','DJ','CL','EJ'].map(function(k){
+      askKeys(4).map(function(k){
         return '<button class="ls-chip" onclick="LS.openAsk(\''+e.id+'\',\''+k+'\')">'+
           '<span class="ls-face" style="background:'+P[k][2]+'">'+k+'</span>'+P[k][0].split(' ')[0]+'</button>';
       }).join('')+
@@ -654,7 +678,7 @@ LS.newMoment=function(){
       '<button class="ls-chip plain" onclick="LS.say(\'Album opens\')">Add photos</button></div>'+
     '<div class="ls-lbl">Who else was there</div>'+
     '<div class="ls-chips" style="margin-top:0">'+
-      ['TW','DJ','CL','EJ','JJ'].map(function(k){
+      askKeys(5).map(function(k){
         return '<button class="ls-chip" aria-pressed="false" onclick="LS.pick(this)">'+
           '<span class="ls-face" style="background:'+P[k][2]+'">'+k+'</span>'+P[k][0].split(' ')[0]+'</button>';
       }).join('')+'</div>'+
@@ -683,7 +707,7 @@ LS.openAsk=function(id,who){
     '<div class="ls-sheet-s">About <b>'+e.t+'</b>'+(e.d?' · '+e.d+' '+e.m+' '+e.y:' · '+e.y)+'</div>'+
     '<div class="ls-lbl">Who was there</div>'+
     '<div class="ls-chips" style="margin-top:0">'+
-      ['TW','DJ','CL','EJ'].map(function(k){
+      askKeys(4).map(function(k){
         return '<button class="ls-chip" aria-pressed="'+(k===who)+'" onclick="LS.pick(this)">'+
           '<span class="ls-face" style="background:'+P[k][2]+'">'+k+'</span>'+
           P[k][0].split(' ')[0]+' · '+P[k][1].toLowerCase()+'</button>';
@@ -845,6 +869,51 @@ drawCal();
 
 /* ── MEDIA ── */
 (function(){
+  if (REAL) {
+    /* THE WALL — not a media grid (the record's Album tab owns that).
+       Titles live ON the pictures; a tile wakes on hover. The music is
+       the user's own choice, kept on the record. */
+    var MOODS = ['No music', 'Calm piano', 'Warm strings', 'Soft guitar'];
+    function drawWall(){
+      var mood = localStorage.getItem('paLsWallMood') || 'No music';
+      /* The partner-proposal .mosaic pattern (the approved wall):
+         photo tiles with the caption ON the picture, muted at rest,
+         waking on hover; the strongest written moments become dark
+         serif statement tiles; everything else lives in Timeline. */
+      var wallable = ENT.filter(function(e){ return !e.locked && (e.img0 || e.ph || (e.x && String(e.x).length > 40)); });
+      var pi = 0;
+      var tiles = wallable.map(function(e, i){
+        var voices = (e.mem||[]).filter(function(m){ return !m.waiting; }).length;
+        var sub = e.y + (voices ? ' \u00b7 ' + voices + (voices===1?' voice':' voices') : '');
+        if (e.img0 || e.ph) {
+          var size = (pi % 5 === 2) ? ' tall' : (pi % 5 === 4) ? ' wide' : '';
+          pi++;
+          var inner = e.img0
+            ? '<img src="'+e.img0.replace(/"/g,'&quot;')+'" alt="">'
+            : '<span class="ls-mph-bg" style="background:'+G[e.g]+'"></span>';
+          return '<button class="ls-mph'+size+'" onclick="LS.openM(\''+e.id+'\')">'+inner+
+            '<span class="ls-mph-cap">'+e.t+' \u2014 '+sub+'</span></button>';
+        }
+        return '<button class="ls-msay" onclick="LS.openM(\''+e.id+'\')">'+
+          '<span class="ls-msay-q">'+e.t+'</span>'+
+          '<span class="ls-msay-a">'+String(e.x).slice(0,120)+(String(e.x).length>120?'\u2026':'')+' \u00b7 '+sub+'</span></button>';
+      }).join('');
+      document.getElementById('ls-p-med').innerHTML =
+        '<div class="ls-wall-head">'+
+          '<div><div class="ls-wall-t">The wall</div>'+
+          '<div class="ls-sec-s">Your story in pictures and lines \u2014 it moves when you reach for it. Every tile opens its moment.</div></div>'+
+        '</div>'+
+        '<div class="ls-mood" role="radiogroup" aria-label="Music for the wall">'+
+          '<span class="ls-mood-k">Music</span>'+
+          MOODS.map(function(m){ return '<button class="ls-mood-c'+(m===mood?' on':'')+'" onclick="LS.setMood(\''+m+'\')">'+(m===mood&&m!=='No music'?'\u266a ':'')+m+'</button>'; }).join('')+
+          (mood!=='No music' ? '<span class="ls-mood-note">kept on your record \u2014 it plays for every visitor</span>' : '')+
+        '</div>'+
+        '<div class="ls-mosaic">'+tiles+'</div>';
+    }
+    LS.setMood = function(m){ try{ localStorage.setItem('paLsWallMood', m); }catch(e){} drawWall(); };
+    drawWall();
+    return;
+  }
   var byYear={};
   ENT.filter(function(e){return e.ph;}).forEach(function(e){ (byYear[e.y]=byYear[e.y]||[]).push(e); });
   var mh='<div class="ls-pad"><div class="ls-in"><div style="font:600 17px/22px \'Inter\',sans-serif">Media</div>'+
@@ -926,5 +995,74 @@ addEventListener('keydown', function(e){
 /* first paint */
 document.getElementById('ls-p-tl').innerHTML='<div class="ls-sk"></div><div class="ls-sk" style="height:200px"></div>';
 setTimeout(LS.render, 420);
+
+/* ── CANONICAL FORMS (platform mount only) ──────────────────────
+   In the tab the concept's demo sheets step aside for the REAL,
+   canonical forms — they persist to the platform store:
+   · New moment  → the canonical ANEF entry form (cardKey 'lifestory')
+   · Ask someone → the canonical contributor invite modal; the request
+     is filed through the same store the platform uses, so the
+     awaiting chip is real
+   After either succeeds the page re-reads the store and returns to
+   this tab (sessionStorage flag). */
+if (REAL) (function(){
+  LS.newMoment = function(){
+    if (document.getElementById('lifestoryEntryForm') && typeof window.openEntryForm === 'function') {
+      window.openEntryForm('lifestory');
+      var f = document.getElementById('lifestoryEntryForm');
+      if (f) setTimeout(function(){ f.scrollIntoView({block:'center',behavior:'smooth'}); }, 120);
+    } else LS.say('The moment form is not on this page');
+  };
+  LS.openAsk = function(id, who){
+    var pid = who && REAL.keyToPid ? REAL.keyToPid[who] : null;
+    if (!pid && REAL.ask && REAL.ask.length) pid = REAL.keyToPid[REAL.ask[0].ini];
+    var person = (window.peopleStore || []).filter(function(p){ return p && p.id === pid; })[0];
+    if (!person || typeof window.paOpenInviteModal !== 'function') { LS.say('Contacts open'); return; }
+    var e = byId(id);
+    window.paOpenInviteModal({
+      person: person,
+      eventTitle: e ? e.t : '',
+      title: 'Ask for a memory',
+      subtitle: e ? ('About \u201c' + e.t + '\u201d \u00b7 ' + e.y) : '',
+      onSend: function(){
+        var ok = window.paLsAddAskRequest && e ? window.paLsAddAskRequest(e.id, pid,
+          'What do you remember about ' + (e ? e.t.toLowerCase() : 'this') + '? Anything at all \u2014 even the small things.') : false;
+        try { sessionStorage.setItem('paOpenLifeStoryTab', '1'); } catch (err) {}
+        if (window.showToast) window.showToast(ok ? 'Request sent to ' + person.firstName : 'Request sent');
+        setTimeout(function(){ location.reload(); }, 700);
+      }
+    });
+  };
+})();
+
+/* ── CANONICAL AVATAR PASS (platform mount only) ─────────────────
+   The platform rule: a face with a photo on its record renders the
+   PHOTO; only photo-less people get initials. P[k][3] carries the
+   photo from the bridge. A MutationObserver upgrades every .ls-face
+   the engine draws, no matter which view drew it. */
+if (REAL) (function(){
+  function upgrade(root){
+    [].slice.call(root.querySelectorAll ? root.querySelectorAll('.ls-face') : []).forEach(function(f){
+      if (f.querySelector('img,.ls-face-mono')) return;
+      var k = (f.textContent || '').trim();
+      var rec = P[k];
+      // Canonical rule: the record's photo wins; no photo => the canonical
+      // monogram (Source Serif 4 600 on rgba(0,0,0,.08)).
+      if (rec && rec[3]) f.innerHTML = '<img src="' + rec[3] + '" alt="">';
+      else f.innerHTML = '<span class="ls-face-mono">' + (k.replace(/\u00b7/g, '').slice(0, 2) || '?') + '</span>';
+      if (rec && !f.getAttribute('title')) f.setAttribute('title', rec[0] + (rec[1] ? ' \u00b7 ' + rec[1] : ''));
+    });
+  }
+  var host = document.getElementById('lifeStoryWrap') || document.body;
+  upgrade(host);
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){ [].slice.call(m.addedNodes).forEach(function(n){
+      if (n.nodeType === 1) upgrade(n);
+    }); });
+  }).observe(host, { childList: true, subtree: true });
+  var modals = document.getElementById('ls-modals');
+  if (modals) new MutationObserver(function(){ upgrade(modals); })
+    .observe(modals, { childList: true, subtree: true });
+})();
 
 })();

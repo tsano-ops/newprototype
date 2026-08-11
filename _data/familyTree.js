@@ -328,7 +328,7 @@
                     var rt = String(r.type).toLowerCase();
                     var fem = (person.gender === 'female') || /female/i.test(person.gender || '');
                     if (isFormerSpouseType(rt) || /^former-spouse$/.test(rt)) {
-                        return fem ? 'Ex-wife' : 'Ex-husband';
+                        return fem ? 'Ex-Wife' : 'Ex-Husband';
                     }
                     if (isSpouseType(rt)) {
                         return fem ? 'Wife' : 'Husband';
@@ -503,7 +503,7 @@
                         if (sharedBio.length >= 2) {
                             return isFemaleSib ? 'Biological Sister' : 'Biological Brother';
                         }
-                        return isFemaleSib ? 'Half-sister' : 'Half-brother';
+                        return isFemaleSib ? 'Half-Sister' : 'Half-Brother';
                     }
                     // No shared bio parent — but maybe a shared step parent
                     // → step-sibling (rare but valid).
@@ -513,7 +513,7 @@
                         .concat(egoStep.filter(function (pid) { return pBio.indexOf(pid) !== -1 || pStep.indexOf(pid) !== -1; }));
                     if (sharedStep.length) {
                         var isFemStep = (person.gender === 'female') || /^female/i.test(person.gender || '');
-                        return isFemStep ? 'Stepsister' : 'Stepbrother';
+                        return isFemStep ? 'Step-Sister' : 'Step-Brother';
                     }
                 }
                 // ── In-law check ──────────────────────────────────────────
@@ -575,7 +575,7 @@
                     // Step-relatives (no biological link)
                     if (t === 'step-parent')   return female ? 'Stepmother' : 'Stepfather';
                     if (t === 'step-child')    return female ? 'Stepdaughter' : 'Stepson';
-                    if (t === 'step-sibling')  return female ? 'Stepsister'  : 'Stepbrother';
+                    if (t === 'step-sibling')  return female ? 'Step-Sister'  : 'Step-Brother';
                     // Adopted relatives
                     if (t === 'adoptive-parent' || t === 'adopted-parent') return female ? 'Adoptive Mother' : 'Adoptive Father';
                     if (t === 'adopted-child') return female ? 'Adopted Daughter' : 'Adopted Son';
@@ -583,7 +583,7 @@
                     if (t === 'foster-parent') return female ? 'Foster Mother' : 'Foster Father';
                     if (t === 'foster-child')  return female ? 'Foster Daughter' : 'Foster Son';
                     // Half-siblings
-                    if (t === 'half-sibling')  return female ? 'Half-sister' : 'Half-brother';
+                    if (t === 'half-sibling')  return female ? 'Half-Sister' : 'Half-Brother';
                     // Biological / plain (no modifier in type) — canonical
                     // taxonomy ALWAYS keeps the "Biological" prefix on
                     // parent/child/sibling/grandparent/grandchild labels
@@ -671,7 +671,7 @@
                     ? ' <span class="ftree-meta-dot">•</span> ' + escHtml(dodStr)
                     : '');
             } else {
-                var ageLiv = (dobY != null) ? (new Date().getFullYear() - dobY) : null;
+                var ageLiv = (typeof window.paAgeOf === 'function' && person.dob) ? window.paAgeOf(person.dob) : ((dobY != null) ? (new Date().getFullYear() - dobY) : null);
                 yearStr = escHtml(dobStr) + (ageLiv != null && ageLiv >= 0 ? ' (Age ' + ageLiv + ')' : '');
             }
         }

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/svg+xml" href="img/planafter-logo.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile — PlanAfter</title>
@@ -8,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="_shared.css?v=20260811tree2">
+    <!-- Life Story concept UX (tab mount) — .ls- prefixed, platform tokens only -->
+    <link rel="stylesheet" href="life-story.css?v=20260811ls1">
     <link rel="stylesheet" href="_mobile.css?v=20260727lex6">
     <style>
     /* ── Entry-level Share / Request-update flow — Full Name (Essential Info) ──
@@ -2280,7 +2283,7 @@ What would you like to know?</p>
 
                                     <div class="fr-group-label">Pets</div>
                                     <div class="fr-card-wrap" id="fr-wrap-enzo" onclick="frToggleMember('enzo',event)">
-                                    <div class="fr-member-card" id="fr-card-enzo"><div class="fr-card-top"><div class="fr-avatar-wrap"><img class="fr-avatar" src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=128" alt="Enzo"></div><div class="fr-life-dot"></div><div class="fr-card-info"><div class="fr-card-name">Enzo</div><div class="fr-card-role">Your Dog <span class="fr-role-sep"></span> <span class="fr-card-role-sub">Golden Retriever</span></div><div class="fr-card-dob">Apr 30, 2016 &nbsp;(Age 10)</div></div><div class="fr-menu-btn" onclick="frOpenMenu('enzo',event)"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div></div><div class="fr-dropdown" id="fr-dd-enzo"><div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div><div class="fr-dropdown-item" onclick="frEditRelationship('enzo')"><span class="fr-dropdown-item-text">Edit Relationship</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div></div><div class="fr-dropdown-divider"></div><div class="fr-dropdown-item remove" onclick="frRemove('enzo')"><span class="fr-dropdown-item-text">Remove Relationship</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div></div></div></div>
+                                    <div class="fr-member-card" id="fr-card-enzo"><div class="fr-card-top"><div class="fr-avatar-wrap"><img class="fr-avatar" src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=128" alt="Enzo"></div><div class="fr-life-dot"></div><div class="fr-card-info"><div class="fr-card-name">Enzo</div><div class="fr-card-role">Your Dog <span class="fr-role-sep"></span> <span class="fr-card-role-sub">Golden Retriever</span></div><div class="fr-card-dob">Apr 30, 2016 &nbsp;(Age 10)</div></div><div class="fr-menu-btn" onclick="frOpenMenu('enzo',event)"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div></div><div class="fr-dropdown" id="fr-dd-enzo"><div class="fr-dropdown-trigger"><div class="fr-menu-dots"><span></span><span></span><span></span></div></div><div class="fr-dropdown-item" onclick="frOpenProfile('enzo')"><span class="fr-dropdown-item-text">Open Record</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div><div class="fr-dropdown-item" onclick="frEditRelationship('enzo')"><span class="fr-dropdown-item-text">Edit Relationship</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div></div><div class="fr-dropdown-divider"></div><div class="fr-dropdown-item remove" onclick="frRemove('enzo')"><span class="fr-dropdown-item-text">Remove Relationship</span><div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 19.722 21.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.739,9.173,15.362,18.4m-5.223,0L9.761,9.173M20.635,5.881c.373.053.744.11,1.115.17m-1.115-.169L19.47,20.119a2.4,2.4,0,0,1-2.448,2.13H8.478a2.4,2.4,0,0,1-2.448-2.13L4.865,5.881m15.77,0q-1.889-.268-3.794-.407M3.75,6.05c.371-.061.742-.117,1.115-.169m0,0q1.889-.268,3.794-.407m8.182,0V4.534a2.3,2.3,0,0,0-2.28-2.257q-1.81-.054-3.622,0a2.3,2.3,0,0,0-2.28,2.257v.939m8.182,0a56.462,56.462,0,0,0-8.182,0" transform="translate(-2.889 -1.499)"/></svg></div></div></div></div>
                                     <div class="fr-expand-panel" id="fr-expand-enzo" style="display:none;">
                                         <div class="fr-expand-fields">
                                             <div class="fr-expand-type-row">
@@ -4822,87 +4825,58 @@ What would you like to know?</p>
                          when the tab activates. Edits sync back to peopleStore
                          so Family Timeline reflects them too. -->
                     <div class="profile-tab-content" data-tab-content="life-story" style="display:none;">
+                        <!-- ═══════════════════════════════════════════════════
+                             LIFE STORY — full concept UX (life-story.html /
+                             life-story.js, Violetka 2026-08-11: "целия UX/UI
+                             ми вземи от файла"), mounted inside the canonical
+                             record tab. Styles: life-story.css (.ls- prefixed,
+                             platform tokens only). Engine: life-story.js (LS
+                             namespace). Data: real store via
+                             window.paBuildLifeStoryConcept() in
+                             _data/familyTimeline.js — the MOCK is standalone-only.
+                             ═══════════════════════════════════════════════════ -->
+                        <!-- Canonical tab pad (.ftl-stream-wrap — the цялостна
+                             подложка every profile tab sits on): 600w glass 0.45,
+                             1px #FFF, radius 30, shadow 0 10 30, blur 10. -->
                         <div class="ftl-stream-wrap" id="lifeStoryWrap">
-                            <!-- Canonical tab header INSIDE the pad: title + subtitle + explanatory text.
-                                 2a "Skeleton & Voices": the book goal sits top-right of the header —
-                                 the tab always shows what it is becoming. Rendered by
-                                 renderBookGoal() in familyTimeline.js. -->
-                            <div style="margin-bottom:26px;">
-                                <div class="ftl-ls-head-row">
-                                    <div class="ftl-ls-head-main">
-                                        <div class="accordion-title">Life Story</div>
-                                        <div class="accordion-subtitle" style="white-space:normal;">The record gives the dates. You and yours give the story.</div>
-                                    </div>
-                                    <div class="ftl-book-goal" id="lifeStoryBookGoal" role="button" tabindex="0" hidden>
-                                        <div class="ftl-book-goal-title">Becoming <em>the book</em></div>
-                                        <div class="ftl-book-goal-sub" id="lifeStoryBookSub"></div>
-                                        <div class="ftl-book-goal-cta">Preview &amp; export &rarr;</div>
-                                    </div>
-                                </div>
-                                <p class="section-desc" style="margin-top:22px;margin-bottom:0;">Your Life Story gathers the facts, memories and dreams that define you — birthdays, relationships, milestones and the small moments worth keeping. People you link to a moment can contribute their own memories (they wait for your approval), and everything here enriches your plan and helps your loved ones understand and honour your story.</p>
+                        <div class="ls-wrap" style="padding:0 0 40px;max-width:none;">
+                            <div class="ls-sec" style="margin-top:4px">
+                                <div><div class="ls-sec-t">Life Story</div><div class="ls-sec-s" id="ls-hdr"></div></div>
+                                <button class="ls-edit" onclick="LS.say('Edit mode')"><span>Edit</span>
+                                    <span class="ls-editw"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5">
+                                    <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></span></button>
                             </div>
-                            <!-- Book chapters preview — expands in place from the goal chip (F9). -->
-                            <div class="ftl-book-panel" id="lifeStoryBookPanel" hidden></div>
-                            <!-- View switcher (F7): Story = the working view, Years = the chronicle,
-                                 Album = the photo walls. One dataset, three faces. "This year's
-                                 reflection" opens the Add moment form with Reflection preselected. -->
-                            <div class="ftl-view-row">
-                                <div class="ftl-view-switch" id="lifeStoryViewSwitch" data-view="story">
-                                    <button type="button" class="ftl-view-opt is-active" data-view="story">Story</button>
-                                    <button type="button" class="ftl-view-opt" data-view="years">Years</button>
-                                    <button type="button" class="ftl-view-opt" data-view="album">Album</button>
-                                </div>
-                                <div class="lsc-add-inline-btn ftl-year-reflection-btn" id="lifeStoryYearReflectionBtn">
-                                    <span class="lsc-add-inline-text">This year&rsquo;s reflection</span>
-                                    <span class="lsc-add-inline-circle"><img src="img/plus-circle.svg" alt=""></span>
-                                </div>
-                            </div>
-                            <!-- People in your story — social proof and the second
-                                 invitation surface in one 40px row. Rendered by
-                                 renderStoryPeople() in familyTimeline.js. -->
-                            <div class="ftl-story-people" id="lifeStoryPeople" hidden></div>
-                            <div class="ftl-needs-you" id="lifeStoryNeedsYou" role="button" tabindex="0" hidden></div>
-                            <!-- Today's question (F4, my side) — the record itself is the composer:
-                                 one un-voiced fact becomes the day's prompt. Story view only.
-                                 Rendered by renderTodaysQuestion() in familyTimeline.js. -->
-                            <div class="ftl-question" id="lifeStoryQuestion" hidden></div>
-                            <div class="ftl-stream-title">
-                                <div class="ftl-stream-title-left">
-                                    <span class="ftl-stream-count" id="lifeStoryCount"></span>
-                                </div>
-                                <div class="ftl-stream-title-actions">
-                                    <div class="lsc-add-inline-btn ftl-restore-hidden-btn" id="lifeStoryRestoreBtn" hidden>
-                                        <span class="lsc-add-inline-text">Restore hidden</span>
-                                        <span class="lsc-add-inline-circle">
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                        </span>
-                                    </div>
-                                    <div class="lsc-add-inline-btn ftl-add-event-btn" id="lifeStoryAddEventBtn">
-                                        <span class="lsc-add-inline-text">Add moment</span>
-                                        <span class="lsc-add-inline-circle">
-                                            <img src="img/plus-circle.svg" alt="">
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Canonical ANEF host — "Add moment" opens THIS form
-                                 (openEntryForm('lifestory')): a manual moment IS an
-                                 entry (cardKey 'lifestory'), so media joins the Album
-                                 and contribute/share come for free. -->
+                            <div class="ls-pad" id="ls-today"></div>
+                            <!-- Canonical ANEF host — "New moment" opens THIS form
+                                 (openEntryForm('lifestory')): Moment Type · Title ·
+                                 Moment Date · Place · The Story · upload · People.
+                                 A saved moment lands in entriesStore and the tab
+                                 re-renders from the real store. -->
                             <div class="entry-form-wrap" id="lifestoryEntryForm"></div>
-                            <!-- Canonical Reflections questionnaire host — "This
-                                 year's reflection" mounts the wizard here
-                                 (window.paReflOpen), same component as record.html. -->
-                            <div id="reflPromptHost" class="rq-prompt" style="display:none"></div>
-                            <div class="ftl-stream" id="lifeStoryStream"></div>
-                            <!-- Years view (F7) — the chronicle: a year spine of quiet rows;
-                                 clicking a row returns to Story and scrolls to the card.
-                                 Silent spans render as gap rows that invite a moment. -->
-                            <div class="ftl-years-view" id="lifeStoryYears" hidden></div>
-                            <!-- Album view (F7) — eras as photo walls; a tile per moment,
-                                 empty tiles invite a picture; click returns to the Story card. -->
-                            <div class="ftl-album-view" id="lifeStoryAlbumView" hidden></div>
+                            <div class="ls-views" role="tablist" id="ls-vbar" style="margin-top:16px"></div>
+                            <div class="ls-tools" id="ls-tools" style="margin:16px 0 0;padding:10px 0;">
+                                <label class="ls-search">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" opacity=".35">
+                                        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+                                    <input id="ls-q" placeholder="Search a name, a year, a word you remember…"
+                                        aria-label="Search the story" oninput="LS.render()">
+                                </label>
+                                <div class="ls-jump" id="ls-jump"></div>
+                            </div>
+                            <section id="ls-p-tl"></section>
+                            <section id="ls-p-cal" hidden></section>
+                            <section id="ls-p-med" hidden></section>
+                            <section id="ls-p-ppl" hidden></section>
                         </div>
+                        </div><!-- /.ftl-stream-wrap -->
+                        <!-- fixed chrome lives INSIDE the tab so it appears only
+                             while Life Story is the active tab -->
+                        <button class="ls-totop" id="ls-totop" aria-label="Back to the top" onclick="scrollTo({top:0,behavior:'smooth'})">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+                        <button class="ls-fab" aria-label="Add a new moment" onclick="LS.newMoment()"><span>New moment</span>
+                            <i><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></i></button>
+                        <div class="ls-toast" id="ls-toast" role="status" aria-live="polite"></div>
+                        <div id="ls-modals"></div>
                     </div><!-- /profile-tab-content life-story -->
 
                     </div><!-- /page-transition -->
@@ -5049,7 +5023,7 @@ What would you like to know?</p>
     <script src="_data/reminders.js?v=20260513f"></script>
     <script src="_data/tasks.js?v=20260720nodup"></script>
     <script src="_data/i18n-bg.js?v=20260811memoriam"></script>
-    <script src="_shared.js?v=20260811gender2"></script>
+    <script src="_shared.js?v=20260811qa2"></script>
     <!-- Family & Network Directory renderer — exposes window.renderFamilyDirectory
          and window.renderNetworkDirectory used to refresh directory lists after
          adding/editing family members or network contacts. Must load AFTER _shared.js. -->
@@ -5059,6 +5033,20 @@ What would you like to know?</p>
          Timeline page, filtered to events that include her). Edits write
          back to peopleStore so both surfaces stay in sync. -->
     <script src="_data/familyTimeline.js?v=20260806ls2b"></script>
+    <!-- Life Story concept engine — LS namespace. The bridge feeds it the REAL
+         store (peopleStore + entriesStore + contributions) built by
+         paBuildLifeStoryConcept(); without the bridge it falls back to its
+         standalone MOCK (life-story.html only). -->
+    <script>window.paLifeStoryConcept = (typeof window.paBuildLifeStoryConcept === 'function') ? window.paBuildLifeStoryConcept('sj') : null;
+    // After a canonical save/ask from the Life Story tab the page reloads so the
+    // engine re-reads the real store — this flag re-opens the tab on arrival.
+    (function(){ try { if (sessionStorage.getItem('paOpenLifeStoryTab')) {
+        sessionStorage.removeItem('paOpenLifeStoryTab');
+        var open = function(){ var t = document.querySelector('.profile-tab[data-tab="life-story"]'); if (t) t.click(); };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(open, 150); });
+        else setTimeout(open, 150);
+    } } catch (e) {} })();</script>
+    <script src="life-story.js?v=20260811ls1"></script>
     <!-- Targeted injection of Sarah's ESSENTIAL Info + Reflections + Dreams
          entries (cards whose ONLY source is entriesStore). Medical / Education /
          Employment / Beliefs cards retain their hardcoded rows on profile.html. SSOT

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/svg+xml" href="img/planafter-logo.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Family Tree — PlanAfter</title>
@@ -1191,7 +1192,7 @@ What would you like to know?</p>
     <!-- Family Tree renderer (Phase 1) — must load AFTER peopleStore.js so
          paBuildTreeForAnchor can traverse the relationship graph at init. -->
     <script src="_data/persistence.js"></script>
-    <script src="_data/familyTree.js?v=20260811tree2"></script>
+    <script src="_data/familyTree.js?v=20260811qa3"></script>
     <!-- Persistence layer — must load AFTER peopleStore + entriesStore so the
          default seeds are set first, then overridden from localStorage if any. -->
     <script src="_data/timeline.js"></script>
@@ -1201,7 +1202,7 @@ What would you like to know?</p>
          ftreeFindPersonInit IIFE which only handled typing, not toggle. -->
     <script src="_data/familyFindPerson.js?v=20260810anchor"></script>
     <script src="_data/i18n-bg.js?v=20260811memoriam"></script>
-    <script src="_shared.js?v=20260811gender2"></script>
+    <script src="_shared.js?v=20260811qa2"></script>
     <script>
     // ============ Family Tree card click → open Person Record ============
     // Per spec 3.4 Compact Linked Summary Card — clicking the card body opens
@@ -1801,9 +1802,14 @@ What would you like to know?</p>
         // must leave ZERO traces — remove the _isNew stub AND every edge any
         // record holds toward it (they were attached at open/side-select).
         function purgeAbandonedDraft() {
+            // Отказът сваля и guided флага (QA 2026-08-11 #2): иначе залежалият
+            // true пращаше следващ create в guided redirect, без да е искан.
+            window.__paGuidedAfterCreate = false;
             var form = document.querySelector('#ftreeAddFormHost .lsc-edit-form');
             var stubId = form && form.getAttribute('data-person-id');
             if (!stubId) return;
+            // Draft-ът в регистъра умира с формата (A1 — без натрупване).
+            if (window.__paCreateDrafts) delete window.__paCreateDrafts[stubId];
             var stub = (window.peopleStore || []).find(function (p) { return p && p.id === stubId; });
             if (!stub || !stub._isNew) return;   // successful saves drop _isNew
             window.peopleStore = window.peopleStore.filter(function (p) { return p.id !== stubId; });

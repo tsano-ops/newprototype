@@ -4181,6 +4181,155 @@
         }).join('');
     }
 
+    // ════════════════════════════════════════════════════════════════════
+    // Life Story CONCEPT BRIDGE (Violetka 2026-08-11: "целия UX/UI ми вземи
+    // от файла") — builds the {P, E} store the life-story.js engine expects,
+    // from the REAL data (peopleStore + entriesStore + contributions), so the
+    // concept UX mounted in profile.html's Life Story tab shows Sarah's
+    // actual story. The engine's own MOCK remains only for the standalone
+    // life-story.html.
+    // ════════════════════════════════════════════════════════════════════
+    window.paBuildLifeStoryConcept = function (personId) {
+        personId = personId || 'sj';
+        try {
+            const MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const FACE_COLORS = ['#9AA6B4', '#3E8B70', '#BC8D53', '#667EEA', '#61C553'];
+            const past = extractEvents();
+            const future = projectFutureEvents().map(ev => {
+                const ymd = parseYMD(ev.dateStr);
+                return { ymd, year: ymd.y, dateStr: ev.dateStr, type: 'future', isFuture: true,
+                         title: ev.title, subtitle: ev.subtitle || '', peopleIds: ev.peopleIds || [] };
+            });
+            const all = past.concat(future)
+                .filter(ev => Array.isArray(ev.peopleIds) && ev.peopleIds.indexOf(personId) !== -1)
+                .filter(ev => !isEventHiddenFor(personId, eventId(ev)))
+                .sort((a, b) => ymdToDate(a.ymd) - ymdToDate(b.ymd));
+
+            // People registry: displayed key = unique initials (the engine
+            // prints m.w literally inside the face circles).
+            const P = {}, keyByPid = {};
+            let colorIdx = 0;
+            function personKey(pid) {
+                if (keyByPid[pid]) return keyByPid[pid];
+                const p = findPerson(pid);
+                if (!p) return null;
+                let ini = ((p.firstName || '?')[0] + (p.familyName ? p.familyName[0] : '')).toUpperCase();
+                while (P[ini]) ini = ini + '·';
+                const role = pid === personId ? 'You' : (relLabel(p.roleLayer2, p.role) || p.roleLayer2 || p.role || '');
+                // [3] = photo: the canonical avatar rule — has photo → render
+                // the photo; no photo → canonical initials. Consumed by the
+                // face-upgrade pass in life-story.js.
+                P[ini] = [shortName(p), role, FACE_COLORS[colorIdx++ % FACE_COLORS.length], p.photo || ''];
+                keyByPid[pid] = ini;
+                return ini;
+            }
+            function shortDate(iso) {
+                if (!iso) return '';
+                try { const d = new Date(iso); return d.getDate() + ' ' + MON3[d.getMonth()]; } catch (e) { return ''; }
+            }
+            const today = new Date();
+            let gIdx = 0;
+            const E = [];
+            const chapters = buildChapters(all);
+            const dreams = [];
+            const lockedRefl = [];
+            all.forEach(ev => {
+                if (ev.momentType === 'dream' || (ev.isFuture && ev.type === 'custom')) { dreams.push(ev); }
+            });
+            function mapEvent(ev) {
+                const v = eventVoices(ev);
+                const idx = all.indexOf(ev);
+                const mem = [];
+                const contribs = (readEventContribs()[eventId(ev)] || []).concat(ev.contributors || []).filter(c => c && !c.hidden);
+                contribs.forEach(c => {
+                    const k = personKey(c.personId);
+                    if (!k) return;
+                    const con = c.contribution || {};
+                    const imgFiles = (con.files || []).filter(f => /\.(jpe?g|png|gif|webp|heic)$/i.test(f.name || f.url || '') || /^data:image/.test(f.url || '')).length;
+                    if (c.status === 'accepted') {
+                        mem.push({ w: k, dt: shortDate(c.submittedAt || c.sentAt), inStory: 1, x: con.memory || '', ph: imgFiles || 0, g: (gIdx++) % 8 });
+                    } else if (c.status === 'submitted') {
+                        mem.push({ w: k, dt: shortDate(c.submittedAt || c.sentAt), pending: 1, x: con.memory || '', vid: 0 });
+                    } else if (c.status === 'awaiting') {
+                        const days = c.sentAt ? Math.max(1, Math.round((Date.now() - new Date(c.sentAt).getTime()) / 86400000)) : null;
+                        mem.push({ w: k, waiting: 1, note: '', since: days ? 'Quiet for ' + days + ' day' + (days === 1 ? '' : 's') + '.' : '' });
+                    }
+                });
+                const evMo = ev.ymd.mo || 1, evD = ev.ymd.d || 1;
+                const isOtd = !ev.isFuture && (evMo - 1) === today.getMonth() && evD === today.getDate();
+                const yearsAgo = today.getFullYear() - ev.year;
+                const kind = isOtd && yearsAgo > 0
+                    ? 'On this day · ' + yearsAgo + ' year' + (yearsAgo === 1 ? '' : 's') + ' ago'
+                    : (ev.type !== 'custom' || (ev.source && ev.source.kind === 'entry') ? 'Milestone' : '');
+                const ty = { birth: 'birth', death: 'death', marriage: 'marriage', divorce: 'divorce',
+                             separation: 'divorce', pet: 'pet', future: 'future' }[ev.type] || 'custom';
+                const nPh = eventImages(ev).length;
+                return {
+                    id: eventId(ev), evIdx: idx,
+                    d: String(evD).padStart(2, '0'), m: MON3[evMo - 1], y: ev.year,
+                    mo: evMo - 1, day: evD,
+                    t: ev.title, ty: ty, kind: kind, otd: isOtd ? 1 : 0,
+                    ph: nPh, g: (gIdx++) % 8,
+                    img0: (eventImages(ev)[0] || ''),
+                    x: (eventVoices(ev).ownNotes || ev.notes || '') || null,
+                    dream: (ev.momentType === 'dream' || (ev.isFuture && ev.type === 'custom')) ? 1 : 0,
+                    mem: mem
+                };
+            }
+            chapters.forEach(ch => {
+                if (!ch.events.length) return;
+                E.push({ ch: ch.name, cs: ch.from + '–' + (ch.to >= NOW_YEAR ? 'today' : ch.to) });
+                ch.events.forEach(ev => { if (!ev.isFuture) E.push(mapEvent(ev)); });
+            });
+            // Time capsules: Reflections entries carrying an Unlock In Year.
+            (window.entriesStore || []).forEach(e => {
+                if (!e || e.archived || e.cardKey !== 'reflections') return;
+                const uf = (e.fields || []).find(x => x && /Unlock/.test(x.label || '') && x.value && x.value !== 'Not locked');
+                if (!uf) return;
+                const openY = parseInt(uf.value, 10);
+                if (!openY || openY <= NOW_YEAR) return;
+                const words = (e.notes || '').split(/\s+/).filter(Boolean).length;
+                const daysLeft = Math.max(0, Math.round((new Date(openY, 0, 1) - today) / 86400000)) % 365;
+                lockedRefl.push({ id: e.id, y: openY, t: e.title || 'A sealed message',
+                    locked: 1, wrote: 'Written ' + (e.date || ''), opens: 'opens ' + openY,
+                    words: words, y2: openY - today.getFullYear(), d2: daysLeft });
+            });
+            if (dreams.length || lockedRefl.length) {
+                E.push({ ahead: 1 });
+                dreams.forEach(ev => E.push(mapEvent(ev)));
+                lockedRefl.forEach(l => E.push(l));
+            }
+            // Ask suggestions + the invite line: living family first.
+            const fam = people().filter(p => p && p.id !== personId
+                && (p.categories || []).indexOf('family') !== -1
+                && !/deceased/i.test(p.lifeStatus || ''));
+            const ask = fam.slice(0, 5).map(p => { const k = personKey(p.id); return { ini: k, name: (p.firstName || ''), color: P[k][2] }; });
+            const contributedPids = Object.keys(keyByPid);
+            const unasked = fam.filter(p => contributedPids.indexOf(p.id) === -1).length;
+            // ini → real person id, so the engine can hand people back to the
+            // canonical forms (invite modal, share).
+            const keyToPid = {};
+            Object.keys(keyByPid).forEach(pid => { keyToPid[keyByPid[pid]] = pid; });
+            return { P: P, E: E, ask: ask, unasked: unasked, personId: personId, keyToPid: keyToPid };
+        } catch (err) {
+            try { console.warn('paBuildLifeStoryConcept failed — engine will use its mock', err); } catch (e) {}
+            return null;
+        }
+    };
+
+    // Canonical Ask from the Life Story tab: the engine calls this with the
+    // real event id + person id; it files the awaiting request through the
+    // SAME store the platform's contributor flow uses (addContribRequest).
+    window.paLsAddAskRequest = function (evId, personPid, question) {
+        try {
+            const past = extractEvents();
+            const ev = past.filter(e => eventId(e) === evId)[0];
+            if (!ev || !personPid) return false;
+            addContribRequest(ev, personPid, { questions: question ? [question] : [] });
+            return true;
+        } catch (e) { return false; }
+    };
+
     window.paRenderLifeStory = function paRenderLifeStory(personId, root) {
         bindMenuActions(); // ensure menu handlers active on profile.html / record.html
         if (!root || !personId) return;

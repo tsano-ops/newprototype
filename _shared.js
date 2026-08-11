@@ -20371,8 +20371,17 @@
         if (form.id === 'reflectionsEntryForm') return saveCanonicalEntry(form, data, { cardKey: 'reflections' });
         if (form.id === 'dreamsEntryForm')      return saveCanonicalEntry(form, data, { cardKey: 'dreams' });
         // Life Story moments all land in one group; the stream renders from
-        // entriesStore, so no data-group-title section is required on the page.
-        if (form.id === 'lifestoryEntryForm')   return saveCanonicalEntry(form, data, { cardKey: 'lifestory', groupTitle: 'Life Moments' });
+        // entriesStore. On success (the form closed itself) the page re-reads
+        // the store and returns to the Life Story tab — the concept engine
+        // builds its world once at load, so a fresh read is the honest sync.
+        if (form.id === 'lifestoryEntryForm') {
+            const r = saveCanonicalEntry(form, data, { cardKey: 'lifestory', groupTitle: 'Life Moments' });
+            if (!document.querySelector('.entry-form-wrap.open')) {
+                try { sessionStorage.setItem('paOpenLifeStoryTab', '1'); } catch (e) {}
+                setTimeout(() => location.reload(), 700);
+            }
+            return r;
+        }
         // Validation — mark every required-but-empty field with .is-error
         // (red bottom border). Errors persist until the user fills the field;
         // anefWireErrorClears attaches listeners that clear .is-error on input.
@@ -26144,6 +26153,20 @@ window.paSyncPersonAvatars = function paSyncPersonAvatars() {
 //
 // Usage: pair with .pa-fit-on-one-line (or any element with white-space:nowrap)
 // and call paFitTextOnOneLine(el) on every render of that element.
+// ЕДНА възраст за цялата платформа (UX одит 2026-08-11: Liam беше 17 в
+// директорията и 18 на дървото/F&R — дървото смяташе само по година).
+// Рожден-ден-осъзната; dod = възраст при смъртта.
+window.paAgeOf = function (dob, dod) {
+    if (!dob) return null;
+    var b = new Date(dob); if (isNaN(b.getTime())) return null;
+    var ref = dod ? new Date(dod) : new Date();
+    if (isNaN(ref.getTime())) ref = new Date();
+    var a = ref.getFullYear() - b.getFullYear();
+    var m = ref.getMonth() - b.getMonth();
+    if (m < 0 || (m === 0 && ref.getDate() < b.getDate())) a--;
+    return a;
+};
+
 window.paFitTextOnOneLine = function paFitTextOnOneLine(el, opts) {
     if (!el || el.nodeType !== 1) return;
     opts = opts || {};
@@ -27685,10 +27708,13 @@ window.paComputeInverseRel = function paComputeInverseRel(type, specificRole, fr
         return { type: invType2, specificRole: '' };
     }
     if (/^sibling$|^siblings$|^half-sibling$|^step-sibling$/.test(t)) {
-        var bro = 'Brother', sis = 'Sister';
+        // Канонични gendered стойности (QA 2026-08-11 #3): голото 'Sister'
+        // не съществува в Siblings списъка и не се round-trip-ва през пикера.
+        var bro = 'Biological Brother', sis = 'Biological Sister';
         var invType3 = 'sibling';
         if (/^half-sibling$/.test(t) || /half/.test(srL))     { bro = 'Half-Brother'; sis = 'Half-Sister'; invType3 = 'half-sibling'; }
         else if (/^step-sibling$/.test(t) || /step/.test(srL)) { bro = 'Step-Brother';  sis = 'Step-Sister';  invType3 = 'step-sibling'; }
+        else if (/adopt/.test(srL)) { bro = 'Adopted Brother'; sis = 'Adopted Sister'; }
         if (g === 'female') return { type: invType3, specificRole: sis };
         if (g === 'male')   return { type: invType3, specificRole: bro };
         return { type: invType3, specificRole: '' };
@@ -30765,17 +30791,23 @@ if (typeof document !== 'undefined'
         var btn = document.getElementById('fmAddBtn');
         var modal = document.getElementById('fmAddModal');
         var closeBtn = document.getElementById('fmAddModalClose');
+        // CLOSE wiring-ът зависи само от МОДАЛА (QA 2026-08-11 🔴: на страници
+        // без family directory — index.html — btn липсва, ранният return
+        // оставяше X/backdrop/Esc мъртви и Quick Create незатворим).
+        if (modal && !modal.__fmCloseWired) {
+            modal.__fmCloseWired = true;
+            if (closeBtn) closeBtn.addEventListener('click', closeAddModal);
+            // Click outside the card → close
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeAddModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modal.hidden) closeAddModal();
+            });
+        }
         if (!btn || !modal || btn.__fmWired) return;
         btn.__fmWired = true;
         btn.addEventListener('click', openAddModal);
-        if (closeBtn) closeBtn.addEventListener('click', closeAddModal);
-        // Click outside the card → close
-        modal.addEventListener('click', function (e) {
-            if (e.target === modal) closeAddModal();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !modal.hidden) closeAddModal();
-        });
         // Chooser-ът (Continue + Quick/Full радио опциите) е пенсиониран —
         // fmAddBtn отваря направо единната Quick Create форма (openAddModal
         // → paOpenQuickCreate). Няма стъпка за избор на режим.
