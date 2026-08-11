@@ -748,9 +748,60 @@
             +   '</div>'
             +   '<button class="ftree-add" type="button" '
             +           'aria-label="Add relatives for ' + escHtml(person.name || '') + '">+</button>'
+            +   '<button class="ftree-card-menu" type="button" '
+            +           'onclick="event.stopPropagation();window.paTreeCardMenu(this,\'' + escHtml(person.id) + '\')" '
+            +           'aria-label="Options" title="Options">'
+            +     '<span></span><span></span><span></span>'
+            +   '</button>'
             +   chipBelow
             + '</div>';
     }
+
+    // ── ⋯ меню на дървесна карта (Violetka 2026-08-11, пакет „действия
+    // на възела"): Отвори записа / Редактирай връзката. Кликът върху
+    // самата карта прави котва (както досега). Универсалният dropdown
+    // канон: fixed пад, append към body (платното е трансформирано —
+    // absolute вътре би се мащабирал/изрязал).
+    window.paTreeCardMenu = function (trigger, personId) {
+        var existing = document.getElementById('ftreeCardDd');
+        var wasFor = existing && existing.getAttribute('data-for');
+        if (existing) existing.remove();
+        if (wasFor === personId) return;   // повторен клик = затваряне
+        var dd = document.createElement('div');
+        dd.id = 'ftreeCardDd';
+        dd.className = 'ftree-card-dd';
+        dd.setAttribute('data-for', personId);
+        var esc = function (x) { return String(x).replace(/'/g, "\\'"); };
+        dd.innerHTML = ''
+            + '<div class="fr-dropdown-item" onclick="event.stopPropagation();location.href=\'record.html?id=' + encodeURIComponent(personId) + '\'">'
+            +   '<span class="fr-dropdown-item-text">Open Record</span>'
+            +   '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>'
+            + '</div>'
+            + '<div class="fr-dropdown-item" onclick="event.stopPropagation();location.href=\'record.html?id=' + encodeURIComponent(personId) + '#fr\'">'
+            +   '<span class="fr-dropdown-item-text">Edit Relationship</span>'
+            +   '<div class="fr-dropdown-item-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>'
+            + '</div>';
+        document.body.appendChild(dd);
+        var r = trigger.getBoundingClientRect();
+        var dw = dd.offsetWidth || 200;
+        var left = Math.min(Math.max(10, r.right - dw), window.innerWidth - dw - 10);
+        dd.style.left = left + 'px';
+        dd.style.top = (r.bottom + 8) + 'px';
+        var close = function () {
+            dd.remove();
+            document.removeEventListener('click', onDoc, true);
+            document.removeEventListener('keydown', onKey, true);
+            window.removeEventListener('scroll', close, true);
+        };
+        var onDoc = function (e) { if (!dd.contains(e.target) && e.target !== trigger) close(); };
+        var onKey = function (e) { if (e.key === 'Escape') close(); };
+        setTimeout(function () {
+            document.addEventListener('click', onDoc, true);
+            document.addEventListener('keydown', onKey, true);
+            window.addEventListener('scroll', close, true);
+        }, 0);
+        try { if (window.PA && PA.translatePage && PA.lang && PA.lang() !== 'en') PA.translatePage(); } catch (e) {}
+    };
 
     // ────────────────────────────────────────────────────────────
     // Renderer — emits row-based layout into a mount container
